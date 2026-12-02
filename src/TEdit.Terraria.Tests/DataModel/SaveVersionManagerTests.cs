@@ -134,14 +134,14 @@ public class SaveVersionManagerTests
     }
 
     [Fact]
-    public void Terraria1461_UsesTheUnchanged1460Configuration()
+    public void Terraria1462_UsesTheUnchanged1461Configuration()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("versions.json");
         var mgr = SaveVersionManager.Load(stream);
 
-        mgr.GameVersionToSaveVersion["1.4.6.1"].ShouldBe(329u);
-        mgr.GetDataForGameVersion("1.4.6.1").GameVersion.ShouldBe("1.4.6.1");
-        mgr.GetDataForGameVersion("1.4.6.1").SaveVersion.ShouldBe(329);
-        mgr.GetGameVersionForSaveVersion(329).ShouldBe("1.4.6.1");
+        mgr.GameVersionToSaveVersion["1.4.6.2"].ShouldBe(329u);
+        mgr.GetDataForGameVersion("1.4.6.2").GameVersion.ShouldBe("1.4.6.2");
+        mgr.GetDataForGameVersion("1.4.6.2").SaveVersion.ShouldBe(329);
+        mgr.GetGameVersionForSaveVersion(329).ShouldBe("1.4.6.2");
     }
 }
