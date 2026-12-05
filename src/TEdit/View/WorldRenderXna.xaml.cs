@@ -7943,75 +7943,79 @@ public partial class WorldRenderXna : UserControl
 
     private void DrawWorldBorder()
     {
-        if (_wvm.CurrentWorld == null) return;
+        var world = _wvm.CurrentWorld;
+        if (world == null) return;
 
         var whiteTex = _textureDictionary.WhitePixelTexture;
         if (whiteTex == null) return;
 
-        int worldW = _wvm.CurrentWorld.TilesWide;
-        int worldH = _wvm.CurrentWorld.TilesHigh;
+        const float pixelsPerTile = 16f;
+        float worldWidth = world.TilesWide * pixelsPerTile;
+        float worldHeight = world.TilesHigh * pixelsPerTile;
+        var (playLeft, playRight) = GetWorldPlayBounds(world.LeftWorld, world.RightWorld, worldWidth);
+        var (playTop, playBottom) = GetWorldPlayBounds(world.TopWorld, world.BottomWorld, worldHeight);
 
-        // Border offsets: tiles from edge that are unsafe
-        const int leftBorder = 41;
-        const int rightBorder = 42;
-        const int topBorder = 41;
-        const int bottomBorder = 42;
+        // Round each edge once so adjacent overlay rectangles share exactly the same edge.
+        float ToScreen(float worldPixels, float scroll) => MathF.Floor((scroll + worldPixels / pixelsPerTile) * _zoom);
 
-        // Safe rectangle boundaries (in tile coords)
-        int safeLeft = leftBorder;
-        int safeRight = worldW - rightBorder;
-        int safeTop = topBorder;
-        int safeBottom = worldH - bottomBorder;
+        int worldLeft = (int)ToScreen(0f, _scrollPosition.X);
+        int worldTop = (int)ToScreen(0f, _scrollPosition.Y);
+        int worldRight = (int)ToScreen(worldWidth, _scrollPosition.X);
+        int worldBottom = (int)ToScreen(worldHeight, _scrollPosition.Y);
+        if (worldRight <= worldLeft || worldBottom <= worldTop) return;
+        var worldRect = new Rectangle(worldLeft, worldTop, worldRight - worldLeft, worldBottom - worldTop);
 
-        bool overlay = _wvm.WorldBorderOverlay;
+        // Keep off-map edges outside the map and clamp before converting them to screen integers.
+        int left = (int)Math.Clamp(ToScreen(playLeft, _scrollPosition.X), worldLeft - 1, worldRight + 1);
+        int top = (int)Math.Clamp(ToScreen(playTop, _scrollPosition.Y), worldTop - 1, worldBottom + 1);
+        int right = (int)Math.Clamp(ToScreen(playRight, _scrollPosition.X), worldLeft - 1, worldRight + 1);
+        int bottom = (int)Math.Clamp(ToScreen(playBottom, _scrollPosition.Y), worldTop - 1, worldBottom + 1);
+        var playArea = new Rectangle(left, top, right - left, bottom - top);
 
-        // Colors
-        var lineColor = Color.FromNonPremultiplied(0xA3, 0x3D, 0x3D, 0xFF);
-        var overlayColor = Color.FromNonPremultiplied(0xA3, 0x3D, 0x3D, 0x90);
-
-        if (overlay)
+        void Draw(Rectangle rect, Color color)
         {
-            // Draw 4 non-overlapping filled rectangles for unsafe areas
-            // Top: full width, topBorder tiles tall
-            DrawWorldRect(whiteTex, 0, 0, worldW, safeTop, overlayColor);
-            // Bottom: full width, bottomBorder tiles tall
-            DrawWorldRect(whiteTex, 0, safeBottom, worldW, worldH - safeBottom, overlayColor);
-            // Left: between top and bottom only
-            DrawWorldRect(whiteTex, 0, safeTop, safeLeft, safeBottom - safeTop, overlayColor);
-            // Right: between top and bottom only
-            DrawWorldRect(whiteTex, safeRight, safeTop, worldW - safeRight, safeBottom - safeTop, overlayColor);
+            rect = Rectangle.Intersect(rect, worldRect);
+            if (rect.Width > 0 && rect.Height > 0)
+                _spriteBatch.Draw(whiteTex, rect, null, color, 0, Vector2.Zero, SpriteEffects.None, LayerWorldBorder);
         }
-        else
-        {
-            // Line mode: draw 4 lines at safe/unsafe boundary (1px screen width)
-            int thickness = Math.Max(1, (int)Math.Ceiling(1.0 / _zoom));
 
-            // Left vertical line at x=safeLeft
-            DrawWorldRect(whiteTex, safeLeft, safeTop, thickness, safeBottom - safeTop, lineColor);
-            // Right vertical line at x=safeRight
-            DrawWorldRect(whiteTex, safeRight, safeTop, thickness, safeBottom - safeTop, lineColor);
-            // Top horizontal line at y=safeTop
-            DrawWorldRect(whiteTex, safeLeft, safeTop, safeRight - safeLeft, thickness, lineColor);
-            // Bottom horizontal line at y=safeBottom
-            DrawWorldRect(whiteTex, safeLeft, safeBottom, safeRight - safeLeft, thickness, lineColor);
+        if (_wvm.WorldBorderOverlay)
+        {
+            var color = Color.FromNonPremultiplied(0xA3, 0x3D, 0x3D, 0x90);
+            var visiblePlayArea = Rectangle.Intersect(worldRect, playArea);
+            if (visiblePlayArea.Width <= 0 || visiblePlayArea.Height <= 0)
+            {
+                Draw(worldRect, color);
+                return;
+            }
+
+            Draw(new Rectangle(worldLeft, worldTop, worldRect.Width, visiblePlayArea.Top - worldTop), color);
+            Draw(new Rectangle(worldLeft, visiblePlayArea.Bottom, worldRect.Width, worldBottom - visiblePlayArea.Bottom), color);
+            Draw(new Rectangle(worldLeft, visiblePlayArea.Top, visiblePlayArea.Left - worldLeft, visiblePlayArea.Height), color);
+            Draw(new Rectangle(visiblePlayArea.Right, visiblePlayArea.Top, worldRight - visiblePlayArea.Right, visiblePlayArea.Height), color);
+        }
+        else if (playArea.Width > 0 && playArea.Height > 0)
+        {
+            var color = Color.FromNonPremultiplied(0xA3, 0x3D, 0x3D, 0xFF);
+            Draw(new Rectangle(left, top, 1, playArea.Height), color);
+            Draw(new Rectangle(right, top, 1, playArea.Height), color);
+            Draw(new Rectangle(left, top, playArea.Width + 1, 1), color);
+            Draw(new Rectangle(left, bottom, playArea.Width + 1, 1), color);
         }
     }
 
-    private void DrawWorldRect(Texture2D tex, int tileX, int tileY, int tileW, int tileH, Color color)
+    private static (float Start, float End) GetWorldPlayBounds(float start, float end, float worldSize)
     {
-        // Use Floor/Ceiling to avoid sub-pixel gaps between adjacent rectangles
-        float x1 = (_scrollPosition.X + tileX) * _zoom;
-        float y1 = (_scrollPosition.Y + tileY) * _zoom;
-        float x2 = (_scrollPosition.X + tileX + tileW) * _zoom;
-        float y2 = (_scrollPosition.Y + tileY + tileH) * _zoom;
+        // Terraria's WorldUtils.GetWorldPlayArea insets the integer world bounds by 640 game pixels.
+        const int inset = 640;
+        if (!float.IsFinite(start) || !float.IsFinite(end) || end <= start)
+        {
+            // New worlds can have tile dimensions before their pixel bounds are initialized.
+            start = 0;
+            end = worldSize;
+        }
 
-        int left = (int)Math.Floor(x1);
-        int top = (int)Math.Floor(y1);
-        int right = (int)Math.Ceiling(x2);
-        int bottom = (int)Math.Ceiling(y2);
-
-        var dest = new Rectangle(left, top, right - left, bottom - top);
-        _spriteBatch.Draw(tex, dest, null, color, 0, Vector2.Zero, SpriteEffects.None, LayerWorldBorder);
+        return (MathF.Truncate(start) + inset, MathF.Truncate(end) - inset);
     }
 
     private void DrawSelection()
