@@ -644,8 +644,6 @@
     <TextBlock />
     <CheckBox IsChecked="{Binding CurrentWorld.DownedChristmasQueen}" Content="{x:Static p:Language.tool_wp_boss_icequeen}" VerticalAlignment="Center" VerticalContentAlignment="Center" />
     <TextBlock />
-    <CheckBox IsChecked="{Binding CurrentWorld.DownedFishron}" Content="{x:Static p:Language.tool_wp_boss_flyingdutchman}" VerticalAlignment="Center" VerticalContentAlignment="Center" />
-    <TextBlock />
     <CheckBox IsChecked="{Binding CurrentWorld.DownedCelestialSolar}" Content="{x:Static p:Language.tool_wp_boss_solarpillar}" VerticalAlignment="Center" VerticalContentAlignment="Center" />
     <TextBlock />
     <CheckBox IsChecked="{Binding CurrentWorld.DownedCelestialNebula}" Content="{x:Static p:Language.tool_wp_boss_nebulapillar}" VerticalAlignment="Center" VerticalContentAlignment="Center" />

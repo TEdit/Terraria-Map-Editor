@@ -123,7 +123,6 @@ public partial class World : ReactiveObject, ITileData
     private int _caveBackX1;
     private int _caveBackX2;
     private bool _hardMode;
-    private bool _downedFishron;
 
     public ObservableCollection<int> TreeTopVariations { get; set; } = new ObservableCollection<int>(new int[13]);
     public Bestiary Bestiary { get; set; } = new Bestiary();
@@ -528,16 +527,8 @@ public partial class World : ReactiveObject, ITileData
     [property: Category("Hardmode Bosses")]
     [Reactive] private bool _downedGolemBoss;
 
-    [Category("Hardmode Bosses")]
-    public bool DownedFishron
-    {
-        get => _downedFishron;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref _downedFishron, value);
-            this.RaisePropertyChanged(nameof(DownedFlyingDutchman));
-        }
-    }
+    [property: Category("Hardmode Bosses")]
+    [Reactive] private bool _downedFishron;
 
     [property: Category("Hardmode Bosses")]
     [Reactive] private bool _downedLunaticCultist;
@@ -563,17 +554,6 @@ public partial class World : ReactiveObject, ITileData
 
     [property: Category("Boss Events")]
     [Reactive] private bool _downedChristmasQueen;
-
-    [Category("Boss Events")]
-    public bool DownedFlyingDutchman
-    {
-        get => DownedFishron;
-        set
-        {
-            DownedFishron = value;
-            this.RaisePropertyChanged(nameof(DownedFlyingDutchman));
-        }
-    }
 
     [property: Category("Boss Events")]
     [Reactive] private bool _downedCelestialSolar;
