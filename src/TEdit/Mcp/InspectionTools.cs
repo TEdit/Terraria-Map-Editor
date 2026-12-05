@@ -53,13 +53,18 @@ internal sealed class InspectionSource(WorldViewModel vm, Dispatcher dispatcher)
             connectionMode = settings.SharedLocalAccess ? "shared_local" : "client_profile",
             scriptExecution = settings.AllowEdits && settings.AllowScripts,
             access = settings.AllowEdits ? "drawing" : "inspect_only", busy = vm.WorldOperations.IsBusy,
-            world = vm.WorldOperations.GetRevision(vm.CurrentWorld) }), token);
+            world = vm.WorldOperations.GetRevision(vm.CurrentWorld), pendingPrompts = App.DialogService.PendingEditorPrompts() }), token, DispatcherPriority.Normal);
 
-    private async Task<InspectionResult> OnUiAsync(Func<InspectionResult> read, CancellationToken caller)
+    internal Task<InspectionResult> DismissPrompt(Guid promptId, CancellationToken token) => OnUiAsync(() =>
+        App.DialogService.DismissEditorPrompt(promptId)
+            ? InspectionResult.Ok(new { dismissed = true })
+            : InspectionResult.Error("prompt_not_found"), token, DispatcherPriority.Normal);
+
+    private async Task<InspectionResult> OnUiAsync(Func<InspectionResult> read, CancellationToken caller, DispatcherPriority priority = DispatcherPriority.Background)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(caller);
         deadline.CancelAfter(TimeSpan.FromSeconds(3));
-        try { return await dispatcher.InvokeAsync(read, DispatcherPriority.Background, deadline.Token).Task; }
+        try { return await dispatcher.InvokeAsync(read, priority, deadline.Token).Task; }
         catch (OperationCanceledException) when (!caller.IsCancellationRequested) { return InspectionResult.Error("editor_timeout"); }
     }
 }
@@ -69,6 +74,13 @@ internal sealed class InspectionTools(McpServerService server, InspectionSource 
 {
     [McpServerTool(Name = "get_status", ReadOnly = true, UseStructuredContent = true, OutputSchemaType = typeof(InspectionResult)), Description("Inspect the TEdit instance, access mode, and current world revision.")]
     public async Task<CallToolResult> Status(CancellationToken token) => (await source.Status(server.Instance, server.Preferences, token)).ToProtocol();
+
+    [McpServerTool(Name = "dismiss_editor_prompt", UseStructuredContent = true, OutputSchemaType = typeof(InspectionResult))]
+    [Description("Dismiss a pending editor prompt using its ID from get_status. Dismissal leaves the error-reporting preference untouched or cancels the requested world load.")]
+    public async Task<CallToolResult> DismissPrompt(Guid promptId, CancellationToken token) =>
+        (server.Preferences.AllowEdits
+            ? await source.DismissPrompt(promptId, token)
+            : InspectionResult.Error("editing_disabled")).ToProtocol();
 
     [McpServerTool(Name = "get_world_info", ReadOnly = true, UseStructuredContent = true, OutputSchemaType = typeof(InspectionResult)), Description("Read world dimensions and spawn position.")]
     public async Task<CallToolResult> WorldInfo(CancellationToken token) => (await source.Read((w, _) =>
@@ -91,7 +103,8 @@ internal sealed class InspectionTools(McpServerService server, InspectionSource 
         for (int i = x; i < x + width; i++)
         {
             var t = w.Tiles[i, j];
-            cells.Add(new { active = t.IsActive, tile = t.Type, wall = t.Wall, liquid = t.LiquidAmount });
+            cells.Add(new { active = t.IsActive, tile = t.Type, wall = t.Wall, liquid = t.LiquidAmount,
+                frameU = t.U, frameV = t.V, brickStyle = t.BrickStyle.ToString(), tilePaint = t.TileColor, wallPaint = t.WallColor });
         }
         return new { x, y, width, height, cells };
     }, token)).ToProtocol();

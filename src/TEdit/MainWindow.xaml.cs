@@ -164,40 +164,18 @@ public partial class MainWindow : FluentWindow
         _vm.ExportMapTilesAction = (dir, area, p) => MapView?.ExportTilesToFolderAsync(dir, area, p) ?? Task.CompletedTask;
 
         await _mcp.ApplyAsync(UserSettingsService.Current.McpServer);
-        bool shouldAsk = false;
-        string currentVersion = App.Version.ToString();
-
-        switch (UserSettingsService.Current.Telemetry)
+        if (UserSettingsService.Current.Telemetry == -1)
         {
-            case -1: // first run
-                shouldAsk = true;
-                break;
-            case 0: // previously declined
-                shouldAsk = UserSettingsService.Current.TelemetryDeclinedVersion != currentVersion;
-                break;
-            case 1: // approved permanently
-                break;
+            if (await ShowTelemetryPromptAsync() is bool preference)
+                _vm.EnableTelemetry = preference;
         }
 
-        if (shouldAsk)
+        // Complete startup prompts before attempting to open a command-line world.
+        if (Application.Current.Properties["OpenFile"] is string filename)
         {
-            bool result = await ShowTelemetryPromptAsync();
-
-            if (result)
-            {
-                UserSettingsService.Current.Telemetry = 1;
-                _vm.EnableTelemetry = true;
-            }
-            else
-            {
-                UserSettingsService.Current.Telemetry = 0;
-                UserSettingsService.Current.TelemetryDeclinedVersion = currentVersion;
-                _vm.EnableTelemetry = false;
-            }
+            _vm.LoadWorld(filename);
         }
-
-        // Auto-open World Explorer if no file was passed via command line
-        if (Application.Current.Properties["OpenFile"] == null)
+        else
         {
             Dispatcher.InvokeAsync(() => ShowWorldExplorer(), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }
@@ -264,7 +242,7 @@ public partial class MainWindow : FluentWindow
         }
     }
 
-    private static async Task<bool> ShowTelemetryPromptAsync()
+    private static async Task<bool?> ShowTelemetryPromptAsync()
     {
         const string privacyUrl = "https://github.com/TEdit/Terraria-Map-Editor/blob/main/PRIVACY.md";
 
@@ -308,8 +286,13 @@ public partial class MainWindow : FluentWindow
             Owner = Application.Current.MainWindow
         };
 
-        var result = await messageBox.ShowDialogAsync();
-        return result == Wpf.Ui.Controls.MessageBoxResult.Primary;
+        var result = await App.DialogService.ShowEditorPromptAsync("error_reporting", messageBox);
+        return result switch
+        {
+            Wpf.Ui.Controls.MessageBoxResult.Primary => true,
+            Wpf.Ui.Controls.MessageBoxResult.Secondary => false,
+            _ => null,
+        };
     }
 
     private void HandleKeyUpEvent(object sender, KeyEventArgs e)

@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -12,6 +15,35 @@ namespace TEdit.Services;
 /// </summary>
 public class TEditDialogService : IDialogService
 {
+    // The prompt list and WPF windows are owned by the editor dispatcher.
+    private readonly Dictionary<Guid, (string Kind, Window Window)> _editorPrompts = new();
+
+    internal object[] PendingEditorPrompts() => _editorPrompts
+        .Where(prompt => prompt.Value.Window.IsVisible)
+        .Select(prompt => (object)new { id = prompt.Key, kind = prompt.Value.Kind }).ToArray();
+
+    internal bool DismissEditorPrompt(Guid id)
+    {
+        if (!_editorPrompts.TryGetValue(id, out var prompt) || !prompt.Window.IsVisible) return false;
+        // WPF's close path completes the message box with its neutral result.
+        prompt.Window.Close();
+        return true;
+    }
+
+    internal async Task<Wpf.Ui.Controls.MessageBoxResult> ShowEditorPromptAsync(string kind, Wpf.Ui.Controls.MessageBox window)
+    {
+        var id = Guid.NewGuid();
+        _editorPrompts.Add(id, (kind, window));
+        try { return await window.ShowDialogAsync(); }
+        finally { _editorPrompts.Remove(id); }
+    }
+
+    internal async Task<bool> ShowWorldLoadConfirmationAsync(string title, string message)
+    {
+        var window = CreateMessageBox(message, title, DialogButton.YesNo);
+        return await ShowEditorPromptAsync("world_load_confirmation", window) == Wpf.Ui.Controls.MessageBoxResult.Primary;
+    }
+
     /// <inheritdoc/>
     public async Task<DialogResponse> ShowMessageAsync(
         string message,
@@ -20,16 +52,7 @@ public class TEditDialogService : IDialogService
         DialogImage image = DialogImage.Information,
         CancellationToken cancellationToken = default)
     {
-        var messageBox = new Wpf.Ui.Controls.MessageBox
-        {
-            Title = caption,
-            Content = message,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Owner = Application.Current.MainWindow
-        };
-
-        ConfigureButtons(messageBox, button);
-
+        var messageBox = CreateMessageBox(message, caption, button);
         var result = await messageBox.ShowDialogAsync(cancellationToken: cancellationToken);
         return MapMessageBoxResult(result, button);
     }
@@ -73,6 +96,19 @@ public class TEditDialogService : IDialogService
     }
 
     #region Private Helpers
+
+    private static Wpf.Ui.Controls.MessageBox CreateMessageBox(string message, string caption, DialogButton button)
+    {
+        var window = new Wpf.Ui.Controls.MessageBox
+        {
+            Title = caption,
+            Content = message,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = Application.Current.MainWindow
+        };
+        ConfigureButtons(window, button);
+        return window;
+    }
 
     private static void ConfigureButtons(Wpf.Ui.Controls.MessageBox messageBox, DialogButton button)
     {

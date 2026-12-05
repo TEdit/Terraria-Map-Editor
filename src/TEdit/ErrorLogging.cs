@@ -121,7 +121,7 @@ public static class ErrorLogging
 
     public static void InitializeTelemetry()
     {
-        if (UserSettingsService.Current.Telemetry != 0)
+        if (UserSettingsService.Current.Telemetry == 1)
         {
             try
             {

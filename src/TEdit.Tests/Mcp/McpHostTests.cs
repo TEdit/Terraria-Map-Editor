@@ -82,7 +82,7 @@ public class McpHostTests
             Assert.Contains("Before the first edit in every editing session", client.ServerInstructions);
             Assert.Contains("save a separate backup copy", client.ServerInstructions);
             var tools = await client.ListToolsAsync(cancellationToken: timeout.Token);
-            Assert.Equal(new[] { "cancel_operation", "get_api_reference", "get_operation", "get_selection", "get_status", "get_world_info", "read_region", "search_metadata" }, tools.Select(t => t.Name).Order().ToArray());
+            Assert.Equal(new[] { "cancel_operation", "dismiss_editor_prompt", "get_api_reference", "get_operation", "get_selection", "get_status", "get_world_info", "read_region", "search_metadata" }, tools.Select(t => t.Name).Order().ToArray());
             Assert.All(tools, t => Assert.Equal("object", t.ProtocolTool.OutputSchema!.Value.GetProperty("type").GetString()));
             async Task<JsonElement> Call(string name, Dictionary<string,object?>? args = null)
             {
@@ -95,7 +95,11 @@ public class McpHostTests
                 return parsed;
             }
             Assert.Equal("no_world", (await Call("get_world_info")).GetProperty("errorCode").GetString());
-            Assert.Equal(host.Instance, (await Call("get_status")).GetProperty("data").GetProperty("instanceId").GetGuid());
+            var status = (await Call("get_status")).GetProperty("data");
+            Assert.Equal(host.Instance, status.GetProperty("instanceId").GetGuid());
+            Assert.Equal(0, status.GetProperty("pendingPrompts").GetArrayLength());
+            Assert.Equal("editing_disabled", (await Call("dismiss_editor_prompt", new() { ["promptId"] = Guid.NewGuid() }))
+                .GetProperty("errorCode").GetString());
             Assert.Equal(2, (await Call("search_metadata", new() { ["kind"]="tile", ["limit"]=2 })).GetProperty("data").GetProperty("items").GetArrayLength());
             Assert.Equal("invalid_page", (await Call("get_api_reference", new(){["limit"]=17})).GetProperty("errorCode").GetString());
             Assert.Equal(2, (await Call("get_api_reference",new(){["limit"]=2})).GetProperty("data").GetProperty("items").GetArrayLength());

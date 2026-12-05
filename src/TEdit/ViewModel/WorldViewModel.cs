@@ -242,12 +242,6 @@ public partial class WorldViewModel : ReactiveObject
         // Populate NPC list from static config (world-specific state synced on load)
         RefreshAllNpcs();
 
-        // Test File Association and command line
-        if (Application.Current.Properties["OpenFile"] != null)
-        {
-            string filename = Application.Current.Properties["OpenFile"].ToString();
-            LoadWorld(filename);
-        }
     }
 
     /// <summary>
@@ -3171,18 +3165,18 @@ public partial class WorldViewModel : ReactiveObject
     }
 
 
-    private bool _enableTelemetry = UserSettingsService.Current.Telemetry != 0;
+    private bool _enableTelemetry = UserSettingsService.Current.Telemetry == 1;
 
     public bool EnableTelemetry
     {
         get { return _enableTelemetry; }
         set
         {
-            if (this.RaiseAndSetIfChanged(ref _enableTelemetry, value) != value)
-            {
-                UserSettingsService.Current.Telemetry = value ? 1 : 0;
-                ErrorLogging.InitializeTelemetry();
-            }
+            this.RaiseAndSetIfChanged(ref _enableTelemetry, value);
+            int preference = value ? 1 : 0;
+            if (UserSettingsService.Current.Telemetry == preference) return;
+            UserSettingsService.Current.Telemetry = preference;
+            ErrorLogging.InitializeTelemetry();
         }
     }
 
@@ -4348,10 +4342,6 @@ public partial class WorldViewModel : ReactiveObject
         bool isBackup = Utility.FileMaintenance.IsBackupFile(filename);
         string canonicalPath = Utility.FileMaintenance.NormalizeWorldFilePath(filename);
 
-        _loadedFromBackup = isBackup;
-        _originalBackupPath = isBackup ? filename : null;
-        CurrentFile = canonicalPath;
-
         GC.WaitForFullGCComplete();
 
         await Task.Run(async () =>
@@ -4367,7 +4357,7 @@ public partial class WorldViewModel : ReactiveObject
                     WorldConfiguration.CompatibleVersion);
 
                 var confirm = await Application.Current.Dispatcher.InvokeAsync(async () =>
-                    await App.DialogService.ShowConfirmationAsync(Properties.Language.dialog_newer_version_title, message)).Task.Unwrap();
+                    await App.DialogService.ShowWorldLoadConfirmationAsync(Properties.Language.dialog_newer_version_title, message)).Task.Unwrap();
                 if (!confirm)
                     return null;
 
@@ -4404,7 +4394,7 @@ public partial class WorldViewModel : ReactiveObject
                     validation.Version);
 
                 var confirm = await Application.Current.Dispatcher.InvokeAsync(async () =>
-                    await App.DialogService.ShowConfirmationAsync(Properties.Language.dialog_legacy_tmodloader_title, message)).Task.Unwrap();
+                    await App.DialogService.ShowWorldLoadConfirmationAsync(Properties.Language.dialog_legacy_tmodloader_title, message)).Task.Unwrap();
                 if (!confirm)
                     return null;
             }
@@ -4415,7 +4405,7 @@ public partial class WorldViewModel : ReactiveObject
                     validation.Version);
 
                 var confirm = await Application.Current.Dispatcher.InvokeAsync(async () =>
-                    await App.DialogService.ShowConfirmationAsync(Properties.Language.dialog_legacy_world_title, message)).Task.Unwrap();
+                    await App.DialogService.ShowWorldLoadConfirmationAsync(Properties.Language.dialog_legacy_world_title, message)).Task.Unwrap();
                 if (!confirm)
                     return null;
             }
@@ -4424,7 +4414,7 @@ public partial class WorldViewModel : ReactiveObject
                 string message = Properties.Language.dialog_mod_world_prompt;
 
                 var confirm = await Application.Current.Dispatcher.InvokeAsync(async () =>
-                    await App.DialogService.ShowConfirmationAsync(Properties.Language.dialog_mod_world_title, message)).Task.Unwrap();
+                    await App.DialogService.ShowWorldLoadConfirmationAsync(Properties.Language.dialog_mod_world_title, message)).Task.Unwrap();
                 if (!confirm)
                     return null;
             }
@@ -4465,7 +4455,7 @@ public partial class WorldViewModel : ReactiveObject
                     error.Message);
 
                 var confirm = await Application.Current.Dispatcher.InvokeAsync(async () =>
-                    await App.DialogService.ShowConfirmationAsync(Properties.Language.dialog_invalid_world_title, msg)).Task.Unwrap();
+                    await App.DialogService.ShowWorldLoadConfirmationAsync(Properties.Language.dialog_invalid_world_title, msg)).Task.Unwrap();
                 if (!confirm)
                     return null;
             }
@@ -4474,7 +4464,13 @@ public partial class WorldViewModel : ReactiveObject
         })
         .ContinueWith(t =>
         {
-            CurrentWorld = t.Result;
+            var loadedWorld = t.GetAwaiter().GetResult();
+            if (loadedWorld == null) return false;
+
+            _loadedFromBackup = isBackup;
+            _originalBackupPath = isBackup ? filename : null;
+            CurrentFile = canonicalPath;
+            CurrentWorld = loadedWorld;
             // Register mod tile/wall properties on UI thread (ObservableCollections are UI-bound)
             if (CurrentWorld?.TwldData != null)
             {
@@ -4494,15 +4490,16 @@ public partial class WorldViewModel : ReactiveObject
             // (fast: only checks twld maps and unique paint IDs, not full tile scan)
             if (CurrentWorld != null)
                 LogMissingPropertyIds(CurrentWorld);
+            return true;
         }, TaskFactoryHelper.UiTaskScheduler)
-        .ContinueWith(t => RenderEntireWorld())
+        .ContinueWith(t => t.GetAwaiter().GetResult() ? RenderEntireWorld() : null)
         .ContinueWith(t =>
         {
             try
             {
-                if (CurrentWorld != null)
+                if (t.GetAwaiter().GetResult() is { } pixelMap)
                 {
-                    PixelMap = t.Result;
+                    PixelMap = pixelMap;
                     UpdateTitle();
                     RefreshPoints();
                     MinimapImage = RenderMiniMap.Render(CurrentWorld, showBackground: UserSettingsService.Current.MinimapBackground);
@@ -4519,7 +4516,6 @@ public partial class WorldViewModel : ReactiveObject
 
                     OnProgressChanged(this, new ProgressChangedEventArgs(0,
                         string.Format(Properties.Language.progress_world_loaded_in_seconds, _loadTimer.Elapsed.TotalSeconds)));
-                    _saveTimer.Start();
                 }
             }
             catch (Exception ex)
@@ -4529,6 +4525,8 @@ public partial class WorldViewModel : ReactiveObject
             finally
             {
                 _loadTimer.Stop();
+                if (CurrentWorld != null)
+                    _saveTimer.Start();
             }
 
         }, TaskFactoryHelper.UiTaskScheduler);
