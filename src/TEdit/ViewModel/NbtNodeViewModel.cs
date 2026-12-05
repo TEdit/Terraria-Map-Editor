@@ -1,7 +1,9 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Linq;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using TEdit.Common.IO;
@@ -23,6 +25,10 @@ public enum NbtEntityKind
 [IReactiveObject]
 public partial class NbtNodeViewModel
 {
+    private const int ListPageSize = 128;
+    private int _listStart;
+    private bool _childrenLoaded;
+
     public string Name { get; init; } = string.Empty;
     public string TypeLabel { get; init; } = string.Empty;
     public string ValuePreview { get; init; } = string.Empty;
@@ -42,23 +48,33 @@ public partial class NbtNodeViewModel
     /// <summary>The NBT entity type for nodes that can be opened in an editor.</summary>
     public NbtEntityKind EntityKind { get; init; } = NbtEntityKind.None;
 
-    [Reactive]
     private bool _isExpanded;
+    public bool IsExpanded
+    {
+        get => _isExpanded;
+        set
+        {
+            if (_isExpanded == value) return;
+            if (value) EnsureChildren();
+            this.RaiseAndSetIfChanged(ref _isExpanded, value);
+        }
+    }
 
     [Reactive]
     private string _editableValue = string.Empty;
 
     public ObservableCollection<NbtNodeViewModel> Children { get; } = [];
+    public int ChildCount { get; private init; }
 
     /// <summary>
     /// Display text for the node: "Name: Value" for leaves, "Name (Type, Count)" for containers.
     /// </summary>
     public string DisplayText => IsLeaf
         ? $"{Name}: {ValuePreview}"
-        : $"{Name} ({TypeLabel}, {Children.Count})";
+        : $"{Name} ({TypeLabel}, {ChildCount})";
 
     /// <summary>
-    /// Recursively builds an NbtNodeViewModel tree from a TagCompound key-value pair.
+    /// Creates a node without allocating view models for its descendants.
     /// </summary>
     public static NbtNodeViewModel FromTag(string key, object? value)
     {
@@ -86,7 +102,7 @@ public partial class NbtNodeViewModel
     private static NbtNodeViewModel FromCompound(string key, TagCompound compound)
     {
         var (hasCoords, cx, cy) = ExtractCoordinates(compound);
-        var entityKind = DetectEntityKind(key, compound);
+        var entityKind = DetectEntityKind(compound);
 
         var node = new NbtNodeViewModel
         {
@@ -100,17 +116,14 @@ public partial class NbtNodeViewModel
             CoordX = cx,
             CoordY = cy,
             EntityKind = entityKind,
+            ChildCount = compound.Count,
         };
 
-        foreach (var kvp in compound)
-        {
-            node.Children.Add(FromTag(kvp.Key, kvp.Value));
-        }
-
+        if (node.ChildCount > 0) node.Children.Add(new());
         return node;
     }
 
-    private static NbtEntityKind DetectEntityKind(string key, TagCompound compound)
+    private static NbtEntityKind DetectEntityKind(TagCompound compound)
     {
         bool hasLower = compound.ContainsKey("x") && compound.ContainsKey("y");
         bool hasUpper = compound.ContainsKey("X") && compound.ContainsKey("Y");
@@ -137,72 +150,114 @@ public partial class NbtNodeViewModel
             ? GetTypeLabel(list[0])
             : "?";
 
+        return FromListRange(key, list, $"List<{elementType}>", 0, list.Count);
+    }
+
+    private static NbtNodeViewModel FromListRange(string key, IList list, string type, int start, int count)
+    {
         var node = new NbtNodeViewModel
         {
             Name = key,
-            TypeLabel = $"List<{elementType}>",
-            ValuePreview = string.Empty,
+            TypeLabel = type,
             RawValue = list,
-            IsLeaf = false,
-            IsEditable = false,
+            ChildCount = count,
+            _listStart = start
         };
-
-        for (int i = 0; i < list.Count; i++)
-        {
-            node.Children.Add(FromTag($"[{i}]", list[i]));
-        }
-
+        // TreeView needs a child before it displays the expander.
+        if (count > 0) node.Children.Add(new());
         return node;
     }
 
-    private static NbtNodeViewModel FromByteArray(string key, byte[] bytes)
+    private void EnsureChildren()
+    {
+        if (_childrenLoaded || ChildCount == 0) return;
+        _childrenLoaded = true;
+        Children.Clear();
+
+        if (RawValue is TagCompound compound)
+        {
+            foreach (var (key, value) in compound)
+                Children.Add(FromTag(key, value));
+        }
+        else if (RawValue is IList list)
+        {
+            int end = _listStart + ChildCount;
+            if (ChildCount <= ListPageSize)
+            {
+                for (int i = _listStart; i < end; i++)
+                    Children.Add(FromTag($"[{i}]", list[i]));
+                return;
+            }
+
+            // Subdivide very large lists without creating thousands of page nodes.
+            int pageSize = ListPageSize;
+            while ((ChildCount - 1) / pageSize >= ListPageSize)
+                pageSize *= ListPageSize;
+            for (int start = _listStart; start < end;)
+            {
+                int count = Math.Min(pageSize, end - start);
+                Children.Add(FromListRange($"[{start}…{start + count - 1}]", list, TypeLabel, start, count));
+                start += count;
+            }
+        }
+    }
+
+    private static string FormatByteArray(byte[] bytes)
     {
         string preview = bytes.Length <= 16
             ? BitConverter.ToString(bytes).Replace("-", " ")
             : BitConverter.ToString(bytes, 0, 16).Replace("-", " ") + "...";
+        return $"[{bytes.Length}] {preview}";
+    }
 
+    private static NbtNodeViewModel FromByteArray(string key, byte[] bytes)
+    {
         return new NbtNodeViewModel
         {
             Name = key,
             TypeLabel = "Byte[]",
-            ValuePreview = $"[{bytes.Length}] {preview}",
+            ValuePreview = FormatByteArray(bytes),
             RawValue = bytes,
             IsLeaf = true,
             IsEditable = false,
         };
     }
 
-    private static NbtNodeViewModel FromIntArray(string key, int[] ints)
+    private static string FormatIntArray(int[] ints)
     {
         string preview = ints.Length <= 8
             ? string.Join(", ", ints)
             : string.Join(", ", ints[..8]) + "...";
+        return $"[{ints.Length}] {preview}";
+    }
 
+    private static NbtNodeViewModel FromIntArray(string key, int[] ints)
+    {
         return new NbtNodeViewModel
         {
             Name = key,
             TypeLabel = "Int[]",
-            ValuePreview = $"[{ints.Length}] {preview}",
+            ValuePreview = FormatIntArray(ints),
             RawValue = ints,
             IsLeaf = true,
             IsEditable = false,
         };
     }
 
+    private static string GetPrimitivePreview(object? value) => value switch
+    {
+        string s when s.Length > 100 => s[..100] + "...",
+        _ => value?.ToString() ?? "(null)"
+    };
+
     private static NbtNodeViewModel FromPrimitive(string key, object? value)
     {
         string typeLabel = GetTypeLabel(value);
-        string preview = value?.ToString() ?? "(null)";
-
-        // Truncate long strings
-        if (value is string s && s.Length > 100)
-            preview = s[..100] + "...";
-
         return new NbtNodeViewModel
         {
             Name = key,
             TypeLabel = typeLabel,
-            ValuePreview = preview,
+            ValuePreview = GetPrimitivePreview(value),
             RawValue = value,
             IsLeaf = true,
             IsEditable = value is byte or short or int or long or float or double or string,
@@ -274,12 +329,130 @@ public partial class NbtNodeViewModel
         if (IsLeaf && ValuePreview.Contains(searchText, StringComparison.OrdinalIgnoreCase))
             return true;
 
-        foreach (var child in Children)
+        return AnyDescendant(RawValue, _listStart, ChildCount, (key, value) =>
+            key.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            (value is not TagCompound && (value is not IList || value is byte[] or int[]) &&
+                GetSearchPreview(value).Contains(searchText, StringComparison.OrdinalIgnoreCase)), searchText: searchText);
+    }
+
+    internal NbtNodeViewModel? FindEntity(NbtEntityKind kind, int x, int y)
+    {
+        var path = new Stack<(string? Key, int Index)>();
+        if (!FindEntityPath(RawValue, kind, x, y, path)) return null;
+
+        var node = this;
+        while (path.TryPop(out var step))
         {
-            if (child.MatchesSearch(searchText))
+            node.IsExpanded = true;
+            if (step.Key != null)
+            {
+                var child = node.Children.FirstOrDefault(child => child.Name == step.Key);
+                if (child == null) return null;
+                node = child;
+                continue;
+            }
+
+            // Descend through the pages containing the original list index.
+            while (node.ChildCount > ListPageSize)
+            {
+                var page = node.Children.FirstOrDefault(page =>
+                    step.Index >= page._listStart && step.Index < page._listStart + page.ChildCount);
+                if (page == null) return null;
+                node = page;
+                node.IsExpanded = true;
+            }
+            int childIndex = step.Index - node._listStart;
+            if ((uint)childIndex >= node.Children.Count) return null;
+            node = node.Children[childIndex];
+        }
+        return node;
+    }
+
+    private static bool FindEntityPath(object? value, NbtEntityKind kind, int x, int y,
+        Stack<(string? Key, int Index)> path)
+    {
+        switch (value)
+        {
+            case TagCompound compound:
+                if (DetectEntityKind(compound) == kind)
+                {
+                    var (has, cx, cy) = ExtractCoordinates(compound);
+                    if (has && cx == x && cy == y) return true;
+                }
+                foreach (var (key, child) in compound)
+                {
+                    if (!FindEntityPath(child, kind, x, y, path)) continue;
+                    path.Push((key, 0));
+                    return true;
+                }
+                break;
+            // NBT lists are homogeneous. Primitive lists cannot contain entities.
+            case IList list when list.Count > 0 && list[0] is TagCompound or (IList and not byte[] and not int[]):
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (!FindEntityPath(list[i], kind, x, y, path)) continue;
+                    path.Push((null, i));
+                    return true;
+                }
+                break;
+        }
+        return false;
+    }
+
+    private static string GetSearchPreview(object? value) => value switch
+    {
+        byte[] bytes => FormatByteArray(bytes),
+        int[] ints => FormatIntArray(ints),
+        _ => GetPrimitivePreview(value)
+    };
+
+    private static bool AnyDescendant(object? value, int start, int count, Func<string, object?, bool> matches,
+        string searchText)
+    {
+        bool Visit(string key, object? child) =>
+            matches(key, child) || AnyDescendant(child, 0, child is IList list ? list.Count : 0, matches, searchText);
+
+        switch (value)
+        {
+            case TagCompound compound:
+                foreach (var (key, child) in compound)
+                    if (Visit(key, child)) return true;
+                break;
+            case List<short> shorts:
+                return SearchShortList(shorts, start, count, searchText);
+            case IList list when value is not byte[] and not int[]:
+                for (int i = start; i < start + count; i++)
+                    if (Visit($"[{i}]", list[i])) return true;
+                break;
+        }
+        return false;
+    }
+
+    // Mods can store millions of packed shorts in a homogeneous NBT list.
+    private static bool SearchShortList(List<short> values, int start, int count, string searchText)
+    {
+        const string digits = "0123456789";
+        bool checkIndex = searchText.AsSpan().IndexOfAnyExcept("0123456789[]".AsSpan()) < 0;
+        var negativeSign = CultureInfo.CurrentCulture.NumberFormat.NegativeSign;
+        bool checkValue = searchText.AsSpan().IndexOfAnyExcept((digits + negativeSign).AsSpan()) < 0;
+        if (!checkIndex && !checkValue) return false;
+
+        Span<char> index = stackalloc char[12];
+        index[0] = '[';
+        Span<char> value = stackalloc char[5 + negativeSign.Length];
+        for (int i = start; i < start + count; i++)
+        {
+            if (checkIndex)
+            {
+                i.TryFormat(index[1..^1], out int indexLength);
+                index[indexLength + 1] = ']';
+                if (index[..(indexLength + 2)].Contains(searchText, StringComparison.Ordinal))
+                    return true;
+            }
+            if (checkValue && values[i].TryFormat(value, out int length) &&
+                value[..length].Contains(searchText, StringComparison.OrdinalIgnoreCase))
                 return true;
         }
-
         return false;
     }
 }

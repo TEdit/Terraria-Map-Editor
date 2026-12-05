@@ -31,7 +31,7 @@
 
             <ui:TextBox Grid.Column="0"
                         PlaceholderText="{x:Static p:Language.nbt_search_tags_placeholder}"
-                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=300}"
                         Margin="0,0,4,0" />
 
             <ui:Button Grid.Column="1"
@@ -74,7 +74,8 @@
                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                   BorderThickness="0"
                   Background="Transparent"
-                  SelectedItemChanged="TreeView_SelectedItemChanged">
+                  SelectedItemChanged="TreeView_SelectedItemChanged"
+                  PreviewKeyDown="TreeView_PreviewKeyDown">
             <TreeView.ItemTemplate>
                 <HierarchicalDataTemplate DataType="{x:Type viewModel:NbtNodeViewModel}"
                                           ItemsSource="{Binding Children}">
@@ -122,7 +123,7 @@
                         </TextBlock>
 
                         <!-- Child count (containers only) -->
-                        <TextBlock Text="{Binding Children.Count, Mode=OneWay, StringFormat='({0})'}"
+                        <TextBlock Text="{Binding ChildCount, Mode=OneWay, StringFormat='({0})'}"
                                    VerticalAlignment="Center"
                                    Margin="4,0,0,0"
                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}">

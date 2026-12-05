@@ -48,7 +48,7 @@ public partial class NbtExplorerViewModel
     /// </summary>
     public void LoadFromTwldData(TwldData data)
     {
-        RootNodes.Clear();
+        Clear();
 
         if (data?.RawTag == null) return;
 
@@ -63,6 +63,7 @@ public partial class NbtExplorerViewModel
     /// </summary>
     public void Clear()
     {
+        SelectedNode = null;
         RootNodes.Clear();
     }
 
@@ -182,40 +183,10 @@ public partial class NbtExplorerViewModel
     {
         foreach (var root in RootNodes)
         {
-            var found = FindEntityNode(root, kind, x, y);
+            var found = root.FindEntity(kind, x, y);
             if (found != null)
             {
-                // Expand ancestor nodes
-                ExpandPathTo(root, found);
                 SelectedNode = found;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static NbtNodeViewModel? FindEntityNode(NbtNodeViewModel node, NbtEntityKind kind, int x, int y)
-    {
-        if (node.EntityKind == kind && node.CoordX == x && node.CoordY == y)
-            return node;
-
-        foreach (var child in node.Children)
-        {
-            var found = FindEntityNode(child, kind, x, y);
-            if (found != null) return found;
-        }
-        return null;
-    }
-
-    private static bool ExpandPathTo(NbtNodeViewModel current, NbtNodeViewModel target)
-    {
-        if (current == target) return true;
-
-        foreach (var child in current.Children)
-        {
-            if (ExpandPathTo(child, target))
-            {
-                current.IsExpanded = true;
                 return true;
             }
         }
