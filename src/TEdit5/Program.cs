@@ -1,7 +1,5 @@
 ﻿using Avalonia;
 using ReactiveUI.Avalonia;
-using Projektanker.Icons.Avalonia;
-using Projektanker.Icons.Avalonia.MaterialDesign;
 using System;
 
 namespace TEdit5;
@@ -18,10 +16,6 @@ class Program
     // Avalonia configuration, don't remove; also used by visual designer.
     public static AppBuilder BuildAvaloniaApp()
     {
-        IconProvider.Current
-            //.Register<FontAwesomeIconProvider>()
-            .Register<MaterialDesignIconProvider>();
-
         return AppBuilder.Configure<App>()
                 .UsePlatformDetect()
                 .WithInterFont()
