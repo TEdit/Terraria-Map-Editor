@@ -2412,6 +2412,12 @@ Please check that this folder exists and TEdit has read access.
   <data name="palette_replace_selection_tooltip" xml:space="preserve">
     <value>Replace matching tiles within the current selection</value>
   </data>
+  <data name="palette_swap_tile_target_mask" xml:space="preserve">
+    <value>Swap tile target and mask</value>
+  </data>
+  <data name="palette_swap_wall_target_mask" xml:space="preserve">
+    <value>Swap wall target and mask</value>
+  </data>
   <data name="palette_tile_section" xml:space="preserve">
     <value>Tile Picker</value>
   </data>

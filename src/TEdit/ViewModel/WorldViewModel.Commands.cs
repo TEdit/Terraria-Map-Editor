@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Reactive.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using ReactiveUI;
@@ -25,6 +26,22 @@ public partial class WorldViewModel
 {
 
 
+
+    private IObservable<bool> CanSwapTileTargetAndMask => this.WhenAnyValue(
+        vm => vm.TilePicker.PaintMode, vm => vm.TilePicker.IsEraser,
+        vm => vm.TilePicker.Tile, vm => vm.MaskSettings.TileMaskMode, vm => vm.MaskSettings.TileMaskValue)
+        .Select(_ => TilePicker.CanSwapTargetAndMask(MaskSettings, wall: false));
+
+    private IObservable<bool> CanSwapWallTargetAndMask => this.WhenAnyValue(
+        vm => vm.TilePicker.PaintMode, vm => vm.TilePicker.IsEraser,
+        vm => vm.TilePicker.Wall, vm => vm.MaskSettings.WallMaskMode, vm => vm.MaskSettings.WallMaskValue)
+        .Select(_ => TilePicker.CanSwapTargetAndMask(MaskSettings, wall: true));
+
+    [ReactiveCommand(CanExecute = nameof(CanSwapTileTargetAndMask))]
+    private void SwapTileTargetAndMask() => TilePicker.TrySwapTargetAndMask(MaskSettings, wall: false);
+
+    [ReactiveCommand(CanExecute = nameof(CanSwapWallTargetAndMask))]
+    private void SwapWallTargetAndMask() => TilePicker.TrySwapTargetAndMask(MaskSettings, wall: true);
 
     public event EventHandler<EventArgs<bool>> RequestZoomEvent;
     public event EventHandler<EventArgs<bool>> RequestPanEvent;

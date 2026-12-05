@@ -6776,6 +6776,24 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Swap tile target and mask.
+        /// </summary>
+        public static string palette_swap_tile_target_mask {
+            get {
+                return ResourceManager.GetString("palette_swap_tile_target_mask", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Swap wall target and mask.
+        /// </summary>
+        public static string palette_swap_wall_target_mask {
+            get {
+                return ResourceManager.GetString("palette_swap_wall_target_mask", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Tile Picker.
         /// </summary>
         public static string palette_tile_section {

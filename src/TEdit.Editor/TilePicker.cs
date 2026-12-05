@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Linq;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using TEdit.Terraria;
@@ -147,6 +148,41 @@ public partial class TilePicker : ReactiveObject
                 IsEraser = true;
             }
         }
+    }
+
+    public bool CanSwapTargetAndMask(TileMaskSettings masks, bool wall)
+    {
+        if (PaintMode != PaintMode.TileAndWall || IsEraser)
+            return false;
+
+        if (wall)
+        {
+            return Wall != masks.WallMaskValue && UsesMaskValue(masks.WallMaskMode) &&
+                WorldConfiguration.WallPropertiesMask.Any(w => w.Id == Wall) &&
+                WorldConfiguration.WallPropertiesMask.Any(w => w.Id == masks.WallMaskValue);
+        }
+
+        return Tile != masks.TileMaskValue && UsesMaskValue(masks.TileMaskMode) &&
+            WorldConfiguration.TileBricks.Any(t => t.Id == Tile) &&
+            WorldConfiguration.TileBricks.Any(t => t.Id == masks.TileMaskValue);
+    }
+
+    private static bool UsesMaskValue(MaskMode mode) => mode is MaskMode.Match or MaskMode.NotMatching;
+
+    public bool TrySwapTargetAndMask(TileMaskSettings masks, bool wall)
+    {
+        if (!CanSwapTargetAndMask(masks, wall))
+            return false;
+
+        if (wall)
+            (Wall, masks.WallMaskValue) = (masks.WallMaskValue, Wall);
+        else
+            (Tile, masks.TileMaskValue) = (masks.TileMaskValue, Tile);
+
+        if (masks.MaskPreset == MaskPreset.ExactMatch)
+            masks.MaskPreset = MaskPreset.Custom;
+
+        return true;
     }
 
     public void Swap(bool wall = false)

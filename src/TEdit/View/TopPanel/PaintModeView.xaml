@@ -211,7 +211,15 @@
             </StackPanel>
             <GroupBox BorderThickness="1" Style="{StaticResource TileVisibleStyle}" Width="260">
                 <GroupBox.Header>
-                    <CheckBox IsChecked="{Binding TilePicker.TileStyleActive, Mode=TwoWay}" Content="{x:Static p:Language.tool_paint_tile_title}" />
+                    <StackPanel Orientation="Horizontal">
+                        <CheckBox IsChecked="{Binding TilePicker.TileStyleActive, Mode=TwoWay}" Content="{x:Static p:Language.tool_paint_tile_title}" />
+                        <ui:Button Command="{Binding SwapTileTargetAndMaskCommand}"
+                                   ToolTip="{x:Static p:Language.palette_swap_tile_target_mask}"
+                                   AutomationProperties.Name="{x:Static p:Language.palette_swap_tile_target_mask}"
+                                   ToolTipService.ShowOnDisabled="True" Margin="4,0,0,0" Padding="4,0">
+                            <ui:SymbolIcon Symbol="ArrowSwap20" FontSize="16" />
+                        </ui:Button>
+                    </StackPanel>
                 </GroupBox.Header>
                 <tedit:AutoGrid VerticalAlignment="Top" Margin="1,0" >
                     <tedit:AutoGrid.ColumnDefinitions>
@@ -241,7 +249,15 @@
             </GroupBox>
       <GroupBox BorderThickness="1"  Style="{StaticResource WallVisibleStyle}" Width="260">
                 <GroupBox.Header>
-                  <CheckBox IsChecked="{Binding TilePicker.WallStyleActive, Mode=TwoWay}" Content="{x:Static p:Language.tool_paint_wall_title}" HorizontalAlignment="Left" />
+                    <StackPanel Orientation="Horizontal">
+                        <CheckBox IsChecked="{Binding TilePicker.WallStyleActive, Mode=TwoWay}" Content="{x:Static p:Language.tool_paint_wall_title}" />
+                        <ui:Button Command="{Binding SwapWallTargetAndMaskCommand}"
+                                   ToolTip="{x:Static p:Language.palette_swap_wall_target_mask}"
+                                   AutomationProperties.Name="{x:Static p:Language.palette_swap_wall_target_mask}"
+                                   ToolTipService.ShowOnDisabled="True" Margin="4,0,0,0" Padding="4,0">
+                            <ui:SymbolIcon Symbol="ArrowSwap20" FontSize="16" />
+                        </ui:Button>
+                    </StackPanel>
                 </GroupBox.Header>
                 <tedit:AutoGrid VerticalAlignment="Top" >
                     <tedit:AutoGrid.ColumnDefinitions>
