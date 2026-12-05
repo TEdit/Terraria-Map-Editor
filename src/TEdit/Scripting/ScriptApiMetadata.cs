@@ -39,7 +39,7 @@ public static class ScriptApiMetadata
             new("setLiquid",     "setLiquid(x, y, amount, type)",  "Set liquid amount and type"),
             new("setWire",       "setWire(x, y, color, enabled)",  "Set wire state"),
             new("setSlope",      "setSlope(x, y, slope)",          "Set slope (None, HalfBrick, SlopeTopRight, etc.)"),
-            new("setFrameUV",    "setFrameUV(x, y, u, v)",        "Set sprite frame coordinates"),
+            new("setFrameUV",    "setFrameUV(x, y, u, v)",        "Set sprite frame coordinates and synchronize platform stair slopes"),
             new("setTileEcho",      "setTileEcho(x, y, value)",       "Set tile echo (invisible) coating"),
             new("setWallEcho",      "setWallEcho(x, y, value)",       "Set wall echo (invisible) coating"),
             new("setTileIlluminant", "setTileIlluminant(x, y, value)", "Set tile illuminant (full bright) coating"),

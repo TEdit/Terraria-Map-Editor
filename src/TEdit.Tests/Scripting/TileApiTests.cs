@@ -7,6 +7,17 @@ namespace TEdit.Tests.Scripting;
 
 public class TileApiTests
 {
+    [Fact]
+    public void SetFrameUV_PreservesHalfBrickPlatformForFlatFrames()
+    {
+        _api.SetType(5, 5, (int)TileType.Platform);
+        _api.SetSlope(5, 5, nameof(BrickStyle.HalfBrick));
+
+        _api.SetFrameUV(5, 5, 216, 18);
+
+        _world.Tiles[5, 5].BrickStyle.ShouldBe(BrickStyle.HalfBrick);
+    }
+
     private readonly World _world;
     private readonly NoOpUndoManager _undo;
     private readonly TileApi _api;

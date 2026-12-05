@@ -6,6 +6,7 @@ public enum TileType : int
     StoneBlock = 1,
     Torch = 4,
     Tree = 5,
+    Chair = 15,
     Platform = 19,
     Chest = 21,
     Sunflower = 27,

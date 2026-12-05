@@ -121,7 +121,12 @@ public partial class SpriteItem : ReactiveObject
                 var tileX = ((curSize.X) * x + UV.X);
                 var tileY = ((curSize.Y) * y + UV.Y);
 
-                if (Tile == 388 || Tile == 389)
+                // Chairs have a 40-pixel style pitch and an 18-pixel offset for the lower tile.
+                if (Tile == (ushort)TileType.Chair && y == 1)
+                {
+                    tileY = UV.Y + 18;
+                }
+                else if (Tile == 388 || Tile == 389)
                 {
                     switch (y)
                     {

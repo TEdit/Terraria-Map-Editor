@@ -54,8 +54,7 @@ public static class SpritePlacer
                     Tile curtile = wvm.CurrentWorld.Tiles[tilex, tiley];
                     curtile.IsActive = true;
                     curtile.Type = spriteSub.Tile;
-                    curtile.U = tiles[x, y].X;
-                    curtile.V = tiles[x, y].Y;
+                    curtile.SetFrame(tiles[x, y].X, tiles[x, y].Y);
                     if (applyActuator) curtile.Actuator = true;
                     if (applyInActive) curtile.InActive = true;
                     wvm.CurrentWorld.Tiles[tilex, tiley] = curtile;
@@ -103,8 +102,7 @@ public static class SpritePlacer
                     Tile curtile = world.Tiles[tilex, tiley];
                     curtile.IsActive = true;
                     curtile.Type = spriteSub.Tile;
-                    curtile.U = tiles[x, y].X;
-                    curtile.V = tiles[x, y].Y;
+                    curtile.SetFrame(tiles[x, y].X, tiles[x, y].Y);
                     world.Tiles[tilex, tiley] = curtile;
                 }
             }

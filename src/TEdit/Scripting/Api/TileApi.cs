@@ -118,8 +118,7 @@ public class TileApi
     public void SetFrameUV(int x, int y, int u, int v)
     {
         Validate(x, y); SaveUndo(x, y);
-        _world.Tiles[x, y].U = (short)u;
-        _world.Tiles[x, y].V = (short)v;
+        _world.Tiles[x, y].SetFrame((short)u, (short)v);
     }
 
     public void SetTileEcho(int x, int y, bool value)

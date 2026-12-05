@@ -76,6 +76,22 @@ public struct Tile : IEquatable<Tile>
 
     public Vector2Short GetUV() => new Vector2Short(U, V);
 
+    public void SetFrame(short u, short v)
+    {
+        U = u;
+        V = v;
+        if (Type != (ushort)global::TEdit.Terraria.TileType.Platform || u < 0 || u % 18 != 0) return;
+
+        // Terraria reframes platforms from their slope when the world loads.
+        BrickStyle = (u / 18) switch
+        {
+            8 or 9 or 19 or 21 or 23 or 25 => BrickStyle.SlopeTopRight,
+            10 or 11 or 20 or 22 or 24 or 26 => BrickStyle.SlopeTopLeft,
+            <= 26 when BrickStyle is BrickStyle.SlopeTopRight or BrickStyle.SlopeTopLeft => BrickStyle.Full,
+            _ => BrickStyle,
+        };
+    }
+
     public override bool Equals(object obj)
     {
         return obj is Tile other && Equals(other);
