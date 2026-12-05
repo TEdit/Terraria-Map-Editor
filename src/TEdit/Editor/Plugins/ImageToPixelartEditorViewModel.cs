@@ -1200,7 +1200,7 @@ public partial class ImageToPixelartEditorViewModel
         public int Paint { get; set; }
         public string Color { get; set; } = string.Empty;
         public bool BuildSafe { get; set; }
-        internal bool IsVisibleOnMap => Type != "Tile" || Id != (int)TileType.Platform || SubId != 1;
+        internal bool IsVisibleOnMap => !(Type == "Tile" && Id == (int)TileType.Platform && SubId == 1);
 
         internal void PlaceInSchematic(ClipboardBuffer schematic, int x, int y)
         {

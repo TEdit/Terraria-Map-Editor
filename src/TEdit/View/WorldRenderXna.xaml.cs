@@ -7966,10 +7966,12 @@ public partial class WorldRenderXna : UserControl
         var worldRect = new Rectangle(worldLeft, worldTop, worldRight - worldLeft, worldBottom - worldTop);
 
         // Keep off-map edges outside the map and clamp before converting them to screen integers.
-        int left = (int)Math.Clamp(ToScreen(playLeft, _scrollPosition.X), worldLeft - 1, worldRight + 1);
-        int top = (int)Math.Clamp(ToScreen(playTop, _scrollPosition.Y), worldTop - 1, worldBottom + 1);
-        int right = (int)Math.Clamp(ToScreen(playRight, _scrollPosition.X), worldLeft - 1, worldRight + 1);
-        int bottom = (int)Math.Clamp(ToScreen(playBottom, _scrollPosition.Y), worldTop - 1, worldBottom + 1);
+        int ClampedEdge(float pixels, float scroll, int min, int max) =>
+            (int)Math.Clamp(ToScreen(pixels, scroll), min - 1, max + 1);
+        int left = ClampedEdge(playLeft, _scrollPosition.X, worldLeft, worldRight);
+        int top = ClampedEdge(playTop, _scrollPosition.Y, worldTop, worldBottom);
+        int right = ClampedEdge(playRight, _scrollPosition.X, worldLeft, worldRight);
+        int bottom = ClampedEdge(playBottom, _scrollPosition.Y, worldTop, worldBottom);
         var playArea = new Rectangle(left, top, right - left, bottom - top);
 
         void Draw(Rectangle rect, Color color)

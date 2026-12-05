@@ -28,6 +28,7 @@ internal sealed record InspectionResult(string? ErrorCode, object? Data)
     }
     public static InspectionResult Error(string code) => new(code, null);
     public static InspectionResult Ok(object data) => new(null, data);
+    internal static CallToolResult EditingDisabled() => Error("editing_disabled").ToProtocol();
 }
 
 internal sealed class InspectionSource(WorldViewModel vm, Dispatcher dispatcher)
@@ -98,10 +99,11 @@ internal sealed class InspectionTools(McpServerService server, InspectionSource 
 
     [McpServerTool(Name = "dismiss_editor_prompt", UseStructuredContent = true, OutputSchemaType = typeof(InspectionResult))]
     [Description("Dismiss a pending editor prompt using its ID from get_status. Dismissal leaves the error-reporting preference untouched or cancels the requested world load.")]
-    public async Task<CallToolResult> DismissPrompt(Guid promptId, CancellationToken token) =>
-        (server.Preferences.AllowEdits
-            ? await source.DismissPrompt(promptId, token)
-            : InspectionResult.Error("editing_disabled")).ToProtocol();
+    public async Task<CallToolResult> DismissPrompt(Guid promptId, CancellationToken token)
+    {
+        if (!server.Preferences.AllowEdits) return InspectionResult.EditingDisabled();
+        return (await source.DismissPrompt(promptId, token)).ToProtocol();
+    }
 
     [McpServerTool(Name = "get_world_info", ReadOnly = true, UseStructuredContent = true, OutputSchemaType = typeof(InspectionResult)), Description("Read world dimensions and spawn position.")]
     public async Task<CallToolResult> WorldInfo(CancellationToken token) => (await source.Read((w, _) =>

@@ -1,9 +1,12 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using TEdit.Input;
+using TEdit.Mcp;
 using TEdit.ViewModel;
 using Wpf.Ui.Controls;
 using Button = System.Windows.Controls.Button;
@@ -12,8 +15,8 @@ namespace TEdit.View.Popups;
 
 public partial class SettingsWindow : FluentWindow
 {
-    private readonly Mcp.McpServerService _mcp;
-    internal SettingsWindow(WorldViewModel wvm, Mcp.McpServerService mcp)
+    private readonly McpServerService _mcp;
+    internal SettingsWindow(WorldViewModel wvm, McpServerService mcp)
     {
         InitializeComponent();
         DataContext = new SettingsViewModel(wvm);
@@ -23,8 +26,8 @@ public partial class SettingsWindow : FluentWindow
         McpEdit.IsChecked = settings.AllowEdits;
         McpScripts.IsChecked = settings.AllowScripts;
         McpPort.Text = settings.Port.ToString();
-        AgentClient.ItemsSource = System.Enum.GetValues<Mcp.AgentProduct>()
-            .Select(p => KeyValuePair.Create(p, Mcp.AgentSetup.Name(p))).ToArray();
+        AgentClient.ItemsSource = Enum.GetValues<AgentProduct>()
+            .Select(p => KeyValuePair.Create(p, AgentSetup.Name(p))).ToArray();
         AgentClient.SelectedIndex = 0;
         RefreshHost(null, null);
     }
@@ -113,7 +116,7 @@ public partial class SettingsWindow : FluentWindow
     private void RefreshHost(object sender, RoutedEventArgs e)
     {
         McpStatus.Text = Properties.Language.ResourceManager.GetString("mcp_host_" + _mcp.State);
-        var running = _mcp.State == Mcp.HostState.Running;
+        var running = _mcp.State == HostState.Running;
         if (running && _mcp.Preferences.AllowEdits) McpStatus.Text = Properties.Language.mcp_drawing_enabled;
         if (running && _mcp.Preferences.AllowEdits && _mcp.Preferences.AllowScripts)
             McpStatus.Text = Properties.Language.mcp_scripts_enabled;
@@ -128,8 +131,8 @@ public partial class SettingsWindow : FluentWindow
             op => KeyValuePair.Create(op.Id, op.Id + " · " + Properties.Language.ResourceManager.GetString("mcp_" + op.Status))).ToArray() : null;
     }
 
-    private Mcp.AgentSetup? _agentSetup;
-    private static string AgentExecutable => System.IO.Path.Combine(System.AppContext.BaseDirectory, "TEdit.exe");
+    private AgentSetup? _agentSetup;
+    private static string AgentExecutable => System.IO.Path.Combine(AppContext.BaseDirectory, "TEdit.exe");
 
     private void ClientProfileChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -139,13 +142,13 @@ public partial class SettingsWindow : FluentWindow
 
     private void UpdateAgentSetup(object sender, RoutedEventArgs e)
     {
-        if (AgentClient?.SelectedValue is not Mcp.AgentProduct product || _mcp == null) return;
-        AgentWorkspace.IsEnabled = Mcp.AgentSetup.SupportsWorkspace(product);
+        if (AgentClient?.SelectedValue is not AgentProduct product || _mcp == null) return;
+        AgentWorkspace.IsEnabled = AgentSetup.SupportsWorkspace(product);
         if (!AgentWorkspace.IsEnabled) AgentWorkspace.IsChecked = false;
-        var profile = McpClients.SelectedValue as System.Guid?;
-        _agentSetup = _mcp.State == Mcp.HostState.Running && profile is System.Guid id
-            ? Mcp.AgentSetup.Create(product, AgentWorkspace.IsChecked == true, _mcp.Endpoint, AgentExecutable, id)
-            : null;
+        var profile = McpClients.SelectedValue as Guid?;
+        _agentSetup = null;
+        if (_mcp.State == HostState.Running && profile is Guid id)
+            _agentSetup = AgentSetup.Create(product, AgentWorkspace.IsChecked == true, _mcp.Endpoint, AgentExecutable, id);
         AgentActions.IsEnabled = _agentSetup != null;
         AgentTarget.Text = _agentSetup?.Target ?? "";
         AgentPreview.Text = _agentSetup?.Preview ?? "";
@@ -169,28 +172,28 @@ public partial class SettingsWindow : FluentWindow
         {
             setup.ExportNewFile(dialog.FileName);
         }
-        catch (System.Exception ex) when (ex is System.IO.IOException or System.UnauthorizedAccessException)
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         { AgentResult.Text = Properties.Language.agent_export_error; }
     }
 
     private async void CheckAgent(object sender, RoutedEventArgs e)
     {
-        if (_agentSetup is not {} setup || sender is not Button button || McpClients.SelectedValue is not System.Guid profile) return;
+        if (_agentSetup is not {} setup || sender is not Button button || McpClients.SelectedValue is not Guid profile) return;
         button.IsEnabled = false;
         try
         {
-            using var timeout = new System.Threading.CancellationTokenSource(System.TimeSpan.FromSeconds(12));
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
             var endpoint = _mcp.Endpoint;
             var instance = _mcp.Instance;
             await using var client = await ModelContextProtocol.Client.McpClient.CreateAsync(new ModelContextProtocol.Client.StdioClientTransport(new()
                 {
-                    Command = AgentExecutable, Arguments = [Mcp.AgentBridge.Argument, endpoint, "--profile", profile.ToString("N")]
+                    Command = AgentExecutable, Arguments = [AgentBridge.Argument, endpoint, "--profile", profile.ToString("N")]
                 }), cancellationToken: timeout.Token);
             var status = await client.CallToolAsync("get_status", cancellationToken: timeout.Token);
             bool ok = status.StructuredContent?.GetProperty("data").GetProperty("instanceId").GetGuid() == instance;
             if (setup == _agentSetup) AgentResult.Text = ok ? Properties.Language.agent_ok : Properties.Language.agent_failed;
         }
-        catch (System.Exception) { if (setup == _agentSetup) AgentResult.Text = Properties.Language.agent_failed; }
+        catch (Exception) { if (setup == _agentSetup) AgentResult.Text = Properties.Language.agent_failed; }
         finally { button.IsEnabled = true; }
     }
 
@@ -208,10 +211,10 @@ public partial class SettingsWindow : FluentWindow
         {
             var credential = _mcp.Profiles.Issue(McpName.Text);
             RefreshHost(sender, e);
-            McpClients.SelectedValue = System.Guid.ParseExact(credential[..32], "N");
+            McpClients.SelectedValue = Guid.ParseExact(credential[..32], "N");
             ShowCredential("Bearer " + credential);
         }
-        catch (System.Exception) { McpStatus.Text = Properties.Language.mcp_profile_error; }
+        catch (Exception) { McpStatus.Text = Properties.Language.mcp_profile_error; }
     }
 
     private void ShowCredential(string value)
@@ -230,19 +233,19 @@ public partial class SettingsWindow : FluentWindow
 
     private async void RevokeProfile(object sender, RoutedEventArgs e)
     {
-        if (McpClients.SelectedValue is not System.Guid id) return;
+        if (McpClients.SelectedValue is not Guid id) return;
         try
         {
             ShowCredential("");
             await _mcp.RevokeAsync(id);
             RefreshHost(sender, e);
         }
-        catch (System.Exception) { McpStatus.Text = Properties.Language.mcp_profile_error; }
+        catch (Exception) { McpStatus.Text = Properties.Language.mcp_profile_error; }
     }
 
     private void CancelOperation(object sender, RoutedEventArgs e)
     {
-        if (McpHistory.SelectedValue is System.Guid id) _mcp.Operations.Find(null, id, true);
+        if (McpHistory.SelectedValue is Guid id) _mcp.Operations.Find(null, id, true);
         RefreshHost(sender, e);
     }
 
@@ -250,13 +253,13 @@ public partial class SettingsWindow : FluentWindow
     {
         if (!int.TryParse(McpPort.Text, out var port) || port is < 1024 or > 65535)
         { McpStatus.Text = Properties.Language.mcp_port; return; }
-        var preferences = new Mcp.McpPreferences(McpEnabled.IsChecked == true, port, McpEdit.IsChecked == true, McpScripts.IsChecked == true);
+        var preferences = new McpPreferences(McpEnabled.IsChecked == true, port, McpEdit.IsChecked == true, McpScripts.IsChecked == true);
         Configuration.UserSettingsService.Current.McpServer = preferences;
         IsEnabled = false;
         try { await _mcp.ApplyAsync(preferences); }
         finally { IsEnabled = true; }
         RefreshHost(sender, e);
-        if (_mcp.State is Mcp.HostState.Running or Mcp.HostState.Disabled) Close();
+        if (_mcp.State is HostState.Running or HostState.Disabled) Close();
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e)

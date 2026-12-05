@@ -48,8 +48,10 @@ internal sealed class MapViewTools(McpServerService server, InspectionSource sou
 
     [McpServerTool(Name = "set_map_view", UseStructuredContent = true, OutputSchemaType = typeof(InspectionResult))]
     [Description("Center the map on a world tile at the given zoom in pixels per tile, from 0.125 to 64.")]
-    public async Task<CallToolResult> SetView(int x, int y, float zoom, CancellationToken token) =>
-        (server.Preferences.AllowEdits ? await source.Read((world, vm) =>
+    public async Task<CallToolResult> SetView(int x, int y, float zoom, CancellationToken token)
+    {
+        if (!server.Preferences.AllowEdits) return InspectionResult.EditingDisabled();
+        var result = await source.Read((world, vm) =>
         {
             if (x < 0 || x >= world.TilesWide || y < 0 || y >= world.TilesHigh ||
                 !float.IsFinite(zoom) || zoom is < 0.125f or > 64f)
@@ -57,18 +59,24 @@ internal sealed class MapViewTools(McpServerService server, InspectionSource sou
             if (vm.GetMapView?.Invoke() is not { } map) return InspectionResult.Error("view_unavailable");
             map.SetMapView(x, y, zoom);
             return map.GetMapView();
-        }, token) : InspectionResult.Error("editing_disabled")).ToProtocol();
+        }, token);
+        return result.ToProtocol();
+    }
 
     [McpServerTool(Name = "set_map_view_option", UseStructuredContent = true, OutputSchemaType = typeof(InspectionResult))]
     [Description("Enable or disable one map layer option for this editor session. Use get_map_view for supported names. Some options refresh the map in the background. If capture reports busy, wait for get_status to report idle.")]
-    public async Task<CallToolResult> SetOption(string option, bool enabled, CancellationToken token) =>
-        (server.Preferences.AllowEdits ? await source.Read((_, vm) =>
+    public async Task<CallToolResult> SetOption(string option, bool enabled, CancellationToken token)
+    {
+        if (!server.Preferences.AllowEdits) return InspectionResult.EditingDisabled();
+        var result = await source.Read((_, vm) =>
         {
             if (string.IsNullOrEmpty(option) || !Options.TryGetValue(option, out var setting))
                 return InspectionResult.Error("invalid_view_option");
             if (setting.Get(vm) != enabled) setting.Set(vm, enabled);
             return new { option, enabled = setting.Get(vm) };
-        }, token) : InspectionResult.Error("editing_disabled")).ToProtocol();
+        }, token);
+        return result.ToProtocol();
+    }
 
     [McpServerTool(Name = "capture_world_region", ReadOnly = true)]
     [Description("Return a PNG of a world rectangle in tile coordinates, with 1–32 pixels per tile and up to 1024 pixels per side. Uses the current layer options and the capture scale as the zoom level. Omits editor tools, filters, buff radii, and parallax backgrounds.")]
@@ -92,7 +100,9 @@ internal sealed class MapViewTools(McpServerService server, InspectionSource sou
     [Description("Open a local .wld file in TEdit and bypass its legacy version warning. Files that need another confirmation return confirmation_required and can be opened in the editor. Requires edit access and an editor without unsaved world changes.")]
     public async Task<CallToolResult> LoadWorld(string path, CancellationToken token)
     {
-        if (!server.Preferences.AllowEdits) return InspectionResult.Error("editing_disabled").ToProtocol();
+        if (!server.Preferences.AllowEdits) return InspectionResult.EditingDisabled();
+
+        // Accept absolute paths rooted at a drive letter. UNC and device paths are excluded.
         if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path) || path.Length < 4 ||
             path[1] != ':' || !Path.GetExtension(path).Equals(".wld", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
             return InspectionResult.Error("invalid_world_path").ToProtocol();

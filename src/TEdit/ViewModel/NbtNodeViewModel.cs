@@ -329,10 +329,7 @@ public partial class NbtNodeViewModel
         if (IsLeaf && ValuePreview.Contains(searchText, StringComparison.OrdinalIgnoreCase))
             return true;
 
-        return AnyDescendant(RawValue, _listStart, ChildCount, (key, value) =>
-            key.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-            (value is not TagCompound && (value is not IList || value is byte[] or int[]) &&
-                GetSearchPreview(value).Contains(searchText, StringComparison.OrdinalIgnoreCase)), searchText: searchText);
+        return !IsLeafValue(RawValue) && ContainsText(RawValue, searchText, _listStart, ChildCount);
     }
 
     internal NbtNodeViewModel? FindEntity(NbtEntityKind kind, int x, int y)
@@ -387,7 +384,7 @@ public partial class NbtNodeViewModel
                 }
                 break;
             // NBT lists are homogeneous. Primitive lists cannot contain entities.
-            case IList list when list.Count > 0 && list[0] is TagCompound or (IList and not byte[] and not int[]):
+            case IList list when list.Count > 0 && !IsLeafValue(list[0]):
                 for (int i = 0; i < list.Count; i++)
                 {
                     if (!FindEntityPath(list[i], kind, x, y, path)) continue;
@@ -406,23 +403,26 @@ public partial class NbtNodeViewModel
         _ => GetPrimitivePreview(value)
     };
 
-    private static bool AnyDescendant(object? value, int start, int count, Func<string, object?, bool> matches,
-        string searchText)
+    private static bool IsLeafValue(object? value) =>
+        value is not TagCompound && (value is not IList || value is byte[] or int[]);
+
+    private static bool ContainsText(object? value, string searchText, int start = 0, int? count = null)
     {
-        bool Visit(string key, object? child) =>
-            matches(key, child) || AnyDescendant(child, 0, child is IList list ? list.Count : 0, matches, searchText);
+        const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
+        if (IsLeafValue(value)) return GetSearchPreview(value).Contains(searchText, comparison);
 
         switch (value)
         {
             case TagCompound compound:
                 foreach (var (key, child) in compound)
-                    if (Visit(key, child)) return true;
+                    if (key.Contains(searchText, comparison) || ContainsText(child, searchText)) return true;
                 break;
             case List<short> shorts:
-                return SearchShortList(shorts, start, count, searchText);
-            case IList list when value is not byte[] and not int[]:
-                for (int i = start; i < start + count; i++)
-                    if (Visit($"[{i}]", list[i])) return true;
+                return SearchShortList(shorts, start, count ?? shorts.Count, searchText);
+            case IList list:
+                int end = start + (count ?? list.Count);
+                for (int i = start; i < end; i++)
+                    if ($"[{i}]".Contains(searchText, comparison) || ContainsText(list[i], searchText)) return true;
                 break;
         }
         return false;
@@ -437,6 +437,7 @@ public partial class NbtNodeViewModel
         bool checkValue = searchText.AsSpan().IndexOfAnyExcept((digits + negativeSign).AsSpan()) < 0;
         if (!checkIndex && !checkValue) return false;
 
+        // Reuse these buffers instead of allocating strings for every list entry.
         Span<char> index = stackalloc char[12];
         index[0] = '[';
         Span<char> value = stackalloc char[5 + negativeSign.Length];
