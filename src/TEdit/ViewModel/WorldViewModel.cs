@@ -3227,7 +3227,7 @@ public partial class WorldViewModel : ReactiveObject
         {
             if (WorldOperations.IsBusy || !IsAutoSaveEnabled || !HasUnsavedChanges) return;
             string baseName = GetWorldBaseName();
-            ObserveWorldTask(SaveWorldThreadedAsync(Path.Combine(AutoSavePath, baseName + ".autosave"), GetSaveVersion_MaxConfig()));
+            ObserveWorldTask(SaveWorldThreadedAsync(Path.Combine(AutoSavePath, baseName + ".autosave"), GetSaveVersion_MaxConfig(), isAutosave: true));
         }));
     }
 
@@ -4242,13 +4242,17 @@ public partial class WorldViewModel : ReactiveObject
         string filename,
         uint version = 0,
         bool preserveAll = true,
-        bool saveAsWinPhone = false)
+        bool saveAsWinPhone = false,
+        bool isAutosave = false)
     {
         using var operation = BeginWorldOperation("SaveWorldThreadedAsync");
         if (operation == null) return;
         bool saveCompleted = false;
         try
         {
+            if (isAutosave)
+                Directory.CreateDirectory(AutoSavePath);
+
             OnProgressChanged(CurrentWorld, new ProgressChangedEventArgs(0, Properties.Language.progress_saving_world));
             Progress<ProgressChangedEventArgs> progress = new(e =>
             {
@@ -4275,8 +4279,6 @@ public partial class WorldViewModel : ReactiveObject
 
         if (saveCompleted && _undoManager != null)
         {
-            bool isAutosave = filename.EndsWith(".autosave", StringComparison.OrdinalIgnoreCase);
-
             if (isAutosave)
             {
                 // World.SaveAsync handles .tmp → final copy internally, no rename needed here.
