@@ -15821,5 +15821,14 @@ namespace TEdit.Properties {
         public static string scripting_lua_error => ResourceManager.GetString("scripting_lua_error", resourceCulture);
 
         public static string scripting_generic_error => ResourceManager.GetString("scripting_generic_error", resourceCulture);
+
+        public static string settings_grid_spacing_x => ResourceManager.GetString("settings_grid_spacing_x", resourceCulture);
+        public static string settings_grid_spacing_x_desc => ResourceManager.GetString("settings_grid_spacing_x_desc", resourceCulture);
+        public static string settings_grid_spacing_y => ResourceManager.GetString("settings_grid_spacing_y", resourceCulture);
+        public static string settings_grid_spacing_y_desc => ResourceManager.GetString("settings_grid_spacing_y_desc", resourceCulture);
+        public static string settings_grid_offset_x => ResourceManager.GetString("settings_grid_offset_x", resourceCulture);
+        public static string settings_grid_offset_x_desc => ResourceManager.GetString("settings_grid_offset_x_desc", resourceCulture);
+        public static string settings_grid_offset_y => ResourceManager.GetString("settings_grid_offset_y", resourceCulture);
+        public static string settings_grid_offset_y_desc => ResourceManager.GetString("settings_grid_offset_y_desc", resourceCulture);
     }
 }

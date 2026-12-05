@@ -7022,4 +7022,28 @@ The error is :
   <data name="frame_text_locked" xml:space="preserve">
     <value>Locked</value>
   </data>
+  <data name="settings_grid_spacing_x" xml:space="preserve">
+    <value>Grid width</value>
+  </data>
+  <data name="settings_grid_spacing_x_desc" xml:space="preserve">
+    <value>Tiles between vertical grid lines. Every fourth line is solid.</value>
+  </data>
+  <data name="settings_grid_spacing_y" xml:space="preserve">
+    <value>Grid height</value>
+  </data>
+  <data name="settings_grid_spacing_y_desc" xml:space="preserve">
+    <value>Tiles between horizontal grid lines. Every fourth line is solid.</value>
+  </data>
+  <data name="settings_grid_offset_x" xml:space="preserve">
+    <value>Grid offset X</value>
+  </data>
+  <data name="settings_grid_offset_x_desc" xml:space="preserve">
+    <value>Shifts the vertical grid lines right (positive) or left (negative) of the world's left edge, in tiles.</value>
+  </data>
+  <data name="settings_grid_offset_y" xml:space="preserve">
+    <value>Grid offset Y</value>
+  </data>
+  <data name="settings_grid_offset_y_desc" xml:space="preserve">
+    <value>Shifts the horizontal grid lines down (positive) or up (negative) from the world's top edge, in tiles.</value>
+  </data>
 </root>

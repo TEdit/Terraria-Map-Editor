@@ -10,6 +10,7 @@ using ReactiveUI.SourceGenerators;
 using TEdit.Configuration;
 using TEdit.Input;
 using TEdit.Properties;
+using TEdit.Render;
 
 namespace TEdit.ViewModel;
 
@@ -323,6 +324,22 @@ public partial class SettingsViewModel
         AddLayerCheckBox(Language.settings_show_grid, Language.settings_show_grid_desc, layers,
             () => wvm.ShowGrid, v => wvm.ShowGrid = v);
 
+        AddGridSlider(Language.settings_grid_spacing_x, Language.settings_grid_spacing_x_desc, layers,
+            WorldGrid.MinSpacing, WorldGrid.MaxSpacing,
+            () => UserSettingsService.Current.GridSpacingX, v => UserSettingsService.Current.GridSpacingX = v);
+
+        AddGridSlider(Language.settings_grid_spacing_y, Language.settings_grid_spacing_y_desc, layers,
+            WorldGrid.MinSpacing, WorldGrid.MaxSpacing,
+            () => UserSettingsService.Current.GridSpacingY, v => UserSettingsService.Current.GridSpacingY = v);
+
+        AddGridSlider(Language.settings_grid_offset_x, Language.settings_grid_offset_x_desc, layers,
+            WorldGrid.MinOffset, WorldGrid.MaxOffset,
+            () => UserSettingsService.Current.GridOffsetX, v => UserSettingsService.Current.GridOffsetX = v);
+
+        AddGridSlider(Language.settings_grid_offset_y, Language.settings_grid_offset_y_desc, layers,
+            WorldGrid.MinOffset, WorldGrid.MaxOffset,
+            () => UserSettingsService.Current.GridOffsetY, v => UserSettingsService.Current.GridOffsetY = v);
+
         AddLayerCheckBox(Language.settings_show_backgrounds, Language.settings_show_backgrounds_desc, layers,
             () => wvm.ShowBackgrounds, v => wvm.ShowBackgrounds = v);
 
@@ -515,6 +532,23 @@ public partial class SettingsViewModel
             EditorType = SettingEditorType.CheckBox,
             Getter = () => getter(),
             Setter = v => setter((bool)v)
+        });
+    }
+
+    private void AddGridSlider(string name, string description, string category,
+        int min, int max, Func<int> getter, Action<int> setter)
+    {
+        AllSettings.Add(new SettingItem
+        {
+            Name = name,
+            Description = description,
+            Category = category,
+            EditorType = SettingEditorType.Slider,
+            SliderMin = min,
+            SliderMax = max,
+            SliderStep = 1,
+            Getter = () => (double)getter(),
+            Setter = v => setter((int)Math.Round((double)v))
         });
     }
 

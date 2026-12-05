@@ -20,6 +20,10 @@ public class UserSettings : INotifyPropertyChanged
     private LanguageSelection _language = LanguageSelection.Automatic;
     private int _telemetry = -1;
     private bool _showTextures = true;
+    private int _gridSpacingX = Render.WorldGrid.DefaultSpacing;
+    private int _gridSpacingY = Render.WorldGrid.DefaultSpacing;
+    private int _gridOffsetX = Render.WorldGrid.DefaultOffset;
+    private int _gridOffsetY = Render.WorldGrid.DefaultOffset;
     private float _textureVisibilityZoomLevel = 6f;
     private float _backgroundScaleZoom = 9f;
     private bool _showNews = true;
@@ -116,6 +120,34 @@ public class UserSettings : INotifyPropertyChanged
     {
         get => _showTextures;
         set => SetField(ref _showTextures, value);
+    }
+
+    /// <summary>Tiles between vertical grid lines.</summary>
+    public int GridSpacingX
+    {
+        get => _gridSpacingX;
+        set => SetField(ref _gridSpacingX, Render.WorldGrid.ClampSpacing(value));
+    }
+
+    /// <summary>Tiles between horizontal grid lines.</summary>
+    public int GridSpacingY
+    {
+        get => _gridSpacingY;
+        set => SetField(ref _gridSpacingY, Render.WorldGrid.ClampSpacing(value));
+    }
+
+    /// <summary>Tiles the vertical grid lines are shifted right of the world origin.</summary>
+    public int GridOffsetX
+    {
+        get => _gridOffsetX;
+        set => SetField(ref _gridOffsetX, Render.WorldGrid.ClampOffset(value));
+    }
+
+    /// <summary>Tiles the horizontal grid lines are shifted down from the world origin.</summary>
+    public int GridOffsetY
+    {
+        get => _gridOffsetY;
+        set => SetField(ref _gridOffsetY, Render.WorldGrid.ClampOffset(value));
     }
 
     public float TextureVisibilityZoomLevel

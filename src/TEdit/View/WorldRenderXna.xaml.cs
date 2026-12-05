@@ -3831,26 +3831,94 @@ public partial class WorldRenderXna : UserControl
         _spriteBatch.Draw(tex, dest, source, Color.White, 0f, default, effect, LayerTileTrack);
     }
 
+    // grid.png: 16 px per tile. Each tile carries a dashed line in its last pixel column/row; every
+    // fourth tile's line is solid. Columns/rows used as line strips when the spacing is customised.
+    private const int GridTexturePixelsPerTile = 16;
+    private const int GridTextureMinorLine = 15;
+    private const int GridTextureAccentLine = 63;
+    private const int GridTextureStripTiles = 3; // 48 px of the minor line: whole dash periods, no crossings
+
     private void DrawGrid()
     {
-        if (!AreTexturesVisible()) return;
+        if (!AreTexturesVisible() || _wvm.CurrentWorld == null) return;
 
-        Rectangle visibleBounds = GetViewingArea();
+        Rectangle view = GetViewingArea();
+        // Tiles [left, right) x [top, bottom): the viewing area, plus the preceding tile (its last-pixel line lands
+        // on the view's first screen pixel) and a partly visible last tile, inside the world.
+        int left = Math.Max(0, view.Left - 1), top = Math.Max(0, view.Top - 1);
+        int right = Math.Min(view.Right + 1, _wvm.CurrentWorld.TilesWide);
+        int bottom = Math.Min(view.Bottom + 1, _wvm.CurrentWorld.TilesHigh);
+        if (right <= left || bottom <= top) return;
+
+        var settings = UserSettingsService.Current;
+        int spacingX = WorldGrid.ClampSpacing(settings.GridSpacingX);
+        int spacingY = WorldGrid.ClampSpacing(settings.GridSpacingY);
+        int offsetX = WorldGrid.ClampOffset(settings.GridOffsetX);
+        int offsetY = WorldGrid.ClampOffset(settings.GridOffsetY);
         var gridTex = _textures["Grid"];
-        Rectangle src = new Rectangle(0, 0, gridTex.Width, gridTex.Height);
 
-        for (int x = 0; x < visibleBounds.Right; x += 16)
+        if (spacingX == 1 && spacingY == 1)
+            DrawGridTexture(gridTex, left, top, right, bottom, offsetX, offsetY);
+        else
+            DrawGridLines(gridTex, left, top, right, bottom, spacingX, spacingY, offsetX, offsetY);
+    }
+
+    private int GridScreenX(int tileX) => 1 + (int)((_scrollPosition.X + tileX) * _zoom);
+    private int GridScreenY(int tileY) => 1 + (int)((_scrollPosition.Y + tileY) * _zoom);
+
+    /// <summary>One-tile grid: tile the texture, with repeats starting on the offset so solid lines stay on accent lines.</summary>
+    private void DrawGridTexture(Texture2D gridTex, int left, int top, int right, int bottom, int offsetX, int offsetY)
+    {
+        const int repeat = WorldGrid.TextureTiles;
+        for (int tx = WorldGrid.TextureRepeatStart(left, offsetX); tx < right; tx += repeat)
         {
-            for (int y = 0; y < visibleBounds.Bottom; y += 16)
+            int x0 = Math.Max(tx, left), x1 = Math.Min(tx + repeat, right);
+            for (int ty = WorldGrid.TextureRepeatStart(top, offsetY); ty < bottom; ty += repeat)
             {
-                if ((x + 16 >= visibleBounds.Left || x <= visibleBounds.Right) &&
-                    (y + 16 >= visibleBounds.Top || y <= visibleBounds.Bottom))
-                {
+                int y0 = Math.Max(ty, top), y1 = Math.Min(ty + repeat, bottom);
+                var src = new Rectangle((x0 - tx) * GridTexturePixelsPerTile, (y0 - ty) * GridTexturePixelsPerTile,
+                    (x1 - x0) * GridTexturePixelsPerTile, (y1 - y0) * GridTexturePixelsPerTile);
+                var dest = new Rectangle(GridScreenX(x0), GridScreenY(y0),
+                    GridScreenX(x1) - GridScreenX(x0), GridScreenY(y1) - GridScreenY(y0));
+                _spriteBatch.Draw(gridTex, dest, src, Color.White, 0, Vector2.Zero, SpriteEffects.None, LayerGrid);
+            }
+        }
+    }
 
-                    var dest = new Rectangle(1 + (int)((_scrollPosition.X + x) * _zoom), 1 + (int)((_scrollPosition.Y + y) * _zoom), (int)(_zoom * 256 / 16), (int)(_zoom * 256 / 16));
+    /// <summary>
+    /// Custom spacing: draw each visible line from the texture's dashed (minor) or solid (accent) strip, at the
+    /// same thickness and dash pattern the texture gives one-tile lines. Lines sit on world tile boundaries.
+    /// </summary>
+    private void DrawGridLines(Texture2D gridTex, int left, int top, int right, int bottom,
+        int spacingX, int spacingY, int offsetX, int offsetY)
+    {
+        int thickness = Math.Max(1, (int)(_zoom / GridTexturePixelsPerTile));
+        const int strip = GridTextureStripTiles;
 
-                    _spriteBatch.Draw(gridTex, dest, src, Color.White, 0, Vector2.Zero, SpriteEffects.None, LayerGrid);
-                }
+        // A line on boundary b is drawn in the last pixels of tile b - 1, so visible lines are (left, right].
+        for (int x = WorldGrid.FirstLineAtOrAfter(left + 1, spacingX, offsetX); x <= right; x += spacingX)
+        {
+            int column = WorldGrid.IsAccent(x, spacingX, offsetX) ? GridTextureAccentLine : GridTextureMinorLine;
+            int screenX = GridScreenX(x) - thickness;
+            for (int y = top; y < bottom; y += strip)
+            {
+                int y1 = Math.Min(y + strip, bottom);
+                var src = new Rectangle(column, 0, 1, (y1 - y) * GridTexturePixelsPerTile);
+                var dest = new Rectangle(screenX, GridScreenY(y), thickness, GridScreenY(y1) - GridScreenY(y));
+                _spriteBatch.Draw(gridTex, dest, src, Color.White, 0, Vector2.Zero, SpriteEffects.None, LayerGrid);
+            }
+        }
+
+        for (int y = WorldGrid.FirstLineAtOrAfter(top + 1, spacingY, offsetY); y <= bottom; y += spacingY)
+        {
+            int row = WorldGrid.IsAccent(y, spacingY, offsetY) ? GridTextureAccentLine : GridTextureMinorLine;
+            int screenY = GridScreenY(y) - thickness;
+            for (int x = left; x < right; x += strip)
+            {
+                int x1 = Math.Min(x + strip, right);
+                var src = new Rectangle(0, row, (x1 - x) * GridTexturePixelsPerTile, 1);
+                var dest = new Rectangle(GridScreenX(x), screenY, GridScreenX(x1) - GridScreenX(x), thickness);
+                _spriteBatch.Draw(gridTex, dest, src, Color.White, 0, Vector2.Zero, SpriteEffects.None, LayerGrid);
             }
         }
     }
