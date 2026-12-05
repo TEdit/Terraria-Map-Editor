@@ -2346,7 +2346,7 @@ Press retry to pick a new folder or cancel to use {0} as your terraria path.</va
     <value>Window Launch Mode</value>
   </data>
   <data name="settings_window_launch_mode_desc" xml:space="preserve">
-    <value>How the main window is positioned on startup (Default = OS placement, CenterScreen = centered, Maximized = full screen)</value>
+    <value>Choose where and how the editor window opens.</value>
   </data>
   <data name="settings_wire_transparency" xml:space="preserve">
     <value>Wire Transparency</value>
@@ -4993,6 +4993,9 @@ The error is :
   </data>
   <data name="enum_WindowLaunchMode_Maximized" xml:space="preserve">
     <value>Maximized</value>
+  </data>
+  <data name="enum_WindowLaunchMode_RememberLastPosition" xml:space="preserve">
+    <value>Remember last size and position</value>
   </data>
   <data name="enum_PixelMapColorMode_Default" xml:space="preserve">
     <value>Default</value>

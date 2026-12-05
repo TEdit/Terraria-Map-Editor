@@ -955,6 +955,9 @@ The error is:
   <data name="enum_WindowLaunchMode_Maximized" xml:space="preserve">
     <value>Maximized</value>
   </data>
+  <data name="enum_WindowLaunchMode_RememberLastPosition" xml:space="preserve">
+    <value>Remember last size and position</value>
+  </data>
   <data name="error_log_folder_exit" xml:space="preserve">
     <value>Unable to create log folder. The application will exit.
 {0}
@@ -3799,7 +3802,7 @@ Please check that this folder exists and TEdit has read access.
     <value>Window Launch Mode</value>
   </data>
   <data name="settings_window_launch_mode_desc" xml:space="preserve">
-    <value>How the main window is positioned on startup (Default = OS placement, CenterScreen = centered, Maximized = full screen)</value>
+    <value>Choose where and how the editor window opens.</value>
   </data>
   <data name="settings_wire_transparency" xml:space="preserve">
     <value>Wire Transparency</value>

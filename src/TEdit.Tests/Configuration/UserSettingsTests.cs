@@ -11,6 +11,33 @@ namespace TEdit.Tests.Configuration;
 public class UserSettingsTests
 {
     [Fact]
+    public void WindowPlacement_DefaultsToRemembering_WhenSettingsAreMissing()
+    {
+        var settings = JsonSerializer.Deserialize<UserSettings>("{}");
+
+        settings.ShouldNotBeNull();
+        settings.WindowLaunchMode.ShouldBe(WindowLaunchMode.RememberLastPosition);
+        settings.MainWindowBounds.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(WindowLaunchMode.Default, false)]
+    [InlineData(WindowLaunchMode.CenterScreen, false)]
+    [InlineData(WindowLaunchMode.Maximized, true)]
+    [InlineData(WindowLaunchMode.RememberLastPosition, true)]
+    public void WindowPlacementAndLaunchModeSurviveSerialization(WindowLaunchMode mode, bool maximized)
+    {
+        var bounds = new WindowBounds(-1425, 175, 1200, 800, IsMaximized: maximized);
+        var json = JsonSerializer.Serialize(new UserSettings { WindowLaunchMode = mode, MainWindowBounds = bounds });
+
+        var settings = JsonSerializer.Deserialize<UserSettings>(json);
+
+        settings.ShouldNotBeNull();
+        settings.WindowLaunchMode.ShouldBe(mode);
+        settings.MainWindowBounds.ShouldBe(bounds);
+    }
+
+    [Fact]
     public void ShowTextures_DefaultsToTrueForExistingSettings()
     {
         var settings = JsonSerializer.Deserialize<UserSettings>("{}");

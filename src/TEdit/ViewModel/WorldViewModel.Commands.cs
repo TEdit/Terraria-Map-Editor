@@ -947,7 +947,8 @@ public enum WindowLaunchMode
 {
     Default,        // OS-determined placement
     CenterScreen,   // Center on primary monitor
-    Maximized       // Start maximized
+    Maximized,      // Start maximized
+    RememberLastPosition
 }
 
 public enum UpdateMode

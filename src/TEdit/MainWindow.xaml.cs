@@ -15,6 +15,7 @@ using TEdit.Editor;
 using TEdit.Editor.Tools;
 using TEdit.ViewModel;
 using TEdit.Configuration;
+using TEdit.UI;
 using TEdit.View.Popups;
 using System.IO;
 using System.Threading.Tasks;
@@ -44,6 +45,7 @@ public partial class MainWindow : FluentWindow
 
     private readonly Mcp.McpServerService _mcp;
     private bool _mcpShutdown;
+    private bool _restoreMaximized;
     private WorldViewModel _vm;
     private ITool _toolBeforePicker;
     private DateTime _pickerKeyDownTime;
@@ -78,6 +80,7 @@ public partial class MainWindow : FluentWindow
     {
         switch (mode)
         {
+            case WindowLaunchMode.RememberLastPosition:
             case WindowLaunchMode.CenterScreen:
                 WindowStartupLocation = WindowStartupLocation.CenterScreen;
                 break;
@@ -118,6 +121,15 @@ public partial class MainWindow : FluentWindow
     {
         _hwnd = new WindowInteropHelper(this).Handle;
         if (_hwnd == nint.Zero) return;
+
+        var settings = UserSettingsService.Current;
+        if (settings.WindowLaunchMode == WindowLaunchMode.RememberLastPosition &&
+            settings.MainWindowBounds is { } savedBounds)
+        {
+            WindowPlacement.Restore(_hwnd, savedBounds);
+            if (savedBounds.IsMaximized)
+                WindowState = WindowState.Maximized;
+        }
 
         // Extract the app icon once from the exe resource
         var exePath = Environment.ProcessPath;
@@ -184,6 +196,13 @@ public partial class MainWindow : FluentWindow
         }
     }
 
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        if (WindowState != WindowState.Minimized)
+            _restoreMaximized = WindowState == WindowState.Maximized;
+    }
+
     private async void MainWindow_Closing(object sender, CancelEventArgs e)
     {
         if (_vm.IsWorldBusy)
@@ -193,7 +212,18 @@ public partial class MainWindow : FluentWindow
         }
         if (_allowClose || !_vm.HasUnsavedUserChanges)
         {
-            if (_mcpShutdown) return;
+            if (_mcpShutdown)
+            {
+                var settings = UserSettingsService.Current;
+                if (settings.WindowLaunchMode == WindowLaunchMode.RememberLastPosition &&
+                    WindowPlacement.Capture(this) is { } bounds)
+                {
+                    bool isMaximized = WindowState == WindowState.Maximized ||
+                        (WindowState == WindowState.Minimized && _restoreMaximized);
+                    settings.MainWindowBounds = bounds with { IsMaximized = isMaximized };
+                }
+                return;
+            }
             e.Cancel = true;
             if (_closePromptActive) return;
             _closePromptActive = true;

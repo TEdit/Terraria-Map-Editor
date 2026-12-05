@@ -50,7 +50,8 @@ public class UserSettings : INotifyPropertyChanged
     private bool _showTextureLoadingNotice = true;
     private bool _enableMica = true;
     private bool _highQualityBrushPreview = true;
-    private WindowLaunchMode _windowLaunchMode = WindowLaunchMode.CenterScreen;
+    private WindowLaunchMode _windowLaunchMode = WindowLaunchMode.RememberLastPosition;
+    private WindowBounds? _mainWindowBounds;
 
     private int? _steamUserId;
     private string _worldsPath = "";
@@ -324,6 +325,12 @@ public class UserSettings : INotifyPropertyChanged
     {
         get => _windowLaunchMode;
         set => SetField(ref _windowLaunchMode, value);
+    }
+
+    public WindowBounds? MainWindowBounds
+    {
+        get => _mainWindowBounds;
+        set => SetField(ref _mainWindowBounds, value);
     }
 
     // ── Tool Options ──
