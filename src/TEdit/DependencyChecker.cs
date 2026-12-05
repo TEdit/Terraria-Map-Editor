@@ -41,8 +41,8 @@ public static class DependencyChecker
         {
             using (RegistryKey key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\GOG.com\Games\1207665503\"))
             {
-                if (key != null)
-                    path = Path.Combine((string)key.GetValue("PATH"), "Content");
+                if (key?.GetValue("PATH") is string installPath && !string.IsNullOrWhiteSpace(installPath))
+                    path = Path.Combine(installPath, "Content");
             }
         }
 
@@ -52,8 +52,8 @@ public static class DependencyChecker
             // try with dionadar's fix
             using (RegistryKey key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 105600"))
             {
-                if (key != null)
-                    path = Path.Combine((string)key.GetValue("InstallLocation"), "Content");
+                if (key?.GetValue("InstallLocation") is string installPath && !string.IsNullOrWhiteSpace(installPath))
+                    path = Path.Combine(installPath, "Content");
             }
         }
 
