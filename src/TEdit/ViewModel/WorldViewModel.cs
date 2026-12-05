@@ -112,6 +112,8 @@ public partial class WorldViewModel : ReactiveObject
     private bool _showWorldBorder = false;
     private bool _worldBorderOverlay = false;
     private bool _showNbtOverlay = false;
+    private NbtExplorerViewModel? _nbtExplorer;
+    internal NbtExplorerViewModel NbtExplorer => _nbtExplorer ??= new NbtExplorerViewModel(this);
     private bool _showWireTransparency = true;
     private HashSet<Vector2Int32> _wireTraceHighlight;
     private int _wireTraceColor; // 0=none, 1=red, 2=blue, 3=green, 4=yellow
@@ -3573,7 +3575,7 @@ public partial class WorldViewModel : ReactiveObject
             {
                 CurrentWorld = t.Result;
                 HasTwldData = false;
-                ViewModelLocator.GetNbtExplorerViewModel().Clear();
+                NbtExplorer.Clear();
             }, TaskFactoryHelper.UiTaskScheduler) // Set the current world after generation
             .ContinueWith(t => RenderEntireWorld()) // Render the entire world after setting it
             .ContinueWith(t =>
@@ -4499,12 +4501,12 @@ public partial class WorldViewModel : ReactiveObject
                 RegisterModSprites(CurrentWorld.TwldData);
                 LoadModTextures(CurrentWorld.TwldData);
                 HasTwldData = true;
-                ViewModelLocator.GetNbtExplorerViewModel().LoadFromTwldData(CurrentWorld.TwldData);
+                NbtExplorer.LoadFromTwldData(CurrentWorld.TwldData);
             }
             else
             {
                 HasTwldData = false;
-                ViewModelLocator.GetNbtExplorerViewModel().Clear();
+                NbtExplorer.Clear();
             }
 
             // Log any out-of-range tile/wall/paint IDs so missing data is visible in the log
