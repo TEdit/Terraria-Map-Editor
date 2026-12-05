@@ -15830,5 +15830,39 @@ namespace TEdit.Properties {
         public static string settings_grid_offset_x_desc => ResourceManager.GetString("settings_grid_offset_x_desc", resourceCulture);
         public static string settings_grid_offset_y => ResourceManager.GetString("settings_grid_offset_y", resourceCulture);
         public static string settings_grid_offset_y_desc => ResourceManager.GetString("settings_grid_offset_y_desc", resourceCulture);
+
+        public static string history_title => ResourceManager.GetString("history_title", resourceCulture);
+
+        public static string history_start => ResourceManager.GetString("history_start", resourceCulture);
+
+        public static string history_current => ResourceManager.GetString("history_current", resourceCulture);
+
+        public static string history_undone => ResourceManager.GetString("history_undone", resourceCulture);
+
+        public static string history_empty => ResourceManager.GetString("history_empty", resourceCulture);
+
+        public static string history_undo_count => ResourceManager.GetString("history_undo_count", resourceCulture);
+
+        public static string history_redo_count => ResourceManager.GetString("history_redo_count", resourceCulture);
+
+        public static string history_edit => ResourceManager.GetString("history_edit", resourceCulture);
+
+        public static string history_cut => ResourceManager.GetString("history_cut", resourceCulture);
+
+        public static string history_script => ResourceManager.GetString("history_script", resourceCulture);
+
+        public static string history_mcp_script => ResourceManager.GetString("history_mcp_script", resourceCulture);
+
+        public static string history_edit_frames => ResourceManager.GetString("history_edit_frames", resourceCulture);
+
+        public static string history_draw_line => ResourceManager.GetString("history_draw_line", resourceCulture);
+
+        public static string history_draw_rectangle => ResourceManager.GetString("history_draw_rectangle", resourceCulture);
+
+        public static string history_draw_ellipse => ResourceManager.GetString("history_draw_ellipse", resourceCulture);
+
+        public static string history_fill_region => ResourceManager.GetString("history_fill_region", resourceCulture);
+
+        public static string history_place_sprite => ResourceManager.GetString("history_place_sprite", resourceCulture);
     }
 }

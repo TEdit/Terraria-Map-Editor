@@ -77,6 +77,16 @@ public class DrawingSessionTests
         await s.Expect("place_sprite", Sprite(20, 20), 4);
         await s.Expect("place_sprite", Sprite(20, 20), 0, "occupied");
         Assert.Equal(5, s.Vm.UndoManager.CurrentIndex);
+        Assert.Equal(
+            new[]
+            {
+                TEdit.Properties.Language.history_draw_line,
+                TEdit.Properties.Language.history_draw_ellipse,
+                TEdit.Properties.Language.history_draw_rectangle,
+                TEdit.Properties.Language.history_fill_region,
+                TEdit.Properties.Language.history_place_sprite,
+            },
+            s.Vm.UndoManager.History.Select(entry => entry.Label));
         Assert.True(s.World.IsAnchor(20, 20));
         Assert.NotNull(s.World.GetChestAtTile(20, 20, true));
         Assert.Equal((short)18, s.World.Tiles[21, 21].U);

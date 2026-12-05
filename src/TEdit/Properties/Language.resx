@@ -7046,4 +7046,55 @@ The error is :
   <data name="settings_grid_offset_y_desc" xml:space="preserve">
     <value>Shifts the horizontal grid lines down (positive) or up (negative) from the world's top edge, in tiles.</value>
   </data>
+  <data name="history_title" xml:space="preserve">
+    <value>Undo history</value>
+  </data>
+  <data name="history_start" xml:space="preserve">
+    <value>Start of history</value>
+  </data>
+  <data name="history_current" xml:space="preserve">
+    <value>Current</value>
+  </data>
+  <data name="history_undone" xml:space="preserve">
+    <value>Undone</value>
+  </data>
+  <data name="history_empty" xml:space="preserve">
+    <value>No edits yet</value>
+  </data>
+  <data name="history_undo_count" xml:space="preserve">
+    <value>{0} to undo</value>
+  </data>
+  <data name="history_redo_count" xml:space="preserve">
+    <value>{0} to redo</value>
+  </data>
+  <data name="history_edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="history_cut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="history_script" xml:space="preserve">
+    <value>Script</value>
+  </data>
+  <data name="history_mcp_script" xml:space="preserve">
+    <value>MCP script</value>
+  </data>
+  <data name="history_edit_frames" xml:space="preserve">
+    <value>Edit tile frames</value>
+  </data>
+  <data name="history_draw_line" xml:space="preserve">
+    <value>Draw line</value>
+  </data>
+  <data name="history_draw_rectangle" xml:space="preserve">
+    <value>Draw rectangle</value>
+  </data>
+  <data name="history_draw_ellipse" xml:space="preserve">
+    <value>Draw ellipse</value>
+  </data>
+  <data name="history_fill_region" xml:space="preserve">
+    <value>Fill region</value>
+  </data>
+  <data name="history_place_sprite" xml:space="preserve">
+    <value>Place sprite</value>
+  </data>
 </root>

@@ -2542,6 +2542,8 @@ public partial class WorldViewModel : ReactiveObject
                 WorldEditor?.Dispose();
                 WorldEditor = null;
             }
+
+            this.RaisePropertyChanged(nameof(UndoManager));
         }
     }
 

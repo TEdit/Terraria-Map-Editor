@@ -101,7 +101,7 @@ public sealed class BlockShufflePlugin : BasePlugin //Originally: HackedPlugin, 
                 }
 
         if (settingsView.EnableUndo)
-            _wvm.UndoManager.SaveUndo();
+            _wvm.UndoManager.SaveUndo(Title);
         await _wvm.UpdateRenderRegionAsync(selectionArea); // Re-render map
         _wvm.MinimapImage = Render.RenderMiniMap.Render(_wvm.CurrentWorld, showBackground: Configuration.UserSettingsService.Current.MinimapBackground); // Update Minimap
     }

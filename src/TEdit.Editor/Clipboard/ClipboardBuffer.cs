@@ -210,7 +210,8 @@ public partial class ClipboardBuffer : ITileData
         World world,
         Vector2Int32 anchor,
         IUndoManager? undo,
-        PasteOptions? pasteOptions = null)
+        PasteOptions? pasteOptions = null,
+        string? undoLabel = null)
     {
         if (pasteOptions?.HasAction != true) { return; } // nothing to do
 
@@ -256,7 +257,7 @@ public partial class ClipboardBuffer : ITileData
             }
         }
 
-        undo?.SaveUndoAsync();
+        undo?.SaveUndoAsync(undoLabel);
     }
 
     private void UpdateContainers(World world, int x, int y, int worldX, int worldY, Tile pasteTile)

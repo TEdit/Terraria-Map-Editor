@@ -69,6 +69,7 @@ public class ProductionExecutionTests
                 world.Chests.ShouldContain(c => c.X == 5 && c.Y == 5);
                 world.Tiles[99, 99].Type.ShouldBe((ushort)1);
                 vm.UndoManager.CurrentIndex.ShouldBe(1);
+                vm.UndoManager.History.Single().Label.ShouldBe(TEdit.Properties.Language.history_script);
                 using (var flushed = File.Open(Path.Combine(vm.UndoManager.CacheDirectory, "undo_temp_0"), FileMode.Open, FileAccess.Read, FileShare.None))
                     flushed.Length.ShouldBeGreaterThan(0);
                 vm.PixelMap.GetPixelColor(0, 0).ShouldNotBe(originalColor);

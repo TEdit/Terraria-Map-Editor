@@ -272,7 +272,7 @@ public sealed class PencilTool : BaseTool
         _isLineMode = actions.Contains("editor.draw.line");
         _constrainDirectionLocked = false;
 
-        _wvm.UndoManager.SaveUndo();
+        _wvm.UndoManager.SaveUndo(Title);
     }
 
     private void UpdateCadPreview(Vector2Int32 cursor)
@@ -370,7 +370,7 @@ public sealed class PencilTool : BaseTool
         if (isPlatformMiter)
             ApplyPlatformStairFrames();
 
-        _wvm.UndoManager.SaveUndo();
+        _wvm.UndoManager.SaveUndo(Title);
     }
 
     /// <summary>
@@ -659,7 +659,7 @@ public sealed class PencilTool : BaseTool
         _wvm.UndoManager.SaveTile(pixel);
         _wvm.SetPixel(pixel.X, pixel.Y);
         BlendRules.ResetUVCache(_wvm, pixel.X, pixel.Y, 1, 1);
-        _wvm.UndoManager.SaveUndo();
+        _wvm.UndoManager.SaveUndo(Title);
     }
 
     private void ProcessDraw(Vector2Int32 tile)

@@ -160,7 +160,7 @@ namespace TEdit.Editor.Plugins
                     }
                 }
             }
-            _wvm.UndoManager.SaveUndo(); // Add to the undo buffer.
+            _wvm.UndoManager.SaveUndo(Title); // Add to the undo buffer.
 
             // Display the total tiles removed.
             await App.DialogService.ShowAlertAsync(

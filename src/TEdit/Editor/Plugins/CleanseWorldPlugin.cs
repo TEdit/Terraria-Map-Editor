@@ -55,7 +55,7 @@ namespace TEdit.Editor.Plugins
             }
 
             // Save the entire operation to the undo stack.
-            _wvm.UndoManager.SaveUndo();
+            _wvm.UndoManager.SaveUndo(Title);
         }
     }
 }

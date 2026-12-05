@@ -66,12 +66,22 @@ internal sealed class DrawingHost(WorldViewModel vm, Dispatcher dispatcher)
             // A failed sprite may have staged undo tiles before its first world write.
             if (changed > 0 || (sprite != null && status == "failed"))
             {
-                try { await vm.FinalizeScriptExecutionAsync(); }
+                try { await vm.FinalizeScriptExecutionAsync(GetHistoryLabel(spec.Shape)); }
                 catch { return new("failed", "finalization_failed", changed); }
             }
             return new(status, code, changed);
         }
     }
+
+    private static string GetHistoryLabel(string shape) => shape switch
+    {
+        "line" => Properties.Language.history_draw_line,
+        "rectangle" => Properties.Language.history_draw_rectangle,
+        "ellipse" => Properties.Language.history_draw_ellipse,
+        "fill" => Properties.Language.history_fill_region,
+        "sprite" => Properties.Language.history_place_sprite,
+        _ => Properties.Language.history_edit,
+    };
 }
 
 [McpServerToolType]

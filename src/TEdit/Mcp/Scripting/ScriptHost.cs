@@ -73,7 +73,7 @@ internal sealed class ScriptHost(WorldViewModel vm, Dispatcher dispatcher, strin
 
             if (session.ChangedTiles > 0 || session.SpriteUndoPending)
             {
-                try { await vm.FinalizeScriptExecutionAsync(); }
+                try { await vm.FinalizeScriptExecutionAsync(Properties.Language.history_mcp_script); }
                 catch { status = "failed"; error = new("finalization_failed"); }
             }
             return new(status, error?.Code, session.ChangedTiles, new(session.Log.ToArray(), error));

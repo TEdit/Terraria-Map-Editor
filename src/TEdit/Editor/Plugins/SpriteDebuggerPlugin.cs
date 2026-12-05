@@ -61,6 +61,6 @@ public sealed class SpriteDebuggerPlugin : BasePlugin
             y += spriteTilesY;
         }
 
-        _wvm.UndoManager.SaveUndo();
+        _wvm.UndoManager.SaveUndo(Title);
     }
 }

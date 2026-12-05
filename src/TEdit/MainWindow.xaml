@@ -568,6 +568,12 @@
                             </TabItem.Header>
                             <Sidebar:PlayerEditorView />
                         </TabItem>
+                        <TabItem Style="{StaticResource ActivityBarItem}"
+                                 ToolTip="{x:Static p:Language.history_title}"
+                                 AutomationProperties.Name="{x:Static p:Language.history_title}">
+                            <TabItem.Header><ui:SymbolIcon Symbol="History20" FontSize="24" Filled="True"/></TabItem.Header>
+                            <Sidebar:UndoHistoryView />
+                        </TabItem>
                 </TabControl>
             </Grid>
         </DockPanel>

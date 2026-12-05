@@ -53,10 +53,11 @@ public partial class WorldViewModel
         using var owner = _manualOperation.Enter();
         try
         {
+            var tool = ActiveTool;
             var last = MouseOverTile.MouseState;
             if (last != null)
-                ActiveTool?.MouseUp(new TEdit.UI.TileMouseState { Location = last.Location });
-            UndoManager?.SaveUndo();
+                tool?.MouseUp(new TEdit.UI.TileMouseState { Location = last.Location });
+            UndoManager?.SaveUndo(string.IsNullOrEmpty(tool?.Name) ? null : tool.Title);
         }
         finally
         {
@@ -81,9 +82,9 @@ public partial class WorldViewModel
         UpdateTitle();
     }
 
-    internal async Task FinalizeScriptExecutionAsync()
+    internal async Task FinalizeScriptExecutionAsync(string? undoLabel = null)
     {
-        await UndoManager.SaveUndoAsync();
+        await UndoManager.SaveUndoAsync(undoLabel ?? Properties.Language.history_script);
         var world = CurrentWorld;
         await Task.Run(() => TEdit.Render.BlendRules.ResetUVCache(world, TilePicker, 0, 0, world.TilesWide, world.TilesHigh));
         await UpdateRenderWorldUsingFilterAsync();

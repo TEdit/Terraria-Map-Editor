@@ -88,7 +88,7 @@ namespace TEdit.Editor.Plugins
                 }
             }
             if (EnableUndo)
-                _wvm.UndoManager.SaveUndo();
+                _wvm.UndoManager.SaveUndo(Title);
         }
 
         private bool ShouldGenerateOre(int x, int y)

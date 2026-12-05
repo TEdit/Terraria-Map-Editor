@@ -126,7 +126,7 @@ public partial class ClipboardManager : ReactiveObject
             PasteWires = PasteWires
         };
 
-        buffer.Paste(world, anchor, _undo, pasteOptions);
+        buffer.Paste(world, anchor, _undo, pasteOptions, Properties.Language.menu_edit_paste);
 
         /* Heathtech */
         _notifyTileChanged(anchor.X, anchor.Y, buffer.Size.X, buffer.Size.Y);

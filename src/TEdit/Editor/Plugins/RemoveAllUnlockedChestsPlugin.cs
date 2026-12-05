@@ -55,6 +55,6 @@ public class RemoveAllUnlockedChestsPlugin : BasePlugin
             }
         }
 
-        _wvm.UndoManager.SaveUndo();
+        _wvm.UndoManager.SaveUndo(Title);
     }
 }

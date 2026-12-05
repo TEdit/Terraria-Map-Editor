@@ -168,7 +168,7 @@ namespace TEdit.View.Popups
             }
 
             // Save undo operation.
-            _wvm.UndoManager.SaveUndo();
+            _wvm.UndoManager.SaveUndo(Properties.Language.history_edit_frames);
         }
         #endregion
     }

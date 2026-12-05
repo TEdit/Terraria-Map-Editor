@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -130,11 +131,14 @@ public partial class UndoManager : ReactiveObject, IUndoManager
     [Reactive]
     private UndoBuffer _buffer;
 
-    private int _currentIndex = 0;
-    private int _maxIndex = 0;
+    private readonly ObservableCollection<UndoHistoryEntry> _history = new();
+    private int _currentIndex;
     private Task _pendingClose;
 
+    public ReadOnlyObservableCollection<UndoHistoryEntry> History { get; }
     public int CurrentIndex => _currentIndex;
+    public int RedoCount => _history.Count - _currentIndex;
+    public bool HasHistory => _history.Count != 0;
     public string CacheDirectory => Dir;
 
 
@@ -155,26 +159,54 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         }
 
         _world = world;
+        History = new ReadOnlyObservableCollection<UndoHistoryEntry>(_history);
         _buffer = new UndoBuffer(GetUndoFileName(), _world);
         _notifyTileChanged = notifyTileChanged;
         _undoApplied = undoApplied;
     }
 
-    public void SaveUndo(bool updateMax = true)
+    public void SaveUndo(string? label = null) => CommitBuffer(label, replaying: false);
+
+    private void CommitBuffer(string? label, bool replaying)
     {
-        // no tiles to undo, skip save
-        if (_buffer == null || _buffer.IsEmpty)
-        {
-            return;
-        }
+        if (_buffer == null || _buffer.IsEmpty) return;
 
         ValidateAndRemoveChests();
-        if (updateMax) { _maxIndex = _currentIndex; }
-        _currentIndex++;
+        if (!replaying)
+        {
+            while (_history.Count > _currentIndex)
+                _history.RemoveAt(_history.Count - 1);
+
+            var name = string.IsNullOrWhiteSpace(label) ? Properties.Language.history_edit : label;
+            _history.Add(new UndoHistoryEntry(_currentIndex + 1, name));
+        }
+
+        SetHistoryPosition(_currentIndex + 1);
         _pendingClose = _buffer.CloseAsync();
         CreateBuffer();
+        NotifyHistoryPosition();
         _undoApplied?.Invoke();
+    }
 
+    private void SetHistoryPosition(int index)
+    {
+        if (_currentIndex > 0)
+        {
+            _history[_currentIndex - 1].State = index < _currentIndex
+                ? UndoHistoryState.Undone
+                : UndoHistoryState.Applied;
+        }
+
+        _currentIndex = index;
+        if (index > 0)
+            _history[index - 1].State = UndoHistoryState.Current;
+    }
+
+    private void NotifyHistoryPosition()
+    {
+        this.RaisePropertyChanged(nameof(CurrentIndex));
+        this.RaisePropertyChanged(nameof(RedoCount));
+        this.RaisePropertyChanged(nameof(HasHistory));
     }
 
     /// <summary>
@@ -208,8 +240,9 @@ public partial class UndoManager : ReactiveObject, IUndoManager
             new HashSet<string>(StringComparer.OrdinalIgnoreCase) { UndoAliveFile });
 
         _currentIndex = 0;
-        _maxIndex = 0;
+        _history.Clear();
         CreateBuffer();
+        NotifyHistoryPosition();
         _undoApplied?.Invoke();
         return result;
     }
@@ -353,8 +386,9 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         {
             Debug.WriteLine($"Undo file missing, skipping: {undoFileName}");
             redo.Dispose();
-            _currentIndex--;
+            SetHistoryPosition(_currentIndex - 1);
             CreateBuffer();
+            NotifyHistoryPosition();
             return changedTiles;
         }
 
@@ -389,8 +423,9 @@ public partial class UndoManager : ReactiveObject, IUndoManager
                 modTiles, modWalls);
         }
 
-        _currentIndex--; // move index back one, create a new buffer
+        SetHistoryPosition(_currentIndex - 1);
         CreateBuffer();
+        NotifyHistoryPosition();
         _undoApplied?.Invoke();
 
         return changedTiles;
@@ -400,7 +435,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
 
     public IReadOnlyList<Vector2Int32> Redo()
     {
-        if (_currentIndex > _maxIndex)
+        if (_currentIndex >= _history.Count)
             return Array.Empty<Vector2Int32>();
 
         WaitForPendingClose();
@@ -444,7 +479,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
                 modTiles, modWalls);
         }
 
-        SaveUndo(updateMax: false);
+        CommitBuffer(label: null, replaying: true);
 
         return changedTiles;
     }
@@ -457,9 +492,11 @@ public partial class UndoManager : ReactiveObject, IUndoManager
     public void SaveTile(World world, int x, int y, bool removeEntities = false) =>
         SaveTile(x, y, removeEntities);
 
-    public Task SaveUndoAsync()
+    public Task SaveUndoAsync() => SaveUndoAsync(null);
+
+    public Task SaveUndoAsync(string? label)
     {
-        SaveUndo();
+        SaveUndo(label);
         return _pendingClose ?? Task.CompletedTask;
     }
 

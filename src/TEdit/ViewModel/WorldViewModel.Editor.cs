@@ -27,6 +27,11 @@ public partial class WorldViewModel
     {
         using var operation = BeginWorldOperation("EditDelete");
         if (operation == null) return;
+        ClearSelectedTiles(Properties.Language.menu_edit_delete);
+    }
+
+    private void ClearSelectedTiles(string undoLabel)
+    {
         if (Selection.IsActive)
         {
             for (int x = Selection.SelectionArea.Left; x < Selection.SelectionArea.Right; x++)
@@ -54,7 +59,7 @@ public partial class WorldViewModel
                 CurrentWorld.Signs.Remove(sign);
             }
 
-            UndoManager.SaveUndo();
+            UndoManager.SaveUndo(undoLabel);
         }
     }
 
@@ -77,7 +82,7 @@ public partial class WorldViewModel
             return;
 
         EditCopy();
-        EditDelete();
+        ClearSelectedTiles(Properties.Language.history_cut);
     }
 
     public async Task CropWorldAsync()
@@ -423,7 +428,7 @@ public partial class WorldViewModel
         if (operation == null) return false;
         if (CurrentWorld == null) return false;
         if (!WorldEditor.ReplaceAll(selectionOnly: false)) return false;
-        UndoManager.SaveUndo();
+        UndoManager.SaveUndo(Properties.Language.palette_replace_all);
         return true;
     }
 
@@ -436,7 +441,7 @@ public partial class WorldViewModel
         if (operation == null) return false;
         if (CurrentWorld == null || !Selection.IsActive) return false;
         if (!WorldEditor.ReplaceAll(selectionOnly: true)) return false;
-        UndoManager.SaveUndo();
+        UndoManager.SaveUndo(Properties.Language.palette_replace_selection);
         return true;
     }
 

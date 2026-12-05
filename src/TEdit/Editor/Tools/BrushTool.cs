@@ -340,7 +340,7 @@ public class BrushToolBase : BaseTool
         _isConstraining = actions.Contains("editor.draw.constrain");
         _isLineMode = actions.Contains("editor.draw.line");
         _constrainDirectionLocked = false;
-        _wvm.UndoManager.SaveUndo();
+        _wvm.UndoManager.SaveUndo(Title);
     }
 
     private void ProcessSprayMove(Vector2Int32 currentPos)
@@ -520,7 +520,7 @@ public class BrushToolBase : BaseTool
             }
         }
 
-        _wvm.UndoManager.SaveUndo();
+        _wvm.UndoManager.SaveUndo(Title);
     }
 
     private void DrawSingleTile(Vector2Int32 pixel)
@@ -539,7 +539,7 @@ public class BrushToolBase : BaseTool
 
         _wvm.UndoManager.SaveTile(pixel);
         _wvm.SetPixel(pixel.X, pixel.Y);
-        _wvm.UndoManager.SaveUndo();
+        _wvm.UndoManager.SaveUndo(Title);
     }
 
     protected void ProcessDraw(Vector2Int32 tile)

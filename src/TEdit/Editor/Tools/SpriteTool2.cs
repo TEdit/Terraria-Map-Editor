@@ -130,7 +130,7 @@ public sealed class SpriteTool2 : BaseTool
         _isLineMode = actions.Contains("editor.draw.line");
         _constrainDirectionLocked = false;
 
-        _wvm.UndoManager.SaveUndo();
+        _wvm.UndoManager.SaveUndo(Title);
     }
 
     private void ProcessDraw(Vector2Int32 tile)

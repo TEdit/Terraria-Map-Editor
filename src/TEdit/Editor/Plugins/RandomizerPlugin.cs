@@ -83,7 +83,7 @@ public class RandomizerPlugin : BasePlugin
             AddSupportsToGravityBlocks(randomizationArea);
 
         if (view.EnableUndo)
-            _wvm.UndoManager.SaveUndo();
+            _wvm.UndoManager.SaveUndo(Title);
 
         await _wvm.UpdateRenderRegionAsync(randomizationArea); // Re-render map
         _wvm.MinimapImage = Render.RenderMiniMap.Render(_wvm.CurrentWorld, showBackground: Configuration.UserSettingsService.Current.MinimapBackground); // Update Minimap

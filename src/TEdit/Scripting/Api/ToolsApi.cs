@@ -131,7 +131,7 @@ public class ToolsApi
             // Must set CurrentWorld on UI thread since it triggers rendering
             System.Windows.Application.Current.Dispatcher.InvokeAsync(async () =>
             {
-                await _wvm.UndoManager.SaveUndoAsync();
+                await _wvm.UndoManager.SaveUndoAsync(Properties.Language.history_script);
                 _cancellation.ThrowIfCancellationRequested();
                 _wvm.CurrentWorld = world;
                 installed = true;
@@ -184,7 +184,7 @@ public class ToolsApi
         try
         {
             _cancellation.ThrowIfCancellationRequested();
-            System.Windows.Application.Current.Dispatcher.InvokeAsync(() => _wvm.UndoManager.SaveUndoAsync())
+            System.Windows.Application.Current.Dispatcher.InvokeAsync(() => _wvm.UndoManager.SaveUndoAsync(Properties.Language.history_script))
                 .Task.Unwrap().GetAwaiter().GetResult();
             // Preserve the world's version unless an explicit override is given.
             // Version numbers are never clamped — config lookup finds the best match.

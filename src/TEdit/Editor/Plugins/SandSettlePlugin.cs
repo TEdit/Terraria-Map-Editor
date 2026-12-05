@@ -57,6 +57,6 @@ public sealed class SandSettlePlugin : BasePlugin
                 }
             }
         }
-        _wvm.UndoManager.SaveUndo();
+        _wvm.UndoManager.SaveUndo(Title);
     }
 }

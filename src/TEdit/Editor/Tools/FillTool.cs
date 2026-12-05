@@ -37,7 +37,7 @@ public sealed class FillTool : BaseTool
              _wvm.TilePicker.PaintMode == PaintMode.Liquid))
         {
             Flood(e.Location);
-            _wvm.UndoManager.SaveUndo();
+            _wvm.UndoManager.SaveUndo(Title);
         }
     }
 
