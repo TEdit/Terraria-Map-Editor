@@ -167,6 +167,7 @@ public partial class WorldViewModel : ReactiveObject
     /// Action to pan (center) on a specific tile coordinate without changing zoom. Set by MainWindow to delegate to MapView.
     /// </summary>
     public Action<int, int>? PanTo { get; set; }
+    internal Func<TEdit.View.WorldRenderXna?>? GetMapView { get; set; }
 
     /// <summary>
     /// Action to export the current selection to a PNG file. Set by MainWindow to delegate to MapView.
@@ -2252,12 +2253,13 @@ public partial class WorldViewModel : ReactiveObject
     public bool ShowTextures
     {
         get { return _showTextures; }
-        set
-        {
-            if (_showTextures == value) return;
-            this.RaiseAndSetIfChanged(ref _showTextures, value);
-            UserSettingsService.Current.ShowTextures = value;
-        }
+        set => SetTextureVisibility(value, persist: true);
+    }
+
+    internal void SetTextureVisibility(bool visible, bool persist)
+    {
+        this.RaiseAndSetIfChanged(ref _showTextures, visible);
+        if (persist) UserSettingsService.Current.ShowTextures = visible;
     }
 
     public ObservableCollection<PointItem> Points
@@ -4330,10 +4332,14 @@ public partial class WorldViewModel : ReactiveObject
 
     public void LoadWorld(string filename) => ObserveWorldTask(LoadWorldAsync(filename));
 
-    public async Task LoadWorldAsync(string filename)
+    public Task LoadWorldAsync(string filename) => LoadWorldCoreAsync(filename, unattended: false);
+
+    internal enum WorldLoadResult { Loaded, Busy, ConfirmationRequired, Failed }
+
+    internal async Task<WorldLoadResult> LoadWorldCoreAsync(string filename, bool unattended)
     {
         using var operation = BeginWorldOperation("Load world", allowNoWorld: true);
-        if (operation == null) return;
+        if (operation == null) return WorldLoadResult.Busy;
         _loadTimer.Reset();
         _loadTimer.Start();
         _saveTimer.Stop();
@@ -4343,11 +4349,21 @@ public partial class WorldViewModel : ReactiveObject
         string canonicalPath = Utility.FileMaintenance.NormalizeWorldFilePath(filename);
 
         GC.WaitForFullGCComplete();
+        var failure = WorldLoadResult.Failed;
 
-        await Task.Run(async () =>
+        return await Task.Run(async () =>
         {
             // perform validations
             var validation = World.ValidateWorldFile(filename);
+            if (unattended)
+            {
+                if (validation.IsPreeminent || (validation.IsValid && !validation.IsLegacy && validation.IsTModLoader))
+                {
+                    failure = WorldLoadResult.ConfirmationRequired;
+                    return null;
+                }
+                if (validation.IsCorrupt || !validation.IsValid) return null;
+            }
 
             if (validation.IsPreeminent)
             {
@@ -4387,7 +4403,7 @@ public partial class WorldViewModel : ReactiveObject
                 return null;
             }
 
-            if (validation.IsLegacy && validation.IsTModLoader)
+            if (!unattended && validation.IsLegacy && validation.IsTModLoader)
             {
                 string message = string.Format(
                     Properties.Language.dialog_legacy_tmodloader_prompt,
@@ -4398,7 +4414,7 @@ public partial class WorldViewModel : ReactiveObject
                 if (!confirm)
                     return null;
             }
-            else if (validation.IsLegacy)
+            else if (!unattended && validation.IsLegacy)
             {
                 string message = string.Format(
                     Properties.Language.dialog_legacy_world_prompt,
@@ -4409,7 +4425,7 @@ public partial class WorldViewModel : ReactiveObject
                 if (!confirm)
                     return null;
             }
-            else if (validation.IsTModLoader)
+            else if (!validation.IsLegacy && validation.IsTModLoader)
             {
                 string message = Properties.Language.dialog_mod_world_prompt;
 
@@ -4446,6 +4462,11 @@ public partial class WorldViewModel : ReactiveObject
             if (error != null)
             {
                 ErrorLogging.LogException(error);
+                if (unattended)
+                {
+                    failure = WorldLoadResult.ConfirmationRequired;
+                    return null;
+                }
 
                 string msg = string.Format(
                     Properties.Language.dialog_invalid_world_prompt,
@@ -4516,6 +4537,7 @@ public partial class WorldViewModel : ReactiveObject
 
                     OnProgressChanged(this, new ProgressChangedEventArgs(0,
                         string.Format(Properties.Language.progress_world_loaded_in_seconds, _loadTimer.Elapsed.TotalSeconds)));
+                    return WorldLoadResult.Loaded;
                 }
             }
             catch (Exception ex)
@@ -4528,7 +4550,7 @@ public partial class WorldViewModel : ReactiveObject
                 if (CurrentWorld != null)
                     _saveTimer.Start();
             }
-
+            return failure;
         }, TaskFactoryHelper.UiTaskScheduler);
     }
 

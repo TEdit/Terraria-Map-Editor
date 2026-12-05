@@ -8190,9 +8190,11 @@ public partial class WorldRenderXna : UserControl
         }
     }
 
-    public void ZoomFocus(int x, int y)
+    public void ZoomFocus(int x, int y) => SetMapView(x, y, 8);
+
+    internal void SetMapView(int x, int y, float zoom)
     {
-        _zoom = 8;
+        _zoom = zoom;
         CenterOnTile(x, y);
 
         if (_wvm.CurrentWorld != null)
@@ -8207,6 +8209,18 @@ public partial class WorldRenderXna : UserControl
             ScrollBarH.Maximum = _wvm.CurrentWorld.TilesWide - 1;
             ScrollBarV.Maximum = _wvm.CurrentWorld.TilesHigh - 1;
         }
+    }
+
+    internal object GetMapView()
+    {
+        var bounds = GetViewingArea();
+        return new
+        {
+            zoom = _zoom,
+            centerX = xnaViewport.ActualWidth / _zoom / 2 - _scrollPosition.X,
+            centerY = xnaViewport.ActualHeight / _zoom / 2 - _scrollPosition.Y,
+            bounds = new { bounds.X, bounds.Y, bounds.Width, bounds.Height }
+        };
     }
 
 
@@ -8435,9 +8449,9 @@ public partial class WorldRenderXna : UserControl
     /// Parallax backgrounds (surface/underworld) are skipped because they are screen-space
     /// effects that can't tile correctly across chunked world-space rendering.
     /// </summary>
-    private void RenderExportLayers()
+    private void RenderExportLayers(bool? useTextures = null)
     {
-        bool texturesAvailable = _textureDictionary != null && _textureDictionary.Valid;
+        bool texturesAvailable = useTextures ?? (_textureDictionary != null && _textureDictionary.Valid);
 
         // Background and base tiles
         _spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp,
@@ -8516,6 +8530,61 @@ public partial class WorldRenderXna : UserControl
 
             _spriteBatch.End();
         }
+    }
+
+    internal byte[]? CaptureMapRegion(RectangleInt32 region, int scale)
+    {
+        var device = xnaViewport.GraphicsService?.GraphicsDevice;
+        if (_spriteBatch == null || device == null || device.GraphicsDeviceStatus != GraphicsDeviceStatus.Normal ||
+            _textureDictionary == null || _wvm.PixelMap == null)
+            return null;
+
+        int width = region.Width * scale;
+        int height = region.Height * scale;
+        var savedTargets = device.GetRenderTargets();
+        var savedViewport = device.Viewport;
+        var savedScroll = _scrollPosition;
+        var savedZoom = _zoom;
+        var savedViewSize = _exportViewSize;
+        var savedBatch = _spriteBatch;
+
+        using var target = new RenderTarget2D(device, width, height, false, SurfaceFormat.Color, DepthFormat.None);
+        using var captureBatch = new SpriteBatch(device);
+        try
+        {
+            _scrollPosition = new Vector2(-region.X, -region.Y);
+            _zoom = scale;
+            _exportViewSize = new Size(width, height);
+            _spriteBatch = captureBatch;
+            device.SetRenderTarget(target);
+            device.Clear(_backgroundColor);
+
+            bool useTextures = _wvm.ShowTextures && _textureDictionary.Valid && AreTexturesVisible();
+            if (!useTextures)
+                GenPixelTiles(new GraphicsDeviceEventArgs(device));
+            RenderExportLayers(useTextures);
+
+            _spriteBatch.Begin(SpriteSortMode.BackToFront, BlendState.AlphaBlend, SamplerState.PointClamp,
+                DepthStencilState.None, RasterizerState.CullNone);
+            if (_wvm.ShowGrid) DrawGrid();
+            if (_wvm.ShowWorldBorder) DrawWorldBorder();
+            if (_wvm.ShowPoints) DrawPoints();
+            if (_wvm.ShowNbtOverlay) DrawNbtOverlay();
+            _spriteBatch.End();
+        }
+        finally
+        {
+            _spriteBatch = savedBatch;
+            _scrollPosition = savedScroll;
+            _zoom = savedZoom;
+            _exportViewSize = savedViewSize;
+            device.SetRenderTargets(savedTargets);
+            device.Viewport = savedViewport;
+        }
+
+        using var png = new MemoryStream();
+        target.SaveAsPng(png, width, height);
+        return png.ToArray();
     }
 
     /// <summary>

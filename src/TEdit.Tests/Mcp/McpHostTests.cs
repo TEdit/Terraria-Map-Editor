@@ -82,8 +82,12 @@ public class McpHostTests
             Assert.Contains("Before the first edit in every editing session", client.ServerInstructions);
             Assert.Contains("save a separate backup copy", client.ServerInstructions);
             var tools = await client.ListToolsAsync(cancellationToken: timeout.Token);
-            Assert.Equal(new[] { "cancel_operation", "dismiss_editor_prompt", "get_api_reference", "get_operation", "get_selection", "get_status", "get_world_info", "read_region", "search_metadata" }, tools.Select(t => t.Name).Order().ToArray());
-            Assert.All(tools, t => Assert.Equal("object", t.ProtocolTool.OutputSchema!.Value.GetProperty("type").GetString()));
+            Assert.Equal(new[] { "cancel_operation", "capture_world_region", "dismiss_editor_prompt", "get_api_reference",
+                "get_map_view", "get_operation", "get_selection", "get_status", "get_world_info", "load_world",
+                "read_region", "search_metadata", "set_map_view", "set_map_view_option" }, tools.Select(t => t.Name).Order().ToArray());
+            Assert.Null(Assert.Single(tools, t => t.Name == "capture_world_region").ProtocolTool.OutputSchema);
+            Assert.All(tools.Where(t => t.Name != "capture_world_region"),
+                t => Assert.Equal("object", t.ProtocolTool.OutputSchema!.Value.GetProperty("type").GetString()));
             async Task<JsonElement> Call(string name, Dictionary<string,object?>? args = null)
             {
                 var result = await client.CallToolAsync(name, args, cancellationToken: timeout.Token);
@@ -100,6 +104,9 @@ public class McpHostTests
             Assert.Equal(0, status.GetProperty("pendingPrompts").GetArrayLength());
             Assert.Equal("editing_disabled", (await Call("dismiss_editor_prompt", new() { ["promptId"] = Guid.NewGuid() }))
                 .GetProperty("errorCode").GetString());
+            Assert.Equal("editing_disabled", (await Call("load_world", new() { ["path"] = "test.wld" })).GetProperty("errorCode").GetString());
+            Assert.Equal("editing_disabled", (await Call("set_map_view", new() { ["x"] = 0, ["y"] = 0, ["zoom"] = 8 })).GetProperty("errorCode").GetString());
+            Assert.Equal("editing_disabled", (await Call("set_map_view_option", new() { ["option"] = "textures", ["enabled"] = false })).GetProperty("errorCode").GetString());
             Assert.Equal(2, (await Call("search_metadata", new() { ["kind"]="tile", ["limit"]=2 })).GetProperty("data").GetProperty("items").GetArrayLength());
             Assert.Equal("invalid_page", (await Call("get_api_reference", new(){["limit"]=17})).GetProperty("errorCode").GetString());
             Assert.Equal(2, (await Call("get_api_reference",new(){["limit"]=2})).GetProperty("data").GetProperty("items").GetArrayLength());
@@ -109,6 +116,9 @@ public class McpHostTests
             using (editing) Assert.Equal("busy", (await Call("get_world_info")).GetProperty("errorCode").GetString());
             await Call("get_selection");
             await Call("get_world_info");
+            Assert.Equal("view_unavailable", (await Call("get_map_view")).GetProperty("errorCode").GetString());
+            Assert.Equal("invalid_region", (await Call("capture_world_region", new()
+                { ["x"] = 0, ["y"] = 0, ["width"] = int.MaxValue, ["height"] = 2 })).GetProperty("errorCode").GetString());
             var args = new Dictionary<string,object?> { ["x"]=0, ["y"]=0, ["width"]=8, ["height"]=8 };
             Assert.Equal(64,(await Call("read_region",args)).GetProperty("data").GetProperty("snapshot").GetProperty("cells").GetArrayLength());
             args["width"] = int.MaxValue;

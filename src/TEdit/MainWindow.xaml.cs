@@ -160,6 +160,7 @@ public partial class MainWindow : FluentWindow
         // Set up navigation delegates for Find sidebar
         _vm.ZoomFocus = ZoomFocus;
         _vm.PanTo = PanTo;
+        _vm.GetMapView = () => MapView;
         _vm.ExportSelection = (f, s, p) => MapView?.ExportSelectionToFileAsync(f, s, p) ?? Task.CompletedTask;
         _vm.ExportMapTilesAction = (dir, area, p) => MapView?.ExportTilesToFolderAsync(dir, area, p) ?? Task.CompletedTask;
 

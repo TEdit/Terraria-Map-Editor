@@ -69,7 +69,8 @@ internal sealed class McpServerService(WorldViewModel world, Dispatcher dispatch
                 "of the current world in TEdit. Give this reminder in the user's language, including when switching " +
                 "from inspection to drawing or running a script that may change the world.")
                 .WithHttpTransport(o => o.SessionMode = HttpServerSessionMode.Stateless)
-                .WithTools<InspectionTools>();
+                .WithTools<InspectionTools>()
+                .WithTools<MapViewTools>();
             if (preferences.AllowEdits)
             {
                 builder.Services.AddSingleton(new DrawingHost(world, dispatcher));

@@ -40,6 +40,7 @@ internal sealed class InspectionSource(WorldViewModel vm, Dispatcher dispatcher)
             if (lease == null) return InspectionResult.Error("busy");
             using (lease)
             {
+                using var owner = lease.Enter();
                 var world = vm.CurrentWorld;
                 var revision = vm.WorldOperations.GetRevision(world)!.Value;
                 var snapshot = capture(world, vm);
@@ -60,12 +61,32 @@ internal sealed class InspectionSource(WorldViewModel vm, Dispatcher dispatcher)
             ? InspectionResult.Ok(new { dismissed = true })
             : InspectionResult.Error("prompt_not_found"), token, DispatcherPriority.Normal);
 
-    private async Task<InspectionResult> OnUiAsync(Func<InspectionResult> read, CancellationToken caller, DispatcherPriority priority = DispatcherPriority.Background)
+    internal async Task<InspectionResult> OnUiAsync(Func<InspectionResult> read, CancellationToken caller, DispatcherPriority priority = DispatcherPriority.Background)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(caller);
         deadline.CancelAfter(TimeSpan.FromSeconds(3));
         try { return await dispatcher.InvokeAsync(read, priority, deadline.Token).Task; }
         catch (OperationCanceledException) when (!caller.IsCancellationRequested) { return InspectionResult.Error("editor_timeout"); }
+    }
+
+    internal async Task<InspectionResult> LoadWorld(string path, CancellationToken token)
+    {
+        Task<WorldViewModel.WorldLoadResult>? loading = null;
+        var started = await OnUiAsync(() =>
+        {
+            if (vm.WorldOperations.IsBusy) return InspectionResult.Error("busy");
+            if (vm.HasUnsavedUserChanges) return InspectionResult.Error("unsaved_changes");
+            loading = vm.LoadWorldCoreAsync(path, unattended: true);
+            return InspectionResult.Ok(new { started = true });
+        }, token);
+        if (loading == null) return started;
+        return (await loading.WaitAsync(token)) switch
+        {
+            WorldViewModel.WorldLoadResult.Loaded => InspectionResult.Ok(new { loaded = true }),
+            WorldViewModel.WorldLoadResult.Busy => InspectionResult.Error("busy"),
+            WorldViewModel.WorldLoadResult.ConfirmationRequired => InspectionResult.Error("confirmation_required"),
+            _ => InspectionResult.Error("world_load_failed")
+        };
     }
 }
 
