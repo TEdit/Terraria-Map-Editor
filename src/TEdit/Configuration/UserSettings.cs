@@ -19,6 +19,7 @@ public class UserSettings : INotifyPropertyChanged
     private UpdateMode _updateMode = UpdateMode.AutoDownload;
     private LanguageSelection _language = LanguageSelection.Automatic;
     private int _telemetry = -1;
+    private bool _showTextures = true;
     private float _textureVisibilityZoomLevel = 6f;
     private float _backgroundScaleZoom = 9f;
     private bool _showNews = true;
@@ -109,6 +110,12 @@ public class UserSettings : INotifyPropertyChanged
     {
         get => _telemetry;
         set => SetField(ref _telemetry, value);
+    }
+
+    public bool ShowTextures
+    {
+        get => _showTextures;
+        set => SetField(ref _showTextures, value);
     }
 
     public float TextureVisibilityZoomLevel

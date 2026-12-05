@@ -98,7 +98,7 @@ public partial class WorldViewModel : ReactiveObject
     private bool _showGrid = true;
     private bool _showLiquid = true;
     private bool _showPoints = true;
-    private bool _showTextures = true;
+    private bool _showTextures = UserSettingsService.Current.ShowTextures;
     private bool _showTiles = true;
     private bool _showCoatings = true;
     private bool _showWalls = true;
@@ -2258,7 +2258,12 @@ public partial class WorldViewModel : ReactiveObject
     public bool ShowTextures
     {
         get { return _showTextures; }
-        set { this.RaiseAndSetIfChanged(ref _showTextures, value); }
+        set
+        {
+            if (_showTextures == value) return;
+            this.RaiseAndSetIfChanged(ref _showTextures, value);
+            UserSettingsService.Current.ShowTextures = value;
+        }
     }
 
     public ObservableCollection<PointItem> Points
@@ -3131,10 +3136,9 @@ public partial class WorldViewModel : ReactiveObject
         set
         {
             value = (float)Math.Floor(MathHelper.Clamp(value, 3, 64));
-            if (this.RaiseAndSetIfChanged(ref _textureVisibilityZoomLevel, value) != value)
-            {
-                UserSettingsService.Current.TextureVisibilityZoomLevel = value;
-            }
+            if (_textureVisibilityZoomLevel == value) return;
+            this.RaiseAndSetIfChanged(ref _textureVisibilityZoomLevel, value);
+            UserSettingsService.Current.TextureVisibilityZoomLevel = value;
         }
     }
 
