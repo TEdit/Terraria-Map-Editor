@@ -17,14 +17,12 @@ namespace TEdit.Editor.Undo;
 
 public partial class UndoManager : ReactiveObject, IUndoManager
 {
-    private static string uniqueVal;
     private static Timer undoAliveTimer;
     private static string UndoAliveFile;
 
     static UndoManager()
     {
-        uniqueVal = DateTime.Now.ToString("yyyyMMddHHmmss");
-        Dir = Path.Combine(WorldViewModel.TempPath, "undo", "undo_" + uniqueVal);
+        Dir = Path.Combine(WorldViewModel.TempPath, "undo", $"undo_{Guid.NewGuid():N}");
         UndoFile = Path.Combine(Dir, "undo_temp_{0}");
         RedoFile = Path.Combine(Dir, "redo_temp_{0}");
         UndoAliveFile = Path.Combine(Dir, "alive.txt");
@@ -46,94 +44,78 @@ public partial class UndoManager : ReactiveObject, IUndoManager
             System.Windows.Forms.MessageBox.Show(string.Format(Properties.Language.error_undo_folder_exit, Dir, ex.Message),
                 Properties.Language.error_undo_folder_title, System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
             App.Current.Shutdown();
+            return;
         }
 
-        // cleanup old undo folders
-        foreach (var dir in Directory.GetDirectories(WorldViewModel.TempPath, "undo*", SearchOption.AllDirectories))
-        {
-            try
-            {
-                var fi = new FileInfo(Path.Combine(dir, "alive.txt"));
-                if (fi.Exists && fi.LastWriteTime < DateTime.Now.AddDays(-7))
-                {
-                    Directory.Delete(dir, true);
-                }
-            }
-            catch (Exception ex)
-            {
-                ErrorLogging.LogException(ex);
-            }
-        }
+        CleanupOldUndoFiles(TimeSpan.FromDays(7), removeLooseFiles: false);
 
         undoAliveTimer = new Timer(UndoAlive, null, TimeSpan.FromSeconds(10), TimeSpan.FromMinutes(5));
     }
 
     private static void UndoAlive(object state)
     {
-        if (!File.Exists(UndoAliveFile))
-            File.Create(UndoAliveFile).Close();
-
-        File.SetLastWriteTimeUtc(UndoAliveFile, DateTime.UtcNow);
+        try
+        {
+            Directory.CreateDirectory(Dir);
+            if (!File.Exists(UndoAliveFile))
+                File.Create(UndoAliveFile).Close();
+            File.SetLastWriteTimeUtc(UndoAliveFile, DateTime.UtcNow);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ErrorLogging.LogDebug($"Could not refresh the undo cache: {ex.Message}");
+        }
     }
 
-    private static bool IsUndoDirAlive(string directory)
+    private static bool IsUndoDirAlive(string directory, TimeSpan maxAge)
     {
         string aliveFile = Path.Combine(directory, "alive.txt");
 
-        // if the keep alive file is missing, this undo dir is dead, remove it
-        if (!File.Exists(aliveFile))
-            return false;
-
-        // if the keep alive file is older than 20 minutes, this undo dir is dead, remove it
-        if (File.GetLastAccessTimeUtc(aliveFile) < DateTime.UtcNow.AddMinutes(-20))
-            return false;
-
-        return true;
+        // A newly created cache can exist before its first heartbeat is written.
+        var lastWrite = File.Exists(aliveFile)
+            ? File.GetLastWriteTimeUtc(aliveFile)
+            : Directory.GetLastWriteTimeUtc(directory);
+        return lastWrite >= DateTime.UtcNow.Subtract(maxAge);
     }
 
-    private static void CleanupOldUndoFiles(bool forceCleanup = false)
+    private static void CleanupOldUndoFiles(TimeSpan maxAge, bool removeLooseFiles = true)
     {
-        var undoPath = Path.Combine(WorldViewModel.TempPath, "Undo");
+        var undoPath = Path.GetDirectoryName(Dir)!;
         try
         {
-            foreach (var file in Directory.GetFiles(undoPath).ToList())
+            var looseFiles = removeLooseFiles ? Directory.GetFiles(undoPath) : Array.Empty<string>();
+            foreach (var file in looseFiles)
             {
                 ErrorLogging.LogDebug($"Removing old undo file: {file}");
                 try
                 {
                     File.Delete(file);
                 }
-                catch (IOException)
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
                     // Undo temp files may be locked by concurrent operations, swallow the exception
                 }
             }
 
-            foreach (var dir in Directory.GetDirectories(undoPath).ToList())
+            foreach (var dir in Directory.GetDirectories(undoPath, "undo_*"))
             {
-                if (!Equals(dir, undoPath) && !IsUndoDirAlive(dir))
+                if (!string.Equals(dir, Dir, StringComparison.OrdinalIgnoreCase) && !IsUndoDirAlive(dir, maxAge))
                 {
                     ErrorLogging.LogDebug($"Removing old undo cache: {dir}");
                     try
                     {
                         Directory.Delete(dir, true);
                     }
-                    catch (IOException)
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     {
                         // Directory may be locked by concurrent undo operations; skip and retry next cycle
                     }
                 }
             }
-
-            if (forceCleanup)
-            {
-                ErrorLogging.LogDebug($"Removing undo cache: {undoPath}");
-                Directory.Delete(undoPath, true);
-            }
         }
-        catch (Exception err)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            ErrorLogging.LogException(err);
+            ErrorLogging.LogDebug($"Could not clean up old undo caches: {ex.Message}");
         }
     }
 
@@ -522,7 +504,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
 
 
 
-            CleanupOldUndoFiles(false);
+            CleanupOldUndoFiles(TimeSpan.FromMinutes(20));
             disposed = true;
         }
     }
