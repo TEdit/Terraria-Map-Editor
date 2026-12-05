@@ -530,7 +530,7 @@ public partial class ImageToPixelartEditorViewModel
             var filteredList = TileWallDataList
                 .Where(data =>
                     ((UseTiles && data.Type == "Tile") || (UseWalls && data.Type == "Wall")) &&
-                    (!BuildSafe || data.BuildSafe)
+                    data.IsVisibleOnMap && (!BuildSafe || data.BuildSafe)
                 )
                 .ToList();
 
@@ -666,17 +666,7 @@ public partial class ImageToPixelartEditorViewModel
                                 TileWallData? matchedTile = ClrsTileWallData?
                                     .FirstOrDefault(t => t.Color.Equals(finalHtmlColor, StringComparison.OrdinalIgnoreCase));
 
-                                if (matchedTile != null)
-                                {
-                                    if (matchedTile.Type == "Tile")
-                                    {
-                                        GeneratedSchematic.Tiles[rotationData.X, rotationData.Y] = new Tile { Type = (ushort)matchedTile.Id, TileColor = (byte)matchedTile.Paint, IsActive = true };
-                                    }
-                                    else if (matchedTile.Type == "Wall")
-                                    {
-                                        GeneratedSchematic.Tiles[rotationData.X, rotationData.Y] = new Tile { Wall = (ushort)matchedTile.Id, WallColor = (byte)matchedTile.Paint, IsActive = false };
-                                    }
-                                }
+                                matchedTile?.PlaceInSchematic(GeneratedSchematic, rotationData.X, rotationData.Y);
                             }
                         }
 
@@ -1205,10 +1195,36 @@ public partial class ImageToPixelartEditorViewModel
     {
         public string Type { get; set; } = string.Empty;
         public int Id { get; set; }
+        public int SubId { get; set; }
         public string Name { get; set; } = string.Empty;
         public int Paint { get; set; }
         public string Color { get; set; } = string.Empty;
         public bool BuildSafe { get; set; }
+        internal bool IsVisibleOnMap => Type != "Tile" || Id != (int)TileType.Platform || SubId != 1;
+
+        internal void PlaceInSchematic(ClipboardBuffer schematic, int x, int y)
+        {
+            if (Type == "Wall")
+            {
+                schematic.Tiles[x, y] = new Tile { Wall = (ushort)Id, WallColor = (byte)Paint };
+                return;
+            }
+
+            var tile = new Tile { Type = (ushort)Id, TileColor = (byte)Paint, IsActive = true };
+            // Terraria groups multiple trap sprite styles under the same map color.
+            int frameRow = (TileType)Id switch
+            {
+                TileType.Traps when SubId == 2 => 5,
+                TileType.Traps or TileType.LogicGate or TileType.LogicSensor => SubId,
+                _ => 0,
+            };
+            tile.V = (short)(frameRow * 18);
+            if (tile.Type == (ushort)TileType.LogicSensor)
+            {
+                schematic.TileEntities.Add(TileEntity.CreateForTile(tile, x, y, schematic.TileEntities.Count));
+            }
+            schematic.Tiles[x, y] = tile;
+        }
     }
 
     public static async Task<List<TileWallData>> ReadDataAsync(Stream stream, IProgress<int>? progress)
@@ -1226,6 +1242,7 @@ public partial class ImageToPixelartEditorViewModel
             {
                 Type = element.Name.LocalName,
                 Id = int.Parse(element.Attribute("Id")!.Value),
+                SubId = (int?)element.Attribute("SubID") ?? 0,
                 Name = element.Attribute("Name")!.Value,
                 Paint = int.Parse(element.Attribute("Paint")!.Value),
                 Color = element.Attribute("Color")!.Value,

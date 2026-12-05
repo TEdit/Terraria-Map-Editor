@@ -27,6 +27,8 @@ public enum TileType : int
     Chest2 = 467,
     TrappedChest2 = 468,
     AnnouncementBox = 425,
+    Traps = 137,
+    LogicGate = 420,
     TatteredSign = 573,
     ChristmasTree = 171,
     MinecartTrack = 314,
