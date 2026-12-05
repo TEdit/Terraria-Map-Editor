@@ -2971,6 +2971,15 @@ Would you like to enable error reporting?</value>
   <data name="tool_morph_evil" xml:space="preserve">
     <value>Evil</value>
   </data>
+  <data name="tool_morph_exclude_tile" xml:space="preserve">
+    <value>Exclude</value>
+  </data>
+  <data name="tool_morph_excluded_tiles" xml:space="preserve">
+    <value>Excluded tiles</value>
+  </data>
+  <data name="tool_morph_excluded_tiles_tooltip" xml:space="preserve">
+    <value>The Morph tool leaves these foreground tiles in place. It can still change their walls.</value>
+  </data>
   <data name="tool_morph_label" xml:space="preserve">
     <value>Morph to Biome</value>
   </data>

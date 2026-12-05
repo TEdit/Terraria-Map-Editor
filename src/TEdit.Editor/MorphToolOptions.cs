@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using TEdit.Terraria;
 using TEdit.Terraria.DataModel;
+using TEdit.Terraria.Objects;
 
 namespace TEdit.Editor;
 
@@ -40,6 +42,8 @@ public partial class MorphToolOptions : ReactiveObject
     private bool _enableSprites = true;
     [Reactive]
     private bool _enableDecoSprites = true;
+
+    public ObservableCollection<TileProperty> ExcludedTiles { get; } = [];
 
     public IReadOnlyList<string> TargetBiomes => Mode == MorphMode.GenerateBiome
         ? WorldConfiguration.DestructiveBiomes

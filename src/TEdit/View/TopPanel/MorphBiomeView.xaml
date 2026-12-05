@@ -10,7 +10,8 @@
              xmlns:Terraria="clr-namespace:TEdit.Terraria;assembly=TEdit.Terraria"
              xmlns:terrariaData="clr-namespace:TEdit.Terraria.DataModel;assembly=TEdit.Terraria"
              xmlns:converters="clr-namespace:TEdit.Converters"
-             d:DesignWidth="400"
+             xmlns:controls="clr-namespace:TEdit.UI.Controls"
+             d:DesignWidth="700"
              d:DesignHeight="150"
              Background="{StaticResource WindowBackgroundBrush}"
              Foreground="{StaticResource TextBrush}"
@@ -19,6 +20,13 @@
              mc:Ignorable="d" >
     <UserControl.Resources>
         <converters:LocalizedKeyConverter x:Key="LocalizedKey" />
+        <Style x:Key="TileSelectionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="{x:Null}">
+                    <Setter Property="IsEnabled" Value="False" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
     <StackPanel Orientation="Horizontal">
         <StackPanel Orientation="Vertical" Margin="2">
@@ -62,6 +70,29 @@
             <CheckBox Content="{x:Static p:Language.tool_morph_evil}" IsChecked="{Binding MorphToolOptions.EnableEvilTiles}"/>
             <CheckBox Content="{x:Static p:Language.tool_morph_decorations}" IsChecked="{Binding MorphToolOptions.EnableSprites}"/>
             <CheckBox Content="{x:Static p:Language.tool_morph_deco_sprites}" IsChecked="{Binding MorphToolOptions.EnableDecoSprites}"/>
+        </StackPanel>
+        <StackPanel Width="285" Margin="8,2,2,2">
+            <TextBlock x:Name="ExcludedTilesLabel" Text="{x:Static p:Language.tool_morph_excluded_tiles}"
+                       ToolTip="{x:Static p:Language.tool_morph_excluded_tiles_tooltip}" Margin="0,0,0,2" />
+            <DockPanel Margin="0,0,0,4">
+                <Button DockPanel.Dock="Right" Margin="4,0,0,0" Content="{x:Static p:Language.tool_morph_exclude_tile}"
+                        Style="{StaticResource TileSelectionButton}" Tag="{Binding SelectedItem, ElementName=TileToExclude}"
+                        Click="ExcludeTile_Click" />
+                <controls:FilterablePickerControl x:Name="TileToExclude"
+                    AutomationProperties.LabeledBy="{Binding ElementName=ExcludedTilesLabel}"
+                    ItemsSource="{Binding Source={x:Static Terraria:WorldConfiguration.TileProperties}, Mode=OneTime}"
+                    ItemTemplate="{StaticResource ColorPickerTemplate}"
+                    DisplayMemberPath="LocalizedName" FilterMemberPath="LocalizedName"
+                    FilterIdMemberPath="Id" Placeholder="{x:Static p:Language.picker_search_tiles_placeholder}" />
+            </DockPanel>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Margin="4,0,0,0" VerticalAlignment="Top" Content="{x:Static p:Language.common_remove}"
+                        Style="{StaticResource TileSelectionButton}" Tag="{Binding SelectedItem, ElementName=ExcludedTiles}"
+                        Click="RemoveTileExclusion_Click" />
+                <ListBox x:Name="ExcludedTiles" MinHeight="28" MaxHeight="74" DisplayMemberPath="LocalizedName"
+                         AutomationProperties.LabeledBy="{Binding ElementName=ExcludedTilesLabel}"
+                         ItemsSource="{Binding MorphToolOptions.ExcludedTiles}" />
+            </DockPanel>
         </StackPanel>
     </StackPanel>
 </UserControl>

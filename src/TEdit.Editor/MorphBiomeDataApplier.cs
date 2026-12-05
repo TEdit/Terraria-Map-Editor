@@ -90,14 +90,17 @@ public class MorphBiomeDataApplier
         return MorphLevel.Sky;
     }
 
-    public List<Vector2Int32> ApplyMorph(MorphToolOptions options, World world, ref Tile source, MorphLevel level, Vector2Int32 location)
+    public List<Vector2Int32> ApplyMorph(MorphToolOptions options, World world, ref Tile source, MorphLevel level, Vector2Int32 location,
+        IReadOnlySet<ushort>? excludedTileIds = null)
     {
-        var extraLocations = ApplyTileMorph(options, world, ref source, level, location);
+        bool sourceIsExcluded = source.IsActive && excludedTileIds?.Contains(source.Type) == true;
+        var extraLocations = sourceIsExcluded ? null : ApplyTileMorph(options, world, ref source, level, location, excludedTileIds);
         ApplyWallMorph(options, world, ref source, level, location);
 
         // After converting a block to moss stone, grow moss plants on exposed faces
         // Only full blocks get moss plants — slopes and half blocks don't
-        if (options.EnableMoss &&
+        if (!sourceIsExcluded &&
+            options.EnableMoss &&
             source.IsActive &&
             source.BrickStyle == BrickStyle.Full &&
             WorldConfiguration.MorphSettings.IsMoss(source.Type))
@@ -208,7 +211,8 @@ public class MorphBiomeDataApplier
         }
     }
 
-    private List<Vector2Int32> ApplyTileMorph(MorphToolOptions options, World world, ref Tile source, MorphLevel level, Vector2Int32 location)
+    private List<Vector2Int32> ApplyTileMorph(MorphToolOptions options, World world, ref Tile source, MorphLevel level, Vector2Int32 location,
+        IReadOnlySet<ushort>? excludedTileIds)
     {
         if (!source.IsActive) { return null; }
         ushort sourceId = source.Type;
@@ -221,7 +225,7 @@ public class MorphBiomeDataApplier
             // Multi-tile sprite replacement (e.g. altars, orbs)
             if (morphId.SpriteReplacement != null && options.EnableSprites && options.EnableDecoSprites)
             {
-                return ApplySpriteReplacement(morphId, world, source, sourceId, location);
+                return ApplySpriteReplacement(morphId, world, source, sourceId, location, excludedTileIds);
             }
 
             if (morphId.Delete)
@@ -334,7 +338,8 @@ public class MorphBiomeDataApplier
     /// Only processes when the current tile is the top-left anchor of the sprite.
     /// Returns extra modified tile locations for undo/render, or null if skipped.
     /// </summary>
-    private List<Vector2Int32> ApplySpriteReplacement(MorphId morphId, World world, Tile source, ushort sourceId, Vector2Int32 location)
+    private List<Vector2Int32> ApplySpriteReplacement(MorphId morphId, World world, Tile source, ushort sourceId, Vector2Int32 location,
+        IReadOnlySet<ushort>? excludedTileIds)
     {
         var replacement = morphId.SpriteReplacement!;
 
@@ -360,9 +365,16 @@ public class MorphBiomeDataApplier
         int anchorX = location.X;
         int anchorY = location.Y;
 
-        // Bounds check: ensure the target sprite fits within the world
-        if (anchorX + targetSprite.SizeTiles.X > world.TilesWide ||
-            anchorY + targetSprite.SizeTiles.Y > world.TilesHigh)
+        var sourceSize = sourceSprite.SizeTiles;
+        var targetSize = targetSprite.SizeTiles;
+        if (anchorX + Math.Max(sourceSize.X, targetSize.X) > world.TilesWide ||
+            anchorY + Math.Max(sourceSize.Y, targetSize.Y) > world.TilesHigh)
+            return null;
+
+        // Leave the entire sprite intact if clearing or replacing it would affect an excluded tile.
+        if (excludedTileIds is { Count: > 0 } &&
+            (HasExcludedTile(world, location, sourceSize, excludedTileIds) ||
+             HasExcludedTile(world, location, targetSize, excludedTileIds)))
             return null;
 
         // Clear source sprite footprint
@@ -393,6 +405,21 @@ public class MorphBiomeDataApplier
         }
 
         return extraLocations;
+    }
+
+    private static bool HasExcludedTile(World world, Vector2Int32 anchor, Vector2Short size, IReadOnlySet<ushort> excludedTileIds)
+    {
+        for (int x = anchor.X; x < anchor.X + size.X; x++)
+        {
+            for (int y = anchor.Y; y < anchor.Y + size.Y; y++)
+            {
+                ref var tile = ref world.Tiles[x, y];
+                if (tile.IsActive && excludedTileIds.Contains(tile.Type))
+                    return true;
+            }
+        }
+
+        return false;
     }
 
     public static bool AirBelow(World world, int x, int y)

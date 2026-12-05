@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Media.Imaging;
 using TEdit.Geometry;
 using TEdit.ViewModel;
@@ -15,6 +16,7 @@ public sealed class MorphTool : BrushToolBase
 {
     private MorphBiomeData _targetBiome;
     private MorphBiomeDataApplier _biomeMorpher;
+    private IReadOnlySet<ushort>? _excludedTileIds;
 
     public MorphTool(WorldViewModel worldViewModel)
         : base(worldViewModel)
@@ -33,6 +35,8 @@ public sealed class MorphTool : BrushToolBase
             var morphSettings = WorldConfiguration.GetMorphSettings(_wvm.MorphToolOptions.Mode);
             morphSettings.Biomes.TryGetValue(_wvm.MorphToolOptions.TargetBiome, out _targetBiome);
             _biomeMorpher = _targetBiome != null ? MorphBiomeDataApplier.GetMorpher(_targetBiome) : null;
+            var excludedTiles = _wvm.MorphToolOptions.ExcludedTiles;
+            _excludedTileIds = excludedTiles.Count > 0 ? excludedTiles.Select(tile => (ushort)tile.Id).ToHashSet() : null;
         }
 
         base.MouseDown(e);
@@ -80,6 +84,6 @@ public sealed class MorphTool : BrushToolBase
         if (_targetBiome == null || _biomeMorpher == null) { return null; }
         ref var curtile = ref _wvm.CurrentWorld.Tiles[p.X, p.Y];
         var level = MorphBiomeDataApplier.ComputeMorphLevel(_wvm.CurrentWorld, p.Y);
-        return _biomeMorpher.ApplyMorph(_wvm.MorphToolOptions, _wvm.CurrentWorld, ref curtile, level, p);
+        return _biomeMorpher.ApplyMorph(_wvm.MorphToolOptions, _wvm.CurrentWorld, ref curtile, level, p, _excludedTileIds);
     }
 }

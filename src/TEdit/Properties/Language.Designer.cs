@@ -12782,6 +12782,33 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Exclude.
+        /// </summary>
+        public static string tool_morph_exclude_tile {
+            get {
+                return ResourceManager.GetString("tool_morph_exclude_tile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Excluded tiles.
+        /// </summary>
+        public static string tool_morph_excluded_tiles {
+            get {
+                return ResourceManager.GetString("tool_morph_excluded_tiles", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The Morph tool leaves these foreground tiles in place. It can still change their walls.
+        /// </summary>
+        public static string tool_morph_excluded_tiles_tooltip {
+            get {
+                return ResourceManager.GetString("tool_morph_excluded_tiles_tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Morph to Biome.
         /// </summary>
         public static string tool_morph_label {
