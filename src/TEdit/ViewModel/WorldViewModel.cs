@@ -219,7 +219,7 @@ public partial class WorldViewModel : ReactiveObject
             .Subscribe(t =>
             {
                 if (ActiveTool is TEdit.Editor.Tools.PasteTool pt && pt.IsFloatingPaste)
-                    pt.SetAnchor(t.Item1, t.Item2);
+                    pt.SetAnchor(t.Property1, t.Property2);
             });
 
         // Push paste size edits back to PasteTool
@@ -227,7 +227,7 @@ public partial class WorldViewModel : ReactiveObject
             .Subscribe(t =>
             {
                 if (ActiveTool is TEdit.Editor.Tools.PasteTool pt && pt.IsFloatingPaste)
-                    pt.ResizeFromUI(t.Item1, t.Item2);
+                    pt.ResizeFromUI(t.Property1, t.Property2);
             });
 
         // Build sprites from tile config (Frames data), not from textures
