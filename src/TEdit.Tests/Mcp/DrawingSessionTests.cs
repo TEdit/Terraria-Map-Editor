@@ -24,16 +24,14 @@ namespace TEdit.Tests.Mcp;
 public class DrawingSessionTests
 {
     [Fact]
-    public void FreshSettingsAllowSharedDrawingAndSavedPermissionsArePreserved()
+    public void FreshDefaultsAndSavedPermissionsArePreserved()
     {
         var fresh = JsonSerializer.Deserialize<UserSettings>("{}")!.McpServer;
-        Assert.True(fresh.SharedLocalAccess);
         Assert.False(fresh.Enabled);
         Assert.True(fresh.AllowEdits);
         Assert.False(fresh.AllowScripts);
         var legacy = JsonSerializer.Deserialize<UserSettings>("""{"McpServer":{"Enabled":true,"Port":48190}}""")!.McpServer;
         Assert.True(legacy.Enabled);
-        Assert.False(legacy.SharedLocalAccess);
         Assert.False(legacy.AllowEdits);
 
         var readOnly = new UserSettings { McpServer = fresh with { Enabled = true, AllowEdits = false } };
@@ -159,7 +157,7 @@ public class DrawingSessionTests
     }
 
     [Fact]
-    public async Task SecondLocalClientCanCancelPartialDrawingAndInspectOnlyCannotDraw()
+    public async Task SecondConnectionWithTheSameTokenCanCancelPartialDrawing()
     {
         await using var s = new McpEditorSession();
         await s.Open();
@@ -169,13 +167,23 @@ public class DrawingSessionTests
             try
             {
                 var panel = (System.Windows.Controls.StackPanel)options.FindName("McpProfilesPanel");
-                Assert.Equal(System.Windows.Visibility.Collapsed, panel.Visibility);
+                Assert.Equal(System.Windows.Visibility.Visible, panel.Visibility);
                 var setup = ((System.Windows.Controls.TextBox)options.FindName("McpSetup")).Text;
-                Assert.Equal(string.Format(Properties.Language.mcp_shared_setup, s.Host.Endpoint), setup);
+                Assert.Equal(string.Format(Properties.Language.mcp_setup_prompt, s.Host.Endpoint), setup);
+                ((System.Windows.Controls.TextBox)options.FindName("McpName")).Text = "Settings test";
+                ((System.Windows.Controls.Button)options.FindName("McpIssue")).RaiseEvent(
+                    new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                var credential = ((System.Windows.Controls.TextBox)options.FindName("McpCredential")).Text;
+                Assert.True(credential.StartsWith("Bearer ") && credential.Length == 104);
+                var profile = Guid.ParseExact(credential.Substring(7, 32), "N");
+                Assert.Equal(profile, s.Host.Profiles.Authenticate(credential[7..]));
+                var preview = ((System.Windows.Controls.TextBox)options.FindName("AgentPreview")).Text;
+                Assert.Contains(profile.ToString("N"), preview);
+                Assert.DoesNotContain("Bearer ", preview);
+                Assert.DoesNotMatch("[A-F0-9]{64}", preview);
             }
             finally { options.Close(); }
         });
-        Assert.Empty(s.Temp.GetFiles("*.profile"));
         var paused = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var release = new ManualResetEventSlim();
         // Interpose a higher priority dispatcher callback at the first cooperative yield.
@@ -238,7 +246,7 @@ public class DrawingSessionTests
         foreach (string header in new[] { "Host", "Origin" })
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, s.Host.Endpoint);
-            req.Headers.Add(header, header == "Host" ? "example.invalid" : new Uri(s.Host.Endpoint).GetLeftPart(UriPartial.Authority));
+            req.Headers.Add(header, header == "Host" ? "example.invalid" : "http://example.invalid");
             using var response = await http.SendAsync(req, s.Deadline.Token);
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         }

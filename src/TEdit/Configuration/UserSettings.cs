@@ -11,7 +11,7 @@ namespace TEdit.Configuration;
 
 public class UserSettings : INotifyPropertyChanged
 {
-    private Mcp.McpPreferences _mcp = new(AllowEdits: true, SharedLocalAccess: true);
+    private Mcp.McpPreferences _mcp = new(AllowEdits: true);
     public Mcp.McpPreferences McpServer { get => _mcp; set => SetField(ref _mcp, value ?? new()); }
 
     private string _terrariaPath = "";

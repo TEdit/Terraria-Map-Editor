@@ -17,7 +17,7 @@ namespace TEdit.Tests.Mcp;
 public class DrawingTransportTests
 {
     [Fact]
-    public async Task SharedLocalRectangleRendersAndUndoesThroughEditor()
+    public async Task AuthenticatedRectangleRendersAndUndoesThroughEditor()
     {
         var ui = ProductionExecutionTests.Ui.Value;
         var world = ExecutionWorldFixture.Create();
@@ -39,10 +39,12 @@ public class DrawingTransportTests
             probe.Start();
             var port = ((IPEndPoint)probe.LocalEndpoint).Port;
             probe.Stop();
-            await host.ApplyAsync(new(true,port,AllowEdits:true,SharedLocalAccess:true));
+            await host.ApplyAsync(new(true, port, AllowEdits: true));
             Assert.Equal(HostState.Running, host.State);
             await using var client = await McpClient.CreateAsync(new HttpClientTransport(new() { Endpoint = new Uri(host.Endpoint),
-                TransportMode = HttpTransportMode.StreamableHttp }), cancellationToken:timeout.Token);
+                TransportMode = HttpTransportMode.StreamableHttp,
+                AdditionalHeaders = new Dictionary<string, string> { ["Authorization"] = "Bearer " + host.Profiles.Issue("Drawing test") }
+            }), cancellationToken: timeout.Token);
             Assert.Contains("recommend that the user save a separate backup copy", client.ServerInstructions);
             async Task<JsonElement> Call(string name, Dictionary<string,object?>? args = null)
             {

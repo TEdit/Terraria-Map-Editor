@@ -2,10 +2,10 @@
 
 Open the world you want your agent to inspect. Before each editing session, **save a separate backup copy of the world**. TEdit also asks connected agents to remind you before their first edit.
 
-1. In TEdit settings, expand **MCP**. Enable the server and select **Share access with all local clients without a token**. Use this mode when you trust the apps running on your computer.
+1. In TEdit settings, expand **MCP** and enable the server. Every client needs a token.
 2. Drawing tools are enabled for new setups. For inspection only, clear **Allow drawing tools**. To run JavaScript or Lua, also enable scripts. Save your settings.
-3. Reopen settings and expand **MCP** > **Connect an agent**. Choose your client. Select workspace settings if you want the connection to apply to one project. Leave the stdio option off for HTTP. Claude Desktop uses the bundled stdio bridge automatically.
-4. Select **Check connection**. TEdit calls `get_status` through the selected transport. Then copy the preview or export it to a new file. For an existing client config, merge the single `tedit` entry into its server list. If the preview shows a PowerShell command, run that command.
+3. Reopen **MCP** in settings. Enter a client profile name and select **Create token**. Create a separate profile for each client you want to manage independently.
+4. Expand **Connect an agent**, choose your client, and select **Check connection**. Copy or export the preview. For an existing client config, merge the single `tedit` entry into its server list. If the preview shows a PowerShell command, run it. The preview uses TEdit's local bridge, which reads the token from protected Windows storage.
 5. Reload the client’s MCP servers or start a new agent session. Ask **“What are the dimensions of the world open in TEdit?”** The answer should match your world. Your agent may ask you to approve individual tool calls.
 
 Codex CLI and a generic MCP client completed the full editing and reconnect test. Copilot CLI completed editing and undo. Its reconnect check is pending. The remaining entries provide setup instructions with partial or unverified compatibility.
@@ -18,7 +18,7 @@ Codex CLI and a generic MCP client completed the full editing and reconnect test
 | Claude Desktop | Open **Settings** > **Developer** > **Edit Config**. Merge the entry into `claude_desktop_config.json`, then quit and reopen Claude Desktop. The bridge runs from the same installation as TEdit. [Desktop instructions](https://modelcontextprotocol.io/docs/develop/connect-local-servers) |
 | Antigravity IDE | In the agent panel, open **…** > **MCP Servers** > **Manage MCP Servers** > **View raw config**. Use `~/.gemini/config/mcp_config.json` for your user or `.agents/mcp_config.json` for your workspace. [Antigravity IDE instructions](https://antigravity.google/docs/mcp?tab=ide) |
 | Codex CLI and Codex desktop | Add the TOML table to `~/.codex/config.toml` or to `.codex/config.toml` in a trusted project. In the CLI, check `codex mcp list`. In the desktop app, check MCP settings for the project you opened. [Codex MCP settings](https://developers.openai.com/codex/mcp/) |
-| Other MCP clients | For Streamable HTTP, enter the exact URL from TEdit. For stdio, use the absolute executable path and pass each argument as a separate array element. |
+| Other MCP clients | Use the generated stdio setup, or enter the exact Streamable HTTP URL and add the value from **Copy new token** to the client's private `Authorization` header setting. |
 
 ## Try an edit
 
@@ -55,6 +55,6 @@ Each drawing or script request returns an operation ID. The agent can use `get_o
 
 **If TEdit restarts or you change its MCP settings**, copy the updated setup from the intended editor window. The address identifies a particular running editor. A client can reconnect to that editor with the same setup.
 
-**For separate client histories**, turn off shared access, save, and reopen settings. Create or select a profile. The setup preview uses the bridge, which reads the selected profile from protected Windows storage. For a client that accepts only HTTP, put the issued `Bearer …` value in its private authorization-header setting. Keep it out of workspace files. To rotate access, revoke the old profile, create a replacement, and update the client entry.
+**If an older client connected without a token**, create a profile and replace its old setup. Keep HTTP tokens out of shared files and chat. To rotate access, revoke the old token in TEdit, create a replacement, and update the client entry.
 
 To disconnect a client, remove its `tedit` entry. To disconnect all clients, turn off the MCP server in TEdit and save.

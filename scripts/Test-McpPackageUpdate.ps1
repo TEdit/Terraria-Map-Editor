@@ -1,8 +1,9 @@
-# Exercise a disposable TEdit.Mcp.Phase6.Check installation against an already running shared-local editor.
+# Exercise a disposable TEdit.Mcp.Phase6.Check installation against an authenticated editor.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$InstallDirectory,
-    [Parameter(Mandatory)][string]$UpdatePackage
+    [Parameter(Mandatory)][string]$UpdatePackage,
+    [Parameter(Mandatory)][guid]$ProfileId
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $InstallDirectory).Path
@@ -33,7 +34,7 @@ function Get-SettingsHash {
     if (Test-Path -LiteralPath $settings) { (Get-FileHash -LiteralPath $settings).Hash }
 }
 $settingsBefore = Get-SettingsHash
-$export = @{ command=(Join-Path $current 'TEdit.exe'); args=@('--mcp-stdio',$editor.endpoint) } | ConvertTo-Json -Compress
+$export = @{ command=(Join-Path $current 'TEdit.exe'); args=@('--mcp-stdio',$editor.endpoint,'--profile',$ProfileId.ToString('N')) } | ConvertTo-Json -Compress
 
 function Test-Bridge {
     $entry = $export | ConvertFrom-Json
@@ -53,7 +54,7 @@ function Test-Bridge {
         }
         function Read-Reply([int]$id) {
             $line = $process.StandardOutput.ReadLineAsync().WaitAsync([TimeSpan]::FromSeconds(15)).GetAwaiter().GetResult()
-            if (!$line) { throw 'The packaged bridge closed before responding. Check that the shared-local editor is running.' }
+            if (!$line) { throw 'The packaged bridge closed before responding. Check that the editor and selected MCP token are active.' }
             $response = $line | ConvertFrom-Json
             if ($response.id -ne $id -or !$response.result) { throw "Unexpected MCP response to request $id." }
             $response.result
@@ -65,7 +66,7 @@ function Test-Bridge {
         Send-Message @{jsonrpc='2.0'; method='notifications/initialized'}
         Send-Message @{jsonrpc='2.0'; id=2; method='tools/call'; params=@{name='get_status';arguments=@{}}}
         $status = (Read-Reply 2).structuredContent.data
-        if ($status.connectionMode -ne 'shared_local' -or $status.instanceId -ne $editor.instanceId) { throw 'Unexpected MCP instance or access mode.' }
+        if ($status.connectionMode -ne 'client_profile' -or $status.instanceId -ne $editor.instanceId) { throw 'Unexpected MCP instance or access mode.' }
         $process.StandardInput.Close()
         if (!$process.WaitForExit(5000) -or $process.ExitCode -ne 0) { throw 'Bridge did not exit cleanly.' }
         $null = $stderr.GetAwaiter().GetResult()

@@ -20,33 +20,28 @@ public class AgentSetupTests
         var id = Guid.NewGuid();
         foreach (var product in Enum.GetValues<AgentProduct>())
         foreach (bool workspace in AgentSetup.SupportsWorkspace(product) ? new[] { true, false } : [false])
-        foreach (bool stdio in product == AgentProduct.ClaudeDesktop ? new[] { true } : [true, false])
         {
-            var setup = AgentSetup.Create(product, workspace, stdio, url, exe, stdio ? id : null);
+            var setup = AgentSetup.Create(product, workspace, url, exe, id);
             Assert.DoesNotContain("Bearer", setup.Preview);
             Assert.Contains(url, setup.Preview);
             if (setup.Extension == "ps1")
             {
                 Assert.Contains("--scope user", setup.Preview);
-                if (stdio) Assert.Contains("user''s folder", setup.Preview);
+                Assert.Contains("user''s folder", setup.Preview);
                 continue;
             }
             if (setup.Extension == "toml")
             {
                 Assert.StartsWith("[mcp_servers.tedit]", setup.Preview);
-                if (stdio) Assert.Contains("地图🌎", setup.Preview);
+                Assert.Contains("地图🌎", setup.Preview);
                 continue;
             }
             using var parsed = JsonDocument.Parse(setup.Preview);
             var entry = product == AgentProduct.Generic ? parsed.RootElement : parsed.RootElement
                 .GetProperty(product == AgentProduct.VsCode ? "servers" : "mcpServers").GetProperty("tedit");
-            if (stdio)
-            {
-                Assert.Equal(exe, entry.GetProperty("command").GetString());
-                Assert.Equal(new[] { "--mcp-stdio", url, "--profile", id.ToString("N") },
-                    entry.GetProperty("args").EnumerateArray().Select(a => a.GetString()));
-            }
-            else Assert.Equal(url, entry.GetProperty(product == AgentProduct.Antigravity ? "serverUrl" : "url").GetString());
+            Assert.Equal(exe, entry.GetProperty("command").GetString());
+            Assert.Equal(new[] { "--mcp-stdio", url, "--profile", id.ToString("N") },
+                entry.GetProperty("args").EnumerateArray().Select(a => a.GetString()));
         }
     }
 
@@ -73,7 +68,6 @@ public class AgentSetupTests
     {
         await using var s = new McpEditorSession();
         await s.Open();
-        await s.Host.ApplyAsync(s.Host.Preferences with { SharedLocalAccess = false });
         async Task<McpClient> NewClient(string name)
         {
             var id = Guid.ParseExact(s.Host.Profiles.Issue(name)[..32], "N");
@@ -114,12 +108,12 @@ public class AgentSetupTests
         await using var s = new McpEditorSession();
         await s.Open();
         string original = s.Host.Endpoint;
-        await using var shared = await Connect(original, null);
-        Assert.Contains("backup copy", shared.ServerInstructions);
-        var settings = s.Host.Preferences with { SharedLocalAccess = false, AllowEdits = false };
+        await using var pinned = await Connect(original, s.ProfileId);
+        Assert.Contains("backup copy", pinned.ServerInstructions);
+        var settings = s.Host.Preferences with { AllowEdits = false };
         await s.Host.ApplyAsync(settings);
-        await Assert.ThrowsAnyAsync<Exception>(async () => await shared.ListToolsAsync(cancellationToken: s.Deadline.Token));
-        var obsolete = await Assert.ThrowsAnyAsync<Exception>(() => Connect(original, null));
+        await Assert.ThrowsAnyAsync<Exception>(async () => await pinned.ListToolsAsync(cancellationToken: s.Deadline.Token));
+        var obsolete = await Assert.ThrowsAnyAsync<Exception>(() => Connect(original, s.ProfileId));
         Assert.Equal(TEdit.Properties.Language.agent_refresh, obsolete.GetBaseException().Message);
         Guid NewProfile() => Guid.ParseExact(s.Host.Profiles.Issue("test client")[..32], "N");
         var id = NewProfile();
@@ -147,14 +141,14 @@ public class AgentSetupTests
         Assert.Equal("client_profile", (await s.Call(replacement, "get_status")).GetProperty("connectionMode").GetString());
         var previous = s.Host.Endpoint;
         await s.Host.ApplyAsync(new());
-        var disabled = await Assert.ThrowsAnyAsync<Exception>(() => Connect(previous, null));
+        var disabled = await Assert.ThrowsAnyAsync<Exception>(() => Connect(previous, s.ProfileId));
         Assert.Equal(TEdit.Properties.Language.agent_missing, disabled.GetBaseException().Message);
         using var occupied = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, new Uri(previous).Port);
         occupied.Start();
-        var busy = await Assert.ThrowsAnyAsync<Exception>(() => Connect(previous, null));
+        var busy = await Assert.ThrowsAnyAsync<Exception>(() => Connect(previous, s.ProfileId));
         Assert.Equal(TEdit.Properties.Language.ResourceManager.GetString("mcp_host_PortBusy"), busy.GetBaseException().Message);
 
-        Task<McpClient> Connect(string endpoint, Guid? owner) =>
+        Task<McpClient> Connect(string endpoint, Guid owner) =>
             AgentBridge.ConnectAsync(endpoint, owner, s.Temp.FullName, s.Deadline.Token);
     }
 }

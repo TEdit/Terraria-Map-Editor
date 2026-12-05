@@ -20,7 +20,7 @@ internal static class AgentBridge
     internal const string Argument = "--mcp-stdio";
 
     // Check local discovery before each send, including later calls on an established bridge.
-    private sealed class PinnedHost(string directory, Uri endpoint, Guid instance, Guid? profile) : DelegatingHandler
+    private sealed class PinnedHost(string directory, Uri endpoint, Guid instance, Guid profile) : DelegatingHandler
     {
         private InvalidDataException MissingHost()
         {
@@ -49,17 +49,14 @@ internal static class AgentBridge
             if (current.RootElement.GetProperty("endpoint").GetString() != endpoint.AbsoluteUri ||
                 current.RootElement.GetProperty("instanceId").GetGuid() != instance)
                 throw new InvalidDataException(Language.agent_refresh);
-            if (profile is Guid id)
-            {
-                try { request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", McpProfiles.ReadCredential(directory, id)); }
-                catch (Exception ex) when (ex is IOException or CryptographicException)
-                { throw new InvalidDataException(Language.agent_profile); }
-            }
+            try { request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", McpProfiles.ReadCredential(directory, profile)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or JsonException)
+            { throw new InvalidDataException(Language.agent_profile); }
             return await base.SendAsync(request, token);
         }
     }
 
-    internal static async Task<McpClient> ConnectAsync(string endpoint, Guid? profile, string directory, CancellationToken token)
+    internal static async Task<McpClient> ConnectAsync(string endpoint, Guid profile, string directory, CancellationToken token)
     {
         if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttp ||
             !Guid.TryParseExact(uri.Segments[^1], "N", out var instance) || uri.Port < 1024 ||
@@ -103,9 +100,8 @@ internal static class AgentBridge
     {
         try
         {
-            Guid? profile = null;
-            if (args is [Argument, _, "--profile", var value] && Guid.TryParseExact(value, "N", out var id)) profile = id;
-            else if (args is not [Argument, _]) throw new InvalidDataException(Language.agent_refresh);
+            if (args is not [Argument, _, "--profile", var value] || !Guid.TryParseExact(value, "N", out var profile))
+                throw new InvalidDataException(Language.agent_profile);
 
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             await using var client = await ConnectAsync(args[1], profile, McpServerService.UserDirectory, timeout.Token);

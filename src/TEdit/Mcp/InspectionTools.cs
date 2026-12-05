@@ -51,7 +51,7 @@ internal sealed class InspectionSource(WorldViewModel vm, Dispatcher dispatcher)
 
     internal Task<InspectionResult> Status(Guid instance, McpPreferences settings, CancellationToken token) => OnUiAsync(() =>
         InspectionResult.Ok(new { instanceId = instance, nextRequestId = Guid.CreateVersion7(),
-            connectionMode = settings.SharedLocalAccess ? "shared_local" : "client_profile",
+            connectionMode = "client_profile",
             scriptExecution = settings.AllowEdits && settings.AllowScripts,
             access = settings.AllowEdits ? "drawing" : "inspect_only", busy = vm.WorldOperations.IsBusy,
             world = vm.WorldOperations.GetRevision(vm.CurrentWorld), pendingPrompts = App.DialogService.PendingEditorPrompts() }), token, DispatcherPriority.Normal);
@@ -157,9 +157,9 @@ internal sealed class InspectionTools(McpServerService server, InspectionSource 
         Page(ScriptApiMetadata.Modules.Where(m => module == "" || m.Name == module)
             .SelectMany(m => m.Methods.Select(f => new { module = m.Name, f.Signature })), offset, limit).ToProtocol();
 
-    [McpServerTool(Name = "get_operation", ReadOnly = true, UseStructuredContent = true, OutputSchemaType = typeof(InspectionResult)), Description("Get the state of an operation in the current profile or shared local session.")]
+    [McpServerTool(Name = "get_operation", ReadOnly = true, UseStructuredContent = true, OutputSchemaType = typeof(InspectionResult)), Description("Get the state of an operation in the current client profile.")]
     public CallToolResult GetOperation(Guid operationId) => Operation(operationId, false).ToProtocol();
-    [McpServerTool(Name = "cancel_operation", UseStructuredContent = true, OutputSchemaType = typeof(InspectionResult)), Description("Request cancellation of an operation in the current profile or shared local session.")]
+    [McpServerTool(Name = "cancel_operation", UseStructuredContent = true, OutputSchemaType = typeof(InspectionResult)), Description("Request cancellation of an operation in the current client profile.")]
     public CallToolResult CancelOperation(Guid operationId) => Operation(operationId, true).ToProtocol();
     private InspectionResult Operation(Guid id, bool cancel) =>
         http.HttpContext?.Items[typeof(McpProfiles)] is Guid owner && server.Operations.Find(owner, id, cancel) is { } op

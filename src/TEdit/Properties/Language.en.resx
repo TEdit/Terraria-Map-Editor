@@ -5496,10 +5496,19 @@ Would you like to enable error reporting?</value>
     <value>Client profile name</value>
   </data>
   <data name="mcp_issue" xml:space="preserve">
-    <value>Create bearer credential</value>
+    <value>Create token</value>
+  </data>
+  <data name="mcp_token_instructions" xml:space="preserve">
+    <value>Enable MCP and save, then reopen Settings. Name your client and select Create token. Expand Connect an agent and copy the setup for the selected client. The setup uses the stored token automatically. For a direct HTTP connection, copy the new token and store it in your client's private Authorization setting.</value>
+  </data>
+  <data name="mcp_copy_token" xml:space="preserve">
+    <value>Copy new token</value>
+  </data>
+  <data name="mcp_new_token" xml:space="preserve">
+    <value>New bearer token</value>
   </data>
   <data name="mcp_revoke" xml:space="preserve">
-    <value>Revoke selected credential</value>
+    <value>Revoke selected token</value>
   </data>
   <data name="mcp_history" xml:space="preserve">
     <value>Operation history</value>

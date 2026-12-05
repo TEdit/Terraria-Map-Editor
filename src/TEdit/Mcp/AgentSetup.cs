@@ -32,32 +32,30 @@ internal sealed record AgentSetup(string Target, string Preview, string Extensio
     internal static bool SupportsWorkspace(AgentProduct p) => p is AgentProduct.VsCode or AgentProduct.ClaudeCode
         or AgentProduct.Antigravity or AgentProduct.CodexCli or AgentProduct.CodexDesktop;
 
-    internal static AgentSetup Create(AgentProduct p, bool workspace, bool stdio, string endpoint, string executable, Guid? profile)
+    internal static AgentSetup Create(AgentProduct p, bool workspace, string endpoint, string executable, Guid profile)
     {
-        if (workspace && !SupportsWorkspace(p) || !stdio && (profile.HasValue || p == AgentProduct.ClaudeDesktop))
-            throw new ArgumentException();
-        if (stdio && !Path.IsPathFullyQualified(executable)) throw new ArgumentException(nameof(executable));
+        if (workspace && !SupportsWorkspace(p)) throw new ArgumentException(nameof(workspace));
+        if (!Path.IsPathFullyQualified(executable)) throw new ArgumentException(nameof(executable));
 
-        string[] args = profile is Guid id ? [AgentBridge.Argument, endpoint, "--profile", id.ToString("N")] : [AgentBridge.Argument, endpoint];
+        string[] args = [AgentBridge.Argument, endpoint, "--profile", profile.ToString("N")];
         string Json(object value) => JsonSerializer.Serialize(value, new JsonSerializerOptions { WriteIndented = true });
         if (p is AgentProduct.CodexCli or AgentProduct.CodexDesktop)
         {
             static string Toml(string text) => "\"" + text.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
-            string config = stdio ? $"command = {Toml(executable)}\nargs = [{string.Join(", ", args.Select(Toml))}]" : $"url = {Toml(endpoint)}";
-            return new(workspace ? ".codex/config.toml" : "~/.codex/config.toml", "[mcp_servers.tedit]\n" + config + (stdio ? "\nstartup_timeout_sec = 30" : ""), "toml");
+            string config = $"command = {Toml(executable)}\nargs = [{string.Join(", ", args.Select(Toml))}]";
+            return new(workspace ? ".codex/config.toml" : "~/.codex/config.toml", "[mcp_servers.tedit]\n" + config + "\nstartup_timeout_sec = 30", "toml");
         }
         if (p == AgentProduct.ClaudeCode && !workspace)
         {
             string Quote(string s) => "'" + s.Replace("'", "''") + "'";
-            return new("PowerShell", stdio ? $"claude mcp add --scope user --transport stdio tedit -- {Quote(executable)} {string.Join(" ", args.Select(Quote))}"
-                : $"claude mcp add --scope user --transport http tedit {Quote(endpoint)}", "ps1");
+            return new("PowerShell", $"claude mcp add --scope user --transport stdio tedit -- {Quote(executable)} {string.Join(" ", args.Select(Quote))}", "ps1");
         }
 
         var entry = new Dictionary<string, object>();
         if (p is AgentProduct.VsCode or AgentProduct.ClaudeCode or AgentProduct.CopilotCli)
-            entry["type"] = stdio ? (p == AgentProduct.CopilotCli ? "local" : "stdio") : "http";
-        if (stdio) { entry["command"] = executable; entry["args"] = args; }
-        else entry[p == AgentProduct.Antigravity ? "serverUrl" : "url"] = endpoint;
+            entry["type"] = p == AgentProduct.CopilotCli ? "local" : "stdio";
+        entry["command"] = executable;
+        entry["args"] = args;
         if (p == AgentProduct.CopilotCli) entry["tools"] = new[] { "*" };
         string target = p switch
         {

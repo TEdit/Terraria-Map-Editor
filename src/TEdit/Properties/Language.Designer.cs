@@ -15769,6 +15769,9 @@ namespace TEdit.Properties {
         public static string mcp_drawing_enabled => ResourceManager.GetString("mcp_drawing_enabled", resourceCulture);
         public static string mcp_profile => ResourceManager.GetString("mcp_profile", resourceCulture);
         public static string mcp_issue => ResourceManager.GetString("mcp_issue", resourceCulture);
+        public static string mcp_token_instructions => ResourceManager.GetString("mcp_token_instructions", resourceCulture);
+        public static string mcp_copy_token => ResourceManager.GetString("mcp_copy_token", resourceCulture);
+        public static string mcp_new_token => ResourceManager.GetString("mcp_new_token", resourceCulture);
         public static string mcp_revoke => ResourceManager.GetString("mcp_revoke", resourceCulture);
         public static string mcp_history => ResourceManager.GetString("mcp_history", resourceCulture);
         public static string mcp_profile_error => ResourceManager.GetString("mcp_profile_error", resourceCulture);

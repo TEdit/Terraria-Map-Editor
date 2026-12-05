@@ -57,7 +57,7 @@ internal sealed class McpOperations(Guid instance, TimeProvider clock, Func<Guid
             var existing = _entries.Find(e => e.Owner == owner && e.Request == request);
             if (existing != null) return existing.Payload == payloadHash ? new(null, existing.Snapshot()) : new("payload_conflict");
             if (issued <= (now - Retention).ToUnixTimeMilliseconds()) return new("expired_request");
-            if (owner != Guid.Empty && _entries.Count(e => e.Owner == owner) >= 32) return new("profile_ledger_full");
+            if (_entries.Count(e => e.Owner == owner) >= 32) return new("profile_ledger_full");
             if (_entries.Count >= 128) return new("ledger_full");
             var entry = new Entry(owner, request, payloadHash);
             _entries.Add(entry);

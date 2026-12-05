@@ -31,7 +31,16 @@ internal sealed class McpProfiles(string directory)
             Close();
             foreach (var path in Directory.EnumerateFiles(directory, "*.profile"))
             {
-                _profiles.Add(Guid.Parse(Path.GetFileNameWithoutExtension(path)), ReadEntry(path));
+                if (!Guid.TryParseExact(Path.GetFileNameWithoutExtension(path), "D", out var id) || id == Guid.Empty)
+                {
+                    ErrorLogging.LogWarn("Skipped an MCP token profile with an invalid ID.");
+                    continue;
+                }
+                try { _profiles.Add(id, ReadEntry(path)); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or JsonException)
+                {
+                    ErrorLogging.LogWarn("Skipped an unreadable MCP token profile.");
+                }
             }
             _writable = true;
         }
@@ -40,7 +49,16 @@ internal sealed class McpProfiles(string directory)
     private static Entry ReadEntry(string path)
     {
         var clear = ProtectedData.Unprotect(File.ReadAllBytes(path), null, DataProtectionScope.CurrentUser);
-        try { return JsonSerializer.Deserialize<Entry>(clear)!; }
+        try
+        {
+            var entry = JsonSerializer.Deserialize<Entry>(clear);
+            if (entry is not { Token.Length: 32 } || string.IsNullOrWhiteSpace(entry.Name) || entry.Name.Length > 64)
+            {
+                if (entry?.Token != null) CryptographicOperations.ZeroMemory(entry.Token);
+                throw new JsonException("Invalid MCP token profile.");
+            }
+            return entry;
+        }
         finally { CryptographicOperations.ZeroMemory(clear); }
     }
 

@@ -22,7 +22,6 @@ public partial class SettingsWindow : FluentWindow
         McpEnabled.IsChecked = settings.Enabled;
         McpEdit.IsChecked = settings.AllowEdits;
         McpScripts.IsChecked = settings.AllowScripts;
-        McpShared.IsChecked = settings.SharedLocalAccess;
         McpPort.Text = settings.Port.ToString();
         AgentClient.ItemsSource = System.Enum.GetValues<Mcp.AgentProduct>()
             .Select(p => KeyValuePair.Create(p, Mcp.AgentSetup.Name(p))).ToArray();
@@ -120,9 +119,7 @@ public partial class SettingsWindow : FluentWindow
             McpStatus.Text = Properties.Language.mcp_scripts_enabled;
         McpManagement.IsEnabled = running;
         McpEndpoint.Text = running ? _mcp.Endpoint : "";
-        bool shared = running ? _mcp.Preferences.SharedLocalAccess : McpShared.IsChecked == true;
-        McpProfilesPanel.Visibility = shared ? Visibility.Collapsed : Visibility.Visible;
-        McpSetup.Text = running ? string.Format(_mcp.Preferences.SharedLocalAccess ? Properties.Language.mcp_shared_setup : Properties.Language.mcp_setup_prompt, _mcp.Endpoint) : "";
+        McpSetup.Text = running ? string.Format(Properties.Language.mcp_setup_prompt, _mcp.Endpoint) : "";
         var selectedProfile = McpClients.SelectedValue;
         McpClients.ItemsSource = running ? _mcp.Profiles.List() : null;
         if (selectedProfile != null) McpClients.SelectedValue = selectedProfile;
@@ -134,23 +131,25 @@ public partial class SettingsWindow : FluentWindow
     private Mcp.AgentSetup? _agentSetup;
     private static string AgentExecutable => System.IO.Path.Combine(System.AppContext.BaseDirectory, "TEdit.exe");
 
+    private void ClientProfileChanged(object sender, SelectionChangedEventArgs e)
+    {
+        ShowCredential("");
+        UpdateAgentSetup(sender, e);
+    }
+
     private void UpdateAgentSetup(object sender, RoutedEventArgs e)
     {
         if (AgentClient?.SelectedValue is not Mcp.AgentProduct product || _mcp == null) return;
-        bool shared = _mcp.Preferences.SharedLocalAccess;
-        bool mustUseBridge = !shared || product == Mcp.AgentProduct.ClaudeDesktop;
         AgentWorkspace.IsEnabled = Mcp.AgentSetup.SupportsWorkspace(product);
         if (!AgentWorkspace.IsEnabled) AgentWorkspace.IsChecked = false;
-        if (mustUseBridge || !AgentStdio.IsEnabled) AgentStdio.IsChecked = mustUseBridge;
-        AgentStdio.IsEnabled = !mustUseBridge;
-        var profile = shared ? null : McpClients.SelectedValue as System.Guid?;
-        _agentSetup = _mcp.State == Mcp.HostState.Running && (shared || profile.HasValue)
-            ? Mcp.AgentSetup.Create(product, AgentWorkspace.IsChecked == true, AgentStdio.IsChecked == true, _mcp.Endpoint, AgentExecutable, profile)
+        var profile = McpClients.SelectedValue as System.Guid?;
+        _agentSetup = _mcp.State == Mcp.HostState.Running && profile is System.Guid id
+            ? Mcp.AgentSetup.Create(product, AgentWorkspace.IsChecked == true, _mcp.Endpoint, AgentExecutable, id)
             : null;
         AgentActions.IsEnabled = _agentSetup != null;
         AgentTarget.Text = _agentSetup?.Target ?? "";
         AgentPreview.Text = _agentSetup?.Preview ?? "";
-        AgentResult.Text = !shared && profile == null ? Properties.Language.agent_profile : "";
+        AgentResult.Text = profile == null ? Properties.Language.agent_profile : "";
     }
 
     private void CopyAgent(object sender, RoutedEventArgs e)
@@ -176,21 +175,17 @@ public partial class SettingsWindow : FluentWindow
 
     private async void CheckAgent(object sender, RoutedEventArgs e)
     {
-        if (_agentSetup is not {} setup || sender is not Button button) return;
+        if (_agentSetup is not {} setup || sender is not Button button || McpClients.SelectedValue is not System.Guid profile) return;
         button.IsEnabled = false;
         try
         {
             using var timeout = new System.Threading.CancellationTokenSource(System.TimeSpan.FromSeconds(12));
-            var profile = _mcp.Preferences.SharedLocalAccess ? null : McpClients.SelectedValue as System.Guid?;
             var endpoint = _mcp.Endpoint;
             var instance = _mcp.Instance;
-            await using var client = AgentStdio.IsChecked == true
-                ? await ModelContextProtocol.Client.McpClient.CreateAsync(new ModelContextProtocol.Client.StdioClientTransport(new()
+            await using var client = await ModelContextProtocol.Client.McpClient.CreateAsync(new ModelContextProtocol.Client.StdioClientTransport(new()
                 {
-                    Command = AgentExecutable, Arguments = profile is System.Guid id
-                        ? [Mcp.AgentBridge.Argument, endpoint, "--profile", id.ToString("N")] : [Mcp.AgentBridge.Argument, endpoint]
-                }), cancellationToken: timeout.Token)
-                : await Mcp.AgentBridge.ConnectAsync(endpoint, null, Mcp.McpServerService.UserDirectory, timeout.Token);
+                    Command = AgentExecutable, Arguments = [Mcp.AgentBridge.Argument, endpoint, "--profile", profile.ToString("N")]
+                }), cancellationToken: timeout.Token);
             var status = await client.CallToolAsync("get_status", cancellationToken: timeout.Token);
             bool ok = status.StructuredContent?.GetProperty("data").GetProperty("instanceId").GetGuid() == instance;
             if (setup == _agentSetup) AgentResult.Text = ok ? Properties.Language.agent_ok : Properties.Language.agent_failed;
@@ -212,11 +207,25 @@ public partial class SettingsWindow : FluentWindow
         try
         {
             var credential = _mcp.Profiles.Issue(McpName.Text);
-            McpCredential.Text = "Bearer " + credential;
             RefreshHost(sender, e);
             McpClients.SelectedValue = System.Guid.ParseExact(credential[..32], "N");
+            ShowCredential("Bearer " + credential);
         }
         catch (System.Exception) { McpStatus.Text = Properties.Language.mcp_profile_error; }
+    }
+
+    private void ShowCredential(string value)
+    {
+        McpCredential.Text = value;
+        McpCredential.Visibility = McpCopyToken.Visibility = value.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void CopyToken(object sender, RoutedEventArgs e)
+    {
+        McpCredential.Focus();
+        McpCredential.SelectAll();
+        try { McpCredential.Copy(); }
+        catch (System.Runtime.InteropServices.ExternalException) { /* Keep the token selected for manual copying. */ }
     }
 
     private async void RevokeProfile(object sender, RoutedEventArgs e)
@@ -224,7 +233,7 @@ public partial class SettingsWindow : FluentWindow
         if (McpClients.SelectedValue is not System.Guid id) return;
         try
         {
-            McpCredential.Clear();
+            ShowCredential("");
             await _mcp.RevokeAsync(id);
             RefreshHost(sender, e);
         }
@@ -241,7 +250,7 @@ public partial class SettingsWindow : FluentWindow
     {
         if (!int.TryParse(McpPort.Text, out var port) || port is < 1024 or > 65535)
         { McpStatus.Text = Properties.Language.mcp_port; return; }
-        var preferences = new Mcp.McpPreferences(McpEnabled.IsChecked == true, port, McpEdit.IsChecked == true, McpShared.IsChecked == true, McpScripts.IsChecked == true);
+        var preferences = new Mcp.McpPreferences(McpEnabled.IsChecked == true, port, McpEdit.IsChecked == true, McpScripts.IsChecked == true);
         Configuration.UserSettingsService.Current.McpServer = preferences;
         IsEnabled = false;
         try { await _mcp.ApplyAsync(preferences); }

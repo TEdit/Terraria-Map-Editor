@@ -2,6 +2,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
+using System.Text;
 using System.Text.Json;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
@@ -16,6 +17,44 @@ namespace TEdit.Tests.Mcp;
 [Collection("Production editor")]
 public class McpHostTests
 {
+    [Fact]
+    public async Task OldSharedSettingsStillRequireAValidTokenForWorldLoading()
+    {
+        await using var s = new McpEditorSession();
+        await s.Open(edits: false);
+        var invalid = Guid.NewGuid();
+        File.WriteAllText(Path.Combine(s.Temp.FullName, invalid + ".profile"), "unreadable test profile");
+        File.WriteAllText(Path.Combine(s.Temp.FullName, "invalid-name.profile"), "invalid test profile");
+        var saved = JsonSerializer.Deserialize<UserSettings>(
+            """{"McpServer":{"Enabled":true,"AllowEdits":true,"SharedLocalAccess":true}}""")!.McpServer;
+        await s.Host.ApplyAsync(saved with { Port = s.Host.Preferences.Port });
+        Assert.Equal(HostState.Running, s.Host.State);
+        Assert.Equal(s.ProfileId, Assert.Single(s.Host.Profiles.List()).Key);
+        var credential = s.Host.Profiles.Issue("World load regression");
+        using var http = new HttpClient(new HttpClientHandler { UseProxy = false });
+
+        async Task<HttpStatusCode> Load(string? bearer)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, s.Host.Endpoint);
+            request.Headers.Accept.ParseAdd("application/json, text/event-stream");
+            if (bearer != null) request.Headers.Authorization = new("Bearer", bearer);
+            request.Content = new StringContent(
+                """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"load_world","arguments":{"path":"missing.wld"}}}""",
+                Encoding.UTF8, "application/json");
+            using var reply = await http.SendAsync(request, s.Deadline.Token);
+            if (reply.IsSuccessStatusCode)
+                Assert.Contains("invalid_world_path", await reply.Content.ReadAsStringAsync(s.Deadline.Token));
+            return reply.StatusCode;
+        }
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await Load(null));
+        Assert.Equal(HttpStatusCode.Unauthorized, await Load("invalid"));
+        Assert.Equal(HttpStatusCode.OK, await Load(credential));
+        await s.Host.RevokeAsync(Guid.ParseExact(credential[..32], "N"));
+        Assert.Equal(HttpStatusCode.Unauthorized, await Load(credential));
+        Assert.Same(s.World, s.Vm.CurrentWorld);
+    }
+
     [Fact]
     public async Task ObserveActualTransportAndLifecycle()
     {

@@ -26,17 +26,15 @@ public class Phase5LiveFixture
         var folder = Path.GetFullPath(Environment.GetEnvironmentVariable("TEDIT_PHASE5_LIVE")!);
         Directory.CreateDirectory(folder);
         Assert.Empty(Directory.EnumerateFileSystemEntries(folder));
-        bool publishedBridge = Environment.GetEnvironmentVariable("TEDIT_PHASE5_BRIDGE") == "1";
         bool inspectOnly = Environment.GetEnvironmentVariable("TEDIT_PHASE5_INSPECT") == "1";
         await using var session = new McpEditorSession();
-        await session.Open(scripts: !inspectOnly, hostDirectory: publishedBridge ? McpServerService.UserDirectory : null,
+        await session.Open(scripts: !inspectOnly, hostDirectory: McpServerService.UserDirectory,
             edits: !inspectOnly);
         await World.SaveAsync(session.World, Path.Combine(folder, "backup.wld"), incrementRevision: false);
         string exe = Path.Combine(AppContext.BaseDirectory, "TEdit.exe");
         foreach (var product in Enum.GetValues<AgentProduct>())
         {
-            var setup = AgentSetup.Create(product, AgentSetup.SupportsWorkspace(product),
-                product == AgentProduct.ClaudeDesktop, session.Host.Endpoint, exe, null);
+            var setup = AgentSetup.Create(product, AgentSetup.SupportsWorkspace(product), session.Host.Endpoint, exe, session.ProfileId);
             File.WriteAllText(Path.Combine(folder, product + "." + setup.Extension), setup.Preview);
         }
 

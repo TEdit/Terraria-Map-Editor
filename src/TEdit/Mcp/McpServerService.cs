@@ -16,7 +16,7 @@ using TEdit.ViewModel;
 
 namespace TEdit.Mcp;
 
-public sealed record McpPreferences(bool Enabled = false, int Port = 48190, bool AllowEdits = false, bool SharedLocalAccess = false, bool AllowScripts = false);
+public sealed record McpPreferences(bool Enabled = false, int Port = 48190, bool AllowEdits = false, bool AllowScripts = false);
 internal enum HostState { Disabled, Running, OtherEditor, PortBusy, Fault }
 
 internal sealed class McpServerService(WorldViewModel world, Dispatcher dispatcher, string directory)
@@ -49,9 +49,9 @@ internal sealed class McpServerService(WorldViewModel world, Dispatcher dispatch
             try { _ownership = new FileStream(Path.Combine(directory, "host.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
             catch (IOException ex) when ((ex.HResult & 0xffff) is 32 or 33) { State = HostState.OtherEditor; return; }
 
-            if (!preferences.SharedLocalAccess) Profiles.Load();
+            Profiles.Load();
             Instance = Guid.NewGuid();
-            Operations = new(Instance, TimeProvider.System, id => preferences.SharedLocalAccess ? id == Guid.Empty : Profiles.Exists(id));
+            Operations = new(Instance, TimeProvider.System, Profiles.Exists);
             var port = preferences.Port;
             var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [], ContentRootPath = AppContext.BaseDirectory });
             builder.Configuration.Sources.Clear();
@@ -89,14 +89,10 @@ internal sealed class McpServerService(WorldViewModel world, Dispatcher dispatch
                 var req = context.Request;
                 if (!_accepting) { context.Response.StatusCode = 503; return; }
                 if (!string.Equals(req.Host.Value, $"127.0.0.1:{port}", StringComparison.Ordinal) ||
-                    (req.Headers.ContainsKey("Origin") && (preferences.SharedLocalAccess || req.Headers.Origin.ToString() != $"http://127.0.0.1:{port}")))
+                    (req.Headers.ContainsKey("Origin") && req.Headers.Origin.ToString() != $"http://127.0.0.1:{port}"))
                 { context.Response.StatusCode = 403; return; }
-                Guid? id = Guid.Empty; // All clients explicitly share the local operation history.
-                if (!preferences.SharedLocalAccess)
-                {
-                    var auth = req.Headers.Authorization.ToString();
-                    id = auth.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ? Profiles.Authenticate(auth[7..]) : null;
-                }
+                var auth = req.Headers.Authorization.ToString();
+                var id = auth.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ? Profiles.Authenticate(auth[7..]) : null;
                 if (id == null) { context.Response.Headers.WWWAuthenticate = "Bearer"; context.Response.StatusCode = 401; return; }
                 context.Items[typeof(McpProfiles)] = id.Value;
                 using var request = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, stopping);

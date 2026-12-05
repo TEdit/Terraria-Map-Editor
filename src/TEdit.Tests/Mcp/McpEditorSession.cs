@@ -22,6 +22,8 @@ internal sealed class McpEditorSession(int width = 100, int height = 100) : IAsy
     public WorldViewModel Vm = null!;
     public McpServerService Host = null!;
     public McpClient Writer = null!, Observer = null!;
+    private string? _credential;
+    public Guid ProfileId => Guid.ParseExact(_credential![..32], "N");
 
     public async Task Open(bool scripts = false, string? hostDirectory = null, bool edits = true)
     {
@@ -37,15 +39,17 @@ internal sealed class McpEditorSession(int width = 100, int height = 100) : IAsy
         int port = ((IPEndPoint)probe.LocalEndpoint).Port;
         probe.Stop();
         Host = new(Vm, Ui, hostDirectory ?? Temp.FullName);
-        await Host.ApplyAsync(new(true, port, AllowEdits: edits, SharedLocalAccess: true, AllowScripts: scripts));
+        await Host.ApplyAsync(new(true, port, AllowEdits: edits, AllowScripts: scripts));
         Assert.Equal(HostState.Running, Host.State);
+        _credential = Host.Profiles.Issue("TEdit tests " + Guid.NewGuid().ToString("N"));
         Writer = await Connect();
         Observer = await Connect();
     }
 
     public Task<McpClient> Connect() => McpClient.CreateAsync(new HttpClientTransport(new()
     {
-        Endpoint = new(Host.Endpoint), TransportMode = HttpTransportMode.StreamableHttp
+        Endpoint = new(Host.Endpoint), TransportMode = HttpTransportMode.StreamableHttp,
+        AdditionalHeaders = new Dictionary<string, string> { ["Authorization"] = "Bearer " + _credential }
     }), cancellationToken: Deadline.Token);
 
     public async Task<JsonElement> Call(McpClient client, string name, Dictionary<string, object?>? args = null)
@@ -58,7 +62,7 @@ internal sealed class McpEditorSession(int width = 100, int height = 100) : IAsy
     public async Task<Guid> Start(string tool, Dictionary<string, object?> args)
     {
         var status = await Call(Writer, "get_status");
-        Assert.Equal("shared_local", status.GetProperty("connectionMode").GetString());
+        Assert.Equal("client_profile", status.GetProperty("connectionMode").GetString());
         var revision = status.GetProperty("world");
         args["instanceId"] = status.GetProperty("instanceId").GetGuid();
         args["requestId"] = status.GetProperty("nextRequestId").GetGuid();
@@ -89,7 +93,11 @@ internal sealed class McpEditorSession(int width = 100, int height = 100) : IAsy
     {
         if (Observer != null) await Observer.DisposeAsync();
         if (Writer != null) await Writer.DisposeAsync();
-        if (Host != null) await Host.ApplyAsync(new());
+        if (Host != null)
+        {
+            if (_credential != null && Host.State == HostState.Running) await Host.RevokeAsync(ProfileId);
+            await Host.ApplyAsync(new());
+        }
         if (Vm != null) await Ui.InvokeAsync(() => Vm.CurrentWorld = null!);
         Temp.Delete(true);
         Deadline.Dispose();
