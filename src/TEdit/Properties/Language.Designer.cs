@@ -7812,6 +7812,12 @@ namespace TEdit.Properties {
             }
         }
         
+        public static string plugin_blockshuffle_keep_supports => ResourceManager.GetString("plugin_blockshuffle_keep_supports", resourceCulture);
+
+        public static string plugin_blockshuffle_tiles_only => ResourceManager.GetString("plugin_blockshuffle_tiles_only", resourceCulture);
+
+        public static string plugin_blockshuffle_tiles_only_tooltip => ResourceManager.GetString("plugin_blockshuffle_tiles_only_tooltip", resourceCulture);
+
         /// <summary>
         ///   Looks up a localized string similar to Shuffle Block Locations.
         /// </summary>

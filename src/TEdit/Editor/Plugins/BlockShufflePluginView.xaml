@@ -29,8 +29,31 @@
                     <RadioButton x:Name="SelectionRadio" Content="{x:Static p:Language.plugin_blockshuffle_scope_selection}" Margin="5,0"/>
                     <RadioButton x:Name="WorldRadio" Content="{x:Static p:Language.plugin_blockshuffle_scope_world}" Margin="5,0"/>
                 </StackPanel>
-                <CheckBox x:Name="IncludeTileEntitiesCheckBox" Content="{x:Static p:Language.plugin_blockshuffle_include_entities}" Checked="IncludeTileEntitiesCheckBox_Checked"/>
-                <CheckBox x:Name="SensitivePlatformCheckBox" Content="{x:Static p:Language.plugin_blockshuffle_keep_below_entities}" IsChecked="True"/>
+                <CheckBox x:Name="TilesOnlyCheckBox" Content="{x:Static p:Language.plugin_blockshuffle_tiles_only}"
+                          ToolTip="{x:Static p:Language.plugin_blockshuffle_tiles_only_tooltip}"/>
+                <CheckBox x:Name="IncludeTileEntitiesCheckBox" Content="{x:Static p:Language.plugin_blockshuffle_include_entities}" Checked="IncludeTileEntitiesCheckBox_Checked">
+                    <CheckBox.Style>
+                        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=TilesOnlyCheckBox}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </CheckBox.Style>
+                </CheckBox>
+                <CheckBox x:Name="SensitivePlatformCheckBox" IsChecked="True">
+                    <CheckBox.Style>
+                        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                            <Setter Property="Content" Value="{x:Static p:Language.plugin_blockshuffle_keep_below_entities}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=TilesOnlyCheckBox}" Value="True">
+                                    <Setter Property="Content" Value="{x:Static p:Language.plugin_blockshuffle_keep_supports}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </CheckBox.Style>
+                </CheckBox>
                 <CheckBox x:Name="UndoCheckBox" Content="{x:Static p:Language.plugin_blockshuffle_enable_undo}" IsChecked="True"/>
                 <Border BorderBrush="Black" BorderThickness="1" CornerRadius="3" Margin="0,5">
                     <StackPanel Margin="2,0,2,2">

@@ -1572,6 +1572,9 @@ Press retry to pick a new folder or cancel to use {0} as your terraria path.</va
   <data name="plugin_blockshuffle_keep_below_entities" xml:space="preserve">
     <value>Keep blocks below special Tile-Entities</value>
   </data>
+  <data name="plugin_blockshuffle_keep_supports" xml:space="preserve">
+    <value>Keep blocks supporting sprites and tile entities</value>
+  </data>
   <data name="plugin_blockshuffle_scope_selection" xml:space="preserve">
     <value>Selection</value>
   </data>
@@ -1583,6 +1586,12 @@ Press retry to pick a new folder or cancel to use {0} as your terraria path.</va
   </data>
   <data name="plugin_blockshuffle_shuffle_label" xml:space="preserve">
     <value>Shuffle:</value>
+  </data>
+  <data name="plugin_blockshuffle_tiles_only" xml:space="preserve">
+    <value>Shuffle tiles only</value>
+  </data>
+  <data name="plugin_blockshuffle_tiles_only_tooltip" xml:space="preserve">
+    <value>Shuffle terrain blocks and open spaces. Keep walls, wiring, liquids, sprites, and tile entities in place.</value>
   </data>
   <data name="plugin_blockshuffle_title" xml:space="preserve">
     <value>Shuffle Block Locations</value>

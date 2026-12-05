@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using System.Windows;
+using TEdit.Editor.Undo;
+using TEdit.Geometry;
+using TEdit.Render;
 using TEdit.Terraria;
 using TEdit.ViewModel;
 
@@ -14,7 +18,7 @@ public sealed class BlockShufflePlugin : BasePlugin //Originally: HackedPlugin, 
         TitleKey = "plugin_blockshuffle_title";
     }
 
-    protected override async System.Threading.Tasks.Task ExecuteCoreAsync()
+    protected override async Task ExecuteCoreAsync()
     {
         //Check if a world is loaded
         if (_wvm.CurrentWorld == null)
@@ -32,6 +36,32 @@ public sealed class BlockShufflePlugin : BasePlugin //Originally: HackedPlugin, 
         //Randomizer with Seed
         Random rng = new(settingsView.Seed);
 
+        if (settingsView.TilesOnly)
+        {
+            var options = new TileShuffleOptions(
+                settingsView.ReplaceEmptyPercentage,
+                settingsView.ConsiderWallEmpty,
+                settingsView.ConsiderLiquidEmpty,
+                settingsView.ConsiderEverything,
+                settingsView.SensitivePlatform);
+            var world = _wvm.CurrentWorld;
+            var undo = settingsView.EnableUndo ? _wvm.UndoManager : null;
+            if (!await ShuffleTilesOnlyAsync(world, selectionArea, rng, options, undo, Title)) return;
+            BlendRules.ResetUVCache(_wvm, selectionArea.X, selectionArea.Y, selectionArea.Width, selectionArea.Height);
+        }
+        else
+        {
+            if (!ShuffleWholeCells(selectionArea, rng, settingsView)) return;
+            if (settingsView.EnableUndo)
+                _wvm.UndoManager.SaveUndo(Title);
+        }
+
+        await _wvm.UpdateRenderRegionAsync(selectionArea);
+        _wvm.MinimapImage = RenderMiniMap.Render(_wvm.CurrentWorld, showBackground: Configuration.UserSettingsService.Current.MinimapBackground);
+    }
+
+    private bool ShuffleWholeCells(RectangleInt32 selectionArea, Random rng, BlockShufflePluginView settingsView)
+    {
         //Select all affected tiles
         List<Tile> selectedTiles = new();
         for (int x = selectionArea.Left; x < selectionArea.Right; x++) //From left to right
@@ -55,8 +85,8 @@ public sealed class BlockShufflePlugin : BasePlugin //Originally: HackedPlugin, 
                         }
                     else selectedTiles.Add(_wvm.CurrentWorld.Tiles[x, y]);
                 }
-        if (selectedTiles == null || selectedTiles.Count <= 1)
-            return;
+        if (selectedTiles.Count <= 1)
+            return false;
 
         //Randomize Tiles (Simple algorithm)
         int shufflesize = selectedTiles.Count;
@@ -100,10 +130,103 @@ public sealed class BlockShufflePlugin : BasePlugin //Originally: HackedPlugin, 
                         lstIndex = 0; //Loop back
                 }
 
-        if (settingsView.EnableUndo)
-            _wvm.UndoManager.SaveUndo(Title);
-        await _wvm.UpdateRenderRegionAsync(selectionArea); // Re-render map
-        _wvm.MinimapImage = Render.RenderMiniMap.Render(_wvm.CurrentWorld, showBackground: Configuration.UserSettingsService.Current.MinimapBackground); // Update Minimap
+        return true;
+    }
+
+    internal readonly record struct TileShuffleOptions(
+        int Percentage, bool CountWallsAsEmpty, bool CountLiquidsAsEmpty, bool ApplyChanceToAll, bool KeepSupports);
+
+    internal static async Task<bool> ShuffleTilesOnlyAsync(
+        World world, RectangleInt32 area, Random rng, TileShuffleOptions options, IUndoManager? undo, string? undoLabel = null)
+    {
+        var entityPositions = new HashSet<Vector2Int32>();
+        foreach (var chest in world.Chests)
+            entityPositions.Add(new(chest.X, chest.Y));
+        foreach (var sign in world.Signs)
+            entityPositions.Add(new(sign.X, sign.Y));
+        foreach (var entity in world.TileEntities)
+            entityPositions.Add(new(entity.PosX, entity.PosY));
+
+        var modTiles = world.TwldData?.ModTileGrid;
+        if (world.TwldData is { } modData)
+        {
+            foreach (var entity in modData.ModTileEntities)
+                if (entity.ContainsKey("X") && entity.ContainsKey("Y"))
+                    entityPositions.Add(new(entity.GetShort("X"), entity.GetShort("Y")));
+        }
+
+        // Some connected plants, including cacti and vines, have no stored frames.
+        var protectedTypes = new bool[WorldConfiguration.TileCount];
+        for (int type = 0; type < protectedTypes.Length; type++)
+        {
+            var properties = WorldConfiguration.GetTileProperties(type);
+            protectedTypes[type] = !properties.IsSolid || properties.IsFramed || IsSensitiveGroup(type) ||
+                                   (type < world.TileFrameImportant.Length && world.TileFrameImportant[type]);
+        }
+
+        bool IsProtected(int x, int y)
+        {
+            var tile = world.Tiles[x, y];
+            return (tile.IsActive && (tile.Type >= protectedTypes.Length || protectedTypes[tile.Type])) ||
+                   entityPositions.Contains(new(x, y)) || modTiles?.ContainsKey((x, y)) == true;
+        }
+
+        bool IsSupport(int x, int y)
+        {
+            // A protected sprite can hang from the ceiling or attach to the side of a block.
+            return (y > 0 && IsProtected(x, y - 1)) ||
+                   (y + 1 < world.TilesHigh && IsProtected(x, y + 1)) ||
+                   (x > 0 && IsProtected(x - 1, y)) ||
+                   (x + 1 < world.TilesWide && IsProtected(x + 1, y));
+        }
+
+        area = RectangleInt32.Intersect(area, new RectangleInt32(0, 0, world.TilesWide, world.TilesHigh));
+        var positions = new List<Vector2Int32>();
+        for (int x = area.Left; x < area.Right; x++)
+        {
+            for (int y = area.Top; y < area.Bottom; y++)
+            {
+                var tile = world.Tiles[x, y];
+                if (IsProtected(x, y) || (options.KeepSupports && tile.IsActive && IsSupport(x, y)))
+                    continue;
+
+                if (options.Percentage < 100 &&
+                    (options.ApplyChanceToAll || EmptyCheck(tile, options.CountWallsAsEmpty, options.CountLiquidsAsEmpty)) &&
+                    (options.Percentage == 0 || rng.Next(100) >= options.Percentage))
+                    continue;
+
+                positions.Add(new(x, y));
+            }
+        }
+
+        // Shuffle only the sampled positions. Swapping in place avoids a second copy of the world's tiles.
+        bool changed = false;
+        for (int i = positions.Count - 1; i > 0; i--)
+        {
+            int j = rng.Next(i + 1);
+            if (i == j) continue;
+
+            var first = positions[i];
+            var second = positions[j];
+            var firstTile = world.Tiles[first.X, first.Y];
+            var secondTile = world.Tiles[second.X, second.Y];
+            var newFirst = firstTile;
+            newFirst.CopyForegroundFrom(secondTile);
+            if (newFirst == firstTile) continue;
+
+            var newSecond = secondTile;
+            newSecond.CopyForegroundFrom(firstTile);
+            undo?.SaveTile(world, first);
+            undo?.SaveTile(world, second);
+            world.Tiles[first.X, first.Y] = newFirst;
+            world.Tiles[second.X, second.Y] = newSecond;
+            changed = true;
+        }
+
+        if (changed && undo != null)
+            await undo.SaveUndoAsync(undoLabel);
+
+        return changed;
     }
 
     private static bool EmptyCheck(Tile pTile, bool pConsiderWallEmpty, bool pConsiderLiquidEmpty)

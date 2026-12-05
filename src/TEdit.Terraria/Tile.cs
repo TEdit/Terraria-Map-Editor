@@ -177,6 +177,19 @@ public struct Tile : IEquatable<Tile>
         AshBlock = 57
     }
 
+    /// <summary>Copies the foreground block, leaving walls, liquids, and wiring in place.</summary>
+    public void CopyForegroundFrom(in Tile source)
+    {
+        IsActive = source.IsActive;
+        Type = source.Type;
+        U = source.U;
+        V = source.V;
+        TileColor = source.TileColor;
+        BrickStyle = source.BrickStyle;
+        InvisibleBlock = source.InvisibleBlock;
+        FullBrightBlock = source.FullBrightBlock;
+    }
+
     /// <summary>Clears tile-only fields (Type, U, V, color, style, coatings). Preserves wall, liquid, and wire state.</summary>
     public void ClearTile()
     {

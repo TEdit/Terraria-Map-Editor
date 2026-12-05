@@ -12,6 +12,7 @@ public partial class BlockShufflePluginView : FluentWindow
     public int Seed { get; private set; }
     public bool OnlySelection { get; private set; }
     public bool IncludeTileEntities { get; private set; }
+    public bool TilesOnly { get; private set; }
     public bool SensitivePlatform { get; private set; }
     public bool EnableUndo { get; private set; }
     public int ReplaceEmptyPercentage { get; private set; }
@@ -39,7 +40,8 @@ public partial class BlockShufflePluginView : FluentWindow
             if (SeedTextBox.Text == "") Seed = (int)DateTime.Now.Ticks;
             else Seed = SeedTextBox.Text.GetHashCode();
             OnlySelection = SelectionRadio.IsChecked ?? false;
-            IncludeTileEntities = IncludeTileEntitiesCheckBox.IsChecked ?? false;
+            TilesOnly = TilesOnlyCheckBox.IsChecked == true;
+            IncludeTileEntities = !TilesOnly && IncludeTileEntitiesCheckBox.IsChecked == true;
             SensitivePlatform = SensitivePlatformCheckBox.IsChecked ?? false;
             EnableUndo = UndoCheckBox.IsChecked ?? false;
             ReplaceEmptyPercentage = (int)ReplaceEmptySlider.Value;

@@ -334,14 +334,7 @@ public partial class ClipboardBuffer : ITileData
         if ((pasteOptions.PasteTiles && !isFrameImportant) ||
             (pasteOptions.PasteSprites && isFrameImportant))
         {
-            worldTile.IsActive        = pasteTile.IsActive;
-            worldTile.Type            = pasteTile.Type;
-            worldTile.TileColor       = pasteTile.TileColor;
-            worldTile.FullBrightBlock = pasteTile.FullBrightBlock;
-            worldTile.InvisibleBlock  = pasteTile.InvisibleBlock;
-            worldTile.U               = pasteTile.U;
-            worldTile.V               = pasteTile.V;
-            worldTile.BrickStyle      = pasteTile.BrickStyle;
+            worldTile.CopyForegroundFrom(pasteTile);
         }
 
         // paste over walls only if pasteOverTiles is true
