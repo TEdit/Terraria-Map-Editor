@@ -4537,6 +4537,8 @@ public partial class WorldViewModel : ReactiveObject
 
                     OnProgressChanged(this, new ProgressChangedEventArgs(0,
                         string.Format(Properties.Language.progress_world_loaded_in_seconds, _loadTimer.Elapsed.TotalSeconds)));
+                    if (unattended)
+                        WorldExplorerWindow.CloseFor(this);
                     return WorldLoadResult.Loaded;
                 }
             }

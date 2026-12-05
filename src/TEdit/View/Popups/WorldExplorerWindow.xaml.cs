@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -45,6 +46,15 @@ public partial class WorldExplorerWindow : FluentWindow
     /// Gets the path of the world that was opened, if any.
     /// </summary>
     public string OpenedWorldPath { get; private set; }
+
+    internal static void CloseFor(WorldViewModel worldViewModel)
+    {
+        var explorers = Application.Current.Windows.OfType<WorldExplorerWindow>()
+            .Where(window => ReferenceEquals(window._wvm, worldViewModel))
+            .ToArray();
+        foreach (var explorer in explorers)
+            explorer.Close();
+    }
 
     private void Browse_Click(object sender, RoutedEventArgs e)
     {

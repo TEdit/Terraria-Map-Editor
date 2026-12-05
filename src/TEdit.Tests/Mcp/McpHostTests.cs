@@ -18,6 +18,45 @@ namespace TEdit.Tests.Mcp;
 public class McpHostTests
 {
     [Fact]
+    public async Task SuccessfulMcpLoadClosesTheWorldExplorer()
+    {
+        await using var session = new McpEditorSession();
+        await session.Open();
+        var path = Path.Combine(session.Temp.FullName, "replacement.wld");
+        await TEdit.Terraria.World.SaveAsync(ExecutionWorldFixture.Create(), path, incrementRevision: false);
+        var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        View.Popups.WorldExplorerWindow? explorer = null;
+        var showing = session.Ui.InvokeAsync(() =>
+        {
+            TEdit.Framework.Threading.TaskFactoryHelper.Initialize();
+            explorer = new View.Popups.WorldExplorerWindow(session.Vm);
+            explorer.Loaded += (_, _) => opened.TrySetResult();
+            explorer.ShowDialog();
+        }).Task;
+
+        try
+        {
+            await opened.Task.WaitAsync(session.Deadline.Token);
+            var badLoad = await session.Writer.CallToolAsync("load_world", new Dictionary<string, object?>
+                { ["path"] = Path.Combine(session.Temp.FullName, "missing.wld") }, cancellationToken: session.Deadline.Token);
+            Assert.True(badLoad.IsError);
+            Assert.True(await session.Ui.InvokeAsync(() => explorer!.IsVisible));
+
+            var result = await session.Call(session.Writer, "load_world", new() { ["path"] = path });
+            Assert.True(result.GetProperty("loaded").GetBoolean());
+            await showing.WaitAsync(session.Deadline.Token);
+            Assert.False(await session.Ui.InvokeAsync(() => explorer!.IsVisible));
+        }
+        finally
+        {
+            await session.Ui.InvokeAsync(() =>
+            {
+                if (explorer is { IsVisible: true }) explorer.Close();
+            });
+        }
+    }
+
+    [Fact]
     public async Task OldSharedSettingsStillRequireAValidTokenForWorldLoading()
     {
         await using var s = new McpEditorSession();
