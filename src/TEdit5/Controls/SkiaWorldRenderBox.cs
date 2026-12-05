@@ -454,7 +454,7 @@ public class SkiaWorldRenderBox : TemplatedControl, IScrollable
 
         // "No Skia" text for unsupported platforms
         var text = "Current rendering API is not Skia";
-        var glyphs = text.Select(ch => Typeface.Default.GlyphTypeface.GetGlyph(ch)).ToArray();
+        var glyphs = text.Select(ch => Typeface.Default.GlyphTypeface.CharacterToGlyphMap.GetGlyph(ch)).ToArray();
         _noSkia = new GlyphRun(Typeface.Default.GlyphTypeface, 12, text.AsMemory(), glyphs);
     }
 
@@ -965,6 +965,11 @@ public class SkiaWorldRenderBox : TemplatedControl, IScrollable
 
     /// <inheritdoc />
     public Size Viewport => this.Bounds.Size;
+
+    // Avalonia 12 IScrollable members. Mirrors ScrollViewer (scrollable unless the bar is
+    // Disabled); this control's template always shows both scroll bars.
+    bool IScrollable.CanHorizontallyScroll => true;
+    bool IScrollable.CanVerticallyScroll => true;
     #endregion
 
     #region Properties

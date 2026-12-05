@@ -106,7 +106,6 @@ public class MinimapPixelsCustomDrawOp : ICustomDrawOperation
         using var paint = new SKPaint
         {
             IsAntialias = true,
-            FilterQuality = SKFilterQuality.Medium,
             IsDither = false,
             Color = SKColors.White,
             Style = SKPaintStyle.Fill,
