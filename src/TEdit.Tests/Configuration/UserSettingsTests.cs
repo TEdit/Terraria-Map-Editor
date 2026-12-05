@@ -1,10 +1,13 @@
 using System.Text.Json;
 using Shouldly;
 using TEdit.Configuration;
+using TEdit.Tests.Scripting;
+using TEdit.ViewModel;
 using Xunit;
 
 namespace TEdit.Tests.Configuration;
 
+[Collection("Production editor")]
 public class UserSettingsTests
 {
     [Fact]
@@ -25,6 +28,54 @@ public class UserSettingsTests
         settings.ShouldNotBeNull();
         settings.ShowTextures.ShouldBeFalse();
         settings.TextureVisibilityZoomLevel.ShouldBe(9f);
+    }
+
+    [Fact]
+    public void ShowWorldBorder_DefaultsToFalse_WhenSettingIsMissing()
+    {
+        var settings = JsonSerializer.Deserialize<UserSettings>("{}");
+        settings.ShouldNotBeNull();
+        settings.ShowWorldBorder.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WorldBorderVisibilitySurvivesSerialization(bool visible)
+    {
+        var json = JsonSerializer.Serialize(new UserSettings { ShowWorldBorder = visible });
+        var settings = JsonSerializer.Deserialize<UserSettings>(json);
+        settings.ShouldNotBeNull();
+        settings.ShowWorldBorder.ShouldBe(visible);
+    }
+
+    [Fact]
+    public async Task WorldBorderVisibility_PersistsEditorChangesOnly()
+    {
+        await ProductionExecutionTests.Ui.Value.InvokeAsync(() =>
+        {
+            var settings = UserSettingsService.Current;
+            var savedVisibility = settings.ShowWorldBorder;
+            var vm = new WorldViewModel();
+            try
+            {
+                vm.ShowWorldBorder.ShouldBe(savedVisibility);
+                string? changedProperty = null;
+                vm.PropertyChanged += (_, e) => changedProperty = e.PropertyName;
+
+                vm.SetWorldBorderVisibility(!savedVisibility, persist: false);
+                vm.ShowWorldBorder.ShouldBe(!savedVisibility);
+                changedProperty.ShouldBe(nameof(WorldViewModel.ShowWorldBorder));
+                settings.ShowWorldBorder.ShouldBe(savedVisibility);
+
+                vm.ShowWorldBorder = !savedVisibility;
+                settings.ShowWorldBorder.ShouldBe(!savedVisibility);
+            }
+            finally
+            {
+                settings.ShowWorldBorder = savedVisibility;
+            }
+        });
     }
 
     [Fact]

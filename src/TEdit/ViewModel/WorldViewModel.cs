@@ -109,7 +109,7 @@ public partial class WorldViewModel : ReactiveObject
     private bool _showGreenWires = true;
     private bool _showYellowWires = true;
     private bool _showAllWires = true;
-    private bool _showWorldBorder = false;
+    private bool _showWorldBorder = UserSettingsService.Current.ShowWorldBorder;
     private bool _worldBorderOverlay = false;
     private bool _showNbtOverlay = false;
     private NbtExplorerViewModel? _nbtExplorer;
@@ -2896,8 +2896,14 @@ public partial class WorldViewModel : ReactiveObject
 
     public bool ShowWorldBorder
     {
-        get { return _showWorldBorder; }
-        set { this.RaiseAndSetIfChanged(ref _showWorldBorder, value); }
+        get => _showWorldBorder;
+        set => SetWorldBorderVisibility(value, persist: true);
+    }
+
+    internal void SetWorldBorderVisibility(bool visible, bool persist)
+    {
+        this.RaiseAndSetIfChanged(ref _showWorldBorder, visible, nameof(ShowWorldBorder));
+        if (persist) UserSettingsService.Current.ShowWorldBorder = visible;
     }
 
     public bool WorldBorderOverlay

@@ -32,7 +32,7 @@ internal sealed class MapViewTools(McpServerService server, InspectionSource sou
         ["yellowWires"] = new(vm => vm.ShowYellowWires, (vm, value) => vm.ShowYellowWires = value),
         ["grid"] = new(vm => vm.ShowGrid, (vm, value) => vm.ShowGrid = value),
         ["points"] = new(vm => vm.ShowPoints, (vm, value) => vm.ShowPoints = value),
-        ["worldBorder"] = new(vm => vm.ShowWorldBorder, (vm, value) => vm.ShowWorldBorder = value),
+        ["worldBorder"] = new(vm => vm.ShowWorldBorder, (vm, value) => vm.SetWorldBorderVisibility(value, persist: false)),
         ["worldBorderOverlay"] = new(vm => vm.WorldBorderOverlay, (vm, value) => vm.WorldBorderOverlay = value),
         ["nbtOverlay"] = new(vm => vm.ShowNbtOverlay, (vm, value) => vm.ShowNbtOverlay = value),
         ["glowMasks"] = new(vm => vm.ShowGlowMasks, (vm, value) => vm.ShowGlowMasks = value),

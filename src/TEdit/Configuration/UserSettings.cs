@@ -24,6 +24,7 @@ public class UserSettings : INotifyPropertyChanged
     private int _gridSpacingY = Render.WorldGrid.DefaultSpacing;
     private int _gridOffsetX = Render.WorldGrid.DefaultOffset;
     private int _gridOffsetY = Render.WorldGrid.DefaultOffset;
+    private bool _showWorldBorder;
     private float _textureVisibilityZoomLevel = 6f;
     private float _backgroundScaleZoom = 9f;
     private bool _showNews = true;
@@ -148,6 +149,12 @@ public class UserSettings : INotifyPropertyChanged
     {
         get => _gridOffsetY;
         set => SetField(ref _gridOffsetY, Render.WorldGrid.ClampOffset(value));
+    }
+
+    public bool ShowWorldBorder
+    {
+        get => _showWorldBorder;
+        set => SetField(ref _showWorldBorder, value);
     }
 
     public float TextureVisibilityZoomLevel
