@@ -1,4 +1,5 @@
 ﻿using System.Threading;
+using TEdit.Configuration;
 using TEdit.Editor.Plugins;
 using TEdit.Editor.Tools;
 
@@ -66,13 +67,19 @@ public static class ViewModelLocator
     private static WorldViewModel CreateWorldViewModel()
     {
         var wvm = new WorldViewModel();
+        var paintTools = UserSettingsService.Current.PaintTools;
+        paintTools?.Brush?.Restore(wvm.Brush);
+        paintTools?.Paint?.Restore(wvm.TilePicker, wvm.MaskSettings);
         wvm.Tools.Add(new PasteTool(wvm));
         var defaultTool = new ArrowTool(wvm);
         wvm.Tools.Add(defaultTool);
         wvm.Tools.Add(new SelectionTool(wvm));
         wvm.Tools.Add(new PickerTool(wvm));
-        wvm.Tools.Add(new PencilTool(wvm));
-        wvm.Tools.Add(new BrushTool(wvm));
+        var pencil = new PencilTool(wvm);
+        var brush = new BrushTool(wvm);
+        wvm.Tools.Add(pencil);
+        wvm.Tools.Add(brush);
+        paintTools?.RestoreWireRouting(pencil, brush);
         wvm.Tools.Add(new HammerAreaTool(wvm));
         //wvm.Tools.Add(new BiomeTool(wvm));
         wvm.Tools.Add(new FillTool(wvm));

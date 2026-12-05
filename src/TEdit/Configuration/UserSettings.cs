@@ -61,6 +61,13 @@ public class UserSettings : INotifyPropertyChanged
     private bool _wireChainMode = true;
     private bool _instantPaste = false;
     private bool _trackTunnelEnabled = true;
+    private PaintToolPreferences? _paintTools;
+
+    public PaintToolPreferences? PaintTools
+    {
+        get => _paintTools;
+        set => SetField(ref _paintTools, value);
+    }
 
     public string TerrariaPath
     {

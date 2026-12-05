@@ -2579,6 +2579,21 @@ public partial class WorldViewModel : ReactiveObject
     public TilePicker TilePicker { get; } = new TilePicker();
     public TileMaskSettings MaskSettings { get; } = new TileMaskSettings();
 
+    internal void SavePaintToolPreferences()
+    {
+        var pencil = Tools.OfType<PencilTool>().FirstOrDefault();
+        var brush = Tools.OfType<BrushTool>().FirstOrDefault();
+        if (pencil == null || brush == null) return;
+
+        UserSettingsService.Current.PaintTools = new PaintToolPreferences
+        {
+            Brush = BrushPreferences.Capture(Brush),
+            Paint = PaintModePreferences.Capture(TilePicker, MaskSettings),
+            PencilRouting = new(pencil.IsCadWireMode, pencil.CadRoutingMode, pencil.CadVerticalFirstOverride),
+            BrushRouting = new(brush.IsCadWireMode, brush.CadRoutingMode, brush.CadVerticalFirstOverride)
+        };
+    }
+
     public ObservableCollection<ITool> Tools
     {
         get { return _tools; }

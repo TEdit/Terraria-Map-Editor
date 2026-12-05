@@ -51,8 +51,9 @@ public class BrushToolBase : BaseTool
     private readonly List<Vector2Int32> _lineBuffer = new(800);
     private readonly HashSet<Vector2Int32> _sweepSet = new(10_000);
 
-    // Cached interior offset set for FillHollow — rebuilt on BrushChanged
+    // Cached interior offsets for the hollow brush.
     private readonly HashSet<Vector2Int32> _interiorOffsetSet = new();
+    private bool _interiorOffsetsDirty = true;
 
     public BrushToolBase(WorldViewModel worldViewModel)
         : base(worldViewModel)
@@ -150,18 +151,7 @@ public class BrushToolBase : BaseTool
         _cadPreviewPath.Clear();
     }
 
-    private void OnBrushChanged(object sender, EventArgs e)
-    {
-        // Rebuild the interior offset set from cached offsets
-        _interiorOffsetSet.Clear();
-        _wvm.Brush.EnsureCacheValid();
-        var interiorOffsets = _wvm.Brush.CachedInteriorOffsets;
-        if (interiorOffsets != null)
-        {
-            foreach (var offset in interiorOffsets)
-                _interiorOffsetSet.Add(offset);
-        }
-    }
+    private void OnBrushChanged(object sender, EventArgs e) => _interiorOffsetsDirty = true;
 
     protected IList<Vector2Int32> GetShapePoints(Vector2Int32 center)
     {
@@ -816,6 +806,13 @@ public class BrushToolBase : BaseTool
     /// </summary>
     private void FillHollowCached(IList<Vector2Int32> area, Vector2Int32 center)
     {
+        if (_interiorOffsetsDirty)
+        {
+            _interiorOffsetSet.Clear();
+            _interiorOffsetSet.UnionWith(_wvm.Brush.CachedInteriorOffsets);
+            _interiorOffsetsDirty = false;
+        }
+
         int generation = _wvm.CheckTileGeneration;
         int tilesWide = _wvm.CurrentWorld.TilesWide;
 

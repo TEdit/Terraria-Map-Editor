@@ -62,21 +62,24 @@ public partial class TileMaskSettings : ReactiveObject
     public bool AllMasksOff =>
         TileMaskMode == MaskMode.Off &&
         WallMaskMode == MaskMode.Off &&
-        BrickStyleMaskMode == MaskMode.Off &&
-        ActuatorMaskMode == MaskMode.Off &&
-        ActuatorInActiveMaskMode == MaskMode.Off &&
-        TilePaintMaskMode == MaskMode.Off &&
-        WallPaintMaskMode == MaskMode.Off &&
-        TileEchoMaskMode == MaskMode.Off &&
-        TileIlluminantMaskMode == MaskMode.Off &&
-        WallEchoMaskMode == MaskMode.Off &&
-        WallIlluminantMaskMode == MaskMode.Off &&
-        WireRedMaskMode == MaskMode.Off &&
-        WireBlueMaskMode == MaskMode.Off &&
-        WireGreenMaskMode == MaskMode.Off &&
-        WireYellowMaskMode == MaskMode.Off &&
-        LiquidTypeMaskMode == MaskMode.Off &&
-        LiquidLevelMaskMode == LiquidLevelMaskMode.Ignore;
+        !HasAdvancedMasks;
+
+    public bool HasAdvancedMasks =>
+        BrickStyleMaskMode != MaskMode.Off ||
+        ActuatorMaskMode != MaskMode.Off ||
+        ActuatorInActiveMaskMode != MaskMode.Off ||
+        TilePaintMaskMode != MaskMode.Off ||
+        WallPaintMaskMode != MaskMode.Off ||
+        TileEchoMaskMode != MaskMode.Off ||
+        TileIlluminantMaskMode != MaskMode.Off ||
+        WallEchoMaskMode != MaskMode.Off ||
+        WallIlluminantMaskMode != MaskMode.Off ||
+        WireRedMaskMode != MaskMode.Off ||
+        WireBlueMaskMode != MaskMode.Off ||
+        WireGreenMaskMode != MaskMode.Off ||
+        WireYellowMaskMode != MaskMode.Off ||
+        LiquidTypeMaskMode != MaskMode.Off ||
+        LiquidLevelMaskMode != LiquidLevelMaskMode.Ignore;
 
     /// <summary>
     /// Evaluates all active masks against the given tile. Returns true if the tile passes all masks.

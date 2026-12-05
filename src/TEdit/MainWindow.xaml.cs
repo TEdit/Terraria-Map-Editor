@@ -57,6 +57,8 @@ public partial class MainWindow : FluentWindow
         _vm = (WorldViewModel)DataContext;
         _mcp = new(_vm, Dispatcher, Mcp.McpServerService.UserDirectory);
         Deactivated += (_, _) => _vm.CompleteManualStroke();
+        // A stroke can temporarily change paint options. Save once after closing is accepted.
+        Closed += (_, _) => _vm.SavePaintToolPreferences();
         AddHandler(Keyboard.KeyDownEvent, (KeyEventHandler)HandleKeyDownEvent);
         AddHandler(Keyboard.KeyUpEvent, (KeyEventHandler)HandleKeyUpEvent);
 
