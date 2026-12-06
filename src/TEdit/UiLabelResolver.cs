@@ -1,17 +1,24 @@
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Globalization;
+using TEdit.Properties;
+using TEdit.Terraria.Loaders;
 
 namespace TEdit;
 
 /// <summary>
 /// Supplies <see cref="TEdit.Terraria.LocalizationUiLabels"/> from Language.resx: fixed labels
-/// (frame anchors, wall markers) and TEdit-made frame labels via "frame_text_{slug}" keys.
+/// (frame anchors, wall markers) and game-data labels from the bundled locale JSON.
 /// </summary>
 internal static class UiLabelResolver
 {
+    private static readonly ConcurrentDictionary<string, Dictionary<string, string>> FrameLabelsByLocale = new();
+
     public static string? Resolve(string key)
     {
         if (key.StartsWith(TEdit.Terraria.LocalizationUiLabels.FrameTextPrefix, StringComparison.Ordinal))
-            return ResolveSlug("frame_text_", key[TEdit.Terraria.LocalizationUiLabels.FrameTextPrefix.Length..]);
+            return ResolveFrameLabel(key[TEdit.Terraria.LocalizationUiLabels.FrameTextPrefix.Length..]);
 
         return ResolveFixedUiLabel(key);
     }
@@ -19,8 +26,30 @@ internal static class UiLabelResolver
     /// <summary>Maps a bestiary category ("Lunar Event") to bestiary_category_lunar_event.</summary>
     public static string? ResolveBestiaryCategory(string category) => ResolveSlug("bestiary_category_", category);
 
+    private static string? ResolveFrameLabel(string english)
+    {
+        var key = BuildSlug("frame_text_", english);
+        var culture = Language.Culture ?? CultureInfo.CurrentUICulture;
+        if (Language.ResourceManager.GetString(key, culture) is { } resource)
+            return resource;
+
+        // Arabic has editor frame labels but no bundled Terraria language pack.
+        var locale = culture.TwoLetterISOLanguageName == "ar" ? "ar-BH" : LocalizationLoader.GetLocale(culture);
+        var labels = FrameLabelsByLocale.GetOrAdd(locale, static name => LocalizationLoader.LoadLocalization(name).FrameLabels);
+        if (labels.TryGetValue(key, out var label))
+            return label;
+        if (locale == "en-US")
+            return null;
+
+        var fallback = FrameLabelsByLocale.GetOrAdd("en-US", static name => LocalizationLoader.LoadLocalization(name).FrameLabels);
+        return fallback.GetValueOrDefault(key);
+    }
+
     /// <summary>Looks up "{prefix}{slug}"; the slug lowercases and collapses non-alphanumerics into one underscore.</summary>
-    private static string? ResolveSlug(string prefix, string english)
+    private static string? ResolveSlug(string prefix, string english) =>
+        Language.ResourceManager.GetString(BuildSlug(prefix, english), Language.Culture);
+
+    private static string BuildSlug(string prefix, string english)
     {
         var slug = new System.Text.StringBuilder(prefix, english.Length + prefix.Length);
         bool lastUnderscore = true;
@@ -40,7 +69,7 @@ internal static class UiLabelResolver
         if (lastUnderscore && slug[^1] == '_')
             slug.Length--;
 
-        return TEdit.Properties.Language.ResourceManager.GetString(slug.ToString(), TEdit.Properties.Language.Culture);
+        return slug.ToString();
     }
 
     private static string? ResolveFixedUiLabel(string key) => key switch

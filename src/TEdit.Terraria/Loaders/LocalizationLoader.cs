@@ -54,9 +54,10 @@ public static class LocalizationLoader
     /// Resolves the current thread's UI culture to the best matching Terraria locale.
     /// </summary>
     public static string GetLocaleFromCurrentCulture()
-    {
-        var culture = CultureInfo.CurrentUICulture;
+        => GetLocale(CultureInfo.CurrentUICulture);
 
+    public static string GetLocale(CultureInfo culture)
+    {
         // Try exact match first, then parent culture
         if (CultureMapping.TryGetValue(culture.Name, out var locale))
             return locale;

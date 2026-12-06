@@ -25,6 +25,9 @@ public class LocalizationData
 
     [JsonPropertyName("walls")]
     public Dictionary<string, string> Walls { get; set; } = new();
+
+    [JsonPropertyName("frameLabels")]
+    public Dictionary<string, string> FrameLabels { get; set; } = new();
 }
 
 public class BuffLocalization

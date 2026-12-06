@@ -100,6 +100,18 @@ public class UiLabelResolverTests : IDisposable
     }
 
     [Theory]
+    [InlineData("de-DE", "Flat A", "frame_text_flat_a", "Flach A")]
+    [InlineData("ar-BH", "Flat A", "frame_text_flat_a", "\u0645\u0633\u0637\u0651\u062d A")]
+    [InlineData("en", "Crimstone Stalagmite 1x2", "frame_text_crimstone_stalagmite_1x2", "Crimstone Stalagmite 1×2")]
+    public void GameFrameLabels_UseBundledJson(string locale, string original, string key, string expected)
+    {
+        Language.Culture = CultureInfo.GetCultureInfo(locale);
+
+        Language.ResourceManager.GetString(key, Language.Culture).ShouldBeNull();
+        UiLabelResolver.Resolve(LocalizationUiLabels.FrameTextPrefix + original).ShouldBe(expected);
+    }
+
+    [Theory]
     [InlineData("Not A Real Frame Label")]
     [InlineData("Stair Top Landing Z")]
     [InlineData("Stair Inset Up-Right 99")]
