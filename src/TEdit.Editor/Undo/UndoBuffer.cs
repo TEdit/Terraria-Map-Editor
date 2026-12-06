@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Concurrent;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Threading;
+using System.Threading.Channels;
 using System.Threading.Tasks;
 using TEdit.Terraria;
 using TEdit.Geometry;
@@ -25,7 +24,8 @@ public class UndoBuffer : IDisposable
         int MaxTileId,
         int MaxWallId,
         bool[] TileFrameImportant);
-    private readonly BlockingCollection<FlushBatch> _flushQueue = new();
+    private readonly Channel<FlushBatch> _flushQueue = Channel.CreateUnbounded<FlushBatch>(
+        new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
     private readonly Task _writerTask;
 
     public UndoBuffer(string fileName, World world)
@@ -37,12 +37,12 @@ public class UndoBuffer : IDisposable
         _world = world;
 
         // Start background writer
-        _writerTask = Task.Run(BackgroundWriter);
+        _writerTask = BackgroundWriterAsync();
     }
 
-    private void BackgroundWriter()
+    private async Task BackgroundWriterAsync()
     {
-        foreach (var batch in _flushQueue.GetConsumingEnumerable())
+        await foreach (var batch in _flushQueue.Reader.ReadAllAsync().ConfigureAwait(false))
         {
             foreach (var tile in batch.TileOrder)
             {
@@ -217,7 +217,9 @@ public class UndoBuffer : IDisposable
         }
     }
 
-    public bool IsEmpty => !_undoTiles.Any() && _uniqueTileGroupsWritten == 0 && _flushQueue.Count == 0;
+    private bool _hasQueuedTiles;
+
+    public bool IsEmpty => _undoTiles.Count == 0 && !_hasQueuedTiles;
 
     public void SaveTileData()
     {
@@ -251,7 +253,9 @@ public class UndoBuffer : IDisposable
         }
 
         // Queue for background serialization + writing — returns instantly
-        _flushQueue.Add(batch);
+        if (!_flushQueue.Writer.TryWrite(batch))
+            throw new InvalidOperationException("The undo buffer is closed.");
+        _hasQueuedTiles = true;
     }
 
     /// <summary>
@@ -264,7 +268,7 @@ public class UndoBuffer : IDisposable
         SaveTileData();
 
         // Signal no more batches
-        _flushQueue.CompleteAdding();
+        _flushQueue.Writer.Complete();
 
         // Capture state needed for finalization
         var world = _world;
@@ -276,8 +280,9 @@ public class UndoBuffer : IDisposable
         var modWalls = _modWallOverlays.ToList();
 
         // Chain finalization after background writer completes
-        _closeTask = _writerTask.ContinueWith(_ =>
+        _closeTask = Task.Run(async () =>
         {
+            await _writerTask.ConfigureAwait(false);
             World.SaveChests(chests, _writer, (int)version);
             World.SaveSigns(signs, _writer, (int)version);
             World.SaveTileEntities(tileEntities, _writer, version);
@@ -287,7 +292,7 @@ public class UndoBuffer : IDisposable
             _writer.Close();
             _writer.Dispose();
             _writer = null;
-        }, TaskContinuationOptions.ExecuteSynchronously);
+        });
 
         return _closeTask;
     }
@@ -353,19 +358,16 @@ public class UndoBuffer : IDisposable
             {
                 Debug.WriteLine($"Disposing {file}");
                 // Wait for async close if in progress, otherwise signal and wait
-                if (_closeTask != null)
+                _flushQueue.Writer.TryComplete();
+                try
                 {
-                    _closeTask.Wait();
+                    (_closeTask ?? _writerTask).GetAwaiter().GetResult();
                 }
-                else
+                finally
                 {
-                    if (!_flushQueue.IsAddingCompleted)
-                        _flushQueue.CompleteAdding();
-                    _writerTask?.Wait();
+                    _writer?.Dispose();
+                    disposed = true;
                 }
-                _flushQueue.Dispose();
-                // free managed
-                _writer?.Dispose();
             }
 
             disposed = true;

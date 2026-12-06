@@ -6,6 +6,41 @@ namespace TEdit.Tests.Scripting;
 
 public class WorldOperationCoordinatorTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FailedAcquisitionNotificationReleasesGate(bool failIdleNotification)
+    {
+        var gate = new WorldOperationCoordinator();
+        gate.TrySetWorld(new object());
+        var acquireError = new InvalidOperationException("Busy notification failed.");
+        var releaseError = new InvalidOperationException("Idle notification failed.");
+        var notifications = new List<bool>();
+        void ObserveState()
+        {
+            notifications.Add(gate.IsBusy);
+            if (gate.IsBusy) throw acquireError;
+            if (failIdleNotification) throw releaseError;
+        }
+
+        gate.StateChanged += ObserveState;
+        WorldOperationCoordinator.Lease? failedLease = null;
+        var error = Record.Exception(() => { gate.TryAcquire(true, null, out failedLease); });
+
+        if (failIdleNotification)
+            Assert.Equal(new[] { acquireError, releaseError }, Assert.IsType<AggregateException>(error).InnerExceptions);
+        else
+            Assert.Same(acquireError, error);
+        Assert.Equal(new[] { true, false }, notifications);
+        Assert.Null(failedLease);
+        gate.IsBusy.ShouldBeFalse();
+        gate.ActiveCancellation.CanBeCanceled.ShouldBeFalse();
+
+        gate.StateChanged -= ObserveState;
+        gate.TryAcquire(true, null, out var next).ShouldBe(OperationRejection.None);
+        next!.Dispose();
+    }
+
     [Fact]
     public async Task ChildOperationRetainsGateAfterParentReturns()
     {

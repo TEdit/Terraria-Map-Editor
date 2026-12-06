@@ -62,6 +62,9 @@ public sealed class WorldChangeTracker : IDisposable
             collection.CollectionChanged += handler;
             _unsubscribe.Add(() => collection.CollectionChanged -= handler);
         }
+        // Visit ignores boxed values, so enumerating raw mod-world byte arrays
+        // or value-type collections cannot attach any additional listeners.
+        if (value is Array array && array.GetType().GetElementType()!.IsValueType) return;
         if (value is IEnumerable items)
         {
             foreach (var item in items) Visit(item);

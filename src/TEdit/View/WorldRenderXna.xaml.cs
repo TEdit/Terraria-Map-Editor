@@ -8169,6 +8169,8 @@ public partial class WorldRenderXna : UserControl
 
     private void xnaViewport_HwndMouseMove(object sender, HwndMouseEventArgs e)
     {
+        if (!_wvm.IsWorldInteractionEnabled) return;
+
         _mousePosition = PointToVector2(e.Position);
         if (_wvm.CurrentWorld != null)
             _wvm.MouseMoveTile(GetTileMouseState(e));
@@ -8189,30 +8191,32 @@ public partial class WorldRenderXna : UserControl
             return;
         }
 
-        if (_wvm.CurrentWorld != null)
+        if (_wvm.IsWorldInteractionEnabled && _wvm.CurrentWorld != null)
             _wvm.MouseDownTile(GetTileMouseState(e));
     }
 
     private void xnaViewport_HwndLButtonUp(object sender, HwndMouseEventArgs e)
     {
-        if (_wvm.CurrentWorld != null)
+        if (_wvm.IsWorldInteractionEnabled && _wvm.CurrentWorld != null)
             _wvm.MouseUpTile(GetTileMouseState(e));
     }
 
     private void xnaViewport_HwndRButtonDown(object sender, HwndMouseEventArgs e)
     {
-        if (_wvm.CurrentWorld != null)
+        if (_wvm.IsWorldInteractionEnabled && _wvm.CurrentWorld != null)
             _wvm.MouseDownTile(GetTileMouseState(e));
     }
 
     private void xnaViewport_HwndRButtonUp(object sender, HwndMouseEventArgs e)
     {
-        if (_wvm.CurrentWorld != null)
+        if (_wvm.IsWorldInteractionEnabled && _wvm.CurrentWorld != null)
             _wvm.MouseUpTile(GetTileMouseState(e));
     }
 
     private void xnaViewport_HwndMouseWheel(object sender, HwndMouseEventArgs e)
     {
+        if (!_wvm.IsWorldInteractionEnabled) return;
+
         // Check for actions bound to mouse wheel
         // Use BaseTool.GetModifiers() which P/Invokes Win32 GetKeyState directly,
         // bypassing WPF's InputManager that misses keys when XNA HwndHost has focus.
@@ -8297,6 +8301,8 @@ public partial class WorldRenderXna : UserControl
 
     private void xnaViewport_HwndMButtonDown(object sender, HwndMouseEventArgs e)
     {
+        if (!_wvm.IsWorldInteractionEnabled) return;
+
         _middleClickPoint = PointToVector2(e.Position);
         _isMiddleMouseDown = true;
         UpdateCursor();
@@ -8305,7 +8311,7 @@ public partial class WorldRenderXna : UserControl
     private void xnaViewport_HwndMButtonUp(object sender, HwndMouseEventArgs e)
     {
         _isMiddleMouseDown = false;
-        UpdateCursor();
+        if (_wvm.IsWorldInteractionEnabled) UpdateCursor();
     }
 
 

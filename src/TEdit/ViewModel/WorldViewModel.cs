@@ -12,6 +12,7 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using TEdit.Common;
@@ -3207,42 +3208,59 @@ public partial class WorldViewModel : ReactiveObject
         }
     }
 
-    private volatile bool _minimapDirty;
-    private System.Threading.Timer _minimapTimer;
+    private bool _minimapDirty;
+    private bool _minimapRefreshRunning;
+    private DispatcherTimer _minimapTimer;
 
     private void InvalidateMinimap()
     {
-        _minimapDirty = true;
         UpdateTitle();
+        _minimapDirty = true;
 
-        // Lazy-init the coalescing timer (fires every 500ms)
-        if (_minimapTimer == null)
-        {
-            _minimapTimer = new System.Threading.Timer(MinimapTimerTick, null, 500, 500);
-        }
+        if (Application.Current?.Dispatcher is not { } dispatcher) return;
+        _minimapTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background,
+            MinimapTimerTick, dispatcher);
+        _minimapTimer.Start();
     }
 
-    private void MinimapTimerTick(object state)
+    private async void MinimapTimerTick(object sender, EventArgs e)
     {
-        if (!_minimapDirty) return;
-        _minimapDirty = false;
+        if (!_minimapDirty || _minimapRefreshRunning) return;
 
+        var world = CurrentWorld;
+        var bitmap = MinimapImage;
+        if (world == null || bitmap == null)
+        {
+            _minimapDirty = false;
+            _minimapTimer.Stop();
+            return;
+        }
+
+        _minimapRefreshRunning = true;
         try
         {
-            // Must access WriteableBitmap on UI thread
-            System.Windows.Application.Current?.Dispatcher?.BeginInvoke((Action)(() =>
+            Func<int[]> render;
+            using (var operation = BeginWorldRead(TEdit.Scripting.Execution.WorldOperationCoordinator.MinimapSnapshot))
             {
-                using var operation = BeginWorldRead("Minimap");
-                if (operation == null) { _minimapDirty = true; return; }
-                if (CurrentWorld != null && MinimapImage != null)
-                {
-                    RenderMiniMap.UpdateMinimap(CurrentWorld, ref _minimapImage, UserSettingsService.Current.MinimapBackground);
-                }
-            }));
+                if (operation == null) return;
+                render = RenderMiniMap.CaptureMinimap(world, bitmap, UserSettingsService.Current.MinimapBackground);
+                _minimapDirty = false;
+            }
+
+            var pixels = await Task.Run(render);
+            if (ReferenceEquals(world, CurrentWorld) && ReferenceEquals(bitmap, MinimapImage) &&
+                !RenderMiniMap.TryApplyMinimap(bitmap, pixels))
+                _minimapDirty = true;
         }
         catch (Exception ex)
         {
+            _minimapDirty = false;
             ErrorLogging.LogException(ex);
+        }
+        finally
+        {
+            _minimapRefreshRunning = false;
+            if (!_minimapDirty) _minimapTimer.Stop();
         }
     }
 

@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -91,6 +92,54 @@ public class RenderMiniMap
         bmp.AddDirtyRect(new Int32Rect(0, 0, bmp.PixelWidth, bmp.PixelHeight));
         bmp.Unlock();
     }
+    internal static Func<int[]> CaptureMinimap(World world, WriteableBitmap bitmap, bool showBackground)
+    {
+        int width = bitmap.PixelWidth;
+        int height = bitmap.PixelHeight;
+        int resolution = Resolution;
+        var samples = new Tile[width * height];
+        var backgrounds = new Microsoft.Xna.Framework.Color[height];
+        var palette = new PixelMap.Palette(WorldConfiguration.TileProperties.ToArray(),
+            WorldConfiguration.WallProperties.ToArray(), WorldConfiguration.PaintProperties.ToArray());
+
+        for (int y = 0; y < height; y++)
+        {
+            int worldY = y * resolution;
+            backgrounds[y] = showBackground ? GetBackgroundColor(world, worldY) : Microsoft.Xna.Framework.Color.Transparent;
+            for (int x = 0; x < width; x++)
+                samples[y * width + x] = world.Tiles[x * resolution, worldY];
+        }
+
+        return () =>
+        {
+            var pixels = new int[samples.Length];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                var background = backgrounds[i / width];
+                var color = PixelMap.GetTileColor(samples[i], background, palette: palette);
+                if (showBackground && color.A < 255)
+                    color = background.AlphaBlend(color);
+                pixels[i] = XnaColorToWindowsInt(color);
+            }
+            return pixels;
+        };
+    }
+
+    internal static bool TryApplyMinimap(WriteableBitmap bitmap, int[] pixels)
+    {
+        if (!bitmap.TryLock(new Duration(TimeSpan.Zero))) return false;
+        try
+        {
+            bitmap.WritePixels(new Int32Rect(0, 0, bitmap.PixelWidth, bitmap.PixelHeight), pixels,
+                bitmap.PixelWidth * sizeof(int), 0);
+            return true;
+        }
+        finally
+        {
+            bitmap.Unlock();
+        }
+    }
+
     public static void UpdateMinimapUsingFilter(World w, ref WriteableBitmap bmp)
     {
         bmp.Lock();

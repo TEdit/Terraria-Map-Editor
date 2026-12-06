@@ -55,6 +55,34 @@ public sealed class UndoHistoryTests
     }
 
     [Fact]
+    public async Task RapidCommitsCanBeReplayedWithoutWaitingBetweenEdits()
+    {
+        const int strokeCount = 64;
+        var world = TestWorldFactory.CreateSmallWorld();
+        using var undo = new UndoManager(world, null, () => { });
+
+        for (int stroke = 1; stroke <= strokeCount; stroke++)
+        {
+            undo.SaveTile(1, 1);
+            world.Tiles[1, 1].Wall = (ushort)stroke;
+            undo.SaveUndo("Pencil");
+        }
+
+        Assert.Equal(strokeCount, undo.CurrentIndex);
+        for (int stroke = strokeCount; stroke > 0; stroke--)
+        {
+            Assert.Single(await undo.UndoAsync(world));
+            Assert.Equal(stroke - 1, world.Tiles[1, 1].Wall);
+        }
+
+        for (int stroke = 1; stroke <= strokeCount; stroke++)
+        {
+            Assert.Single(await undo.RedoAsync(world));
+            Assert.Equal(stroke, world.Tiles[1, 1].Wall);
+        }
+    }
+
+    [Fact]
     public async Task EmptyCommitKeepsRedoBranchAndNewEditReplacesIt()
     {
         var world = TestWorldFactory.CreateSmallWorld();

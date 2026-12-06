@@ -382,11 +382,11 @@ public partial class WorldViewModel
     private Task Expand() => ExpandWorld();
 
     [ReactiveCommand]
-    private void Redo()
+    private async Task Redo()
     {
         using var operation = BeginWorldOperation("Redo");
-        if (operation == null) return;
-        var changedTiles = UndoManager?.Redo();
+        if (operation == null || UndoManager == null) return;
+        var changedTiles = await UndoManager.RedoAsync(CurrentWorld);
         if (changedTiles?.Count > 0)
         {
             UpdateRenderPixels(changedTiles);
@@ -395,11 +395,11 @@ public partial class WorldViewModel
     }
 
     [ReactiveCommand]
-    private void Undo()
+    private async Task Undo()
     {
         using var operation = BeginWorldOperation("Undo");
-        if (operation == null) return;
-        var changedTiles = UndoManager?.Undo();
+        if (operation == null || UndoManager == null) return;
+        var changedTiles = await UndoManager.UndoAsync(CurrentWorld);
         if (changedTiles?.Count > 0)
         {
             UpdateRenderPixels(changedTiles);

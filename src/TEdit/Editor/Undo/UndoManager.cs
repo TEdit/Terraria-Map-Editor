@@ -133,7 +133,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
 
     private readonly ObservableCollection<UndoHistoryEntry> _history = new();
     private int _currentIndex;
-    private Task _pendingClose;
+    private Task _pendingClose = Task.CompletedTask;
 
     public ReadOnlyObservableCollection<UndoHistoryEntry> History { get; }
     public int CurrentIndex => _currentIndex;
@@ -182,8 +182,8 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         }
 
         SetHistoryPosition(_currentIndex + 1);
-        _pendingClose = _buffer.CloseAsync();
-        CreateBuffer();
+        QueueBufferClose(_buffer);
+        Buffer = new UndoBuffer(GetUndoFileName(), _world);
         NotifyHistoryPosition();
         _undoApplied?.Invoke();
     }
@@ -209,17 +209,32 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         this.RaisePropertyChanged(nameof(HasHistory));
     }
 
-    /// <summary>
-    /// Blocks until any pending undo file serialization is complete.
-    /// Must be called before reading undo/redo files.
-    /// </summary>
-    private void WaitForPendingClose()
+    private void QueueBufferClose(UndoBuffer buffer)
     {
-        if (_pendingClose != null)
+        var close = CloseBufferAsync(buffer);
+        _pendingClose = _pendingClose.IsCompletedSuccessfully
+            ? close
+            : Task.WhenAll(_pendingClose, close);
+    }
+
+    private static async Task CloseBufferAsync(UndoBuffer buffer)
+    {
+        try
         {
-            _pendingClose.Wait();
-            _pendingClose = null;
+            await buffer.CloseAsync().ConfigureAwait(false);
         }
+        finally
+        {
+            buffer.Dispose();
+        }
+    }
+
+    // Replay and cache cleanup may reuse frame paths after an edit is committed.
+    private Task TakePendingClose()
+    {
+        var pending = _pendingClose;
+        _pendingClose = Task.CompletedTask;
+        return pending;
     }
 
     private void CreateBuffer()
@@ -231,7 +246,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
 
     public CacheCleanupResult ClearHistory()
     {
-        WaitForPendingClose();
+        TakePendingClose().GetAwaiter().GetResult();
         _buffer?.Dispose();
         _buffer = null;
 
@@ -368,60 +383,67 @@ public partial class UndoManager : ReactiveObject, IUndoManager
 
     public IReadOnlyList<Vector2Int32> Undo()
     {
+        TakePendingClose().GetAwaiter().GetResult();
+        return UndoCore();
+    }
+
+    private IReadOnlyList<Vector2Int32> UndoCore()
+    {
         if (_currentIndex <= 0)
             return Array.Empty<Vector2Int32>();
-
-        WaitForPendingClose();
 
         var version = _world?.Version ?? WorldConfiguration.CompatibleVersion;
 
         string undoFileName = string.Format(UndoFile, _currentIndex - 1); // load previous undo file
         string redoFileName = string.Format(RedoFile, _currentIndex);     // create redo file at current index
-        UndoBuffer redo = new UndoBuffer(redoFileName, _world);
-
         Debug.WriteLine($"Opening undo file for undo: {Path.GetFileNameWithoutExtension(undoFileName)}");
         var changedTiles = new List<Vector2Int32>();
 
         if (!File.Exists(undoFileName))
         {
             Debug.WriteLine($"Undo file missing, skipping: {undoFileName}");
-            redo.Dispose();
             SetHistoryPosition(_currentIndex - 1);
             CreateBuffer();
             NotifyHistoryPosition();
             return changedTiles;
         }
 
-        using (var stream = new FileStream(undoFileName, FileMode.Open))
-        using (BinaryReader br = new BinaryReader(stream, System.Text.Encoding.UTF8, false))
+        var redo = new UndoBuffer(redoFileName, _world);
+        try
         {
-            foreach (var undoTile in UndoBuffer.ReadUndoTilesFromStream(br, _world.TileFrameImportant))
+            using (var stream = new FileStream(undoFileName, FileMode.Open))
+            using (BinaryReader br = new BinaryReader(stream, System.Text.Encoding.UTF8, false))
             {
-                Vector2Int32 pixel = undoTile.Location;
-                SaveTileToBuffer(redo, pixel.X, pixel.Y, true);
-                _world.Tiles[pixel.X, pixel.Y] = (Tile)undoTile.Tile;
-                changedTiles.Add(pixel);
+                foreach (var undoTile in UndoBuffer.ReadUndoTilesFromStream(br, _world.TileFrameImportant))
+                {
+                    Vector2Int32 pixel = undoTile.Location;
+                    SaveTileToBuffer(redo, pixel.X, pixel.Y, true);
+                    _world.Tiles[pixel.X, pixel.Y] = (Tile)undoTile.Tile;
+                    changedTiles.Add(pixel);
+                }
+
+                var loadedChests = World.LoadChestData(br, version).ToList();
+                foreach (var chest in loadedChests) { _world.Chests.Add(chest); }
+                foreach (var sign in World.LoadSignData(br))
+                {
+                    _world.Signs.Add(sign);
+                }
+                var loadedEntities = World.LoadTileEntityData(br, version).ToList();
+                foreach (var te in loadedEntities) { _world.TileEntities.Add(te); }
+                ModDataSerializer.LoadModPayload(br, loadedChests, loadedEntities,
+                    out var modTiles, out var modWalls, _world.TwldData);
+
+                // Apply mod tile/wall overlay from NBT (restores mod identity stripped by vanilla serializer)
+                ModDataSerializer.ApplyOverlays(_world.Tiles, _world.TilesWide, _world.TilesHigh,
+                    modTiles, modWalls);
             }
-
-            redo.Close();
-            redo.Dispose();
-            redo = null;
-
-            var loadedChests = World.LoadChestData(br, version).ToList();
-            foreach (var chest in loadedChests) { _world.Chests.Add(chest); }
-            foreach (var sign in World.LoadSignData(br))
-            {
-                _world.Signs.Add(sign);
-            }
-            var loadedEntities = World.LoadTileEntityData(br, version).ToList();
-            foreach (var te in loadedEntities) { _world.TileEntities.Add(te); }
-            ModDataSerializer.LoadModPayload(br, loadedChests, loadedEntities,
-                out var modTiles, out var modWalls, _world.TwldData);
-
-            // Apply mod tile/wall overlay from NBT (restores mod identity stripped by vanilla serializer)
-            ModDataSerializer.ApplyOverlays(_world.Tiles, _world.TilesWide, _world.TilesHigh,
-                modTiles, modWalls);
         }
+        catch
+        {
+            redo.Dispose();
+            throw;
+        }
+        QueueBufferClose(redo);
 
         SetHistoryPosition(_currentIndex - 1);
         CreateBuffer();
@@ -435,10 +457,14 @@ public partial class UndoManager : ReactiveObject, IUndoManager
 
     public IReadOnlyList<Vector2Int32> Redo()
     {
+        TakePendingClose().GetAwaiter().GetResult();
+        return RedoCore();
+    }
+
+    private IReadOnlyList<Vector2Int32> RedoCore()
+    {
         if (_currentIndex >= _history.Count)
             return Array.Empty<Vector2Int32>();
-
-        WaitForPendingClose();
 
         var version = _world?.Version ?? WorldConfiguration.CompatibleVersion;
 
@@ -497,17 +523,19 @@ public partial class UndoManager : ReactiveObject, IUndoManager
     public Task SaveUndoAsync(string? label)
     {
         SaveUndo(label);
-        return _pendingClose ?? Task.CompletedTask;
+        return _pendingClose;
     }
 
-    public Task<IReadOnlyList<Vector2Int32>> UndoAsync(World world)
+    public async Task<IReadOnlyList<Vector2Int32>> UndoAsync(World world)
     {
-        return Task.FromResult(Undo());
+        await TakePendingClose();
+        return UndoCore();
     }
 
-    public Task<IReadOnlyList<Vector2Int32>> RedoAsync(World world)
+    public async Task<IReadOnlyList<Vector2Int32>> RedoAsync(World world)
     {
-        return Task.FromResult(Redo());
+        await TakePendingClose();
+        return RedoCore();
     }
 
     public Task StartUndoAsync() => Task.CompletedTask;
@@ -529,11 +557,20 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         {
             if (disposing)
             {
-                if (_buffer != null)
+                try
                 {
-                    _buffer.Dispose();
+                    // The next world can reuse this process's undo paths.
+                    TakePendingClose().GetAwaiter().GetResult();
                 }
-                _buffer = null;
+                catch (Exception ex)
+                {
+                    ErrorLogging.LogException(ex);
+                }
+                finally
+                {
+                    _buffer?.Dispose();
+                    _buffer = null;
+                }
             }
             // Free your own state (unmanaged objects).
             // Set large fields to null.

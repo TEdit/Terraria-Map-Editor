@@ -16,8 +16,8 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <ScrollBar x:Name="ScrollBarV" Orientation="Vertical" Grid.Column="2" Scroll="ScrollBar_Scroll" />
-        <ScrollBar x:Name="ScrollBarH" Orientation="Horizontal" Grid.Row="2"  Scroll="ScrollBar_Scroll" />
+        <ScrollBar x:Name="ScrollBarV" Orientation="Vertical" Grid.Column="2" Scroll="ScrollBar_Scroll" IsEnabled="{Binding IsWorldInteractionEnabled}" />
+        <ScrollBar x:Name="ScrollBarH" Orientation="Horizontal" Grid.Row="2" Scroll="ScrollBar_Scroll" IsEnabled="{Binding IsWorldInteractionEnabled}" />
       <xnaContentHost:GraphicsDeviceControl x:Name="xnaViewport" 
                                     LoadContent="xnaViewport_LoadContent" 
                                     RenderXna="xnaViewport_RenderXna" 

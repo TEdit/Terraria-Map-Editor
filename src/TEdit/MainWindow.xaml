@@ -99,8 +99,9 @@
         </ui:TitleBar>
 
         <!-- Main Content -->
-        <DockPanel Grid.Row="1" LastChildFill="True" IsEnabled="{Binding IsWorldInteractionEnabled}">
-            <Menu DockPanel.Dock="Top">
+        <!-- Keep the native map viewport outside the inherited IsEnabled toggle. -->
+        <DockPanel Grid.Row="1" LastChildFill="True">
+            <Menu DockPanel.Dock="Top" IsEnabled="{Binding IsWorldInteractionEnabled}">
                 <MenuItem>
                     <MenuItem.Header>
                         <StackPanel Orientation="Horizontal">
@@ -266,7 +267,7 @@
                     <MenuItem Header="{x:Static p:Language.menu_help_about}" Click="AboutMenuItem_Click" />
                 </MenuItem>
             </Menu>
-            <StatusBar DockPanel.Dock="Bottom"  Background="{x:Null}" Padding="0" Foreground="{StaticResource TextBrush}">
+            <StatusBar DockPanel.Dock="Bottom" IsEnabled="{Binding IsWorldInteractionEnabled}" Background="{x:Null}" Padding="0" Foreground="{StaticResource TextBrush}">
                 <StatusBarItem HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                     <DockPanel LastChildFill="True">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -297,7 +298,7 @@
                     </DockPanel>
                 </StatusBarItem>
             </StatusBar>
-            <WrapPanel DockPanel.Dock="Left" Orientation="Vertical" Margin="1">
+            <WrapPanel DockPanel.Dock="Left" Orientation="Vertical" Margin="1" IsEnabled="{Binding IsWorldInteractionEnabled}">
                 <ui:Button ToolTip="{Binding Source={x:Static p:Language.menu_file_new}, Converter={StaticResource KeybindingConverter}, ConverterParameter=file.new}" Padding="3" Command="{Binding NewWorldCommand}" Margin="1" Height="32" Width="32">
                     <ui:Button.Icon><ui:SymbolIcon Symbol="DocumentAdd24" FontSize="20"/></ui:Button.Icon>
                 </ui:Button>
@@ -333,7 +334,7 @@
                 </ui:Button>
                 <View:ToolSelectorView />
             </WrapPanel>
-            <DockPanel DockPanel.Dock="Top" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <DockPanel DockPanel.Dock="Top" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsEnabled="{Binding IsWorldInteractionEnabled}">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                     <Border  BorderThickness="1" BorderBrush="{StaticResource SolidBorderBrush}" Background="{StaticResource ControlBackgroundBrush}">
                         <Grid  Width="300" Height="130">
@@ -449,7 +450,7 @@
 
                 <!-- GridSplitter for resizing (VS Code style: subtle until hovered/dragged) -->
                 <GridSplitter x:Name="SidePanelSplitter" Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch"
-                              Background="Transparent" Cursor="SizeWE">
+                              Background="Transparent" Cursor="SizeWE" IsEnabled="{Binding IsWorldInteractionEnabled}">
                     <GridSplitter.Style>
                         <Style TargetType="{x:Type GridSplitter}">
                             <Setter Property="Background" Value="Transparent"/>
@@ -478,6 +479,7 @@
 
                 <!-- Side Panel: Activity Bar + Content (click active tab to collapse) -->
                 <TabControl x:Name="SidePanelTabs" Grid.Column="2"
+                            IsEnabled="{Binding IsWorldInteractionEnabled}"
                             Style="{StaticResource ActivityBarTabControl}"
                             Background="{DynamicResource ControlBackgroundBrush}"
                             SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"

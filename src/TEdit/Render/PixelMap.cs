@@ -1,5 +1,7 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
+using TEdit.Terraria.Objects;
 using TEdit.Common;
 using TEdit.Terraria;
 using TEdit.ViewModel;
@@ -225,19 +227,24 @@ public static class PixelMap
         c.B = (byte)(c.B * bf);
     }
 
+    public sealed record Palette(IReadOnlyList<TileProperty> Tiles, IReadOnlyList<WallProperty> Walls, IReadOnlyList<PaintProperty> Paints);
+
     public static Color GetTileColor(Tile tile, Color background, bool showWall = true, bool showTile = true, bool showLiquid = true, bool showRedWire = true, bool showBlueWire = true, bool showGreenWire = true, bool showYellowWire = true, bool showCoatings = true,
         bool wallDarken = false, bool tileDarken = false, bool liquidDarken = false,
-        bool redWireDarken = false, bool blueWireDarken = false, bool greenWireDarken = false, bool yellowWireDarken = false)
+        bool redWireDarken = false, bool blueWireDarken = false, bool greenWireDarken = false, bool yellowWireDarken = false, Palette palette = null)
     {
         EnsureGlobalColors();
+        var tiles = palette?.Tiles ?? WorldConfiguration.TileProperties;
+        var walls = palette?.Walls ?? WorldConfiguration.WallProperties;
+        var paints = palette?.Paints ?? WorldConfiguration.PaintProperties;
         var c = new Color(0, 0, 0, 0);
 
         if (tile.Wall > 0 && showWall)
         {
-            if (WorldConfiguration.WallProperties.Count > tile.Wall)
+            if (walls.Count > tile.Wall)
             {
-                if (WorldConfiguration.WallProperties[tile.Wall].Color.A != 0)
-                    c = c.AlphaBlend(WorldConfiguration.WallProperties[tile.Wall].Color);
+                if (walls[tile.Wall].Color.A != 0)
+                    c = c.AlphaBlend(walls[tile.Wall].Color);
                 else
                     c = background;
             }
@@ -253,8 +260,8 @@ public static class PixelMap
             }
 
             // blend paint
-            if (tile.WallColor > 0 && tile.WallColor < WorldConfiguration.PaintProperties.Count && (!showTile || tile.TileColor == 0))
-                ApplyPaint(ref c, tile.WallColor, brightness, WorldConfiguration.PaintProperties[tile.WallColor].Color);
+            if (tile.WallColor > 0 && tile.WallColor < paints.Count && (!showTile || tile.TileColor == 0))
+                ApplyPaint(ref c, tile.WallColor, brightness, paints[tile.WallColor].Color);
             else
                 ApplyBrightness(ref c, brightness);
 
@@ -266,8 +273,8 @@ public static class PixelMap
 
         if (tile.IsActive && showTile)
         {
-            if (WorldConfiguration.TileProperties.Count > tile.Type)
-                c = c.AlphaBlend(WorldConfiguration.TileProperties[tile.Type].Color);
+            if (tiles.Count > tile.Type)
+                c = c.AlphaBlend(tiles[tile.Type].Color);
             else
                 c = c.AlphaBlend(Color.Magenta); // Add out-of-range colors
 
@@ -280,8 +287,8 @@ public static class PixelMap
             }
 
             // blend paint
-            if (tile.TileColor > 0 && tile.TileColor < WorldConfiguration.PaintProperties.Count)
-                ApplyPaint(ref c, tile.TileColor, brightness, WorldConfiguration.PaintProperties[tile.TileColor].Color);
+            if (tile.TileColor > 0 && tile.TileColor < paints.Count)
+                ApplyPaint(ref c, tile.TileColor, brightness, paints[tile.TileColor].Color);
             else
                 ApplyBrightness(ref c, brightness);
 

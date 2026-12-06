@@ -20,6 +20,12 @@ public sealed class WorldOperationCoordinator
     private readonly AsyncLocal<Lease?> _ambient = new();
 
     public event Action? StateChanged;
+
+    internal const string MinimapSnapshot = "Minimap snapshot";
+
+    private static bool NotifiesStateChanged(string name) =>
+        name is not ("Viewport render" or "Mouse move" or MinimapSnapshot);
+
     public string? ActiveName { get { lock (_sync) return _active?.Name; } }
     public bool IsOwner { get { lock (_sync) return _active != null && ReferenceEquals(_ambient.Value?.Root, _active); } }
     public bool CanMutate { get { lock (_sync) return IsOwner && _ambient.Value!.Mutation; } }
@@ -73,7 +79,25 @@ public sealed class WorldOperationCoordinator
             }
             lease = _active = new Lease(this, mutation, _revision, name);
         }
-        if (name != "Viewport render" && name != "Mouse move") StateChanged?.Invoke();
+        try
+        {
+            if (NotifiesStateChanged(name)) StateChanged?.Invoke();
+        }
+        catch (Exception acquireError)
+        {
+            // The caller has not received the lease. Release it and publish the idle state.
+            var failedLease = lease;
+            lease = null;
+            try
+            {
+                failedLease.Dispose();
+            }
+            catch (Exception releaseError)
+            {
+                throw new AggregateException(acquireError, releaseError);
+            }
+            throw;
+        }
         return OperationRejection.None;
     }
 
@@ -95,7 +119,7 @@ public sealed class WorldOperationCoordinator
             // Conservative invalidation also covers a failed or partially applied mutation.
             if (_active.Mutation) _revision = _revision with { Revision = _revision.Revision + 1 };
             _active.Cancellation.Dispose();
-            notify = _active.Name != "Viewport render" && _active.Name != "Mouse move";
+            notify = NotifiesStateChanged(_active.Name);
             _active = null;
         }
         if (notify) StateChanged?.Invoke();
