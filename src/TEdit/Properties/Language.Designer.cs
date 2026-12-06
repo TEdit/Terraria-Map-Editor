@@ -205,6 +205,105 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Check connection.
+        /// </summary>
+        public static string agent_check {
+            get {
+                return ResourceManager.GetString("agent_check", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect an agent.
+        /// </summary>
+        public static string agent_connect {
+            get {
+                return ResourceManager.GetString("agent_connect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a new file in a writable folder..
+        /// </summary>
+        public static string agent_export_error {
+            get {
+                return ResourceManager.GetString("agent_export_error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connection failed. Check the MCP settings, port, and selected profile in TEdit..
+        /// </summary>
+        public static string agent_failed {
+            get {
+                return ResourceManager.GetString("agent_failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add the TEdit entry to your client settings, or run the command shown..
+        /// </summary>
+        public static string agent_merge {
+            get {
+                return ResourceManager.GetString("agent_merge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open the intended TEdit window and enable the MCP server in Settings..
+        /// </summary>
+        public static string agent_missing {
+            get {
+                return ResourceManager.GetString("agent_missing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to TEdit answered get_status..
+        /// </summary>
+        public static string agent_ok {
+            get {
+                return ResourceManager.GetString("agent_ok", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select or create a client profile above..
+        /// </summary>
+        public static string agent_profile {
+            get {
+                return ResourceManager.GetString("agent_profile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This setup belongs to a different editor session. Copy the setup again from the intended TEdit window..
+        /// </summary>
+        public static string agent_refresh {
+            get {
+                return ResourceManager.GetString("agent_refresh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use the stdio bridge.
+        /// </summary>
+        public static string agent_stdio {
+            get {
+                return ResourceManager.GetString("agent_stdio", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use workspace settings.
+        /// </summary>
+        public static string agent_workspace {
+            get {
+                return ResourceManager.GetString("agent_workspace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Autosave.
         /// </summary>
         public static string backup_type_autosave {
@@ -309,6 +408,312 @@ namespace TEdit.Properties {
         public static string banner_save {
             get {
                 return ResourceManager.GetString("banner_save", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All.
+        /// </summary>
+        public static string bestiary_category_all {
+            get {
+                return ResourceManager.GetString("bestiary_category_all", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blood Moon.
+        /// </summary>
+        public static string bestiary_category_blood_moon {
+            get {
+                return ResourceManager.GetString("bestiary_category_blood_moon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cavern.
+        /// </summary>
+        public static string bestiary_category_cavern {
+            get {
+                return ResourceManager.GetString("bestiary_category_cavern", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corruption.
+        /// </summary>
+        public static string bestiary_category_corruption {
+            get {
+                return ResourceManager.GetString("bestiary_category_corruption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson.
+        /// </summary>
+        public static string bestiary_category_crimson {
+            get {
+                return ResourceManager.GetString("bestiary_category_crimson", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Desert.
+        /// </summary>
+        public static string bestiary_category_desert {
+            get {
+                return ResourceManager.GetString("bestiary_category_desert", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dungeon.
+        /// </summary>
+        public static string bestiary_category_dungeon {
+            get {
+                return ResourceManager.GetString("bestiary_category_dungeon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Frost Legion.
+        /// </summary>
+        public static string bestiary_category_frost_legion {
+            get {
+                return ResourceManager.GetString("bestiary_category_frost_legion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Frost Moon.
+        /// </summary>
+        public static string bestiary_category_frost_moon {
+            get {
+                return ResourceManager.GetString("bestiary_category_frost_moon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Goblin Army.
+        /// </summary>
+        public static string bestiary_category_goblin_army {
+            get {
+                return ResourceManager.GetString("bestiary_category_goblin_army", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Granite Cave.
+        /// </summary>
+        public static string bestiary_category_granite_cave {
+            get {
+                return ResourceManager.GetString("bestiary_category_granite_cave", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallow.
+        /// </summary>
+        public static string bestiary_category_hallow {
+            get {
+                return ResourceManager.GetString("bestiary_category_hallow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Halloween.
+        /// </summary>
+        public static string bestiary_category_halloween {
+            get {
+                return ResourceManager.GetString("bestiary_category_halloween", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Jungle.
+        /// </summary>
+        public static string bestiary_category_jungle {
+            get {
+                return ResourceManager.GetString("bestiary_category_jungle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lunar Event.
+        /// </summary>
+        public static string bestiary_category_lunar_event {
+            get {
+                return ResourceManager.GetString("bestiary_category_lunar_event", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marble Cave.
+        /// </summary>
+        public static string bestiary_category_marble_cave {
+            get {
+                return ResourceManager.GetString("bestiary_category_marble_cave", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Martian Madness.
+        /// </summary>
+        public static string bestiary_category_martian_madness {
+            get {
+                return ResourceManager.GetString("bestiary_category_martian_madness", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Meteorite.
+        /// </summary>
+        public static string bestiary_category_meteorite {
+            get {
+                return ResourceManager.GetString("bestiary_category_meteorite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mushroom.
+        /// </summary>
+        public static string bestiary_category_mushroom {
+            get {
+                return ResourceManager.GetString("bestiary_category_mushroom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ocean.
+        /// </summary>
+        public static string bestiary_category_ocean {
+            get {
+                return ResourceManager.GetString("bestiary_category_ocean", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Old One&apos;s Army.
+        /// </summary>
+        public static string bestiary_category_old_one_s_army {
+            get {
+                return ResourceManager.GetString("bestiary_category_old_one_s_army", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Other.
+        /// </summary>
+        public static string bestiary_category_other {
+            get {
+                return ResourceManager.GetString("bestiary_category_other", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pirate Invasion.
+        /// </summary>
+        public static string bestiary_category_pirate_invasion {
+            get {
+                return ResourceManager.GetString("bestiary_category_pirate_invasion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pumpkin Moon.
+        /// </summary>
+        public static string bestiary_category_pumpkin_moon {
+            get {
+                return ResourceManager.GetString("bestiary_category_pumpkin_moon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rain.
+        /// </summary>
+        public static string bestiary_category_rain {
+            get {
+                return ResourceManager.GetString("bestiary_category_rain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sandstorm.
+        /// </summary>
+        public static string bestiary_category_sandstorm {
+            get {
+                return ResourceManager.GetString("bestiary_category_sandstorm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Slime.
+        /// </summary>
+        public static string bestiary_category_slime {
+            get {
+                return ResourceManager.GetString("bestiary_category_slime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Snow.
+        /// </summary>
+        public static string bestiary_category_snow {
+            get {
+                return ResourceManager.GetString("bestiary_category_snow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solar Eclipse.
+        /// </summary>
+        public static string bestiary_category_solar_eclipse {
+            get {
+                return ResourceManager.GetString("bestiary_category_solar_eclipse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spider Nest.
+        /// </summary>
+        public static string bestiary_category_spider_nest {
+            get {
+                return ResourceManager.GetString("bestiary_category_spider_nest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Surface.
+        /// </summary>
+        public static string bestiary_category_surface {
+            get {
+                return ResourceManager.GetString("bestiary_category_surface", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Temple.
+        /// </summary>
+        public static string bestiary_category_temple {
+            get {
+                return ResourceManager.GetString("bestiary_category_temple", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Underworld.
+        /// </summary>
+        public static string bestiary_category_underworld {
+            get {
+                return ResourceManager.GetString("bestiary_category_underworld", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windy Day.
+        /// </summary>
+        public static string bestiary_category_windy_day {
+            get {
+                return ResourceManager.GetString("bestiary_category_windy_day", resourceCulture);
             }
         }
         
@@ -2449,6 +2854,15 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Remember last size and position.
+        /// </summary>
+        public static string enum_WindowLaunchMode_RememberLastPosition {
+            get {
+                return ResourceManager.GetString("enum_WindowLaunchMode_RememberLastPosition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to create log folder. Application will exit.
         ///{0}
         ///{1}.
@@ -2924,11 +3338,65 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Abigails Flower Replica.
+        /// </summary>
+        public static string frame_text_abigails_flower_replica {
+            get {
+                return ResourceManager.GetString("frame_text_abigails_flower_replica", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Altars.
+        /// </summary>
+        public static string frame_text_altars {
+            get {
+                return ResourceManager.GetString("frame_text_altars", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Amber Gemspark Block (Offline).
+        /// </summary>
+        public static string frame_text_amber_gemspark_block_offline {
+            get {
+                return ResourceManager.GetString("frame_text_amber_gemspark_block_offline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Amber Sapling.
+        /// </summary>
+        public static string frame_text_amber_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_amber_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Amber Tree.
         /// </summary>
         public static string frame_text_amber_tree {
             get {
                 return ResourceManager.GetString("frame_text_amber_tree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Amethyst Gemspark Block (Offline).
+        /// </summary>
+        public static string frame_text_amethyst_gemspark_block_offline {
+            get {
+                return ResourceManager.GetString("frame_text_amethyst_gemspark_block_offline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Amethyst Sapling.
+        /// </summary>
+        public static string frame_text_amethyst_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_amethyst_sapling", resourceCulture);
             }
         }
         
@@ -2942,11 +3410,74 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Antlion Larva.
+        /// </summary>
+        public static string frame_text_antlion_larva {
+            get {
+                return ResourceManager.GetString("frame_text_antlion_larva", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anvils (Hardmode).
+        /// </summary>
+        public static string frame_text_anvils_hardmode {
+            get {
+                return ResourceManager.GetString("frame_text_anvils_hardmode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Argon Moss Block.
+        /// </summary>
+        public static string frame_text_argon_moss_block {
+            get {
+                return ResourceManager.GetString("frame_text_argon_moss_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ash Grass Block.
+        /// </summary>
+        public static string frame_text_ash_grass_block {
+            get {
+                return ResourceManager.GetString("frame_text_ash_grass_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ash Short Plants.
+        /// </summary>
+        public static string frame_text_ash_short_plants {
+            get {
+                return ResourceManager.GetString("frame_text_ash_short_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Ash Tree.
         /// </summary>
         public static string frame_text_ash_tree {
             get {
                 return ResourceManager.GetString("frame_text_ash_tree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ash Tree Sapling.
+        /// </summary>
+        public static string frame_text_ash_tree_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_ash_tree_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ash Vines.
+        /// </summary>
+        public static string frame_text_ash_vines {
+            get {
+                return ResourceManager.GetString("frame_text_ash_vines", resourceCulture);
             }
         }
         
@@ -2960,11 +3491,47 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Attach Left A.
+        /// </summary>
+        public static string frame_text_attach_left_a {
+            get {
+                return ResourceManager.GetString("frame_text_attach_left_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Attach Left B.
+        /// </summary>
+        public static string frame_text_attach_left_b {
+            get {
+                return ResourceManager.GetString("frame_text_attach_left_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Attach Left Endcap.
         /// </summary>
         public static string frame_text_attach_left_endcap {
             get {
                 return ResourceManager.GetString("frame_text_attach_left_endcap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Attach Left Endcap A.
+        /// </summary>
+        public static string frame_text_attach_left_endcap_a {
+            get {
+                return ResourceManager.GetString("frame_text_attach_left_endcap_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Attach Left Endcap B.
+        /// </summary>
+        public static string frame_text_attach_left_endcap_b {
+            get {
+                return ResourceManager.GetString("frame_text_attach_left_endcap_b", resourceCulture);
             }
         }
         
@@ -2978,11 +3545,164 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Attach Right A.
+        /// </summary>
+        public static string frame_text_attach_right_a {
+            get {
+                return ResourceManager.GetString("frame_text_attach_right_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Attach Right B.
+        /// </summary>
+        public static string frame_text_attach_right_b {
+            get {
+                return ResourceManager.GetString("frame_text_attach_right_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Attach Right Endcap.
         /// </summary>
         public static string frame_text_attach_right_endcap {
             get {
                 return ResourceManager.GetString("frame_text_attach_right_endcap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Attach Right Endcap A.
+        /// </summary>
+        public static string frame_text_attach_right_endcap_a {
+            get {
+                return ResourceManager.GetString("frame_text_attach_right_endcap_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Attach Right Endcap B.
+        /// </summary>
+        public static string frame_text_attach_right_endcap_b {
+            get {
+                return ResourceManager.GetString("frame_text_attach_right_endcap_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bamboo Block.
+        /// </summary>
+        public static string frame_text_bamboo_block {
+            get {
+                return ResourceManager.GetString("frame_text_bamboo_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Barstool.
+        /// </summary>
+        public static string frame_text_barstool {
+            get {
+                return ResourceManager.GetString("frame_text_barstool", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bathtubs.
+        /// </summary>
+        public static string frame_text_bathtubs {
+            get {
+                return ResourceManager.GetString("frame_text_bathtubs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Beds.
+        /// </summary>
+        public static string frame_text_beds {
+            get {
+                return ResourceManager.GetString("frame_text_beds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Benches.
+        /// </summary>
+        public static string frame_text_benches {
+            get {
+                return ResourceManager.GetString("frame_text_benches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blinkroot Planter.
+        /// </summary>
+        public static string frame_text_blinkroot_planter {
+            get {
+                return ResourceManager.GetString("frame_text_blinkroot_planter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blue Moss Block.
+        /// </summary>
+        public static string frame_text_blue_moss_block {
+            get {
+                return ResourceManager.GetString("frame_text_blue_moss_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blue Moss Brick.
+        /// </summary>
+        public static string frame_text_blue_moss_brick {
+            get {
+                return ResourceManager.GetString("frame_text_blue_moss_brick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bookcases.
+        /// </summary>
+        public static string frame_text_bookcases {
+            get {
+                return ResourceManager.GetString("frame_text_bookcases", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Books.
+        /// </summary>
+        public static string frame_text_books {
+            get {
+                return ResourceManager.GetString("frame_text_books", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Books Echo.
+        /// </summary>
+        public static string frame_text_books_echo {
+            get {
+                return ResourceManager.GetString("frame_text_books_echo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Boreal Sapling.
+        /// </summary>
+        public static string frame_text_boreal_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_boreal_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Boreal Work Bench.
+        /// </summary>
+        public static string frame_text_boreal_work_bench {
+            get {
+                return ResourceManager.GetString("frame_text_boreal_work_bench", resourceCulture);
             }
         }
         
@@ -2996,11 +3716,470 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Bowls.
+        /// </summary>
+        public static string frame_text_bowls {
+            get {
+                return ResourceManager.GetString("frame_text_bowls", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Brown Moss Brick.
+        /// </summary>
+        public static string frame_text_brown_moss_brick {
+            get {
+                return ResourceManager.GetString("frame_text_brown_moss_brick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cactus Block.
+        /// </summary>
+        public static string frame_text_cactus_block {
+            get {
+                return ResourceManager.GetString("frame_text_cactus_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cactus Plant.
+        /// </summary>
+        public static string frame_text_cactus_plant {
+            get {
+                return ResourceManager.GetString("frame_text_cactus_plant", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cage Enchanted Nightcrawler.
+        /// </summary>
+        public static string frame_text_cage_enchanted_nightcrawler {
+            get {
+                return ResourceManager.GetString("frame_text_cage_enchanted_nightcrawler", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Campfires.
+        /// </summary>
+        public static string frame_text_campfires {
+            get {
+                return ResourceManager.GetString("frame_text_campfires", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Candelabras.
+        /// </summary>
+        public static string frame_text_candelabras {
+            get {
+                return ResourceManager.GetString("frame_text_candelabras", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Candles.
+        /// </summary>
+        public static string frame_text_candles {
+            get {
+                return ResourceManager.GetString("frame_text_candles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cannons.
+        /// </summary>
+        public static string frame_text_cannons {
+            get {
+                return ResourceManager.GetString("frame_text_cannons", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Catacombs.
+        /// </summary>
+        public static string frame_text_catacombs {
+            get {
+                return ResourceManager.GetString("frame_text_catacombs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cattails.
+        /// </summary>
+        public static string frame_text_cattails {
+            get {
+                return ResourceManager.GetString("frame_text_cattails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cave Decos.
+        /// </summary>
+        public static string frame_text_cave_decos {
+            get {
+                return ResourceManager.GetString("frame_text_cave_decos", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chests.
+        /// </summary>
+        public static string frame_text_chests {
+            get {
+                return ResourceManager.GetString("frame_text_chests", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chests (Group 2).
+        /// </summary>
+        public static string frame_text_chests_group_2 {
+            get {
+                return ResourceManager.GetString("frame_text_chests_group_2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chillet Egg.
+        /// </summary>
+        public static string frame_text_chillet_egg {
+            get {
+                return ResourceManager.GetString("frame_text_chillet_egg", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clocks.
+        /// </summary>
+        public static string frame_text_clocks {
+            get {
+                return ResourceManager.GetString("frame_text_clocks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cloud Block.
+        /// </summary>
+        public static string frame_text_cloud_block {
+            get {
+                return ResourceManager.GetString("frame_text_cloud_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cog Block.
+        /// </summary>
+        public static string frame_text_cog_block {
+            get {
+                return ResourceManager.GetString("frame_text_cog_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Conveyor Belt (CCW).
+        /// </summary>
+        public static string frame_text_conveyor_belt_ccw {
+            get {
+                return ResourceManager.GetString("frame_text_conveyor_belt_ccw", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Conveyor Belt (CW).
+        /// </summary>
+        public static string frame_text_conveyor_belt_cw {
+            get {
+                return ResourceManager.GetString("frame_text_conveyor_belt_cw", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cooking Pots.
+        /// </summary>
+        public static string frame_text_cooking_pots {
+            get {
+                return ResourceManager.GetString("frame_text_cooking_pots", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copper Coin Pile.
+        /// </summary>
+        public static string frame_text_copper_coin_pile {
+            get {
+                return ResourceManager.GetString("frame_text_copper_coin_pile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corrupt Grass Block.
+        /// </summary>
+        public static string frame_text_corrupt_grass_block {
+            get {
+                return ResourceManager.GetString("frame_text_corrupt_grass_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corrupt Hardened Sand Block.
+        /// </summary>
+        public static string frame_text_corrupt_hardened_sand_block {
+            get {
+                return ResourceManager.GetString("frame_text_corrupt_hardened_sand_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corrupt Jungle Grass Block.
+        /// </summary>
+        public static string frame_text_corrupt_jungle_grass_block {
+            get {
+                return ResourceManager.GetString("frame_text_corrupt_jungle_grass_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corrupt Palm Sapling.
+        /// </summary>
+        public static string frame_text_corrupt_palm_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_corrupt_palm_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corrupt Pink Prickly Pear (USE PURE PEAR - DO NOT USE).
+        /// </summary>
+        public static string frame_text_corrupt_pink_prickly_pear_use_pure_pear_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_corrupt_pink_prickly_pear_use_pure_pear_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corrupt Sandstone Block.
+        /// </summary>
+        public static string frame_text_corrupt_sandstone_block {
+            get {
+                return ResourceManager.GetString("frame_text_corrupt_sandstone_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corrupt Sapling.
+        /// </summary>
+        public static string frame_text_corrupt_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_corrupt_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corrupt Vines.
+        /// </summary>
+        public static string frame_text_corrupt_vines {
+            get {
+                return ResourceManager.GetString("frame_text_corrupt_vines", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corruption Cattail.
+        /// </summary>
+        public static string frame_text_corruption_cattail {
+            get {
+                return ResourceManager.GetString("frame_text_corruption_cattail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corruption Lily Pad.
+        /// </summary>
+        public static string frame_text_corruption_lily_pad {
+            get {
+                return ResourceManager.GetString("frame_text_corruption_lily_pad", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corruption Oasis Plants.
+        /// </summary>
+        public static string frame_text_corruption_oasis_plants {
+            get {
+                return ResourceManager.GetString("frame_text_corruption_oasis_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corruption Oasis Plants (Echo).
+        /// </summary>
+        public static string frame_text_corruption_oasis_plants_echo {
+            get {
+                return ResourceManager.GetString("frame_text_corruption_oasis_plants_echo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corruption Pot.
+        /// </summary>
+        public static string frame_text_corruption_pot {
+            get {
+                return ResourceManager.GetString("frame_text_corruption_pot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corruption Sea Oats.
+        /// </summary>
+        public static string frame_text_corruption_sea_oats {
+            get {
+                return ResourceManager.GetString("frame_text_corruption_sea_oats", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Corruption Short Plants.
         /// </summary>
         public static string frame_text_corruption_short_plants {
             get {
                 return ResourceManager.GetString("frame_text_corruption_short_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corruption Thorns.
+        /// </summary>
+        public static string frame_text_corruption_thorns {
+            get {
+                return ResourceManager.GetString("frame_text_corruption_thorns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Craftable Banner.
+        /// </summary>
+        public static string frame_text_craftable_banner {
+            get {
+                return ResourceManager.GetString("frame_text_craftable_banner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Cattail.
+        /// </summary>
+        public static string frame_text_crimson_cattail {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_cattail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Grass Block.
+        /// </summary>
+        public static string frame_text_crimson_grass_block {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_grass_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Hardened Sand Block.
+        /// </summary>
+        public static string frame_text_crimson_hardened_sand_block {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_hardened_sand_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Jungle Grass Block.
+        /// </summary>
+        public static string frame_text_crimson_jungle_grass_block {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_jungle_grass_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Lily Pad.
+        /// </summary>
+        public static string frame_text_crimson_lily_pad {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_lily_pad", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Oasis Plants.
+        /// </summary>
+        public static string frame_text_crimson_oasis_plants {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_oasis_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Oasis Plants (Echo).
+        /// </summary>
+        public static string frame_text_crimson_oasis_plants_echo {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_oasis_plants_echo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Palm Sapling.
+        /// </summary>
+        public static string frame_text_crimson_palm_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_palm_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Pink Prickly Pear (USE PURE PEAR - DO NOT USE).
+        /// </summary>
+        public static string frame_text_crimson_pink_prickly_pear_use_pure_pear_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_pink_prickly_pear_use_pure_pear_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Pot.
+        /// </summary>
+        public static string frame_text_crimson_pot {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_pot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Sandstone Block.
+        /// </summary>
+        public static string frame_text_crimson_sandstone_block {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_sandstone_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Sapling.
+        /// </summary>
+        public static string frame_text_crimson_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimson Sea Oats.
+        /// </summary>
+        public static string frame_text_crimson_sea_oats {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_sea_oats", resourceCulture);
             }
         }
         
@@ -3014,11 +4193,110 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Crimson Vines.
+        /// </summary>
+        public static string frame_text_crimson_vines {
+            get {
+                return ResourceManager.GetString("frame_text_crimson_vines", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimsonweed Planter.
+        /// </summary>
+        public static string frame_text_crimsonweed_planter {
+            get {
+                return ResourceManager.GetString("frame_text_crimsonweed_planter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimstone Stalactite 1x1.
+        /// </summary>
+        public static string frame_text_crimstone_stalactite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_crimstone_stalactite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimstone Stalactite 1x2.
+        /// </summary>
+        public static string frame_text_crimstone_stalactite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_crimstone_stalactite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimstone Stalagmite 1x1.
+        /// </summary>
+        public static string frame_text_crimstone_stalagmite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_crimstone_stalagmite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimstone Stalagmite 1x2.
+        /// </summary>
+        public static string frame_text_crimstone_stalagmite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_crimstone_stalagmite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crimtane Thorns.
+        /// </summary>
+        public static string frame_text_crimtane_thorns {
+            get {
+                return ResourceManager.GetString("frame_text_crimtane_thorns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Critter Anchor.
         /// </summary>
         public static string frame_text_critter_anchor {
             get {
                 return ResourceManager.GetString("frame_text_critter_anchor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crystal Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_crystal_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_crystal_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crystal Heart.
+        /// </summary>
+        public static string frame_text_crystal_heart {
+            get {
+                return ResourceManager.GetString("frame_text_crystal_heart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Daybloom Planter.
+        /// </summary>
+        public static string frame_text_daybloom_planter {
+            get {
+                return ResourceManager.GetString("frame_text_daybloom_planter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deathweed Planter.
+        /// </summary>
+        public static string frame_text_deathweed_planter {
+            get {
+                return ResourceManager.GetString("frame_text_deathweed_planter", resourceCulture);
             }
         }
         
@@ -3041,11 +4319,182 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Desert Fossil Block.
+        /// </summary>
+        public static string frame_text_desert_fossil_block {
+            get {
+                return ResourceManager.GetString("frame_text_desert_fossil_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Diablost Lamp.
+        /// </summary>
+        public static string frame_text_diablost_lamp {
+            get {
+                return ResourceManager.GetString("frame_text_diablost_lamp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Diamond Gemspark Block (Offline).
+        /// </summary>
+        public static string frame_text_diamond_gemspark_block_offline {
+            get {
+                return ResourceManager.GetString("frame_text_diamond_gemspark_block_offline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Diamond Sapling.
+        /// </summary>
+        public static string frame_text_diamond_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_diamond_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Diamond Tree.
         /// </summary>
         public static string frame_text_diamond_tree {
             get {
                 return ResourceManager.GetString("frame_text_diamond_tree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Doors (Closed).
+        /// </summary>
+        public static string frame_text_doors_closed {
+            get {
+                return ResourceManager.GetString("frame_text_doors_closed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Doors (Open).
+        /// </summary>
+        public static string frame_text_doors_open {
+            get {
+                return ResourceManager.GetString("frame_text_doors_open", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Down.
+        /// </summary>
+        public static string frame_text_down {
+            get {
+                return ResourceManager.GetString("frame_text_down", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Down-Left.
+        /// </summary>
+        public static string frame_text_down_left {
+            get {
+                return ResourceManager.GetString("frame_text_down_left", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Down-Right.
+        /// </summary>
+        public static string frame_text_down_right {
+            get {
+                return ResourceManager.GetString("frame_text_down_right", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dressers.
+        /// </summary>
+        public static string frame_text_dressers {
+            get {
+                return ResourceManager.GetString("frame_text_dressers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dungeon Pot.
+        /// </summary>
+        public static string frame_text_dungeon_pot {
+            get {
+                return ResourceManager.GetString("frame_text_dungeon_pot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dye Plants.
+        /// </summary>
+        public static string frame_text_dye_plants {
+            get {
+                return ResourceManager.GetString("frame_text_dye_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ebonstone Stalactite 1x1.
+        /// </summary>
+        public static string frame_text_ebonstone_stalactite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_ebonstone_stalactite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ebonstone Stalactite 1x2.
+        /// </summary>
+        public static string frame_text_ebonstone_stalactite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_ebonstone_stalactite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ebonstone Stalagmite 1x1.
+        /// </summary>
+        public static string frame_text_ebonstone_stalagmite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_ebonstone_stalagmite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ebonstone Stalagmite 1x2.
+        /// </summary>
+        public static string frame_text_ebonstone_stalagmite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_ebonstone_stalagmite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Elder Cystal Stand.
+        /// </summary>
+        public static string frame_text_elder_cystal_stand {
+            get {
+                return ResourceManager.GetString("frame_text_elder_cystal_stand", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Emerald Gemspark Block (Offline).
+        /// </summary>
+        public static string frame_text_emerald_gemspark_block_offline {
+            get {
+                return ResourceManager.GetString("frame_text_emerald_gemspark_block_offline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Emerald Sapling.
+        /// </summary>
+        public static string frame_text_emerald_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_emerald_sapling", resourceCulture);
             }
         }
         
@@ -3068,11 +4517,92 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Endcap Left A.
+        /// </summary>
+        public static string frame_text_endcap_left_a {
+            get {
+                return ResourceManager.GetString("frame_text_endcap_left_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Endcap Left B.
+        /// </summary>
+        public static string frame_text_endcap_left_b {
+            get {
+                return ResourceManager.GetString("frame_text_endcap_left_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Endcap Right.
         /// </summary>
         public static string frame_text_endcap_right {
             get {
                 return ResourceManager.GetString("frame_text_endcap_right", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Endcap Right A.
+        /// </summary>
+        public static string frame_text_endcap_right_a {
+            get {
+                return ResourceManager.GetString("frame_text_endcap_right_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Endcap Right B.
+        /// </summary>
+        public static string frame_text_endcap_right_b {
+            get {
+                return ResourceManager.GetString("frame_text_endcap_right_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Faction Banner.
+        /// </summary>
+        public static string frame_text_faction_banner {
+            get {
+                return ResourceManager.GetString("frame_text_faction_banner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fallen Log (Echo).
+        /// </summary>
+        public static string frame_text_fallen_log_echo {
+            get {
+                return ResourceManager.GetString("frame_text_fallen_log_echo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fireblossom Planter.
+        /// </summary>
+        public static string frame_text_fireblossom_planter {
+            get {
+                return ResourceManager.GetString("frame_text_fireblossom_planter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fishing Crates.
+        /// </summary>
+        public static string frame_text_fishing_crates {
+            get {
+                return ResourceManager.GetString("frame_text_fishing_crates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fishing Trophy.
+        /// </summary>
+        public static string frame_text_fishing_trophy {
+            get {
+                return ResourceManager.GetString("frame_text_fishing_trophy", resourceCulture);
             }
         }
         
@@ -3086,11 +4616,65 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Flat A.
+        /// </summary>
+        public static string frame_text_flat_a {
+            get {
+                return ResourceManager.GetString("frame_text_flat_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Flat B.
+        /// </summary>
+        public static string frame_text_flat_b {
+            get {
+                return ResourceManager.GetString("frame_text_flat_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Flower Vines.
+        /// </summary>
+        public static string frame_text_flower_vines {
+            get {
+                return ResourceManager.GetString("frame_text_flower_vines", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Forest Cattail.
+        /// </summary>
+        public static string frame_text_forest_cattail {
+            get {
+                return ResourceManager.GetString("frame_text_forest_cattail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Forest Lily Pad.
+        /// </summary>
+        public static string frame_text_forest_lily_pad {
+            get {
+                return ResourceManager.GetString("frame_text_forest_lily_pad", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Forest Pot.
         /// </summary>
         public static string frame_text_forest_pot {
             get {
                 return ResourceManager.GetString("frame_text_forest_pot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Forest Sapling.
+        /// </summary>
+        public static string frame_text_forest_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_forest_sapling", resourceCulture);
             }
         }
         
@@ -3122,11 +4706,515 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Forges.
+        /// </summary>
+        public static string frame_text_forges {
+            get {
+                return ResourceManager.GetString("frame_text_forges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gem Locks.
+        /// </summary>
+        public static string frame_text_gem_locks {
+            get {
+                return ResourceManager.GetString("frame_text_gem_locks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gem Saplings.
+        /// </summary>
+        public static string frame_text_gem_saplings {
+            get {
+                return ResourceManager.GetString("frame_text_gem_saplings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gems.
+        /// </summary>
+        public static string frame_text_gems {
+            get {
+                return ResourceManager.GetString("frame_text_gems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Giant Glowing Mushroom (Underground).
+        /// </summary>
+        public static string frame_text_giant_glowing_mushroom_underground {
+            get {
+                return ResourceManager.GetString("frame_text_giant_glowing_mushroom_underground", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Glass Block.
+        /// </summary>
+        public static string frame_text_glass_block {
+            get {
+                return ResourceManager.GetString("frame_text_glass_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Glow Tulip Replica.
+        /// </summary>
+        public static string frame_text_glow_tulip_replica {
+            get {
+                return ResourceManager.GetString("frame_text_glow_tulip_replica", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Glowing Mushroom Block.
+        /// </summary>
+        public static string frame_text_glowing_mushroom_block {
+            get {
+                return ResourceManager.GetString("frame_text_glowing_mushroom_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gold Butterfly Cage.
+        /// </summary>
+        public static string frame_text_gold_butterfly_cage {
+            get {
+                return ResourceManager.GetString("frame_text_gold_butterfly_cage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gold Coin Pile.
+        /// </summary>
+        public static string frame_text_gold_coin_pile {
+            get {
+                return ResourceManager.GetString("frame_text_gold_coin_pile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gold Crate.
+        /// </summary>
+        public static string frame_text_gold_crate {
+            get {
+                return ResourceManager.GetString("frame_text_gold_crate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Golden Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_golden_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_golden_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Golf Trophies.
+        /// </summary>
+        public static string frame_text_golf_trophies {
+            get {
+                return ResourceManager.GetString("frame_text_golf_trophies", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Granite Stalactite 1x1.
+        /// </summary>
+        public static string frame_text_granite_stalactite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_granite_stalactite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Granite Stalactite 1x2.
+        /// </summary>
+        public static string frame_text_granite_stalactite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_granite_stalactite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Granite Stalagmite 1x1.
+        /// </summary>
+        public static string frame_text_granite_stalagmite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_granite_stalagmite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Granite Stalagmite 1x2.
+        /// </summary>
+        public static string frame_text_granite_stalagmite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_granite_stalagmite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grass Block.
+        /// </summary>
+        public static string frame_text_grass_block {
+            get {
+                return ResourceManager.GetString("frame_text_grass_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grate Block.
+        /// </summary>
+        public static string frame_text_grate_block {
+            get {
+                return ResourceManager.GetString("frame_text_grate_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grate Block closed.
+        /// </summary>
+        public static string frame_text_grate_block_closed {
+            get {
+                return ResourceManager.GetString("frame_text_grate_block_closed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Green Moss Block.
+        /// </summary>
+        public static string frame_text_green_moss_block {
+            get {
+                return ResourceManager.GetString("frame_text_green_moss_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Green Moss Brick.
+        /// </summary>
+        public static string frame_text_green_moss_brick {
+            get {
+                return ResourceManager.GetString("frame_text_green_moss_brick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallow Hardened Sand Block.
+        /// </summary>
+        public static string frame_text_hallow_hardened_sand_block {
+            get {
+                return ResourceManager.GetString("frame_text_hallow_hardened_sand_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallow Pink Prickly Pear (USE PURE PEAR - DO NOT USE).
+        /// </summary>
+        public static string frame_text_hallow_pink_prickly_pear_use_pure_pear_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_hallow_pink_prickly_pear_use_pure_pear_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallow Sandstone Block.
+        /// </summary>
+        public static string frame_text_hallow_sandstone_block {
+            get {
+                return ResourceManager.GetString("frame_text_hallow_sandstone_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Hallow Short Plants.
         /// </summary>
         public static string frame_text_hallow_short_plants {
             get {
                 return ResourceManager.GetString("frame_text_hallow_short_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallow Tall Plants.
+        /// </summary>
+        public static string frame_text_hallow_tall_plants {
+            get {
+                return ResourceManager.GetString("frame_text_hallow_tall_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallowed Cattail.
+        /// </summary>
+        public static string frame_text_hallowed_cattail {
+            get {
+                return ResourceManager.GetString("frame_text_hallowed_cattail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallowed Grass Block.
+        /// </summary>
+        public static string frame_text_hallowed_grass_block {
+            get {
+                return ResourceManager.GetString("frame_text_hallowed_grass_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallowed Lily Pad.
+        /// </summary>
+        public static string frame_text_hallowed_lily_pad {
+            get {
+                return ResourceManager.GetString("frame_text_hallowed_lily_pad", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallowed Mowed Grass Block.
+        /// </summary>
+        public static string frame_text_hallowed_mowed_grass_block {
+            get {
+                return ResourceManager.GetString("frame_text_hallowed_mowed_grass_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallowed Oasis Plants.
+        /// </summary>
+        public static string frame_text_hallowed_oasis_plants {
+            get {
+                return ResourceManager.GetString("frame_text_hallowed_oasis_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallowed Oasis Plants (Echo).
+        /// </summary>
+        public static string frame_text_hallowed_oasis_plants_echo {
+            get {
+                return ResourceManager.GetString("frame_text_hallowed_oasis_plants_echo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallowed Palm Sapling.
+        /// </summary>
+        public static string frame_text_hallowed_palm_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_hallowed_palm_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallowed Palm Tree.
+        /// </summary>
+        public static string frame_text_hallowed_palm_tree {
+            get {
+                return ResourceManager.GetString("frame_text_hallowed_palm_tree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallowed Sapling.
+        /// </summary>
+        public static string frame_text_hallowed_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_hallowed_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallowed Sea Oats.
+        /// </summary>
+        public static string frame_text_hallowed_sea_oats {
+            get {
+                return ResourceManager.GetString("frame_text_hallowed_sea_oats", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hallowed Vines.
+        /// </summary>
+        public static string frame_text_hallowed_vines {
+            get {
+                return ResourceManager.GetString("frame_text_hallowed_vines", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hanging Pots.
+        /// </summary>
+        public static string frame_text_hanging_pots {
+            get {
+                return ResourceManager.GetString("frame_text_hanging_pots", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hay Block.
+        /// </summary>
+        public static string frame_text_hay_block {
+            get {
+                return ResourceManager.GetString("frame_text_hay_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Heavy Work Bench.
+        /// </summary>
+        public static string frame_text_heavy_work_bench {
+            get {
+                return ResourceManager.GetString("frame_text_heavy_work_bench", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Helium Moss Block.
+        /// </summary>
+        public static string frame_text_helium_moss_block {
+            get {
+                return ResourceManager.GetString("frame_text_helium_moss_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hellstone Ore.
+        /// </summary>
+        public static string frame_text_hellstone_ore {
+            get {
+                return ResourceManager.GetString("frame_text_hellstone_ore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Herbs (Bloom).
+        /// </summary>
+        public static string frame_text_herbs_bloom {
+            get {
+                return ResourceManager.GetString("frame_text_herbs_bloom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Herbs (Mature).
+        /// </summary>
+        public static string frame_text_herbs_mature {
+            get {
+                return ResourceManager.GetString("frame_text_herbs_mature", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Herbs (Sprout).
+        /// </summary>
+        public static string frame_text_herbs_sprout {
+            get {
+                return ResourceManager.GetString("frame_text_herbs_sprout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hive Block.
+        /// </summary>
+        public static string frame_text_hive_block {
+            get {
+                return ResourceManager.GetString("frame_text_hive_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hive Stalactite 1x1.
+        /// </summary>
+        public static string frame_text_hive_stalactite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_hive_stalactite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hive Stalagmite 1x1.
+        /// </summary>
+        public static string frame_text_hive_stalagmite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_hive_stalagmite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Holiday Lights.
+        /// </summary>
+        public static string frame_text_holiday_lights {
+            get {
+                return ResourceManager.GetString("frame_text_holiday_lights", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Honey Drip.
+        /// </summary>
+        public static string frame_text_honey_drip {
+            get {
+                return ResourceManager.GetString("frame_text_honey_drip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ice (Ice Rod).
+        /// </summary>
+        public static string frame_text_ice_ice_rod {
+            get {
+                return ResourceManager.GetString("frame_text_ice_ice_rod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Icicle 1x1.
+        /// </summary>
+        public static string frame_text_icicle_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_icicle_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Icicle 1x2.
+        /// </summary>
+        public static string frame_text_icicle_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_icicle_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Illuminant Paint (legacy).
+        /// </summary>
+        public static string frame_text_illuminant_paint {
+            get {
+                return ResourceManager.GetString("frame_text_illuminant_paint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Jungle Cattail.
+        /// </summary>
+        public static string frame_text_jungle_cattail {
+            get {
+                return ResourceManager.GetString("frame_text_jungle_cattail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Jungle Grass Block.
+        /// </summary>
+        public static string frame_text_jungle_grass_block {
+            get {
+                return ResourceManager.GetString("frame_text_jungle_grass_block", resourceCulture);
             }
         }
         
@@ -3140,6 +5228,15 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Jungle Lily Pad.
+        /// </summary>
+        public static string frame_text_jungle_lily_pad {
+            get {
+                return ResourceManager.GetString("frame_text_jungle_lily_pad", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Jungle Plants Echo.
         /// </summary>
         public static string frame_text_jungle_plants_echo {
@@ -3149,11 +5246,101 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Jungle Pot.
+        /// </summary>
+        public static string frame_text_jungle_pot {
+            get {
+                return ResourceManager.GetString("frame_text_jungle_pot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Jungle Sapling.
+        /// </summary>
+        public static string frame_text_jungle_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_jungle_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Jungle Short Plants.
         /// </summary>
         public static string frame_text_jungle_short_plants {
             get {
                 return ResourceManager.GetString("frame_text_jungle_short_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Jungle Tall Plants.
+        /// </summary>
+        public static string frame_text_jungle_tall_plants {
+            get {
+                return ResourceManager.GetString("frame_text_jungle_tall_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Jungle Thorns.
+        /// </summary>
+        public static string frame_text_jungle_thorns {
+            get {
+                return ResourceManager.GetString("frame_text_jungle_thorns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Jungle Vines.
+        /// </summary>
+        public static string frame_text_jungle_vines {
+            get {
+                return ResourceManager.GetString("frame_text_jungle_vines", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kite Anchor.
+        /// </summary>
+        public static string frame_text_kite_anchor {
+            get {
+                return ResourceManager.GetString("frame_text_kite_anchor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Krypton Moss Block.
+        /// </summary>
+        public static string frame_text_krypton_moss_block {
+            get {
+                return ResourceManager.GetString("frame_text_krypton_moss_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lanterns.
+        /// </summary>
+        public static string frame_text_lanterns {
+            get {
+                return ResourceManager.GetString("frame_text_lanterns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Large Bamboo Block.
+        /// </summary>
+        public static string frame_text_large_bamboo_block {
+            get {
+                return ResourceManager.GetString("frame_text_large_bamboo_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Large Dynasty Candelabra.
+        /// </summary>
+        public static string frame_text_large_dynasty_candelabra {
+            get {
+                return ResourceManager.GetString("frame_text_large_dynasty_candelabra", resourceCulture);
             }
         }
         
@@ -3176,11 +5363,191 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Large Rubble (3x2) (Group 3).
+        /// </summary>
+        public static string frame_text_large_rubble_3x2_group_3 {
+            get {
+                return ResourceManager.GetString("frame_text_large_rubble_3x2_group_3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lava Drip.
+        /// </summary>
+        public static string frame_text_lava_drip {
+            get {
+                return ResourceManager.GetString("frame_text_lava_drip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Left.
         /// </summary>
         public static string frame_text_left {
             get {
                 return ResourceManager.GetString("frame_text_left", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Left Off.
+        /// </summary>
+        public static string frame_text_left_off {
+            get {
+                return ResourceManager.GetString("frame_text_left_off", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Left On.
+        /// </summary>
+        public static string frame_text_left_on {
+            get {
+                return ResourceManager.GetString("frame_text_left_on", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Left Side.
+        /// </summary>
+        public static string frame_text_left_side {
+            get {
+                return ResourceManager.GetString("frame_text_left_side", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leg Down.
+        /// </summary>
+        public static string frame_text_leg_down {
+            get {
+                return ResourceManager.GetString("frame_text_leg_down", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leg Up.
+        /// </summary>
+        public static string frame_text_leg_up {
+            get {
+                return ResourceManager.GetString("frame_text_leg_up", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Life Fruit Plant.
+        /// </summary>
+        public static string frame_text_life_fruit_plant {
+            get {
+                return ResourceManager.GetString("frame_text_life_fruit_plant", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Life Fruit Replica.
+        /// </summary>
+        public static string frame_text_life_fruit_replica {
+            get {
+                return ResourceManager.GetString("frame_text_life_fruit_replica", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lihzahrd Locked Door.
+        /// </summary>
+        public static string frame_text_lihzahrd_locked_door {
+            get {
+                return ResourceManager.GetString("frame_text_lihzahrd_locked_door", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lihzahrd Pot.
+        /// </summary>
+        public static string frame_text_lihzahrd_pot {
+            get {
+                return ResourceManager.GetString("frame_text_lihzahrd_pot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lihzahrd Statue A.
+        /// </summary>
+        public static string frame_text_lihzahrd_statue_a {
+            get {
+                return ResourceManager.GetString("frame_text_lihzahrd_statue_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lihzahrd Statue B.
+        /// </summary>
+        public static string frame_text_lihzahrd_statue_b {
+            get {
+                return ResourceManager.GetString("frame_text_lihzahrd_statue_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lihzahrd Statue C.
+        /// </summary>
+        public static string frame_text_lihzahrd_statue_c {
+            get {
+                return ResourceManager.GetString("frame_text_lihzahrd_statue_c", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lily Pads.
+        /// </summary>
+        public static string frame_text_lily_pads {
+            get {
+                return ResourceManager.GetString("frame_text_lily_pads", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Living Ichor Fire Block.
+        /// </summary>
+        public static string frame_text_living_ichor_fire_block {
+            get {
+                return ResourceManager.GetString("frame_text_living_ichor_fire_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Living Leaf Block.
+        /// </summary>
+        public static string frame_text_living_leaf_block {
+            get {
+                return ResourceManager.GetString("frame_text_living_leaf_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Living Mahogany Block.
+        /// </summary>
+        public static string frame_text_living_mahogany_block {
+            get {
+                return ResourceManager.GetString("frame_text_living_mahogany_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Living Mahogany Leaves Block.
+        /// </summary>
+        public static string frame_text_living_mahogany_leaves_block {
+            get {
+                return ResourceManager.GetString("frame_text_living_mahogany_leaves_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Living Wood Block.
+        /// </summary>
+        public static string frame_text_living_wood_block {
+            get {
+                return ResourceManager.GetString("frame_text_living_wood_block", resourceCulture);
             }
         }
         
@@ -3194,11 +5561,191 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Logic Gate (NXOR).
+        /// </summary>
+        public static string frame_text_logic_gate_nxor {
+            get {
+                return ResourceManager.GetString("frame_text_logic_gate_nxor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Logic Gates.
+        /// </summary>
+        public static string frame_text_logic_gates {
+            get {
+                return ResourceManager.GetString("frame_text_logic_gates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Logic Lamp.
+        /// </summary>
+        public static string frame_text_logic_lamp {
+            get {
+                return ResourceManager.GetString("frame_text_logic_lamp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Logic Sensor.
+        /// </summary>
+        public static string frame_text_logic_sensor {
+            get {
+                return ResourceManager.GetString("frame_text_logic_sensor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Luminite Ore.
+        /// </summary>
+        public static string frame_text_luminite_ore {
+            get {
+                return ResourceManager.GetString("frame_text_luminite_ore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lunar Crafting Station.
+        /// </summary>
+        public static string frame_text_lunar_crafting_station {
+            get {
+                return ResourceManager.GetString("frame_text_lunar_crafting_station", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lunar Monoliths.
+        /// </summary>
+        public static string frame_text_lunar_monoliths {
+            get {
+                return ResourceManager.GetString("frame_text_lunar_monoliths", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mannequin (Legacy).
+        /// </summary>
+        public static string frame_text_mannequin_legacy {
+            get {
+                return ResourceManager.GetString("frame_text_mannequin_legacy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mannequins.
+        /// </summary>
+        public static string frame_text_mannequins {
+            get {
+                return ResourceManager.GetString("frame_text_mannequins", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marble Cave Pot.
+        /// </summary>
+        public static string frame_text_marble_cave_pot {
+            get {
+                return ResourceManager.GetString("frame_text_marble_cave_pot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marble Stalactite 1x1.
+        /// </summary>
+        public static string frame_text_marble_stalactite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_marble_stalactite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marble Stalactite 1x2.
+        /// </summary>
+        public static string frame_text_marble_stalactite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_marble_stalactite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marble Stalagmite 1x1.
+        /// </summary>
+        public static string frame_text_marble_stalagmite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_marble_stalagmite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Marble Stalagmite 1x2.
+        /// </summary>
+        public static string frame_text_marble_stalagmite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_marble_stalagmite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Martian Candelabra.
+        /// </summary>
+        public static string frame_text_martian_candelabra {
+            get {
+                return ResourceManager.GetString("frame_text_martian_candelabra", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Medium Rubble (2x1).
         /// </summary>
         public static string frame_text_medium_rubble_2x1 {
             get {
                 return ResourceManager.GetString("frame_text_medium_rubble_2x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Medium Rubble (2x2).
+        /// </summary>
+        public static string frame_text_medium_rubble_2x2 {
+            get {
+                return ResourceManager.GetString("frame_text_medium_rubble_2x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Metal Bathtub.
+        /// </summary>
+        public static string frame_text_metal_bathtub {
+            get {
+                return ResourceManager.GetString("frame_text_metal_bathtub", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Meteor Toilet.
+        /// </summary>
+        public static string frame_text_meteor_toilet {
+            get {
+                return ResourceManager.GetString("frame_text_meteor_toilet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Meteorite Ore.
+        /// </summary>
+        public static string frame_text_meteorite_ore {
+            get {
+                return ResourceManager.GetString("frame_text_meteorite_ore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Middle.
+        /// </summary>
+        public static string frame_text_middle {
+            get {
+                return ResourceManager.GetString("frame_text_middle", resourceCulture);
             }
         }
         
@@ -3212,11 +5759,173 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Moonglow Planter.
+        /// </summary>
+        public static string frame_text_moonglow_planter {
+            get {
+                return ResourceManager.GetString("frame_text_moonglow_planter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Moss Plants.
+        /// </summary>
+        public static string frame_text_moss_plants {
+            get {
+                return ResourceManager.GetString("frame_text_moss_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mowed Grass Block.
+        /// </summary>
+        public static string frame_text_mowed_grass_block {
+            get {
+                return ResourceManager.GetString("frame_text_mowed_grass_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mushroom Cattail.
+        /// </summary>
+        public static string frame_text_mushroom_cattail {
+            get {
+                return ResourceManager.GetString("frame_text_mushroom_cattail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mushroom Grass Block.
+        /// </summary>
+        public static string frame_text_mushroom_grass_block {
+            get {
+                return ResourceManager.GetString("frame_text_mushroom_grass_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mushroom Plant.
+        /// </summary>
+        public static string frame_text_mushroom_plant {
+            get {
+                return ResourceManager.GetString("frame_text_mushroom_plant", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mushroom Vines.
+        /// </summary>
+        public static string frame_text_mushroom_vines {
+            get {
+                return ResourceManager.GetString("frame_text_mushroom_vines", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Music Box (Ocean).
+        /// </summary>
+        public static string frame_text_music_box_ocean {
+            get {
+                return ResourceManager.GetString("frame_text_music_box_ocean", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Music Box (Space).
+        /// </summary>
+        public static string frame_text_music_box_space {
+            get {
+                return ResourceManager.GetString("frame_text_music_box_space", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Music Boxes.
+        /// </summary>
+        public static string frame_text_music_boxes {
+            get {
+                return ResourceManager.GetString("frame_text_music_boxes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mystic Snake Rope.
+        /// </summary>
+        public static string frame_text_mystic_snake_rope {
+            get {
+                return ResourceManager.GetString("frame_text_mystic_snake_rope", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Neon Moss Block.
+        /// </summary>
+        public static string frame_text_neon_moss_block {
+            get {
+                return ResourceManager.GetString("frame_text_neon_moss_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Oasis Plants.
+        /// </summary>
+        public static string frame_text_oasis_plants {
+            get {
+                return ResourceManager.GetString("frame_text_oasis_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Oasis Plants (Echo).
+        /// </summary>
+        public static string frame_text_oasis_plants_echo {
+            get {
+                return ResourceManager.GetString("frame_text_oasis_plants_echo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Oasis Sea Oats.
+        /// </summary>
+        public static string frame_text_oasis_sea_oats {
+            get {
+                return ResourceManager.GetString("frame_text_oasis_sea_oats", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Obsidian Block.
+        /// </summary>
+        public static string frame_text_obsidian_block {
+            get {
+                return ResourceManager.GetString("frame_text_obsidian_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ocean Sea Oats.
+        /// </summary>
+        public static string frame_text_ocean_sea_oats {
+            get {
+                return ResourceManager.GetString("frame_text_ocean_sea_oats", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Off.
         /// </summary>
         public static string frame_text_off {
             get {
                 return ResourceManager.GetString("frame_text_off", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Oil Rag Sconse.
+        /// </summary>
+        public static string frame_text_oil_rag_sconse {
+            get {
+                return ResourceManager.GetString("frame_text_oil_rag_sconse", resourceCulture);
             }
         }
         
@@ -3230,11 +5939,299 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to On A.
+        /// </summary>
+        public static string frame_text_on_a {
+            get {
+                return ResourceManager.GetString("frame_text_on_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On B.
+        /// </summary>
+        public static string frame_text_on_b {
+            get {
+                return ResourceManager.GetString("frame_text_on_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Orb Heart.
+        /// </summary>
+        public static string frame_text_orb_heart {
+            get {
+                return ResourceManager.GetString("frame_text_orb_heart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Ore Bars.
         /// </summary>
         public static string frame_text_ore_bars {
             get {
                 return ResourceManager.GetString("frame_text_ore_bars", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paintings 2x3.
+        /// </summary>
+        public static string frame_text_paintings_2x3 {
+            get {
+                return ResourceManager.GetString("frame_text_paintings_2x3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paintings 3x2.
+        /// </summary>
+        public static string frame_text_paintings_3x2 {
+            get {
+                return ResourceManager.GetString("frame_text_paintings_3x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paintings 6x4.
+        /// </summary>
+        public static string frame_text_paintings_6x4 {
+            get {
+                return ResourceManager.GetString("frame_text_paintings_6x4", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Palm Sapling.
+        /// </summary>
+        public static string frame_text_palm_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_palm_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Palm Trees.
+        /// </summary>
+        public static string frame_text_palm_trees {
+            get {
+                return ResourceManager.GetString("frame_text_palm_trees", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Party Presents.
+        /// </summary>
+        public static string frame_text_party_presents {
+            get {
+                return ResourceManager.GetString("frame_text_party_presents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pearlstone Stalactite 1x1.
+        /// </summary>
+        public static string frame_text_pearlstone_stalactite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_pearlstone_stalactite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pearlstone Stalactite 1x2.
+        /// </summary>
+        public static string frame_text_pearlstone_stalactite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_pearlstone_stalactite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pearlstone Stalagmite 1x1.
+        /// </summary>
+        public static string frame_text_pearlstone_stalagmite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_pearlstone_stalagmite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pearlstone Stalagmite 1x2.
+        /// </summary>
+        public static string frame_text_pearlstone_stalagmite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_pearlstone_stalagmite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pianos.
+        /// </summary>
+        public static string frame_text_pianos {
+            get {
+                return ResourceManager.GetString("frame_text_pianos", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Picnic Tables.
+        /// </summary>
+        public static string frame_text_picnic_tables {
+            get {
+                return ResourceManager.GetString("frame_text_picnic_tables", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pin Flags.
+        /// </summary>
+        public static string frame_text_pin_flags {
+            get {
+                return ResourceManager.GetString("frame_text_pin_flags", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pink Icicle 1x1.
+        /// </summary>
+        public static string frame_text_pink_icicle_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_pink_icicle_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pink Icicle 1x2.
+        /// </summary>
+        public static string frame_text_pink_icicle_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_pink_icicle_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pirahna Statue.
+        /// </summary>
+        public static string frame_text_pirahna_statue {
+            get {
+                return ResourceManager.GetString("frame_text_pirahna_statue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Placed Bottles.
+        /// </summary>
+        public static string frame_text_placed_bottles {
+            get {
+                return ResourceManager.GetString("frame_text_placed_bottles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Planter Boxes.
+        /// </summary>
+        public static string frame_text_planter_boxes {
+            get {
+                return ResourceManager.GetString("frame_text_planter_boxes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plantera Thorns.
+        /// </summary>
+        public static string frame_text_plantera_thorns {
+            get {
+                return ResourceManager.GetString("frame_text_plantera_thorns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Platforms.
+        /// </summary>
+        public static string frame_text_platforms {
+            get {
+                return ResourceManager.GetString("frame_text_platforms", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Platinum Coin Pile.
+        /// </summary>
+        public static string frame_text_platinum_coin_pile {
+            get {
+                return ResourceManager.GetString("frame_text_platinum_coin_pile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pots (Rubblemaker).
+        /// </summary>
+        public static string frame_text_pots_rubblemaker {
+            get {
+                return ResourceManager.GetString("frame_text_pots_rubblemaker", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Potted Crystal Plants.
+        /// </summary>
+        public static string frame_text_potted_crystal_plants {
+            get {
+                return ResourceManager.GetString("frame_text_potted_crystal_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Potted Lava Plants.
+        /// </summary>
+        public static string frame_text_potted_lava_plants {
+            get {
+                return ResourceManager.GetString("frame_text_potted_lava_plants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Potted Trees.
+        /// </summary>
+        public static string frame_text_potted_trees {
+            get {
+                return ResourceManager.GetString("frame_text_potted_trees", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Potted Trees (Group 2).
+        /// </summary>
+        public static string frame_text_potted_trees_group_2 {
+            get {
+                return ResourceManager.GetString("frame_text_potted_trees_group_2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Presents.
+        /// </summary>
+        public static string frame_text_presents {
+            get {
+                return ResourceManager.GetString("frame_text_presents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pressure Plates.
+        /// </summary>
+        public static string frame_text_pressure_plates {
+            get {
+                return ResourceManager.GetString("frame_text_pressure_plates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pumpkin Block.
+        /// </summary>
+        public static string frame_text_pumpkin_block {
+            get {
+                return ResourceManager.GetString("frame_text_pumpkin_block", resourceCulture);
             }
         }
         
@@ -3248,11 +6245,200 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Purple Icicle 1x1.
+        /// </summary>
+        public static string frame_text_purple_icicle_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_purple_icicle_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purple Icicle 1x2.
+        /// </summary>
+        public static string frame_text_purple_icicle_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_purple_icicle_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purple Moss Block.
+        /// </summary>
+        public static string frame_text_purple_moss_block {
+            get {
+                return ResourceManager.GetString("frame_text_purple_moss_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purple Moss Brick.
+        /// </summary>
+        public static string frame_text_purple_moss_brick {
+            get {
+                return ResourceManager.GetString("frame_text_purple_moss_brick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pylons.
+        /// </summary>
+        public static string frame_text_pylons {
+            get {
+                return ResourceManager.GetString("frame_text_pylons", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pyramid Banner.
+        /// </summary>
+        public static string frame_text_pyramid_banner {
+            get {
+                return ResourceManager.GetString("frame_text_pyramid_banner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pyramid Pot.
+        /// </summary>
+        public static string frame_text_pyramid_pot {
+            get {
+                return ResourceManager.GetString("frame_text_pyramid_pot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rack.
+        /// </summary>
+        public static string frame_text_rack {
+            get {
+                return ResourceManager.GetString("frame_text_rack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rain Cloud Block.
+        /// </summary>
+        public static string frame_text_rain_cloud_block {
+            get {
+                return ResourceManager.GetString("frame_text_rain_cloud_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Red Candy Cane Block.
+        /// </summary>
+        public static string frame_text_red_candy_cane_block {
+            get {
+                return ResourceManager.GetString("frame_text_red_candy_cane_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Red Icicle 1x1.
+        /// </summary>
+        public static string frame_text_red_icicle_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_red_icicle_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Red Icicle 1x2.
+        /// </summary>
+        public static string frame_text_red_icicle_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_red_icicle_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Red Moss Block.
+        /// </summary>
+        public static string frame_text_red_moss_block {
+            get {
+                return ResourceManager.GetString("frame_text_red_moss_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Red Moss Brick.
+        /// </summary>
+        public static string frame_text_red_moss_brick {
+            get {
+                return ResourceManager.GetString("frame_text_red_moss_brick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Relic Base.
+        /// </summary>
+        public static string frame_text_relic_base {
+            get {
+                return ResourceManager.GetString("frame_text_relic_base", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Right.
         /// </summary>
         public static string frame_text_right {
             get {
                 return ResourceManager.GetString("frame_text_right", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Right Off.
+        /// </summary>
+        public static string frame_text_right_off {
+            get {
+                return ResourceManager.GetString("frame_text_right_off", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Right On.
+        /// </summary>
+        public static string frame_text_right_on {
+            get {
+                return ResourceManager.GetString("frame_text_right_on", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Right Side.
+        /// </summary>
+        public static string frame_text_right_side {
+            get {
+                return ResourceManager.GetString("frame_text_right_side", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rockets.
+        /// </summary>
+        public static string frame_text_rockets {
+            get {
+                return ResourceManager.GetString("frame_text_rockets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ruby Gemspark Block (Offline).
+        /// </summary>
+        public static string frame_text_ruby_gemspark_block_offline {
+            get {
+                return ResourceManager.GetString("frame_text_ruby_gemspark_block_offline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ruby Sapling.
+        /// </summary>
+        public static string frame_text_ruby_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_ruby_sapling", resourceCulture);
             }
         }
         
@@ -3266,6 +6452,69 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Sand Drip.
+        /// </summary>
+        public static string frame_text_sand_drip {
+            get {
+                return ResourceManager.GetString("frame_text_sand_drip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sandstone Stalactite 1x1.
+        /// </summary>
+        public static string frame_text_sandstone_stalactite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_sandstone_stalactite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sandstone Stalactite 1x2.
+        /// </summary>
+        public static string frame_text_sandstone_stalactite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_sandstone_stalactite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sandstone Stalagmite 1x1.
+        /// </summary>
+        public static string frame_text_sandstone_stalagmite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_sandstone_stalagmite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sandstone Stalagmite 1x2.
+        /// </summary>
+        public static string frame_text_sandstone_stalagmite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_sandstone_stalagmite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sapphire Gemspark Block (Offline).
+        /// </summary>
+        public static string frame_text_sapphire_gemspark_block_offline {
+            get {
+                return ResourceManager.GetString("frame_text_sapphire_gemspark_block_offline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sapphire Sapling.
+        /// </summary>
+        public static string frame_text_sapphire_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_sapphire_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sapphire Tree.
         /// </summary>
         public static string frame_text_sapphire_tree {
@@ -3275,11 +6524,146 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Sea Oats.
+        /// </summary>
+        public static string frame_text_sea_oats {
+            get {
+                return ResourceManager.GetString("frame_text_sea_oats", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Seashells.
+        /// </summary>
+        public static string frame_text_seashells {
+            get {
+                return ResourceManager.GetString("frame_text_seashells", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Setting One.
+        /// </summary>
+        public static string frame_text_setting_one {
+            get {
+                return ResourceManager.GetString("frame_text_setting_one", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Setting Two.
+        /// </summary>
+        public static string frame_text_setting_two {
+            get {
+                return ResourceManager.GetString("frame_text_setting_two", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shell Pile Block.
+        /// </summary>
+        public static string frame_text_shell_pile_block {
+            get {
+                return ResourceManager.GetString("frame_text_shell_pile_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shiverthorn Planter.
+        /// </summary>
+        public static string frame_text_shiverthorn_planter {
+            get {
+                return ResourceManager.GetString("frame_text_shiverthorn_planter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Silly Green Balloon Block.
+        /// </summary>
+        public static string frame_text_silly_green_balloon_block {
+            get {
+                return ResourceManager.GetString("frame_text_silly_green_balloon_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Silly Pink Balloon Block.
+        /// </summary>
+        public static string frame_text_silly_pink_balloon_block {
+            get {
+                return ResourceManager.GetString("frame_text_silly_pink_balloon_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Silly Purple Balloon Block.
+        /// </summary>
+        public static string frame_text_silly_purple_balloon_block {
+            get {
+                return ResourceManager.GetString("frame_text_silly_purple_balloon_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Silly Tied Balloon.
+        /// </summary>
+        public static string frame_text_silly_tied_balloon {
+            get {
+                return ResourceManager.GetString("frame_text_silly_tied_balloon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Silver Coin Pile.
+        /// </summary>
+        public static string frame_text_silver_coin_pile {
+            get {
+                return ResourceManager.GetString("frame_text_silver_coin_pile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Single.
         /// </summary>
         public static string frame_text_single {
             get {
                 return ResourceManager.GetString("frame_text_single", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Single A.
+        /// </summary>
+        public static string frame_text_single_a {
+            get {
+                return ResourceManager.GetString("frame_text_single_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Single B.
+        /// </summary>
+        public static string frame_text_single_b {
+            get {
+                return ResourceManager.GetString("frame_text_single_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sky Banner.
+        /// </summary>
+        public static string frame_text_sky_banner {
+            get {
+                return ResourceManager.GetString("frame_text_sky_banner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sleeping Digtoise.
+        /// </summary>
+        public static string frame_text_sleeping_digtoise {
+            get {
+                return ResourceManager.GetString("frame_text_sleeping_digtoise", resourceCulture);
             }
         }
         
@@ -3302,11 +6686,74 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Smooth Sandstone Block.
+        /// </summary>
+        public static string frame_text_smooth_sandstone_block {
+            get {
+                return ResourceManager.GetString("frame_text_smooth_sandstone_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Snow Cloud Block.
+        /// </summary>
+        public static string frame_text_snow_cloud_block {
+            get {
+                return ResourceManager.GetString("frame_text_snow_cloud_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Souls in a Bottle.
+        /// </summary>
+        public static string frame_text_souls_in_a_bottle {
+            get {
+                return ResourceManager.GetString("frame_text_souls_in_a_bottle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spider Cave Pot.
+        /// </summary>
+        public static string frame_text_spider_cave_pot {
+            get {
+                return ResourceManager.GetString("frame_text_spider_cave_pot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spider Web 1x2.
+        /// </summary>
+        public static string frame_text_spider_web_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_spider_web_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stair Bottom Landing Left.
         /// </summary>
         public static string frame_text_stair_bottom_landing_l {
             get {
                 return ResourceManager.GetString("frame_text_stair_bottom_landing_l", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Bottom Landing L A.
+        /// </summary>
+        public static string frame_text_stair_bottom_landing_l_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_bottom_landing_l_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Bottom Landing L B.
+        /// </summary>
+        public static string frame_text_stair_bottom_landing_l_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_bottom_landing_l_b", resourceCulture);
             }
         }
         
@@ -3320,11 +6767,47 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Stair Bottom Landing R A.
+        /// </summary>
+        public static string frame_text_stair_bottom_landing_r_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_bottom_landing_r_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Bottom Landing R B.
+        /// </summary>
+        public static string frame_text_stair_bottom_landing_r_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_bottom_landing_r_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stair Inset Up-Left 1.
         /// </summary>
         public static string frame_text_stair_inset_up_left_1 {
             get {
                 return ResourceManager.GetString("frame_text_stair_inset_up_left_1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Inset Up-Left 1 A.
+        /// </summary>
+        public static string frame_text_stair_inset_up_left_1_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inset_up_left_1_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Inset Up-Left 1 B.
+        /// </summary>
+        public static string frame_text_stair_inset_up_left_1_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inset_up_left_1_b", resourceCulture);
             }
         }
         
@@ -3338,11 +6821,47 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Stair Inset Up-Left 2 A.
+        /// </summary>
+        public static string frame_text_stair_inset_up_left_2_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inset_up_left_2_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Inset Up-Left 2 B.
+        /// </summary>
+        public static string frame_text_stair_inset_up_left_2_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inset_up_left_2_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stair Inset Up-Left 3.
         /// </summary>
         public static string frame_text_stair_inset_up_left_3 {
             get {
                 return ResourceManager.GetString("frame_text_stair_inset_up_left_3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Inset Up-Left 3 A.
+        /// </summary>
+        public static string frame_text_stair_inset_up_left_3_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inset_up_left_3_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Inset Up-Left 3 B.
+        /// </summary>
+        public static string frame_text_stair_inset_up_left_3_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inset_up_left_3_b", resourceCulture);
             }
         }
         
@@ -3356,11 +6875,47 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Stair Inset Up-Right 1 A.
+        /// </summary>
+        public static string frame_text_stair_inset_up_right_1_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inset_up_right_1_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Inset Up-Right 1 B.
+        /// </summary>
+        public static string frame_text_stair_inset_up_right_1_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inset_up_right_1_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stair Inset Up-Right 2.
         /// </summary>
         public static string frame_text_stair_inset_up_right_2 {
             get {
                 return ResourceManager.GetString("frame_text_stair_inset_up_right_2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Inset Up-Right 2 A.
+        /// </summary>
+        public static string frame_text_stair_inset_up_right_2_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inset_up_right_2_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Inset Up-Right 2 B.
+        /// </summary>
+        public static string frame_text_stair_inset_up_right_2_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inset_up_right_2_b", resourceCulture);
             }
         }
         
@@ -3374,11 +6929,47 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Stair Inset Up-Right 3 A.
+        /// </summary>
+        public static string frame_text_stair_inset_up_right_3_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inset_up_right_3_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Inset Up-Right 3 B.
+        /// </summary>
+        public static string frame_text_stair_inset_up_right_3_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inset_up_right_3_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stair Inverted Left.
         /// </summary>
         public static string frame_text_stair_inverted_left {
             get {
                 return ResourceManager.GetString("frame_text_stair_inverted_left", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Inverted Left A.
+        /// </summary>
+        public static string frame_text_stair_inverted_left_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inverted_left_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Inverted Left B.
+        /// </summary>
+        public static string frame_text_stair_inverted_left_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inverted_left_b", resourceCulture);
             }
         }
         
@@ -3392,11 +6983,47 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Stair Inverted Right A.
+        /// </summary>
+        public static string frame_text_stair_inverted_right_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inverted_right_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Inverted Right B.
+        /// </summary>
+        public static string frame_text_stair_inverted_right_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_inverted_right_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stair Top Landing Left.
         /// </summary>
         public static string frame_text_stair_top_landing_l {
             get {
                 return ResourceManager.GetString("frame_text_stair_top_landing_l", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Top Landing L A.
+        /// </summary>
+        public static string frame_text_stair_top_landing_l_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_top_landing_l_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Top Landing L B.
+        /// </summary>
+        public static string frame_text_stair_top_landing_l_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_top_landing_l_b", resourceCulture);
             }
         }
         
@@ -3410,11 +7037,47 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Stair Top Landing L Endcap A.
+        /// </summary>
+        public static string frame_text_stair_top_landing_l_endcap_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_top_landing_l_endcap_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Top Landing L Endcap B.
+        /// </summary>
+        public static string frame_text_stair_top_landing_l_endcap_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_top_landing_l_endcap_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stair Top Landing Left–Right.
         /// </summary>
         public static string frame_text_stair_top_landing_l_r {
             get {
                 return ResourceManager.GetString("frame_text_stair_top_landing_l_r", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Top Landing L-R A.
+        /// </summary>
+        public static string frame_text_stair_top_landing_l_r_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_top_landing_l_r_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Top Landing L-R B.
+        /// </summary>
+        public static string frame_text_stair_top_landing_l_r_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_top_landing_l_r_b", resourceCulture);
             }
         }
         
@@ -3428,11 +7091,47 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Stair Top Landing R A.
+        /// </summary>
+        public static string frame_text_stair_top_landing_r_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_top_landing_r_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Top Landing R B.
+        /// </summary>
+        public static string frame_text_stair_top_landing_r_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_top_landing_r_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stair Top Landing Right Endcap.
         /// </summary>
         public static string frame_text_stair_top_landing_r_endcap {
             get {
                 return ResourceManager.GetString("frame_text_stair_top_landing_r_endcap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Top Landing R Endcap A.
+        /// </summary>
+        public static string frame_text_stair_top_landing_r_endcap_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_top_landing_r_endcap_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Top Landing R Endcap B.
+        /// </summary>
+        public static string frame_text_stair_top_landing_r_endcap_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_top_landing_r_endcap_b", resourceCulture);
             }
         }
         
@@ -3446,11 +7145,47 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Stair Up-Left Riser A.
+        /// </summary>
+        public static string frame_text_stair_up_left_riser_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_up_left_riser_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Up-Left Riser B.
+        /// </summary>
+        public static string frame_text_stair_up_left_riser_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_up_left_riser_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stair Up-Left Stringer.
         /// </summary>
         public static string frame_text_stair_up_left_stringer {
             get {
                 return ResourceManager.GetString("frame_text_stair_up_left_stringer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Up-Left Stringer A.
+        /// </summary>
+        public static string frame_text_stair_up_left_stringer_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_up_left_stringer_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Up-Left Stringer B.
+        /// </summary>
+        public static string frame_text_stair_up_left_stringer_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_up_left_stringer_b", resourceCulture);
             }
         }
         
@@ -3464,11 +7199,137 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Stair Up-Right Riser A.
+        /// </summary>
+        public static string frame_text_stair_up_right_riser_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_up_right_riser_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Up-Right Riser B.
+        /// </summary>
+        public static string frame_text_stair_up_right_riser_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_up_right_riser_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stair Up-Right Stringer.
         /// </summary>
         public static string frame_text_stair_up_right_stringer {
             get {
                 return ResourceManager.GetString("frame_text_stair_up_right_stringer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Up-Right Stringer A.
+        /// </summary>
+        public static string frame_text_stair_up_right_stringer_a {
+            get {
+                return ResourceManager.GetString("frame_text_stair_up_right_stringer_a", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stair Up-Right Stringer B.
+        /// </summary>
+        public static string frame_text_stair_up_right_stringer_b {
+            get {
+                return ResourceManager.GetString("frame_text_stair_up_right_stringer_b", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stalactite 1x2 Echo.
+        /// </summary>
+        public static string frame_text_stalactite_1x2_echo {
+            get {
+                return ResourceManager.GetString("frame_text_stalactite_1x2_echo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stone Stalactite 1x1.
+        /// </summary>
+        public static string frame_text_stone_stalactite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_stone_stalactite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stone Stalactite 1x2.
+        /// </summary>
+        public static string frame_text_stone_stalactite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_stone_stalactite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stone Stalagmite 1x1.
+        /// </summary>
+        public static string frame_text_stone_stalagmite_1x1 {
+            get {
+                return ResourceManager.GetString("frame_text_stone_stalagmite_1x1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stone Stalagmite 1x2.
+        /// </summary>
+        public static string frame_text_stone_stalagmite_1x2 {
+            get {
+                return ResourceManager.GetString("frame_text_stone_stalagmite_1x2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sturdy Fossil Block.
+        /// </summary>
+        public static string frame_text_sturdy_fossil_block {
+            get {
+                return ResourceManager.GetString("frame_text_sturdy_fossil_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tables (Group 2).
+        /// </summary>
+        public static string frame_text_tables_group_2 {
+            get {
+                return ResourceManager.GetString("frame_text_tables_group_2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tall Gate (Closed).
+        /// </summary>
+        public static string frame_text_tall_gate_closed {
+            get {
+                return ResourceManager.GetString("frame_text_tall_gate_closed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tall Gate (Open).
+        /// </summary>
+        public static string frame_text_tall_gate_open {
+            get {
+                return ResourceManager.GetString("frame_text_tall_gate_open", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Terragrim Shrine (Echo).
+        /// </summary>
+        public static string frame_text_terragrim_shrine_echo {
+            get {
+                return ResourceManager.GetString("frame_text_terragrim_shrine_echo", resourceCulture);
             }
         }
         
@@ -3482,11 +7343,326 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Thin Ice Block.
+        /// </summary>
+        public static string frame_text_thin_ice_block {
+            get {
+                return ResourceManager.GetString("frame_text_thin_ice_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tombstones.
+        /// </summary>
+        public static string frame_text_tombstones {
+            get {
+                return ResourceManager.GetString("frame_text_tombstones", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Topaz Gemspark Block (Offline).
+        /// </summary>
+        public static string frame_text_topaz_gemspark_block_offline {
+            get {
+                return ResourceManager.GetString("frame_text_topaz_gemspark_block_offline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Topaz Sapling.
+        /// </summary>
+        public static string frame_text_topaz_sapling {
+            get {
+                return ResourceManager.GetString("frame_text_topaz_sapling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Topaz Tree.
         /// </summary>
         public static string frame_text_topaz_tree {
             get {
                 return ResourceManager.GetString("frame_text_topaz_tree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Torches.
+        /// </summary>
+        public static string frame_text_torches {
+            get {
+                return ResourceManager.GetString("frame_text_torches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trap Door (Closed).
+        /// </summary>
+        public static string frame_text_trap_door_closed {
+            get {
+                return ResourceManager.GetString("frame_text_trap_door_closed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trap Door (Open).
+        /// </summary>
+        public static string frame_text_trap_door_open {
+            get {
+                return ResourceManager.GetString("frame_text_trap_door_open", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Barrel (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_barrel_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_barrel_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Blue Dungeon Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_blue_dungeon_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_blue_dungeon_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Chests.
+        /// </summary>
+        public static string frame_text_trapped_chests {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_chests", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Chests (Group 2).
+        /// </summary>
+        public static string frame_text_trapped_chests_group_2 {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_chests_group_2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Corruption Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_corruption_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_corruption_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Crimson Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_crimson_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_crimson_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Crystal Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_crystal_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_crystal_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Dead Man&apos;s Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_dead_man_s_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_dead_man_s_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Desert Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_desert_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_desert_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Frozen Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_frozen_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_frozen_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Gold Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_gold_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_gold_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Golden Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_golden_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_golden_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Green Dungeon Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_green_dungeon_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_green_dungeon_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Hallowed Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_hallowed_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_hallowed_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Jungle Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_jungle_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_jungle_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Pink Dungeon Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_pink_dungeon_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_pink_dungeon_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Shadow Chest (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_shadow_chest_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_shadow_chest_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Trash Can (unused - DO NOT USE).
+        /// </summary>
+        public static string frame_text_trapped_trash_can_unused_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_trash_can_unused_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trapped Web Coverd Chest.
+        /// </summary>
+        public static string frame_text_trapped_web_coverd_chest {
+            get {
+                return ResourceManager.GetString("frame_text_trapped_web_coverd_chest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trigger Down.
+        /// </summary>
+        public static string frame_text_trigger_down {
+            get {
+                return ResourceManager.GetString("frame_text_trigger_down", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trigger Up.
+        /// </summary>
+        public static string frame_text_trigger_up {
+            get {
+                return ResourceManager.GetString("frame_text_trigger_up", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tundra Pot.
+        /// </summary>
+        public static string frame_text_tundra_pot {
+            get {
+                return ResourceManager.GetString("frame_text_tundra_pot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Underground Desert Pot.
+        /// </summary>
+        public static string frame_text_underground_desert_pot {
+            get {
+                return ResourceManager.GetString("frame_text_underground_desert_pot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Underworld Banner.
+        /// </summary>
+        public static string frame_text_underworld_banner {
+            get {
+                return ResourceManager.GetString("frame_text_underworld_banner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Underworld Pot.
+        /// </summary>
+        public static string frame_text_underworld_pot {
+            get {
+                return ResourceManager.GetString("frame_text_underworld_pot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Up.
+        /// </summary>
+        public static string frame_text_up {
+            get {
+                return ResourceManager.GetString("frame_text_up", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Up-Left.
+        /// </summary>
+        public static string frame_text_up_left {
+            get {
+                return ResourceManager.GetString("frame_text_up_left", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Up-Right.
+        /// </summary>
+        public static string frame_text_up_right {
+            get {
+                return ResourceManager.GetString("frame_text_up_right", resourceCulture);
             }
         }
         
@@ -3505,6 +7681,186 @@ namespace TEdit.Properties {
         public static string frame_text_vanity_tree_yellow_willow {
             get {
                 return ResourceManager.GetString("frame_text_vanity_tree_yellow_willow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vines.
+        /// </summary>
+        public static string frame_text_vines {
+            get {
+                return ResourceManager.GetString("frame_text_vines", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wall Hangings 3x3.
+        /// </summary>
+        public static string frame_text_wall_hangings_3x3 {
+            get {
+                return ResourceManager.GetString("frame_text_wall_hangings_3x3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Water Drip.
+        /// </summary>
+        public static string frame_text_water_drip {
+            get {
+                return ResourceManager.GetString("frame_text_water_drip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Water Fountains.
+        /// </summary>
+        public static string frame_text_water_fountains {
+            get {
+                return ResourceManager.GetString("frame_text_water_fountains", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waterleaf Planter.
+        /// </summary>
+        public static string frame_text_waterleaf_planter {
+            get {
+                return ResourceManager.GetString("frame_text_waterleaf_planter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Weapon Rack (Legacy - DO NOT USE).
+        /// </summary>
+        public static string frame_text_weapon_rack_legacy_do_not_use {
+            get {
+                return ResourceManager.GetString("frame_text_weapon_rack_legacy_do_not_use", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Web Coverd Chest.
+        /// </summary>
+        public static string frame_text_web_coverd_chest {
+            get {
+                return ResourceManager.GetString("frame_text_web_coverd_chest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Weighted Pressure Plates.
+        /// </summary>
+        public static string frame_text_weighted_pressure_plates {
+            get {
+                return ResourceManager.GetString("frame_text_weighted_pressure_plates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Womannequin (Legacy).
+        /// </summary>
+        public static string frame_text_womannequin_legacy {
+            get {
+                return ResourceManager.GetString("frame_text_womannequin_legacy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wooden Bed.
+        /// </summary>
+        public static string frame_text_wooden_bed {
+            get {
+                return ResourceManager.GetString("frame_text_wooden_bed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wooden Bench.
+        /// </summary>
+        public static string frame_text_wooden_bench {
+            get {
+                return ResourceManager.GetString("frame_text_wooden_bench", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wooden Bookcase.
+        /// </summary>
+        public static string frame_text_wooden_bookcase {
+            get {
+                return ResourceManager.GetString("frame_text_wooden_bookcase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wooden Chest.
+        /// </summary>
+        public static string frame_text_wooden_chest {
+            get {
+                return ResourceManager.GetString("frame_text_wooden_chest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wooden Dresser.
+        /// </summary>
+        public static string frame_text_wooden_dresser {
+            get {
+                return ResourceManager.GetString("frame_text_wooden_dresser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wooden Piano.
+        /// </summary>
+        public static string frame_text_wooden_piano {
+            get {
+                return ResourceManager.GetString("frame_text_wooden_piano", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wooden Sofa.
+        /// </summary>
+        public static string frame_text_wooden_sofa {
+            get {
+                return ResourceManager.GetString("frame_text_wooden_sofa", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wooden Work Bench.
+        /// </summary>
+        public static string frame_text_wooden_work_bench {
+            get {
+                return ResourceManager.GetString("frame_text_wooden_work_bench", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Work Benches.
+        /// </summary>
+        public static string frame_text_work_benches {
+            get {
+                return ResourceManager.GetString("frame_text_work_benches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Xenon Moss Block.
+        /// </summary>
+        public static string frame_text_xenon_moss_block {
+            get {
+                return ResourceManager.GetString("frame_text_xenon_moss_block", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yellow Moss Block.
+        /// </summary>
+        public static string frame_text_yellow_moss_block {
+            get {
+                return ResourceManager.GetString("frame_text_yellow_moss_block", resourceCulture);
             }
         }
         
@@ -3559,6 +7915,159 @@ namespace TEdit.Properties {
         public static string HalfBlockMode_Solid {
             get {
                 return ResourceManager.GetString("HalfBlockMode_Solid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Current.
+        /// </summary>
+        public static string history_current {
+            get {
+                return ResourceManager.GetString("history_current", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cut.
+        /// </summary>
+        public static string history_cut {
+            get {
+                return ResourceManager.GetString("history_cut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Draw ellipse.
+        /// </summary>
+        public static string history_draw_ellipse {
+            get {
+                return ResourceManager.GetString("history_draw_ellipse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Draw line.
+        /// </summary>
+        public static string history_draw_line {
+            get {
+                return ResourceManager.GetString("history_draw_line", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Draw rectangle.
+        /// </summary>
+        public static string history_draw_rectangle {
+            get {
+                return ResourceManager.GetString("history_draw_rectangle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit.
+        /// </summary>
+        public static string history_edit {
+            get {
+                return ResourceManager.GetString("history_edit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit tile frames.
+        /// </summary>
+        public static string history_edit_frames {
+            get {
+                return ResourceManager.GetString("history_edit_frames", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No edits yet.
+        /// </summary>
+        public static string history_empty {
+            get {
+                return ResourceManager.GetString("history_empty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fill region.
+        /// </summary>
+        public static string history_fill_region {
+            get {
+                return ResourceManager.GetString("history_fill_region", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MCP script.
+        /// </summary>
+        public static string history_mcp_script {
+            get {
+                return ResourceManager.GetString("history_mcp_script", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Place sprite.
+        /// </summary>
+        public static string history_place_sprite {
+            get {
+                return ResourceManager.GetString("history_place_sprite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} to redo.
+        /// </summary>
+        public static string history_redo_count {
+            get {
+                return ResourceManager.GetString("history_redo_count", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Script.
+        /// </summary>
+        public static string history_script {
+            get {
+                return ResourceManager.GetString("history_script", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start of history.
+        /// </summary>
+        public static string history_start {
+            get {
+                return ResourceManager.GetString("history_start", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Undo history.
+        /// </summary>
+        public static string history_title {
+            get {
+                return ResourceManager.GetString("history_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} to undo.
+        /// </summary>
+        public static string history_undo_count {
+            get {
+                return ResourceManager.GetString("history_undo_count", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Undone.
+        /// </summary>
+        public static string history_undone {
+            get {
+                return ResourceManager.GetString("history_undone", resourceCulture);
             }
         }
         
@@ -4999,6 +9508,258 @@ namespace TEdit.Properties {
         public static string MaskPreset_Off {
             get {
                 return ResourceManager.GetString("MaskPreset_Off", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancellation requested.
+        /// </summary>
+        public static string mcp_cancel_requested {
+            get {
+                return ResourceManager.GetString("mcp_cancel_requested", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Canceled.
+        /// </summary>
+        public static string mcp_canceled {
+            get {
+                return ResourceManager.GetString("mcp_canceled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy instructions for my agent.
+        /// </summary>
+        public static string mcp_copy_setup {
+            get {
+                return ResourceManager.GetString("mcp_copy_setup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy new token.
+        /// </summary>
+        public static string mcp_copy_token {
+            get {
+                return ResourceManager.GetString("mcp_copy_token", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Listening · drawing enabled.
+        /// </summary>
+        public static string mcp_drawing_enabled {
+            get {
+                return ResourceManager.GetString("mcp_drawing_enabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allow drawing tools.
+        /// </summary>
+        public static string mcp_edit {
+            get {
+                return ResourceManager.GetString("mcp_edit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enable local MCP server.
+        /// </summary>
+        public static string mcp_enable {
+            get {
+                return ResourceManager.GetString("mcp_enable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed.
+        /// </summary>
+        public static string mcp_failed {
+            get {
+                return ResourceManager.GetString("mcp_failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Operation history.
+        /// </summary>
+        public static string mcp_history {
+            get {
+                return ResourceManager.GetString("mcp_history", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Server off.
+        /// </summary>
+        public static string mcp_host_Disabled {
+            get {
+                return ResourceManager.GetString("mcp_host_Disabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not start the server. Check settings and user storage..
+        /// </summary>
+        public static string mcp_host_Fault {
+            get {
+                return ResourceManager.GetString("mcp_host_Fault", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Another TEdit instance is hosting MCP..
+        /// </summary>
+        public static string mcp_host_OtherEditor {
+            get {
+                return ResourceManager.GetString("mcp_host_OtherEditor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Port in use. Choose another port..
+        /// </summary>
+        public static string mcp_host_PortBusy {
+            get {
+                return ResourceManager.GetString("mcp_host_PortBusy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Listening · inspection only.
+        /// </summary>
+        public static string mcp_host_Running {
+            get {
+                return ResourceManager.GetString("mcp_host_Running", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create token.
+        /// </summary>
+        public static string mcp_issue {
+            get {
+                return ResourceManager.GetString("mcp_issue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New bearer token.
+        /// </summary>
+        public static string mcp_new_token {
+            get {
+                return ResourceManager.GetString("mcp_new_token", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Port (1024–65535).
+        /// </summary>
+        public static string mcp_port {
+            get {
+                return ResourceManager.GetString("mcp_port", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Client profile name.
+        /// </summary>
+        public static string mcp_profile {
+            get {
+                return ResourceManager.GetString("mcp_profile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the profile name and access to credential storage..
+        /// </summary>
+        public static string mcp_profile_error {
+            get {
+                return ResourceManager.GetString("mcp_profile_error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Revoke selected token.
+        /// </summary>
+        public static string mcp_revoke {
+            get {
+                return ResourceManager.GetString("mcp_revoke", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Running.
+        /// </summary>
+        public static string mcp_running {
+            get {
+                return ResourceManager.GetString("mcp_running", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Also allow JavaScript and Lua scripts.
+        /// </summary>
+        public static string mcp_scripts {
+            get {
+                return ResourceManager.GetString("mcp_scripts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Listening · drawing and scripts enabled.
+        /// </summary>
+        public static string mcp_scripts_enabled {
+            get {
+                return ResourceManager.GetString("mcp_scripts_enabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect to TEdit using Streamable HTTP at {0}. Guide me through entering the full Authorization value from TEdit Options in the client&apos;s private credential settings. Keep it out of chat and shared files. Call get_status to check the connection..
+        /// </summary>
+        public static string mcp_setup_prompt {
+            get {
+                return ResourceManager.GetString("mcp_setup_prompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share access with all local clients without a token.
+        /// </summary>
+        public static string mcp_shared {
+            get {
+                return ResourceManager.GetString("mcp_shared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect to TEdit at {0} using Streamable HTTP without authentication. Call get_status to check the connection..
+        /// </summary>
+        public static string mcp_shared_setup {
+            get {
+                return ResourceManager.GetString("mcp_shared_setup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Completed.
+        /// </summary>
+        public static string mcp_succeeded {
+            get {
+                return ResourceManager.GetString("mcp_succeeded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enable MCP and save, then reopen Settings. Name your client and select Create token. Expand Connect an agent and copy the setup for the selected client. The setup uses the stored token automatically. For a direct HTTP connection, copy the new token and store it in your client&apos;s private Authorization setting..
+        /// </summary>
+        public static string mcp_token_instructions {
+            get {
+                return ResourceManager.GetString("mcp_token_instructions", resourceCulture);
             }
         }
         
@@ -6783,7 +11544,7 @@ namespace TEdit.Properties {
                 return ResourceManager.GetString("palette_swap_tile_target_mask", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Swap wall target and mask.
         /// </summary>
@@ -6792,7 +11553,7 @@ namespace TEdit.Properties {
                 return ResourceManager.GetString("palette_swap_wall_target_mask", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Tile Picker.
         /// </summary>
@@ -7777,6 +12538,15 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Keep blocks supporting sprites and tile entities.
+        /// </summary>
+        public static string plugin_blockshuffle_keep_supports {
+            get {
+                return ResourceManager.GetString("plugin_blockshuffle_keep_supports", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Selection.
         /// </summary>
         public static string plugin_blockshuffle_scope_selection {
@@ -7812,12 +12582,24 @@ namespace TEdit.Properties {
             }
         }
         
-        public static string plugin_blockshuffle_keep_supports => ResourceManager.GetString("plugin_blockshuffle_keep_supports", resourceCulture);
-
-        public static string plugin_blockshuffle_tiles_only => ResourceManager.GetString("plugin_blockshuffle_tiles_only", resourceCulture);
-
-        public static string plugin_blockshuffle_tiles_only_tooltip => ResourceManager.GetString("plugin_blockshuffle_tiles_only_tooltip", resourceCulture);
-
+        /// <summary>
+        ///   Looks up a localized string similar to Shuffle tiles only.
+        /// </summary>
+        public static string plugin_blockshuffle_tiles_only {
+            get {
+                return ResourceManager.GetString("plugin_blockshuffle_tiles_only", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shuffle terrain blocks and open spaces. Keep walls, wiring, liquids, sprites, and tile entities in place..
+        /// </summary>
+        public static string plugin_blockshuffle_tiles_only_tooltip {
+            get {
+                return ResourceManager.GetString("plugin_blockshuffle_tiles_only_tooltip", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Shuffle Block Locations.
         /// </summary>
@@ -10017,6 +14799,69 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Could not initialize the script API..
+        /// </summary>
+        public static string scripting_binding {
+            get {
+                return ResourceManager.GetString("scripting_binding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The world is busy. Try again after the active operation finishes..
+        /// </summary>
+        public static string scripting_busy {
+            get {
+                return ResourceManager.GetString("scripting_busy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Script was cancelled.
+        /// </summary>
+        public static string scripting_cancel {
+            get {
+                return ResourceManager.GetString("scripting_cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [Done] Completed in {0}ms.
+        /// </summary>
+        public static string scripting_done {
+            get {
+                return ResourceManager.GetString("scripting_done", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The drawing request could not be applied ({0})..
+        /// </summary>
+        public static string scripting_drawing_rejected {
+            get {
+                return ResourceManager.GetString("scripting_drawing_rejected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [Error] {0} ({1}ms).
+        /// </summary>
+        public static string scripting_elapsed {
+            get {
+                return ResourceManager.GetString("scripting_elapsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No script code to run..
+        /// </summary>
+        public static string scripting_empty {
+            get {
+                return ResourceManager.GetString("scripting_empty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Engine:.
         /// </summary>
         public static string scripting_engine_label {
@@ -10026,11 +14871,83 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to [Error] {0}.
+        /// </summary>
+        public static string scripting_error {
+            get {
+                return ResourceManager.GetString("scripting_error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} Finalization failed: {1}.
+        /// </summary>
+        public static string scripting_finalize {
+            get {
+                return ResourceManager.GetString("scripting_finalize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Open scripts folder.
         /// </summary>
         public static string scripting_folder_tooltip {
             get {
                 return ResourceManager.GetString("scripting_folder_tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Generated: {0}.
+        /// </summary>
+        public static string scripting_generated {
+            get {
+                return ResourceManager.GetString("scripting_generated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error: {0}.
+        /// </summary>
+        public static string scripting_generic_error {
+            get {
+                return ResourceManager.GetString("scripting_generic_error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Script execution is not available in inspect-only mode..
+        /// </summary>
+        public static string scripting_inspect {
+            get {
+                return ResourceManager.GetString("scripting_inspect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to JavaScript error: {0} (line {1}).
+        /// </summary>
+        public static string scripting_js_error {
+            get {
+                return ResourceManager.GetString("scripting_js_error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lua error: {0}.
+        /// </summary>
+        public static string scripting_lua_error {
+            get {
+                return ResourceManager.GetString("scripting_lua_error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MCP script execution is not available until the editor safety gates are complete..
+        /// </summary>
+        public static string scripting_mcp {
+            get {
+                return ResourceManager.GetString("scripting_mcp", resourceCulture);
             }
         }
         
@@ -10062,11 +14979,29 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Script execution requires an explicit access profile..
+        /// </summary>
+        public static string scripting_profile {
+            get {
+                return ResourceManager.GetString("scripting_profile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Run Script.
         /// </summary>
         public static string scripting_run {
             get {
                 return ResourceManager.GetString("scripting_run", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [{0}] Running script....
+        /// </summary>
+        public static string scripting_running {
+            get {
+                return ResourceManager.GetString("scripting_running", resourceCulture);
             }
         }
         
@@ -10080,6 +15015,33 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Saved: {0}.
+        /// </summary>
+        public static string scripting_saved {
+            get {
+                return ResourceManager.GetString("scripting_saved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The world changed. Inspect it again before running this script..
+        /// </summary>
+        public static string scripting_stale {
+            get {
+                return ResourceManager.GetString("scripting_stale", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Script did not start..
+        /// </summary>
+        public static string scripting_start {
+            get {
+                return ResourceManager.GetString("scripting_start", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stop.
         /// </summary>
         public static string scripting_stop {
@@ -10089,11 +15051,47 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Script timed out after {0}ms.
+        /// </summary>
+        public static string scripting_timeout {
+            get {
+                return ResourceManager.GetString("scripting_timeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Script timeout must be positive..
+        /// </summary>
+        public static string scripting_timeout_positive {
+            get {
+                return ResourceManager.GetString("scripting_timeout_positive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Scripting.
         /// </summary>
         public static string scripting_title {
             get {
                 return ResourceManager.GetString("scripting_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown script access profile..
+        /// </summary>
+        public static string scripting_unknown {
+            get {
+                return ResourceManager.GetString("scripting_unknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [Warn] {0}.
+        /// </summary>
+        public static string scripting_warning {
+            get {
+                return ResourceManager.GetString("scripting_warning", resourceCulture);
             }
         }
         
@@ -10328,6 +15326,78 @@ namespace TEdit.Properties {
         public static string settings_filter_mode_desc {
             get {
                 return ResourceManager.GetString("settings_filter_mode_desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grid offset X.
+        /// </summary>
+        public static string settings_grid_offset_x {
+            get {
+                return ResourceManager.GetString("settings_grid_offset_x", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shifts the vertical grid lines right (positive) or left (negative) of the world&apos;s left edge, in tiles..
+        /// </summary>
+        public static string settings_grid_offset_x_desc {
+            get {
+                return ResourceManager.GetString("settings_grid_offset_x_desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grid offset Y.
+        /// </summary>
+        public static string settings_grid_offset_y {
+            get {
+                return ResourceManager.GetString("settings_grid_offset_y", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shifts the horizontal grid lines down (positive) or up (negative) from the world&apos;s top edge, in tiles..
+        /// </summary>
+        public static string settings_grid_offset_y_desc {
+            get {
+                return ResourceManager.GetString("settings_grid_offset_y_desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grid width.
+        /// </summary>
+        public static string settings_grid_spacing_x {
+            get {
+                return ResourceManager.GetString("settings_grid_spacing_x", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tiles between vertical grid lines. Every fourth line is solid..
+        /// </summary>
+        public static string settings_grid_spacing_x_desc {
+            get {
+                return ResourceManager.GetString("settings_grid_spacing_x_desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Grid height.
+        /// </summary>
+        public static string settings_grid_spacing_y {
+            get {
+                return ResourceManager.GetString("settings_grid_spacing_y", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tiles between horizontal grid lines. Every fourth line is solid..
+        /// </summary>
+        public static string settings_grid_spacing_y_desc {
+            get {
+                return ResourceManager.GetString("settings_grid_spacing_y_desc", resourceCulture);
             }
         }
         
@@ -10953,7 +16023,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to How the main window is positioned on startup (Default = OS placement, CenterScreen = centered, Maximized = full screen).
+        ///   Looks up a localized string similar to Choose where and how the editor window opens..
         /// </summary>
         public static string settings_window_launch_mode_desc {
             get {
@@ -12789,7 +17859,7 @@ namespace TEdit.Properties {
                 return ResourceManager.GetString("tool_morph_exclude_tile", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Excluded tiles.
         /// </summary>
@@ -12798,16 +17868,16 @@ namespace TEdit.Properties {
                 return ResourceManager.GetString("tool_morph_excluded_tiles", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Looks up a localized string similar to The Morph tool leaves these foreground tiles in place. It can still change their walls.
+        ///   Looks up a localized string similar to The Morph tool leaves these foreground tiles in place. It can still change their walls..
         /// </summary>
         public static string tool_morph_excluded_tiles_tooltip {
             get {
                 return ResourceManager.GetString("tool_morph_excluded_tiles_tooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Morph to Biome.
         /// </summary>
@@ -15795,125 +20865,5 @@ namespace TEdit.Properties {
                 return ResourceManager.GetString("wp_fixbackground", resourceCulture);
             }
         }
-
-        public static string mcp_enable => ResourceManager.GetString("mcp_enable", resourceCulture);
-        public static string mcp_edit => ResourceManager.GetString("mcp_edit", resourceCulture);
-        public static string mcp_port => ResourceManager.GetString("mcp_port", resourceCulture);
-        public static string mcp_copy_setup => ResourceManager.GetString("mcp_copy_setup", resourceCulture);
-        public static string mcp_setup_prompt => ResourceManager.GetString("mcp_setup_prompt", resourceCulture);
-        public static string mcp_shared => ResourceManager.GetString("mcp_shared", resourceCulture);
-        public static string scripting_drawing_rejected => ResourceManager.GetString("scripting_drawing_rejected", resourceCulture);
-        public static string mcp_scripts => ResourceManager.GetString("mcp_scripts", resourceCulture);
-        public static string mcp_scripts_enabled => ResourceManager.GetString("mcp_scripts_enabled", resourceCulture);
-        public static string agent_connect => ResourceManager.GetString("agent_connect", resourceCulture);
-        public static string agent_workspace => ResourceManager.GetString("agent_workspace", resourceCulture);
-        public static string agent_stdio => ResourceManager.GetString("agent_stdio", resourceCulture);
-        public static string agent_merge => ResourceManager.GetString("agent_merge", resourceCulture);
-        public static string agent_check => ResourceManager.GetString("agent_check", resourceCulture);
-        public static string agent_ok => ResourceManager.GetString("agent_ok", resourceCulture);
-        public static string agent_failed => ResourceManager.GetString("agent_failed", resourceCulture);
-        public static string agent_refresh => ResourceManager.GetString("agent_refresh", resourceCulture);
-        public static string agent_missing => ResourceManager.GetString("agent_missing", resourceCulture);
-        public static string agent_profile => ResourceManager.GetString("agent_profile", resourceCulture);
-        public static string agent_export_error => ResourceManager.GetString("agent_export_error", resourceCulture);
-        public static string mcp_shared_setup => ResourceManager.GetString("mcp_shared_setup", resourceCulture);
-        public static string mcp_drawing_enabled => ResourceManager.GetString("mcp_drawing_enabled", resourceCulture);
-        public static string mcp_profile => ResourceManager.GetString("mcp_profile", resourceCulture);
-        public static string mcp_issue => ResourceManager.GetString("mcp_issue", resourceCulture);
-        public static string mcp_token_instructions => ResourceManager.GetString("mcp_token_instructions", resourceCulture);
-        public static string mcp_copy_token => ResourceManager.GetString("mcp_copy_token", resourceCulture);
-        public static string mcp_new_token => ResourceManager.GetString("mcp_new_token", resourceCulture);
-        public static string mcp_revoke => ResourceManager.GetString("mcp_revoke", resourceCulture);
-        public static string mcp_history => ResourceManager.GetString("mcp_history", resourceCulture);
-        public static string mcp_profile_error => ResourceManager.GetString("mcp_profile_error", resourceCulture);
-
-        public static string scripting_profile => ResourceManager.GetString("scripting_profile", resourceCulture);
-
-        public static string scripting_inspect => ResourceManager.GetString("scripting_inspect", resourceCulture);
-
-        public static string scripting_mcp => ResourceManager.GetString("scripting_mcp", resourceCulture);
-
-        public static string scripting_unknown => ResourceManager.GetString("scripting_unknown", resourceCulture);
-
-        public static string scripting_empty => ResourceManager.GetString("scripting_empty", resourceCulture);
-
-        public static string scripting_timeout_positive => ResourceManager.GetString("scripting_timeout_positive", resourceCulture);
-
-        public static string scripting_start => ResourceManager.GetString("scripting_start", resourceCulture);
-
-        public static string scripting_busy => ResourceManager.GetString("scripting_busy", resourceCulture);
-
-        public static string scripting_stale => ResourceManager.GetString("scripting_stale", resourceCulture);
-
-        public static string scripting_cancel => ResourceManager.GetString("scripting_cancel", resourceCulture);
-
-        public static string scripting_timeout => ResourceManager.GetString("scripting_timeout", resourceCulture);
-
-        public static string scripting_finalize => ResourceManager.GetString("scripting_finalize", resourceCulture);
-
-        public static string scripting_binding => ResourceManager.GetString("scripting_binding", resourceCulture);
-
-        public static string scripting_running => ResourceManager.GetString("scripting_running", resourceCulture);
-
-        public static string scripting_warning => ResourceManager.GetString("scripting_warning", resourceCulture);
-
-        public static string scripting_error => ResourceManager.GetString("scripting_error", resourceCulture);
-
-        public static string scripting_done => ResourceManager.GetString("scripting_done", resourceCulture);
-
-        public static string scripting_elapsed => ResourceManager.GetString("scripting_elapsed", resourceCulture);
-
-        public static string scripting_saved => ResourceManager.GetString("scripting_saved", resourceCulture);
-
-        public static string scripting_generated => ResourceManager.GetString("scripting_generated", resourceCulture);
-
-        public static string scripting_js_error => ResourceManager.GetString("scripting_js_error", resourceCulture);
-
-        public static string scripting_lua_error => ResourceManager.GetString("scripting_lua_error", resourceCulture);
-
-        public static string scripting_generic_error => ResourceManager.GetString("scripting_generic_error", resourceCulture);
-
-        public static string settings_grid_spacing_x => ResourceManager.GetString("settings_grid_spacing_x", resourceCulture);
-        public static string settings_grid_spacing_x_desc => ResourceManager.GetString("settings_grid_spacing_x_desc", resourceCulture);
-        public static string settings_grid_spacing_y => ResourceManager.GetString("settings_grid_spacing_y", resourceCulture);
-        public static string settings_grid_spacing_y_desc => ResourceManager.GetString("settings_grid_spacing_y_desc", resourceCulture);
-        public static string settings_grid_offset_x => ResourceManager.GetString("settings_grid_offset_x", resourceCulture);
-        public static string settings_grid_offset_x_desc => ResourceManager.GetString("settings_grid_offset_x_desc", resourceCulture);
-        public static string settings_grid_offset_y => ResourceManager.GetString("settings_grid_offset_y", resourceCulture);
-        public static string settings_grid_offset_y_desc => ResourceManager.GetString("settings_grid_offset_y_desc", resourceCulture);
-
-        public static string history_title => ResourceManager.GetString("history_title", resourceCulture);
-
-        public static string history_start => ResourceManager.GetString("history_start", resourceCulture);
-
-        public static string history_current => ResourceManager.GetString("history_current", resourceCulture);
-
-        public static string history_undone => ResourceManager.GetString("history_undone", resourceCulture);
-
-        public static string history_empty => ResourceManager.GetString("history_empty", resourceCulture);
-
-        public static string history_undo_count => ResourceManager.GetString("history_undo_count", resourceCulture);
-
-        public static string history_redo_count => ResourceManager.GetString("history_redo_count", resourceCulture);
-
-        public static string history_edit => ResourceManager.GetString("history_edit", resourceCulture);
-
-        public static string history_cut => ResourceManager.GetString("history_cut", resourceCulture);
-
-        public static string history_script => ResourceManager.GetString("history_script", resourceCulture);
-
-        public static string history_mcp_script => ResourceManager.GetString("history_mcp_script", resourceCulture);
-
-        public static string history_edit_frames => ResourceManager.GetString("history_edit_frames", resourceCulture);
-
-        public static string history_draw_line => ResourceManager.GetString("history_draw_line", resourceCulture);
-
-        public static string history_draw_rectangle => ResourceManager.GetString("history_draw_rectangle", resourceCulture);
-
-        public static string history_draw_ellipse => ResourceManager.GetString("history_draw_ellipse", resourceCulture);
-
-        public static string history_fill_region => ResourceManager.GetString("history_fill_region", resourceCulture);
-
-        public static string history_place_sprite => ResourceManager.GetString("history_place_sprite", resourceCulture);
     }
 }
