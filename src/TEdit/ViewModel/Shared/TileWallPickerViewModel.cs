@@ -7,6 +7,7 @@ using System.Windows.Data;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using TEdit.Common;
+using TEdit.Configuration;
 using TEdit.Properties;
 using TEdit.Terraria;
 
@@ -39,12 +40,19 @@ public partial class TileWallPickerViewModel
 
     public int SelectedCount => AllItems.Count(x => x.IsChecked);
 
+    private readonly PickerDataSource _dataSource;
+
     public TileWallPickerViewModel(PickerDataSource dataSource)
     {
+        _dataSource = dataSource;
+
         // Set up filtered view
         var cvs = new CollectionViewSource { Source = AllItems };
         FilteredItemsView = cvs.View;
         FilteredItemsView.Filter = FilterItem;
+
+        // Fork addition: re-filter when Settings > Content version changes.
+        ContentVersionFilter.Changed += () => FilteredItemsView.Refresh();
 
         // React to search text changes
         this.WhenAnyValue(x => x.SearchText)
@@ -119,9 +127,26 @@ public partial class TileWallPickerViewModel
         AllItems.Add(new PickerItemViewModel(id, englishName, name, color));
     }
 
+    // Fork addition: Id means a tile, wall or item depending on this picker's source; liquids/wires are never hidden.
+    private bool IsAllowedByContentVersion(PickerItemViewModel item)
+    {
+        switch (_dataSource)
+        {
+            case PickerDataSource.Items:
+                return ContentVersionFilter.IsItemAllowed(item.Id);
+            case PickerDataSource.TileBricks:
+                return ContentVersionFilter.IsTileAllowed(item.Id);
+            case PickerDataSource.Walls:
+                return ContentVersionFilter.IsWallAllowed(item.Id);
+            default:
+                return true;
+        }
+    }
+
     private bool FilterItem(object obj)
     {
         if (obj is not PickerItemViewModel item) return false;
+        if (!IsAllowedByContentVersion(item)) return false;
         if (string.IsNullOrWhiteSpace(SearchText)) return true;
         return item.LocalizedName.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
             || item.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase)

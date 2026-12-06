@@ -6,6 +6,7 @@ using System.Linq;
 using System.Windows.Data;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
+using TEdit.Configuration;
 using TEdit.Geometry;
 using TEdit.Terraria;
 
@@ -48,6 +49,14 @@ public partial class SpriteTreePickerViewModel
             });
 
         LoadData();
+
+        // Fork addition: rebuild (children are filtered at load) when Settings > Content version changes.
+        ContentVersionFilter.Changed += () =>
+        {
+            LoadData();
+            FilteredRootNodesView.Refresh();
+            this.RaisePropertyChanged(nameof(SelectedCount));
+        };
     }
 
     private void LoadData()
@@ -57,6 +66,7 @@ public partial class SpriteTreePickerViewModel
         // Get all framed tiles (sprites)
         var framedTiles = WorldConfiguration.TileProperties
             .Where(t => t.IsFramed && t.Frames?.Count > 0)
+            .Where(t => ContentVersionFilter.IsTileAllowed(t.Id))
             .OrderBy(t => t.LocalizedName);
 
         foreach (var tile in framedTiles)
@@ -68,6 +78,9 @@ public partial class SpriteTreePickerViewModel
             {
                 foreach (var frame in tile.Frames.OrderBy(f => WorldConfiguration.GetLocalizedFrameName(tile, f)))
                 {
+                    // Fork addition: skip styles newer than the chosen content version.
+                    if (!ContentVersionFilter.IsSpriteStyleAllowed(tile.Id, frame.UV)) continue;
+
                     var childNode = new SpriteTreeNodeViewModel(
                         tile.Id,
                         frame.ToString(),

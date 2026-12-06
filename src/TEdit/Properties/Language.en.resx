@@ -3953,6 +3953,18 @@ Please check that this folder exists and TEdit has read access.
   <data name="settings_color_mode_desc" xml:space="preserve">
     <value>Pixel map color palette: Default, Realistic (texture-sampled), or Minimap (in-game map colors). Requires restart.</value>
   </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>Content Version</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>Only show tiles, walls, items and sprites that exist in this Terraria version. Filters pickers and searches only; world data is never changed.</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>Latest (show everything)</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>Match open world</value>
+  </data>
   <data name="settings_darken_amount" xml:space="preserve">
     <value>Darken Amount</value>
   </data>
