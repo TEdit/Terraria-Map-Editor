@@ -1647,10 +1647,17 @@ public partial class WorldViewModel : ReactiveObject
         }
         ErrorLogging.LogDebug($"InitSpriteViews: {spriteCount} sprites loaded");
 
+        // Fork addition: re-filter both sprite lists when Settings > Content version changes.
+        ContentVersionFilter.Changed -= RefreshSpriteViewsForContentVersion;
+        ContentVersionFilter.Changed += RefreshSpriteViewsForContentVersion;
+
         _spriteSheetView = (ListCollectionView)CollectionViewSource.GetDefaultView(WorldConfiguration.Sprites2);
         _spriteSheetView.Filter = o =>
         {
             var sprite = (SpriteSheet)o;
+
+            // Fork addition: hide sprite sheets for tiles newer than the chosen content version.
+            if (!ContentVersionFilter.IsTileAllowed(sprite.Tile)) return false;
 
             // Tab filter: vanilla vs mod sprites
             bool isMod = sprite.Tile >= WorldConfiguration.TileCount;
@@ -1681,6 +1688,9 @@ public partial class WorldViewModel : ReactiveObject
                 // Match against any child style name or raw name
                 foreach (var style in sprite.Styles)
                 {
+                    // Fork addition: a hidden (too-new) style must not pull its sheet into search results.
+                    if (!ContentVersionFilter.IsSpriteStyleAllowed(style.Tile, style.UV)) continue;
+
                     if (style.LocalizedName?.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0) return true;
                     if (style.Name?.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0) return true;
                 }
@@ -1698,6 +1708,9 @@ public partial class WorldViewModel : ReactiveObject
         _spriteStylesView.Filter = (o) =>
         {
             var sprite = (SpriteItemPreview)o;
+
+            // Fork addition: hide styles newer than the chosen content version.
+            if (!ContentVersionFilter.IsSpriteStyleAllowed(sprite.Tile, sprite.UV)) return false;
 
             // If no tile filter AND no text filter, hide everything
             if (_spriteTileFilter <= 0 && string.IsNullOrWhiteSpace(_spriteFilter)) return false;
@@ -1741,6 +1754,12 @@ public partial class WorldViewModel : ReactiveObject
         // Notify UI that the views have been recreated
         this.RaisePropertyChanged(nameof(SpriteSheetView));
         this.RaisePropertyChanged(nameof(SpriteStylesView));
+    }
+
+    private void RefreshSpriteViewsForContentVersion()
+    {
+        _spriteSheetView?.Refresh();
+        _spriteStylesView?.Refresh();
     }
 
     /// <summary>
@@ -2484,6 +2503,10 @@ public partial class WorldViewModel : ReactiveObject
             }
 
             this.RaiseAndSetIfChanged(ref _currentWorld, value);
+
+            // Fork addition: "Match open world" content-version mode follows this world's save version.
+            ContentVersionFilter.SetOpenWorldVersion(value?.Version);
+
             FilterOverlayMap = null;
             MinimapImage = null;
 

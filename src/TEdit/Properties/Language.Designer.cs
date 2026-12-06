@@ -11385,6 +11385,42 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Content Version.
+        /// </summary>
+        public static string settings_content_version {
+            get {
+                return ResourceManager.GetString("settings_content_version", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only show tiles, walls, items and sprites that exist in this Terraria version. Filters pickers and searches only; world data is never changed..
+        /// </summary>
+        public static string settings_content_version_desc {
+            get {
+                return ResourceManager.GetString("settings_content_version_desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Latest (show everything).
+        /// </summary>
+        public static string settings_content_version_latest {
+            get {
+                return ResourceManager.GetString("settings_content_version_latest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Match open world.
+        /// </summary>
+        public static string settings_content_version_world {
+            get {
+                return ResourceManager.GetString("settings_content_version_world", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Darken Amount.
         /// </summary>
         public static string settings_darken_amount {

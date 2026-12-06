@@ -148,12 +148,28 @@ public partial class TabbedPickerControl : UserControl
         _debounceTimer.Tick += DebounceTimer_Tick;
 
         Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         UpdateListHeight();
         PART_SearchBox.PlaceholderText = Placeholder;
+
+        // Fork addition: this list stays open, so re-filter when Settings > Content version changes.
+        Configuration.ContentVersionFilter.Changed -= OnContentVersionChanged;
+        Configuration.ContentVersionFilter.Changed += OnContentVersionChanged;
+        _filteredView?.Refresh();
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        Configuration.ContentVersionFilter.Changed -= OnContentVersionChanged;
+    }
+
+    private void OnContentVersionChanged()
+    {
+        _filteredView?.Refresh();
     }
 
     private void UpdateListHeight()
@@ -271,6 +287,9 @@ public partial class TabbedPickerControl : UserControl
     private bool FilterItem(object item)
     {
         if (item == null) return false;
+
+        // Fork addition: hide content newer than Settings > Content version.
+        if (!Configuration.ContentVersionFilter.IsAllowed(item)) return false;
 
         // Tab filter: check ID against threshold
         int id = GetItemId(item);

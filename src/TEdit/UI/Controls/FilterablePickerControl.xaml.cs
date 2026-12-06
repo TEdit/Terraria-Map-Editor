@@ -488,6 +488,8 @@ public partial class FilterablePickerControl : UserControl
     private bool FilterItem(object item)
     {
         if (item == null) return false;
+        // Fork addition: hide content newer than Settings > Content version (re-applied on every drop-down open).
+        if (!Configuration.ContentVersionFilter.IsAllowed(item)) return false;
         if (string.IsNullOrEmpty(_pendingFilterText)) return true;
 
         string filterText = GetFilterText(item);
