@@ -433,18 +433,10 @@ public partial class MainWindow : FluentWindow
                     }
                     break;
                 case "selectall":
-                    if (_vm.CurrentWorld != null)
-                    {
-                        _vm.Selection.IsActive = true;
-                        _vm.Selection.SetRectangle(new Vector2Int32(0, 0),
-                            new Vector2Int32(_vm.CurrentWorld.TilesWide - 1, _vm.CurrentWorld.TilesHigh - 1));
-                    }
+                    _vm.SelectEntireWorld();
                     break;
                 case "selectnone":
-                    if (_vm.CurrentWorld != null)
-                    {
-                        _vm.Selection.IsActive = false;
-                    }
+                    _vm.ClearSelection();
                     break;
                 case "open":
                     if (((ICommand)_vm.OpenCommand).CanExecute(null))
@@ -476,7 +468,7 @@ public partial class MainWindow : FluentWindow
                         if (_vm.ActiveTool.Name == "Paste")
                             SetActiveTool("Arrow");
                         else
-                            _vm.Selection.IsActive = false;
+                            _vm.ClearSelection();
                     }
                     break;
                 case "scrollup":
@@ -647,16 +639,10 @@ public partial class MainWindow : FluentWindow
 
             // Selection
             case "selection.all":
-                if (_vm.CurrentWorld != null)
-                {
-                    _vm.Selection.IsActive = true;
-                    _vm.Selection.SetRectangle(new Vector2Int32(0, 0),
-                        new Vector2Int32(_vm.CurrentWorld.TilesWide - 1, _vm.CurrentWorld.TilesHigh - 1));
-                }
+                _vm.SelectEntireWorld();
                 return true;
             case "selection.none":
-                if (_vm.CurrentWorld != null)
-                    _vm.Selection.IsActive = false;
+                _vm.ClearSelection();
                 return true;
             case "selection.delete":
                 if (((ICommand)_vm.DeleteCommand).CanExecute(null))
@@ -705,7 +691,7 @@ public partial class MainWindow : FluentWindow
                         area.Width = Math.Max(1, Math.Min(area.Width + dw, _vm.CurrentWorld.TilesWide - area.X));
                         area.Height = Math.Max(1, Math.Min(area.Height + dh, _vm.CurrentWorld.TilesHigh - area.Y));
                     }
-                    _vm.Selection.SelectionArea = area;
+                    _vm.ChangeSelection(() => _vm.Selection.SelectionArea = area);
                 }
                 e.Handled = true;
                 return true;
@@ -804,7 +790,7 @@ public partial class MainWindow : FluentWindow
                     }
                     else
                     {
-                        _vm.Selection.IsActive = false;
+                        _vm.ClearSelection();
                     }
                 }
                 return true;

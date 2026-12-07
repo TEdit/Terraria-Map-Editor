@@ -5903,4 +5903,10 @@ Review the logs for file paths or other personal information before sharing. Ope
   <data name="sidebar_reset_panel_order" xml:space="preserve">
     <value>Reset order</value>
   </data>
+  <data name="history_select" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="history_deselect" xml:space="preserve">
+    <value>Deselect</value>
+  </data>
 </root>

@@ -2,10 +2,37 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:undo="clr-namespace:TEdit.Editor.Undo"
              xmlns:p="clr-namespace:TEdit.Properties">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="HistoryVisibility" />
+        <sys:Int32 x:Key="HistoryStart">0</sys:Int32>
+        <Style x:Key="HistoryButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderThickness="1"
+                                BorderBrush="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <CollectionViewSource x:Key="NewestFirst" Source="{Binding UndoManager.History}">
             <CollectionViewSource.SortDescriptions>
                 <scm:SortDescription PropertyName="Position" Direction="Descending" />
@@ -38,18 +65,19 @@
                     <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                Text="{Binding UndoManager.RedoCount, StringFormat={x:Static p:Language.history_redo_count}}" />
                 </WrapPanel>
-                <TextBlock Text="{x:Static p:Language.history_start}" FontWeight="SemiBold">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Visibility" Value="Collapsed" />
+                <Button x:Name="StartHistoryButton" Content="{x:Static p:Language.history_start}" Margin="-8,4,0,0"
+                        Command="{Binding NavigateUndoHistoryCommand}" CommandParameter="{StaticResource HistoryStart}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource HistoryButton}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding UndoManager.CurrentIndex}" Value="0">
-                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                    </Button.Style>
+                </Button>
             </StackPanel>
         </StackPanel>
 
@@ -73,21 +101,26 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type undo:UndoHistoryEntry}">
-                    <Border x:Name="Row" Padding="8,4" Margin="4,0,4,2" CornerRadius="4">
+                    <Button x:Name="Row" Margin="4,0,4,2" Style="{StaticResource HistoryButton}"
+                            Command="{Binding DataContext.NavigateUndoHistoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding Position}" AutomationProperties.Name="{Binding Label}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{Binding Position}" MinWidth="24" Margin="0,0,4,0"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                             <TextBlock x:Name="Label" Grid.Column="1" Text="{Binding Label}"
                                        TextTrimming="CharacterEllipsis" ToolTip="{Binding Label}" />
-                            <TextBlock x:Name="State" Grid.Column="2" Margin="8,0,0,0"
+                            <TextBlock Grid.Column="2" Margin="8,0,0,0" Text="{Binding ElapsedText}"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="State" Grid.Column="3" Margin="8,0,0,0"
                                        Visibility="Collapsed" />
                         </Grid>
-                    </Border>
+                    </Button>
                     <DataTemplate.Triggers>
                         <DataTrigger Binding="{Binding State}" Value="{x:Static undo:UndoHistoryState.Current}">
                             <Setter TargetName="Row" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />

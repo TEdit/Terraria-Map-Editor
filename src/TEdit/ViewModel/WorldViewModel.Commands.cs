@@ -2,6 +2,7 @@ using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
@@ -14,6 +15,7 @@ using TEdit.Editor;
 using TEdit.Editor.Clipboard;
 using TEdit.Editor.Plugins;
 using TEdit.Editor.Tools;
+using TEdit.Editor.Undo;
 using TEdit.Framework.Events;
 using TEdit.Geometry;
 using TEdit.Helper;
@@ -382,28 +384,46 @@ public partial class WorldViewModel
     private Task Expand() => ExpandWorld();
 
     [ReactiveCommand]
-    private async Task Redo()
-    {
-        using var operation = BeginWorldOperation("Redo");
-        if (operation == null || UndoManager == null) return;
-        var changedTiles = await UndoManager.RedoAsync(CurrentWorld);
-        if (changedTiles?.Count > 0)
-        {
-            UpdateRenderPixels(changedTiles);
-            _renderBlender?.UpdateTiles(changedTiles);
-        }
-    }
+    private Task Redo() => ReplayUndoHistory("Redo", offset: 1);
 
     [ReactiveCommand]
-    private async Task Undo()
+    private Task Undo() => ReplayUndoHistory("Undo", offset: -1);
+
+    [ReactiveCommand]
+    private Task NavigateUndoHistory(int position) => ReplayUndoHistory("History", position: position);
+
+    private async Task ReplayUndoHistory(string name, int? position = null, int offset = 0)
     {
-        using var operation = BeginWorldOperation("Undo");
-        if (operation == null || UndoManager == null) return;
-        var changedTiles = await UndoManager.UndoAsync(CurrentWorld);
-        if (changedTiles?.Count > 0)
+        var undo = UndoManager;
+        var world = CurrentWorld;
+        if (undo == null || world == null) return;
+
+        var target = position ?? (undo.CurrentIndex + offset);
+        if (target < 0 || target > undo.History.Count || target == undo.CurrentIndex) return;
+
+        using var operation = BeginWorldOperation(name);
+        if (operation == null) return;
+
+        var changed = new HashSet<Vector2Int32>();
+        try
         {
-            UpdateRenderPixels(changedTiles);
-            _renderBlender?.UpdateTiles(changedTiles);
+            while (undo.CurrentIndex != target)
+            {
+                var previous = undo.CurrentIndex;
+                var tiles = previous < target ? await undo.RedoAsync(world) : await undo.UndoAsync(world);
+                changed.UnionWith(tiles);
+                if (undo.CurrentIndex == previous)
+                    break;
+            }
+        }
+        finally
+        {
+            if (changed.Count > 0)
+            {
+                var tiles = changed.ToArray();
+                UpdateRenderPixels(tiles);
+                _renderBlender?.UpdateTiles(tiles);
+            }
         }
     }
 
@@ -828,9 +848,22 @@ public partial class WorldViewModel
     #region Selection
 
     [ReactiveCommand]
-    private void Deselect()
+    private void Deselect() => ClearSelection();
+
+    internal void ClearSelection() => ChangeSelection(() => Selection.IsActive = false);
+
+    internal void SelectEntireWorld() => ChangeSelection(() => Selection.SetRectangle(
+        new Vector2Int32(0, 0), new Vector2Int32(CurrentWorld.TilesWide - 1, CurrentWorld.TilesHigh - 1)));
+
+    internal void ChangeSelection(Action change)
     {
-        Selection.IsActive = false;
+        using var operation = BeginWorldOperation("Selection", mutation: false);
+        if (operation == null || UndoManager == null) return;
+
+        var before = SelectionHistoryState.Capture(Selection);
+        var started = Stopwatch.GetTimestamp();
+        change();
+        UndoManager.RecordSelectionChange(Selection, before, Stopwatch.GetElapsedTime(started));
     }
 
     [ReactiveCommand]

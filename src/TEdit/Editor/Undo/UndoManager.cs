@@ -127,16 +127,21 @@ public partial class UndoManager : ReactiveObject, IUndoManager
     private readonly World _world;
     private readonly NotifyTileChanged _notifyTileChanged;
     private readonly Action _undoApplied;
+    private readonly Func<TimeSpan?>? _operationElapsed;
+    private long? _editStartedAt;
 
     [Reactive]
     private UndoBuffer _buffer;
 
     private readonly ObservableCollection<UndoHistoryEntry> _history = new();
     private int _currentIndex;
+    // Selection entries share the timeline but do not use a numbered tile buffer.
+    private int _currentEditIndex;
     private Task _pendingClose = Task.CompletedTask;
 
     public ReadOnlyObservableCollection<UndoHistoryEntry> History { get; }
     public int CurrentIndex => _currentIndex;
+    public int CurrentEditIndex => _currentEditIndex;
     public int RedoCount => _history.Count - _currentIndex;
     public bool HasHistory => _history.Count != 0;
     public string CacheDirectory => Dir;
@@ -145,13 +150,14 @@ public partial class UndoManager : ReactiveObject, IUndoManager
 
     public string GetUndoFileName()
     {
-        return string.Format(UndoFile, _currentIndex);
+        return string.Format(UndoFile, _currentEditIndex);
     }
 
     public UndoManager(
         World world,
         NotifyTileChanged? notifyTileChanged,
-        Action undoApplied)
+        Action undoApplied,
+        Func<TimeSpan?>? operationElapsed = null)
     {
         if (!Directory.Exists(Dir))
         {
@@ -163,6 +169,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         _buffer = new UndoBuffer(GetUndoFileName(), _world);
         _notifyTileChanged = notifyTileChanged;
         _undoApplied = undoApplied;
+        _operationElapsed = operationElapsed;
     }
 
     public void SaveUndo(string? label = null) => CommitBuffer(label, replaying: false);
@@ -174,18 +181,39 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         ValidateAndRemoveChests();
         if (!replaying)
         {
-            while (_history.Count > _currentIndex)
-                _history.RemoveAt(_history.Count - 1);
-
             var name = string.IsNullOrWhiteSpace(label) ? Properties.Language.history_edit : label;
-            _history.Add(new UndoHistoryEntry(_currentIndex + 1, name));
+            var elapsed = _operationElapsed?.Invoke() ??
+                (_editStartedAt is long start ? Stopwatch.GetElapsedTime(start) : TimeSpan.Zero);
+            AppendHistory(name, elapsed);
         }
 
+        _currentEditIndex++;
         SetHistoryPosition(_currentIndex + 1);
         QueueBufferClose(_buffer);
+        _editStartedAt = null;
         Buffer = new UndoBuffer(GetUndoFileName(), _world);
         NotifyHistoryPosition();
         _undoApplied?.Invoke();
+    }
+
+    internal void RecordSelectionChange(Selection selection, SelectionHistoryState before, TimeSpan elapsed)
+    {
+        var after = SelectionHistoryState.Capture(selection);
+        if (before == after || (!before.IsActive && !after.IsActive))
+            return;
+
+        var key = after.IsActive ? "history_select" : "history_deselect";
+        AppendHistory(Properties.Language.ResourceManager.GetString(key), elapsed,
+            new SelectionHistoryChange(selection, before, after));
+        SetHistoryPosition(_currentIndex + 1);
+        NotifyHistoryPosition();
+    }
+
+    private void AppendHistory(string label, TimeSpan elapsed, SelectionHistoryChange? selection = null)
+    {
+        while (_history.Count > _currentIndex)
+            _history.RemoveAt(_history.Count - 1);
+        _history.Add(new UndoHistoryEntry(_currentIndex + 1, label, elapsed, selection));
     }
 
     private void SetHistoryPosition(int index)
@@ -205,6 +233,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
     private void NotifyHistoryPosition()
     {
         this.RaisePropertyChanged(nameof(CurrentIndex));
+        this.RaisePropertyChanged(nameof(CurrentEditIndex));
         this.RaisePropertyChanged(nameof(RedoCount));
         this.RaisePropertyChanged(nameof(HasHistory));
     }
@@ -239,6 +268,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
 
     private void CreateBuffer()
     {
+        _editStartedAt = null;
         _buffer?.Dispose();
         _buffer = null;
         Buffer = new UndoBuffer(GetUndoFileName(), _world);
@@ -255,6 +285,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
             new HashSet<string>(StringComparer.OrdinalIgnoreCase) { UndoAliveFile });
 
         _currentIndex = 0;
+        _currentEditIndex = 0;
         _history.Clear();
         CreateBuffer();
         NotifyHistoryPosition();
@@ -269,6 +300,8 @@ public partial class UndoManager : ReactiveObject, IUndoManager
     public void SaveTile(int x, int y, bool removeEntities = false)
     {
         if (_buffer == null) { CreateBuffer(); }
+        if (_editStartedAt == null && x >= 0 && x < _world.TilesWide && y >= 0 && y < _world.TilesHigh)
+            _editStartedAt = Stopwatch.GetTimestamp();
 
         ValidateAndRemoveChests();
         SaveTileToBuffer(Buffer, x, y, removeEntities);
@@ -392,16 +425,25 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         if (_currentIndex <= 0)
             return Array.Empty<Vector2Int32>();
 
+        if (_history[_currentIndex - 1].Selection is { } selection)
+        {
+            selection.Before.Apply(selection.Target);
+            SetHistoryPosition(_currentIndex - 1);
+            NotifyHistoryPosition();
+            return Array.Empty<Vector2Int32>();
+        }
+
         var version = _world?.Version ?? WorldConfiguration.CompatibleVersion;
 
-        string undoFileName = string.Format(UndoFile, _currentIndex - 1); // load previous undo file
-        string redoFileName = string.Format(RedoFile, _currentIndex);     // create redo file at current index
+        string undoFileName = string.Format(UndoFile, _currentEditIndex - 1);
+        string redoFileName = string.Format(RedoFile, _currentEditIndex);
         Debug.WriteLine($"Opening undo file for undo: {Path.GetFileNameWithoutExtension(undoFileName)}");
         var changedTiles = new List<Vector2Int32>();
 
         if (!File.Exists(undoFileName))
         {
             Debug.WriteLine($"Undo file missing, skipping: {undoFileName}");
+            _currentEditIndex--;
             SetHistoryPosition(_currentIndex - 1);
             CreateBuffer();
             NotifyHistoryPosition();
@@ -445,6 +487,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         }
         QueueBufferClose(redo);
 
+        _currentEditIndex--;
         SetHistoryPosition(_currentIndex - 1);
         CreateBuffer();
         NotifyHistoryPosition();
@@ -466,9 +509,17 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         if (_currentIndex >= _history.Count)
             return Array.Empty<Vector2Int32>();
 
+        if (_history[_currentIndex].Selection is { } selection)
+        {
+            selection.After.Apply(selection.Target);
+            SetHistoryPosition(_currentIndex + 1);
+            NotifyHistoryPosition();
+            return Array.Empty<Vector2Int32>();
+        }
+
         var version = _world?.Version ?? WorldConfiguration.CompatibleVersion;
 
-        string redoFileName = string.Format(RedoFile, _currentIndex + 1); // load redo file at +1
+        string redoFileName = string.Format(RedoFile, _currentEditIndex + 1);
 
         if (!File.Exists(redoFileName))
         {

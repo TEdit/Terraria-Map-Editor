@@ -2195,7 +2195,7 @@ public partial class WorldViewModel : ReactiveObject
         get
         {
             // Check if undo index has changed since last autosave (tile edits)
-            if (_undoManager != null && _undoManager.CurrentIndex != _lastSavedUndoIndex)
+            if (_undoManager != null && _undoManager.CurrentEditIndex != _lastSavedUndoIndex)
                 return true;
 
             // Check if World properties have changed since last autosave
@@ -2208,7 +2208,7 @@ public partial class WorldViewModel : ReactiveObject
         get
         {
             // Check if undo index has changed since last manual save (tile edits)
-            if (_undoManager != null && _undoManager.CurrentIndex != _lastUserSavedUndoIndex)
+            if (_undoManager != null && _undoManager.CurrentEditIndex != _lastUserSavedUndoIndex)
                 return true;
 
             // Check if World properties have changed since last manual save
@@ -2229,8 +2229,8 @@ public partial class WorldViewModel : ReactiveObject
             result += _undoManager.ClearHistory();
             result += FileMaintenance.ClearStaleUndoCaches(_undoManager.CacheDirectory);
 
-            _lastSavedUndoIndex = _undoManager.CurrentIndex;
-            _lastUserSavedUndoIndex = _undoManager.CurrentIndex;
+            _lastSavedUndoIndex = _undoManager.CurrentEditIndex;
+            _lastUserSavedUndoIndex = _undoManager.CurrentEditIndex;
             _hasUnsavedPropertyChanges = hadUnsavedChanges;
             _hasUnsavedUserPropertyChanges = hadUnsavedUserChanges;
             this.RaisePropertyChanged(nameof(HasUnsavedChanges));
@@ -2502,7 +2502,8 @@ public partial class WorldViewModel : ReactiveObject
                     rb.UpdateTile(x, y, width, height);
                 };
 
-                _undoManager = new UndoManager(CurrentWorld, updateTiles, InvalidateMinimap);
+                _undoManager = new UndoManager(CurrentWorld, updateTiles, InvalidateMinimap,
+                    () => WorldOperations.OwnedMutationElapsed);
 
                 // Reset both autosave and user save tracking
                 _lastSavedUndoIndex = 0;
@@ -4326,16 +4327,16 @@ public partial class WorldViewModel : ReactiveObject
             {
                 // World.SaveAsync handles .tmp → final copy internally, no rename needed here.
                 // Only reset autosave tracking, keep user save tracking
-                _lastSavedUndoIndex = _undoManager.CurrentIndex;
+                _lastSavedUndoIndex = _undoManager.CurrentEditIndex;
                 _hasUnsavedPropertyChanges = false;
                 this.RaisePropertyChanged(nameof(HasUnsavedChanges));
             }
             else
             {
                 // Manual save: reset both autosave and user save tracking
-                _lastSavedUndoIndex = _undoManager.CurrentIndex;
+                _lastSavedUndoIndex = _undoManager.CurrentEditIndex;
                 _hasUnsavedPropertyChanges = false;
-                _lastUserSavedUndoIndex = _undoManager.CurrentIndex;
+                _lastUserSavedUndoIndex = _undoManager.CurrentEditIndex;
                 _hasUnsavedUserPropertyChanges = false;
                 this.RaisePropertyChanged(nameof(HasUnsavedChanges));
                 this.RaisePropertyChanged(nameof(HasUnsavedUserChanges));
@@ -4570,9 +4571,9 @@ public partial class WorldViewModel : ReactiveObject
                     _loadTimer.Stop();
 
                     // Reset both autosave and user save tracking after world load
-                    _lastSavedUndoIndex = _undoManager?.CurrentIndex ?? 0;
+                    _lastSavedUndoIndex = _undoManager?.CurrentEditIndex ?? 0;
                     _hasUnsavedPropertyChanges = false;
-                    _lastUserSavedUndoIndex = _undoManager?.CurrentIndex ?? 0;
+                    _lastUserSavedUndoIndex = _undoManager?.CurrentEditIndex ?? 0;
                     _hasUnsavedUserPropertyChanges = false;
                     this.RaisePropertyChanged(nameof(HasUnsavedChanges));
                     this.RaisePropertyChanged(nameof(HasUnsavedUserChanges));

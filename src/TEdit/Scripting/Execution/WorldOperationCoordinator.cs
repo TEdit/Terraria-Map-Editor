@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Threading;
 
 namespace TEdit.Scripting.Execution;
@@ -29,6 +30,16 @@ public sealed class WorldOperationCoordinator
     public string? ActiveName { get { lock (_sync) return _active?.Name; } }
     public bool IsOwner { get { lock (_sync) return _active != null && ReferenceEquals(_ambient.Value?.Root, _active); } }
     public bool CanMutate { get { lock (_sync) return IsOwner && _ambient.Value!.Mutation; } }
+    internal TimeSpan? OwnedMutationElapsed
+    {
+        get
+        {
+            lock (_sync)
+                return _active != null && _ambient.Value is { Mutation: true } lease && ReferenceEquals(lease.Root, _active)
+                    ? Stopwatch.GetElapsedTime(_active.StartedAt)
+                    : null;
+        }
+    }
     public CancellationToken ActiveCancellation { get { lock (_sync) return _active?.Cancellation.Token ?? CancellationToken.None; } }
 
     public void CancelActive()
@@ -132,6 +143,7 @@ public sealed class WorldOperationCoordinator
         internal Lease Root { get; }
         internal int References = 1;
         internal CancellationTokenSource Cancellation { get; }
+        internal long StartedAt { get; } = Stopwatch.GetTimestamp();
         public string Name { get; }
         public WorldRevision InitialRevision { get; }
 
