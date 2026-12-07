@@ -619,6 +619,36 @@
   <data name="depth_west" xml:space="preserve">
     <value>{0}' Westen</value>
   </data>
+  <data name="diagnostics_forum_failed" xml:space="preserve">
+    <value>TEdit konnte Discord nicht öffnen. Öffne diese Adresse in deinem Browser, um die ZIP-Datei zu teilen.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_never_show_again" xml:space="preserve">
+    <value>Nicht mehr anzeigen</value>
+  </data>
+  <data name="diagnostics_previous_prompt" xml:space="preserve">
+    <value>Eine vorherige TEdit-Sitzung wurde unerwartet beendet. Möchtest du eine ZIP-Datei mit Diagnosedaten aus dieser Sitzung speichern?</value>
+  </data>
+  <data name="diagnostics_remind_later" xml:space="preserve">
+    <value>Später erinnern</value>
+  </data>
+  <data name="diagnostics_save_failed" xml:space="preserve">
+    <value>TEdit konnte die Diagnose-ZIP-Datei nicht speichern.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_share_prompt" xml:space="preserve">
+    <value>Das Diagnose-ZIP wurde unter {0} gespeichert.
+
+Überprüfe die Protokolle auf Dateipfade oder andere persönliche Informationen, bevor du sie weitergibst. TEdit-Discord-Forum öffnen, um einen Beitrag zu erstellen und das ZIP anzuhängen?</value>
+  </data>
+  <data name="diagnostics_skip_report" xml:space="preserve">
+    <value>Diesen Bericht überspringen</value>
+  </data>
+  <data name="diagnostics_zip_filter" xml:space="preserve">
+    <value>ZIP-Dateien (*.zip)|*.zip</value>
+  </data>
   <data name="dialog_cache_cleared_failed" xml:space="preserve">
     <value>{0:N0} Dateien konnten nicht gelöscht werden. Weitere Informationen finden Sie im Protokoll.</value>
   </data>
@@ -2254,6 +2284,9 @@ Bitte überprüfe, ob dieser Ordner existiert und TEdit Lesezugriff darauf hat.
   </data>
   <data name="menu_help_log" xml:space="preserve">
     <value>Logbuch-Datei öffnen</value>
+  </data>
+  <data name="menu_help_save_diagnostics" xml:space="preserve">
+    <value>Diagnose-ZIP speichern</value>
   </data>
   <data name="menu_help_settings" xml:space="preserve">
     <value>Settings...</value>
@@ -4060,6 +4093,12 @@ Bitte überprüfe, ob dieser Ordner existiert und TEdit Lesezugriff darauf hat.
   </data>
   <data name="settings_show_coatings_desc" xml:space="preserve">
     <value>Beschichtungsebene Sichtbarkeit umschalten</value>
+  </data>
+  <data name="settings_show_crash_report_prompt" xml:space="preserve">
+    <value>Abfrage zum Absturzbericht anzeigen</value>
+  </data>
+  <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
+    <value>Anbieten, beim nächsten Start von TEdit nach einem unerwarteten Beenden eine ZIP-Datei mit Diagnosedaten zu speichern.</value>
   </data>
   <data name="settings_show_green_wires" xml:space="preserve">
     <value>Grüne Drähte anzeigen</value>

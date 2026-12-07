@@ -619,6 +619,36 @@
   <data name="depth_west" xml:space="preserve">
     <value>{0}' Oeste</value>
   </data>
+  <data name="diagnostics_forum_failed" xml:space="preserve">
+    <value>O TEdit não conseguiu abrir o Discord. Abra este endereço no navegador para compartilhar o arquivo ZIP.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_never_show_again" xml:space="preserve">
+    <value>Não mostrar novamente</value>
+  </data>
+  <data name="diagnostics_previous_prompt" xml:space="preserve">
+    <value>Uma sessão anterior do TEdit foi encerrada inesperadamente. Deseja salvar um arquivo ZIP com os diagnósticos dessa sessão?</value>
+  </data>
+  <data name="diagnostics_remind_later" xml:space="preserve">
+    <value>Lembrar mais tarde</value>
+  </data>
+  <data name="diagnostics_save_failed" xml:space="preserve">
+    <value>O TEdit não conseguiu salvar o ZIP de diagnóstico.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_share_prompt" xml:space="preserve">
+    <value>O arquivo ZIP de diagnóstico foi salvo em {0}.
+
+Confira os logs para verificar se há caminhos de arquivos ou outras informações pessoais antes de compartilhá-los. Abrir o fórum do TEdit no Discord para criar uma publicação e anexar o arquivo ZIP?</value>
+  </data>
+  <data name="diagnostics_skip_report" xml:space="preserve">
+    <value>Ignorar este relatório</value>
+  </data>
+  <data name="diagnostics_zip_filter" xml:space="preserve">
+    <value>Arquivos ZIP (*.zip)|*.zip</value>
+  </data>
   <data name="dialog_cache_cleared_failed" xml:space="preserve">
     <value>Não foi possível excluir {0:N0} arquivos; consulte o log para ver detalhes.</value>
   </data>
@@ -2254,6 +2284,9 @@ Verifique se essa pasta existe e se o TEdit tem permissão de leitura.
   </data>
   <data name="menu_help_log" xml:space="preserve">
     <value>Abrir o arquivo de registros</value>
+  </data>
+  <data name="menu_help_save_diagnostics" xml:space="preserve">
+    <value>Salvar ZIP de diagnóstico</value>
   </data>
   <data name="menu_help_settings" xml:space="preserve">
     <value>Configurações...</value>
@@ -4060,6 +4093,12 @@ Verifique se essa pasta existe e se o TEdit tem permissão de leitura.
   </data>
   <data name="settings_show_coatings_desc" xml:space="preserve">
     <value>Visibilidade da camada de revestimento alternante</value>
+  </data>
+  <data name="settings_show_crash_report_prompt" xml:space="preserve">
+    <value>Mostrar solicitação para enviar relatório de falha</value>
+  </data>
+  <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
+    <value>Oferecer o salvamento de um ZIP de diagnóstico na próxima vez que o TEdit for iniciado após um encerramento inesperado.</value>
   </data>
   <data name="settings_show_green_wires" xml:space="preserve">
     <value>Fios Verdes de Exposição</value>

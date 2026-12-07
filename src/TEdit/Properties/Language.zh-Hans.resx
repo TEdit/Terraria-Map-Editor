@@ -619,6 +619,36 @@
   <data name="depth_west" xml:space="preserve">
     <value>{0} 西</value>
   </data>
+  <data name="diagnostics_forum_failed" xml:space="preserve">
+    <value>TEdit 无法打开 Discord。请在浏览器中打开此地址以分享 ZIP 文件。
+
+{0}</value>
+  </data>
+  <data name="diagnostics_never_show_again" xml:space="preserve">
+    <value>不再显示</value>
+  </data>
+  <data name="diagnostics_previous_prompt" xml:space="preserve">
+    <value>上次 TEdit 会话意外关闭。要保存包含该会话诊断信息的 ZIP 文件吗？</value>
+  </data>
+  <data name="diagnostics_remind_later" xml:space="preserve">
+    <value>稍后提醒我</value>
+  </data>
+  <data name="diagnostics_save_failed" xml:space="preserve">
+    <value>TEdit 无法保存诊断 ZIP 文件。
+
+{0}</value>
+  </data>
+  <data name="diagnostics_share_prompt" xml:space="preserve">
+    <value>已将诊断 ZIP 文件保存到 {0}。
+
+分享前，请检查日志中是否包含文件路径或其他个人信息。要打开 TEdit Discord 论坛创建帖子并附上 ZIP 文件吗？</value>
+  </data>
+  <data name="diagnostics_skip_report" xml:space="preserve">
+    <value>跳过此报告</value>
+  </data>
+  <data name="diagnostics_zip_filter" xml:space="preserve">
+    <value>ZIP 文件 (*.zip)|*.zip</value>
+  </data>
   <data name="dialog_cache_cleared_failed" xml:space="preserve">
     <value>无法删除 {0:N0} 个文件；请查看日志了解详情。</value>
   </data>
@@ -2254,6 +2284,9 @@ TEdit 最大世界尺寸：{1}
   </data>
   <data name="menu_help_log" xml:space="preserve">
     <value>打开日志文件</value>
+  </data>
+  <data name="menu_help_save_diagnostics" xml:space="preserve">
+    <value>保存诊断信息 ZIP 文件</value>
   </data>
   <data name="menu_help_settings" xml:space="preserve">
     <value>设置……</value>
@@ -4060,6 +4093,12 @@ TEdit 最大世界尺寸：{1}
   </data>
   <data name="settings_show_coatings_desc" xml:space="preserve">
     <value>切换涂料层可见性</value>
+  </data>
+  <data name="settings_show_crash_report_prompt" xml:space="preserve">
+    <value>显示崩溃报告提示</value>
+  </data>
+  <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
+    <value>下次 TEdit 在意外退出后启动时，提示保存诊断 ZIP 文件。</value>
   </data>
   <data name="settings_show_green_wires" xml:space="preserve">
     <value>显示绿电线</value>

@@ -47,6 +47,7 @@ public class UserSettings : INotifyPropertyChanged
     private List<string> _recentWorlds = new();
     private Dictionary<string, List<InputBinding>> _inputBindings = new();
     private bool _showSplashScreen = true;
+    private bool _showCrashReportPrompt = true;
     private bool _showTextureLoadingNotice = true;
     private bool _enableMica = true;
     private bool _highQualityBrushPreview = true;
@@ -306,6 +307,12 @@ public class UserSettings : INotifyPropertyChanged
     {
         get => _showSplashScreen;
         set => SetField(ref _showSplashScreen, value);
+    }
+
+    public bool ShowCrashReportPrompt
+    {
+        get => _showCrashReportPrompt;
+        set => SetField(ref _showCrashReportPrompt, value);
     }
 
     public bool EnableMica

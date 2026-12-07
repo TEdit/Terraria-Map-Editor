@@ -238,6 +238,16 @@ public partial class SettingsViewModel
 
         AllSettings.Add(new SettingItem
         {
+            Name = Language.settings_show_crash_report_prompt,
+            Description = Language.settings_show_crash_report_prompt_desc,
+            Category = Language.settings_category_general,
+            EditorType = SettingEditorType.CheckBox,
+            Getter = () => UserSettingsService.Current.ShowCrashReportPrompt,
+            Setter = v => UserSettingsService.Current.ShowCrashReportPrompt = (bool)v
+        });
+
+        AllSettings.Add(new SettingItem
+        {
             Name = Language.settings_show_all_weapon_rack_items,
             Description = Language.settings_show_all_weapon_rack_items_desc,
             Category = Language.settings_category_general,

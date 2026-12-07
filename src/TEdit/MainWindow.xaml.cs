@@ -52,6 +52,9 @@ public partial class MainWindow : FluentWindow
     private bool _allowClose;
     private bool _closePromptActive;
 
+    private void SaveDiagnosticsMenuItem_Click(object sender, RoutedEventArgs e) =>
+        Services.CrashReportDialog.SaveCurrent(this);
+
     public MainWindow()
     {
         InitializeComponent();

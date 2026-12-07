@@ -619,6 +619,36 @@
   <data name="depth_west" xml:space="preserve">
     <value>{0}' Запад</value>
   </data>
+  <data name="diagnostics_forum_failed" xml:space="preserve">
+    <value>TEdit не удалось открыть Discord. Откройте этот адрес в браузере, чтобы поделиться ZIP-архивом.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_never_show_again" xml:space="preserve">
+    <value>Больше не показывать</value>
+  </data>
+  <data name="diagnostics_previous_prompt" xml:space="preserve">
+    <value>Предыдущий сеанс TEdit завершился неожиданно. Сохранить ZIP-архив с диагностическими данными этого сеанса?</value>
+  </data>
+  <data name="diagnostics_remind_later" xml:space="preserve">
+    <value>Напомнить позже</value>
+  </data>
+  <data name="diagnostics_save_failed" xml:space="preserve">
+    <value>TEdit не удалось сохранить ZIP-архив с диагностическими данными.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_share_prompt" xml:space="preserve">
+    <value>Диагностический ZIP-файл сохранён в {0}.
+
+Перед отправкой проверьте журналы на наличие путей к файлам и другой личной информации. Открыть форум TEdit в Discord, чтобы создать тему и прикрепить ZIP-файл?</value>
+  </data>
+  <data name="diagnostics_skip_report" xml:space="preserve">
+    <value>Пропустить этот отчёт</value>
+  </data>
+  <data name="diagnostics_zip_filter" xml:space="preserve">
+    <value>ZIP-файлы (*.zip)|*.zip</value>
+  </data>
   <data name="dialog_cache_cleared_failed" xml:space="preserve">
     <value>Не удалось удалить файлов: {0:N0}; подробности см. в журнале.</value>
   </data>
@@ -2254,6 +2284,9 @@ TEdit v{0}
   </data>
   <data name="menu_help_log" xml:space="preserve">
     <value>Открыть логи</value>
+  </data>
+  <data name="menu_help_save_diagnostics" xml:space="preserve">
+    <value>Сохранить ZIP-архив с диагностическими данными</value>
   </data>
   <data name="menu_help_settings" xml:space="preserve">
     <value>Settings...</value>
@@ -4060,6 +4093,12 @@ TEdit v{0}
   </data>
   <data name="settings_show_coatings_desc" xml:space="preserve">
     <value>Видимость слоя переключения покрытия</value>
+  </data>
+  <data name="settings_show_crash_report_prompt" xml:space="preserve">
+    <value>Показывать запрос на отправку отчёта о сбое</value>
+  </data>
+  <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
+    <value>Предложить сохранить ZIP-архив с диагностическими данными при следующем запуске TEdit после неожиданного завершения работы.</value>
   </data>
   <data name="settings_show_green_wires" xml:space="preserve">
     <value>Показать зелёные провода</value>

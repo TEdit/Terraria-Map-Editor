@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using TEdit.Services;
 using Velopack;
 
 namespace TEdit;
@@ -28,6 +29,8 @@ public static class Program
         VelopackApp.Build().Run();
         Trace.WriteLine($"[Startup] VelopackApp.Run: {sw.ElapsedMilliseconds}ms");
 
+        using var crashReport = CrashReportSession.Start(ErrorLogging.LogDirectory, ErrorLogging.Version);
+
         sw.Restart();
         var app = new App();
         Trace.WriteLine($"[Startup] new App() (static ctor): {sw.ElapsedMilliseconds}ms");
@@ -39,5 +42,6 @@ public static class Program
         Trace.WriteLine($"[Startup] Total before app.Run(): {totalSw.ElapsedMilliseconds}ms");
 
         app.Run();
+        crashReport?.Discard();
     }
 }

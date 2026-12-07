@@ -619,6 +619,36 @@
   <data name="depth_west" xml:space="preserve">
     <value>{0}' Ouest</value>
   </data>
+  <data name="diagnostics_forum_failed" xml:space="preserve">
+    <value>TEdit n’a pas réussi à ouvrir Discord. Ouvrez cette adresse dans votre navigateur pour partager le fichier ZIP.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_never_show_again" xml:space="preserve">
+    <value>Ne plus afficher ce message_久久爱</value>
+  </data>
+  <data name="diagnostics_previous_prompt" xml:space="preserve">
+    <value>Une session précédente de TEdit s’est fermée inopinément. Enregistrer une archive ZIP contenant les données de diagnostic de cette session ?</value>
+  </data>
+  <data name="diagnostics_remind_later" xml:space="preserve">
+    <value>Me le rappeler plus tard</value>
+  </data>
+  <data name="diagnostics_save_failed" xml:space="preserve">
+    <value>TEdit n’a pas pu enregistrer le ZIP de diagnostic.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_share_prompt" xml:space="preserve">
+    <value>L’archive ZIP de diagnostic a été enregistrée dans {0}.
+
+Avant de partager les journaux, vérifiez qu’ils ne contiennent pas de chemins d’accès ou d’autres informations personnelles. Ouvrir le forum Discord de TEdit pour créer une publication et joindre l’archive ZIP ?</value>
+  </data>
+  <data name="diagnostics_skip_report" xml:space="preserve">
+    <value>Ignorer ce rapport</value>
+  </data>
+  <data name="diagnostics_zip_filter" xml:space="preserve">
+    <value>Fichiers ZIP (*.zip)|*.zip</value>
+  </data>
   <data name="dialog_cache_cleared_failed" xml:space="preserve">
     <value>Impossible de supprimer {0:N0} fichiers ; consultez le journal pour plus de détails.</value>
   </data>
@@ -2254,6 +2284,9 @@ Veuillez vérifier que ce dossier existe et que TEdit dispose d’un accès en l
   </data>
   <data name="menu_help_log" xml:space="preserve">
     <value>Fichier journal ouvert</value>
+  </data>
+  <data name="menu_help_save_diagnostics" xml:space="preserve">
+    <value>Enregistrer le ZIP de diagnostic</value>
   </data>
   <data name="menu_help_settings" xml:space="preserve">
     <value>Réglages...</value>
@@ -4060,6 +4093,12 @@ Veuillez vérifier que ce dossier existe et que TEdit dispose d’un accès en l
   </data>
   <data name="settings_show_coatings_desc" xml:space="preserve">
     <value>Visibilité de la couche de revêtement à bascule</value>
+  </data>
+  <data name="settings_show_crash_report_prompt" xml:space="preserve">
+    <value>Afficher l’invite du rapport de plantage</value>
+  </data>
+  <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
+    <value>Proposer d’enregistrer un fichier ZIP de diagnostic au prochain démarrage de TEdit après une fermeture inattendue.</value>
   </data>
   <data name="settings_show_green_wires" xml:space="preserve">
     <value>Montrer les fils verts</value>

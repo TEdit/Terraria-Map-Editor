@@ -619,6 +619,36 @@
   <data name="depth_west" xml:space="preserve">
     <value>{0} 西</value>
   </data>
+  <data name="diagnostics_forum_failed" xml:space="preserve">
+    <value>TEdit 無法開啟 Discord。請在瀏覽器中開啟此網址以分享 ZIP 檔。
+
+{0}</value>
+  </data>
+  <data name="diagnostics_never_show_again" xml:space="preserve">
+    <value>不再顯示</value>
+  </data>
+  <data name="diagnostics_previous_prompt" xml:space="preserve">
+    <value>先前的 TEdit 工作階段意外關閉。要儲存包含該工作階段診斷資訊的 ZIP 檔嗎？</value>
+  </data>
+  <data name="diagnostics_remind_later" xml:space="preserve">
+    <value>稍後提醒我</value>
+  </data>
+  <data name="diagnostics_save_failed" xml:space="preserve">
+    <value>TEdit 無法儲存診斷 ZIP 檔。
+
+{0}</value>
+  </data>
+  <data name="diagnostics_share_prompt" xml:space="preserve">
+    <value>已將診斷 ZIP 儲存至 {0}。
+
+分享前，請檢查記錄中是否包含檔案路徑或其他個人資訊。要開啟 TEdit Discord 論壇建立貼文並附上 ZIP 嗎？</value>
+  </data>
+  <data name="diagnostics_skip_report" xml:space="preserve">
+    <value>略過此報告</value>
+  </data>
+  <data name="diagnostics_zip_filter" xml:space="preserve">
+    <value>ZIP 檔案 (*.zip)|*.zip</value>
+  </data>
   <data name="dialog_cache_cleared_failed" xml:space="preserve">
     <value>無法刪除 {0:N0} 個檔案；請查看記錄以瞭解詳細資訊。</value>
   </data>
@@ -2254,6 +2284,9 @@ TEdit 最大世界尺寸：{1}
   </data>
   <data name="menu_help_log" xml:space="preserve">
     <value>開啟日誌檔案</value>
+  </data>
+  <data name="menu_help_save_diagnostics" xml:space="preserve">
+    <value>儲存診斷 ZIP 檔案</value>
   </data>
   <data name="menu_help_settings" xml:space="preserve">
     <value>設定……</value>
@@ -4060,6 +4093,12 @@ TEdit 最大世界尺寸：{1}
   </data>
   <data name="settings_show_coatings_desc" xml:space="preserve">
     <value>切換塗層可見性</value>
+  </data>
+  <data name="settings_show_crash_report_prompt" xml:space="preserve">
+    <value>顯示當機報告提示人體藝術</value>
+  </data>
+  <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
+    <value>若意外退出，詢問是否在下次啟動 TEdit 時儲存診斷 ZIP 檔。</value>
   </data>
   <data name="settings_show_green_wires" xml:space="preserve">
     <value>顯示綠電線</value>

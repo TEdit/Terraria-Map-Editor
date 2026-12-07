@@ -619,6 +619,36 @@
   <data name="depth_west" xml:space="preserve">
     <value>{0}' Zachód</value>
   </data>
+  <data name="diagnostics_forum_failed" xml:space="preserve">
+    <value>Program TEdit nie mógł otworzyć Discorda. Otwórz ten adres w przeglądarce, aby udostępnić plik ZIP.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_never_show_again" xml:space="preserve">
+    <value>Nie pokazuj ponownie</value>
+  </data>
+  <data name="diagnostics_previous_prompt" xml:space="preserve">
+    <value>Poprzednia sesja TEdit została nieoczekiwanie zamknięta. Czy zapisać plik ZIP z danymi diagnostycznymi z tej sesji?</value>
+  </data>
+  <data name="diagnostics_remind_later" xml:space="preserve">
+    <value>Przypomnij mi później</value>
+  </data>
+  <data name="diagnostics_save_failed" xml:space="preserve">
+    <value>TEdit nie mógł zapisać archiwum ZIP z danymi diagnostycznymi.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_share_prompt" xml:space="preserve">
+    <value>Zapisano diagnostyczny plik ZIP w lokalizacji {0}.
+
+Przed udostępnieniem sprawdź, czy w dziennikach nie ma ścieżek do plików ani innych danych osobowych. Otworzyć forum TEdit na Discordzie, aby utworzyć post i załączyć plik ZIP?</value>
+  </data>
+  <data name="diagnostics_skip_report" xml:space="preserve">
+    <value>Pomiń ten raport</value>
+  </data>
+  <data name="diagnostics_zip_filter" xml:space="preserve">
+    <value>Pliki ZIP (*.zip)|*.zip</value>
+  </data>
   <data name="dialog_cache_cleared_failed" xml:space="preserve">
     <value>Nie udało się usunąć plików: {0:N0}. Szczegółowe informacje znajdziesz w dzienniku.</value>
   </data>
@@ -2254,6 +2284,9 @@ Sprawdź, czy ten folder istnieje i czy TEdit ma do niego dostęp do odczytu.
   </data>
   <data name="menu_help_log" xml:space="preserve">
     <value>Otwórz plik z logami</value>
+  </data>
+  <data name="menu_help_save_diagnostics" xml:space="preserve">
+    <value>Zapisz diagnostyczny plik ZIP</value>
   </data>
   <data name="menu_help_settings" xml:space="preserve">
     <value>Ustawienia...</value>
@@ -4060,6 +4093,12 @@ Sprawdź, czy ten folder istnieje i czy TEdit ma do niego dostęp do odczytu.
   </data>
   <data name="settings_show_coatings_desc" xml:space="preserve">
     <value>Widoczność warstwy powłoki przełączającej</value>
+  </data>
+  <data name="settings_show_crash_report_prompt" xml:space="preserve">
+    <value>Pokaż monit o zgłoszenie awarii</value>
+  </data>
+  <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
+    <value>Zapytaj o zapisanie diagnostycznego pliku ZIP przy następnym uruchomieniu TEdit po nieoczekiwanym zamknięciu.</value>
   </data>
   <data name="settings_show_green_wires" xml:space="preserve">
     <value>Pokaż zielone przewody</value>

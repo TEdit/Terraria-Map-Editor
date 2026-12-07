@@ -287,6 +287,8 @@ public partial class App : Application
         var mainWindow = new MainWindow();
         MainWindow = mainWindow;
         mainWindow.Show();
+        _ = mainWindow.Dispatcher.InvokeAsync(() => CrashReportDialog.OfferPreviousAsync(mainWindow),
+            System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         ErrorLogging.LogDebug($"[Startup] MainWindow create+show: {sw.ElapsedMilliseconds}ms");
 
         ErrorLogging.LogDebug($"[Startup] === Total OnStartup: {totalSw.ElapsedMilliseconds}ms ===");

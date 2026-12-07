@@ -619,6 +619,36 @@
   <data name="depth_west" xml:space="preserve">
     <value>{0}' West</value>
   </data>
+  <data name="diagnostics_forum_failed" xml:space="preserve">
+    <value>TEdit couldn't open Discord. Open this address in your browser to share the ZIP.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_never_show_again" xml:space="preserve">
+    <value>Never show again</value>
+  </data>
+  <data name="diagnostics_previous_prompt" xml:space="preserve">
+    <value>A previous TEdit session closed unexpectedly. Save a ZIP with diagnostics from that session?</value>
+  </data>
+  <data name="diagnostics_remind_later" xml:space="preserve">
+    <value>Remind me later</value>
+  </data>
+  <data name="diagnostics_save_failed" xml:space="preserve">
+    <value>TEdit couldn't save the diagnostic ZIP.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_share_prompt" xml:space="preserve">
+    <value>Saved the diagnostic ZIP to {0}.
+
+Review the logs for file paths or other personal information before sharing. Open the TEdit Discord forum to create a post and attach the ZIP?</value>
+  </data>
+  <data name="diagnostics_skip_report" xml:space="preserve">
+    <value>Skip this report</value>
+  </data>
+  <data name="diagnostics_zip_filter" xml:space="preserve">
+    <value>ZIP files (*.zip)|*.zip</value>
+  </data>
   <data name="dialog_cache_cleared_failed" xml:space="preserve">
     <value>{0:N0} files could not be deleted; see the log for details.</value>
   </data>
@@ -2254,6 +2284,9 @@ Please check that this folder exists and TEdit has read access.
   </data>
   <data name="menu_help_log" xml:space="preserve">
     <value>Open Log File</value>
+  </data>
+  <data name="menu_help_save_diagnostics" xml:space="preserve">
+    <value>Save diagnostic ZIP</value>
   </data>
   <data name="menu_help_settings" xml:space="preserve">
     <value>Settings...</value>
@@ -4060,6 +4093,12 @@ Please check that this folder exists and TEdit has read access.
   </data>
   <data name="settings_show_coatings_desc" xml:space="preserve">
     <value>Toggle coating layer visibility</value>
+  </data>
+  <data name="settings_show_crash_report_prompt" xml:space="preserve">
+    <value>Show crash report prompt</value>
+  </data>
+  <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
+    <value>Offer to save a diagnostic ZIP the next time TEdit starts after an unexpected exit.</value>
   </data>
   <data name="settings_show_green_wires" xml:space="preserve">
     <value>Show Green Wires</value>

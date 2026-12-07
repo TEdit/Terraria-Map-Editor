@@ -619,6 +619,36 @@
   <data name="depth_west" xml:space="preserve">
     <value>{0}' Ovest</value>
   </data>
+  <data name="diagnostics_forum_failed" xml:space="preserve">
+    <value>TEdit non è riuscito ad aprire Discord. Apri questo indirizzo nel browser per condividere il file ZIP.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_never_show_again" xml:space="preserve">
+    <value>Non mostrare più in futuro</value>
+  </data>
+  <data name="diagnostics_previous_prompt" xml:space="preserve">
+    <value>Una sessione precedente di TEdit si è chiusa inaspettatamente. Vuoi salvare un file ZIP con i dati diagnostici di quella sessione?</value>
+  </data>
+  <data name="diagnostics_remind_later" xml:space="preserve">
+    <value>Ricordamelo più tardi</value>
+  </data>
+  <data name="diagnostics_save_failed" xml:space="preserve">
+    <value>TEdit non è riuscito a salvare il file ZIP diagnostico.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_share_prompt" xml:space="preserve">
+    <value>Archivio ZIP diagnostico salvato in {0}.
+
+Prima di condividerlo, controlla nei log che non siano presenti percorsi di file o altre informazioni personali. Vuoi aprire il forum Discord di TEdit per creare un post e allegare l’archivio ZIP?</value>
+  </data>
+  <data name="diagnostics_skip_report" xml:space="preserve">
+    <value>Salta questo rapporto</value>
+  </data>
+  <data name="diagnostics_zip_filter" xml:space="preserve">
+    <value>File ZIP (*.zip)|*.zip</value>
+  </data>
   <data name="dialog_cache_cleared_failed" xml:space="preserve">
     <value>Non è stato possibile eliminare {0:N0} file; consulta il registro per i dettagli.</value>
   </data>
@@ -2254,6 +2284,9 @@ Verifica che questa cartella esista e che TEdit disponga dei permessi di lettura
   </data>
   <data name="menu_help_log" xml:space="preserve">
     <value>Apri il file di registro</value>
+  </data>
+  <data name="menu_help_save_diagnostics" xml:space="preserve">
+    <value>Salva ZIP diagnostico</value>
   </data>
   <data name="menu_help_settings" xml:space="preserve">
     <value>Impostazioni...</value>
@@ -4060,6 +4093,12 @@ Verifica che questa cartella esista e che TEdit disponga dei permessi di lettura
   </data>
   <data name="settings_show_coatings_desc" xml:space="preserve">
     <value>Visibilità dello strato di rivestimento a interruzione</value>
+  </data>
+  <data name="settings_show_crash_report_prompt" xml:space="preserve">
+    <value>Mostra la richiesta del rapporto di arresto anomalo</value>
+  </data>
+  <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
+    <value>Proponi di salvare un file ZIP con i dati diagnostici al prossimo avvio di TEdit dopo una chiusura imprevista.</value>
   </data>
   <data name="settings_show_green_wires" xml:space="preserve">
     <value>Mostra i fili verdi</value>

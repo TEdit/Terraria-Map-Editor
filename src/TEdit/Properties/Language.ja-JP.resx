@@ -619,6 +619,36 @@
   <data name="depth_west" xml:space="preserve">
     <value>{0}度 西</value>
   </data>
+  <data name="diagnostics_forum_failed" xml:space="preserve">
+    <value>TEditはDiscordを開けませんでした。ZIPを共有するには、ブラウザーで次のアドレスを開いてください。
+
+{0}</value>
+  </data>
+  <data name="diagnostics_never_show_again" xml:space="preserve">
+    <value>今後表示しない</value>
+  </data>
+  <data name="diagnostics_previous_prompt" xml:space="preserve">
+    <value>前回のTEditセッションが予期せず終了しました。そのセッションの診断情報を含むZIPファイルを保存しますか？</value>
+  </data>
+  <data name="diagnostics_remind_later" xml:space="preserve">
+    <value>後で通知する</value>
+  </data>
+  <data name="diagnostics_save_failed" xml:space="preserve">
+    <value>TEditは診断用ZIPファイルを保存できませんでした。
+
+{0}</value>
+  </data>
+  <data name="diagnostics_share_prompt" xml:space="preserve">
+    <value>診断用 ZIP を {0} に保存しました。
+
+共有する前に、ログにファイルパスやその他の個人情報が含まれていないか確認してください。TEdit の Discord フォーラムを開いて投稿を作成し、ZIP を添付しますか？</value>
+  </data>
+  <data name="diagnostics_skip_report" xml:space="preserve">
+    <value>この報告をスキップする</value>
+  </data>
+  <data name="diagnostics_zip_filter" xml:space="preserve">
+    <value>ZIPファイル (*.zip)|*.zip</value>
+  </data>
   <data name="dialog_cache_cleared_failed" xml:space="preserve">
     <value>{0:N0} 個のファイルを削除できませんでした。詳細はログを確認してください。</value>
   </data>
@@ -2254,6 +2284,9 @@ TEdit の最大ワールドサイズ: {1}
   </data>
   <data name="menu_help_log" xml:space="preserve">
     <value>ログファイルを開く</value>
+  </data>
+  <data name="menu_help_save_diagnostics" xml:space="preserve">
+    <value>診断用ZIPを保存する</value>
   </data>
   <data name="menu_help_settings" xml:space="preserve">
     <value>設定…</value>
@@ -4060,6 +4093,12 @@ TEdit の最大ワールドサイズ: {1}
   </data>
   <data name="settings_show_coatings_desc" xml:space="preserve">
     <value>塗装レイヤーの可視性を切り替える</value>
+  </data>
+  <data name="settings_show_crash_report_prompt" xml:space="preserve">
+    <value>クラッシュレポートの確認画面を表示する</value>
+  </data>
+  <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
+    <value>予期しない終了の後、次回TEditの起動時に診断用ZIPファイルを保存するか確認する。</value>
   </data>
   <data name="settings_show_green_wires" xml:space="preserve">
     <value>緑のワイヤーを表示</value>

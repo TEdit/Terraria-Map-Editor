@@ -263,6 +263,7 @@
                     <MenuItem Header="{x:Static p:Language.menu_help_wiki}" Icon="{StaticResource TB_HelpIcon}" Command="{Binding LaunchWikiCommand}"
                             InputGestureText="{Binding Converter={StaticResource KeybindingConverter}, ConverterParameter=help.wiki}" />
                     <MenuItem Header="{x:Static p:Language.menu_help_log}" Command="{Binding ViewLogCommand}" Icon="{StaticResource TB_LogIcon}"/>
+                    <MenuItem Header="{x:Static p:Language.menu_help_save_diagnostics}" Click="SaveDiagnosticsMenuItem_Click" />
                     <Separator Margin="1"/>
                     <MenuItem Header="{x:Static p:Language.menu_help_about}" Click="AboutMenuItem_Click" />
                 </MenuItem>

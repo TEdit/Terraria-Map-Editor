@@ -619,6 +619,36 @@
   <data name="depth_west" xml:space="preserve">
     <value>{0}' غرب</value>
   </data>
+  <data name="diagnostics_forum_failed" xml:space="preserve">
+    <value>تعذّر على TEdit فتح Discord. افتح هذا العنوان في المتصفح لمشاركة ملف ZIP.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_never_show_again" xml:space="preserve">
+    <value>لا تعرضها مرة ثانية</value>
+  </data>
+  <data name="diagnostics_previous_prompt" xml:space="preserve">
+    <value>تم إغلاق جلسة سابقة من TEdit بشكل غير متوقع. تبي تحفظ ملف ZIP فيه معلومات التشخيص من هالجلسة؟</value>
+  </data>
+  <data name="diagnostics_remind_later" xml:space="preserve">
+    <value>ذكّرني لاحقًا</value>
+  </data>
+  <data name="diagnostics_save_failed" xml:space="preserve">
+    <value>تعذّر على TEdit حفظ ملف ZIP التشخيصي.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_share_prompt" xml:space="preserve">
+    <value>تم حفظ ملف ZIP التشخيصي في {0}.
+
+راجع السجلات للتأكد من عدم احتوائها على مسارات ملفات أو معلومات شخصية أخرى قبل مشاركتها. تبي تفتح منتدى TEdit على Discord عشان تنشئ منشور وترفق ملف ZIP؟</value>
+  </data>
+  <data name="diagnostics_skip_report" xml:space="preserve">
+    <value>تخطَّ هذا التقرير</value>
+  </data>
+  <data name="diagnostics_zip_filter" xml:space="preserve">
+    <value>ملفات ZIP ‏(*.zip)|*.zip</value>
+  </data>
   <data name="dialog_cache_cleared_failed" xml:space="preserve">
     <value>تعذّر حذف {0:N0} من الملفات؛ راجع السجل للاطّلاع على التفاصيل.</value>
   </data>
@@ -2253,6 +2283,9 @@ TEdit الإصدار {0}
   </data>
   <data name="menu_help_log" xml:space="preserve">
     <value>فتح ملف السجل</value>
+  </data>
+  <data name="menu_help_save_diagnostics" xml:space="preserve">
+    <value>حفظ ملف ZIP للتشخيص</value>
   </data>
   <data name="menu_help_settings" xml:space="preserve">
     <value>Settings...</value>
@@ -4060,6 +4093,12 @@ TEdit الإصدار {0}
   </data>
   <data name="settings_show_coatings_desc" xml:space="preserve">
     <value>تبديل رؤية طبقة الطلاء</value>
+  </data>
+  <data name="settings_show_crash_report_prompt" xml:space="preserve">
+    <value>عرض مطالبة تقرير التعطّل</value>
+  </data>
+  <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
+    <value>اعرض خيار حفظ ملف ZIP للتشخيص عند تشغيل TEdit في المرة القادمة بعد إغلاق غير متوقع.</value>
   </data>
   <data name="settings_show_green_wires" xml:space="preserve">
     <value>عرض الأسلاك الخضراء</value>

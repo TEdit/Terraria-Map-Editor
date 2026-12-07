@@ -619,6 +619,36 @@
   <data name="depth_west" xml:space="preserve">
     <value>{0}도 서쪽</value>
   </data>
+  <data name="diagnostics_forum_failed" xml:space="preserve">
+    <value>TEdit에서 Discord를 열 수 없습니다. ZIP 파일을 공유하려면 브라우저에서 다음 주소를 여세요.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_never_show_again" xml:space="preserve">
+    <value>다시 표시하지 않기</value>
+  </data>
+  <data name="diagnostics_previous_prompt" xml:space="preserve">
+    <value>이전 TEdit 세션이 예기치 않게 종료되었습니다. 해당 세션의 진단 정보가 담긴 ZIP 파일을 저장할까요?</value>
+  </data>
+  <data name="diagnostics_remind_later" xml:space="preserve">
+    <value>나중에 알림 받기</value>
+  </data>
+  <data name="diagnostics_save_failed" xml:space="preserve">
+    <value>TEdit에서 진단 ZIP 파일을 저장할 수 없습니다.
+
+{0}</value>
+  </data>
+  <data name="diagnostics_share_prompt" xml:space="preserve">
+    <value>진단 ZIP을 {0}에 저장했습니다.
+
+공유하기 전에 로그에 파일 경로나 기타 개인 정보가 있는지 확인하세요. TEdit Discord 포럼을 열어 게시물을 작성하고 ZIP을 첨부할까요?</value>
+  </data>
+  <data name="diagnostics_skip_report" xml:space="preserve">
+    <value>이 보고서 건너뛰기</value>
+  </data>
+  <data name="diagnostics_zip_filter" xml:space="preserve">
+    <value>ZIP 파일 (*.zip)|*.zip</value>
+  </data>
   <data name="dialog_cache_cleared_failed" xml:space="preserve">
     <value>{0:N0}개 파일을 삭제하지 못했습니다. 자세한 내용은 로그를 확인하세요.</value>
   </data>
@@ -2254,6 +2284,9 @@ TEdit 최대 월드: {1}
   </data>
   <data name="menu_help_log" xml:space="preserve">
     <value>오픈 로그 파일</value>
+  </data>
+  <data name="menu_help_save_diagnostics" xml:space="preserve">
+    <value>진단 ZIP 저장</value>
   </data>
   <data name="menu_help_settings" xml:space="preserve">
     <value>설정...</value>
@@ -4060,6 +4093,12 @@ TEdit 최대 월드: {1}
   </data>
   <data name="settings_show_coatings_desc" xml:space="preserve">
     <value>토글 코팅 층 가시성</value>
+  </data>
+  <data name="settings_show_crash_report_prompt" xml:space="preserve">
+    <value>충돌 보고서 표시 여부 묻기</value>
+  </data>
+  <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
+    <value>예기치 않게 종료된 후 다음에 TEdit를 시작할 때 진단용 ZIP 파일을 저장하도록 제안합니다.</value>
   </data>
   <data name="settings_show_green_wires" xml:space="preserve">
     <value>초록 전선 표시</value>

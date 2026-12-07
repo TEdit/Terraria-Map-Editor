@@ -2,11 +2,12 @@
 using Microsoft.ApplicationInsights.Extensibility;
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using TEdit.Configuration;
-using TEdit.ViewModel;
+using TEdit.Services;
 
 namespace TEdit;
 
@@ -14,6 +15,7 @@ public static class ErrorLogging
 {
     private static TelemetryClient _telemetry;
     private static StreamWriter? _logWriter;
+    private static int _logSequence;
     private const string UserPathRegex = @"C:\\Users\\([^\\]*)\\";
     private const string TelemetryConnectionString = "InstrumentationKey=8c8ff827-554e-4838-a6b6-e3d837519e51;IngestionEndpoint=https://dc.services.visualstudio.com";
 
@@ -50,34 +52,25 @@ public static class ErrorLogging
         }
 
         CleanupOldLogs();
-        _logWriter = OpenLogWriter(LogFilePath);
+        _logWriter = OpenLogWriter();
 
         InitializeTelemetry();
     }
 
-    private static StreamWriter? OpenLogWriter(string basePath)
+    private static string GetLogPath(int sequence) => Path.Combine(LogDirectory,
+        $"{CrashReportSession.CurrentLogStem}.{sequence.ToString("D6", CultureInfo.InvariantCulture)}.txt");
+
+    private static StreamWriter? OpenLogWriter()
     {
-        // Try the base path first, then increment suffix if locked
-        string dir = Path.GetDirectoryName(basePath)!;
-        string name = Path.GetFileNameWithoutExtension(basePath);
-        string ext = Path.GetExtension(basePath);
-
-        for (int i = 0; i < 10; i++)
+        var path = GetLogPath(_logSequence);
+        try
         {
-            string path = i == 0
-                ? basePath
-                : Path.Combine(dir, $"{name}.{i:D3}{ext}");
-
-            try
-            {
-                var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
-                LogFilePath = path;
-                return new StreamWriter(stream) { AutoFlush = true };
-            }
-            catch (IOException) { }
+            var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite);
+            LogFilePath = path;
+            _logSequence++;
+            return new StreamWriter(stream) { AutoFlush = true };
         }
-
-        return null;
+        catch (IOException) { return null; }
     }
 
     private const long MaxLogFileSize = 100 * 1024 * 1024; // 100MB
@@ -90,9 +83,11 @@ public static class ErrorLogging
         {
             if (_logWriter.BaseStream.Length >= MaxLogFileSize)
             {
-                _logWriter.Dispose();
-                var newPath = Path.Combine(LogDirectory, $"TEdit_{DateTime.Now:yyyyMMdd_HHmmss}.txt");
-                _logWriter = OpenLogWriter(newPath);
+                var nextWriter = OpenLogWriter();
+                if (nextWriter == null) return;
+                var previousWriter = _logWriter;
+                _logWriter = nextWriter;
+                previousWriter.Dispose();
             }
         }
         catch (IOException) { }
@@ -153,8 +148,8 @@ public static class ErrorLogging
         return client;
     }
 
-    public static readonly string LogDirectory = Path.Combine(WorldViewModel.TempPath, "Logs");
-    public static string LogFilePath = Path.Combine(LogDirectory, $"TEdit_{DateTime.Now:yyyyMMdd_HHmmss}.txt");
+    public static readonly string LogDirectory = Path.Combine(AppDataPaths.DataDir, "Logs");
+    public static string LogFilePath { get; private set; } = GetLogPath(0);
 
     #region ErrorLevel enum
 

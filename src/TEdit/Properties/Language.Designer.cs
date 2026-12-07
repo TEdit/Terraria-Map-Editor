@@ -1555,6 +1555,84 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to TEdit couldn&apos;t open Discord. Open this address in your browser to share the ZIP.
+        ///
+        ///{0}.
+        /// </summary>
+        public static string diagnostics_forum_failed {
+            get {
+                return ResourceManager.GetString("diagnostics_forum_failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Never show again.
+        /// </summary>
+        public static string diagnostics_never_show_again {
+            get {
+                return ResourceManager.GetString("diagnostics_never_show_again", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A previous TEdit session closed unexpectedly. Save a ZIP with diagnostics from that session?.
+        /// </summary>
+        public static string diagnostics_previous_prompt {
+            get {
+                return ResourceManager.GetString("diagnostics_previous_prompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remind me later.
+        /// </summary>
+        public static string diagnostics_remind_later {
+            get {
+                return ResourceManager.GetString("diagnostics_remind_later", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to TEdit couldn&apos;t save the diagnostic ZIP.
+        ///
+        ///{0}.
+        /// </summary>
+        public static string diagnostics_save_failed {
+            get {
+                return ResourceManager.GetString("diagnostics_save_failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saved the diagnostic ZIP to {0}.
+        ///
+        ///Review the logs for file paths or other personal information before sharing. Open the TEdit Discord forum to create a post and attach the ZIP?.
+        /// </summary>
+        public static string diagnostics_share_prompt {
+            get {
+                return ResourceManager.GetString("diagnostics_share_prompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Skip this report.
+        /// </summary>
+        public static string diagnostics_skip_report {
+            get {
+                return ResourceManager.GetString("diagnostics_skip_report", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ZIP files (*.zip)|*.zip.
+        /// </summary>
+        public static string diagnostics_zip_filter {
+            get {
+                return ResourceManager.GetString("diagnostics_zip_filter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0:N0} files could not be deleted; see the log for details..
         /// </summary>
         public static string dialog_cache_cleared_failed {
@@ -6331,6 +6409,15 @@ namespace TEdit.Properties {
         public static string menu_help_log {
             get {
                 return ResourceManager.GetString("menu_help_log", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save diagnostic ZIP.
+        /// </summary>
+        public static string menu_help_save_diagnostics {
+            get {
+                return ResourceManager.GetString("menu_help_save_diagnostics", resourceCulture);
             }
         }
         
@@ -11717,6 +11804,24 @@ namespace TEdit.Properties {
         public static string settings_show_coatings_desc {
             get {
                 return ResourceManager.GetString("settings_show_coatings_desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show crash report prompt.
+        /// </summary>
+        public static string settings_show_crash_report_prompt {
+            get {
+                return ResourceManager.GetString("settings_show_crash_report_prompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Offer to save a diagnostic ZIP the next time TEdit starts after an unexpected exit..
+        /// </summary>
+        public static string settings_show_crash_report_prompt_desc {
+            get {
+                return ResourceManager.GetString("settings_show_crash_report_prompt_desc", resourceCulture);
             }
         }
         
