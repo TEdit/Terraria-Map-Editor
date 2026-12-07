@@ -5849,4 +5849,58 @@ Review the logs for file paths or other personal information before sharing. Ope
 
 {0}</value>
   </data>
+  <data name="sidebar_panels_title" xml:space="preserve">
+    <value>Panels</value>
+  </data>
+  <data name="sidebar_show_on_rail" xml:space="preserve">
+    <value>Show on rail</value>
+  </data>
+  <data name="sidebar_group_world" xml:space="preserve">
+    <value>World</value>
+  </data>
+  <data name="sidebar_group_edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="sidebar_group_inspect" xml:space="preserve">
+    <value>Inspect</value>
+  </data>
+  <data name="sidebar_group_characters" xml:space="preserve">
+    <value>Characters</value>
+  </data>
+  <data name="sidebar_group_scripts" xml:space="preserve">
+    <value>Scripts</value>
+  </data>
+  <data name="sidebar_short_powers" xml:space="preserve">
+    <value>Powers</value>
+  </data>
+  <data name="sidebar_short_tiles" xml:space="preserve">
+    <value>Tiles</value>
+  </data>
+  <data name="sidebar_short_history" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="sidebar_short_entities" xml:space="preserve">
+    <value>Entities</value>
+  </data>
+  <data name="sidebar_short_nbt" xml:space="preserve">
+    <value>NBT</value>
+  </data>
+  <data name="sidebar_short_npcs" xml:space="preserve">
+    <value>NPCs</value>
+  </data>
+  <data name="sidebar_short_player" xml:space="preserve">
+    <value>Player</value>
+  </data>
+  <data name="sidebar_group_creative" xml:space="preserve">
+    <value>Creative</value>
+  </data>
+  <data name="sidebar_move_panel_up" xml:space="preserve">
+    <value>Move panel up</value>
+  </data>
+  <data name="sidebar_move_panel_down" xml:space="preserve">
+    <value>Move panel down</value>
+  </data>
+  <data name="sidebar_reset_panel_order" xml:space="preserve">
+    <value>Reset order</value>
+  </data>
 </root>

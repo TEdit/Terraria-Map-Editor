@@ -1,0 +1,109 @@
+<UserControl x:Class="TEdit.View.Sidebar.PanelVisibilityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:sidebar="clr-namespace:TEdit.View.Sidebar"
+             xmlns:tedit="clr-namespace:TEdit.UI.Xaml"
+             xmlns:vm="clr-namespace:TEdit.ViewModel">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+        <DataTemplate x:Key="PanelName">
+            <DockPanel LastChildFill="True">
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SidebarPanelIcon}"
+                                DockPanel.Dock="Left" Width="18" Height="18" Margin="0,0,8,0"
+                                Focusable="False" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </DockPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="PanelLink">
+            <Button Padding="3,2" Background="Transparent" BorderThickness="0"
+                    HorizontalContentAlignment="Stretch" Content="{Binding}"
+                    ContentTemplate="{StaticResource PanelName}"
+                    AutomationProperties.Name="{Binding Name}"
+                    Command="{x:Static tedit:SidebarTabControl.OpenPanelCommand}"
+                    CommandParameter="{Binding}" />
+        </DataTemplate>
+    </UserControl.Resources>
+    <StackPanel Margin="8,4" Grid.IsSharedSizeScope="True">
+        <DockPanel Margin="0,4,4,4">
+            <Button DockPanel.Dock="Left" Content="{x:Static vm:SidebarPanel.ResetOrderTitle}"
+                    Padding="6,3" Click="ResetOrder_Click" />
+            <TextBlock Text="{x:Static vm:SidebarPanel.ShowOnRailTitle}" VerticalAlignment="Center"
+                       HorizontalAlignment="Right" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </DockPanel>
+        <ItemsControl ItemsSource="{x:Static vm:SidebarPanel.OrderedPanels}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel>
+                        <TextBlock Text="{Binding GroupHeading}" Foreground="{Binding Color}" FontWeight="SemiBold"
+                                   Margin="3,8,0,2" AutomationProperties.HeadingLevel="Level2">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding GroupHeading}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Grid MinHeight="30" Margin="0,0,0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="PanelVisibility" />
+                            </Grid.ColumnDefinitions>
+                            <ContentControl Content="{Binding}" Focusable="False" VerticalAlignment="Center"
+                                            HorizontalContentAlignment="Stretch">
+                                <ContentControl.Style>
+                                    <Style TargetType="ContentControl">
+                                        <Setter Property="ContentTemplate" Value="{StaticResource PanelName}" />
+                                        <Setter Property="Margin" Value="3,2" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AllowOpen, RelativeSource={RelativeSource AncestorType=sidebar:PanelVisibilityView}}" Value="True">
+                                                <Setter Property="ContentTemplate" Value="{StaticResource PanelLink}" />
+                                                <Setter Property="Margin" Value="0" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ContentControl.Style>
+                            </ContentControl>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Padding="3" Margin="0,0,2,0" IsEnabled="{Binding CanMoveUp}"
+                                        ToolTip="{x:Static vm:SidebarPanel.MoveUpTitle}" Click="MoveUp_Click">
+                                    <AutomationProperties.Name>
+                                        <MultiBinding StringFormat="{}{0}, {1}">
+                                            <Binding Source="{x:Static vm:SidebarPanel.MoveUpTitle}" />
+                                            <Binding Path="Name" />
+                                        </MultiBinding>
+                                    </AutomationProperties.Name>
+                                    <ui:SymbolIcon Symbol="ArrowUp20" FontSize="13" />
+                                </Button>
+                                <Button Padding="3" IsEnabled="{Binding CanMoveDown}"
+                                        ToolTip="{x:Static vm:SidebarPanel.MoveDownTitle}" Click="MoveDown_Click">
+                                    <AutomationProperties.Name>
+                                        <MultiBinding StringFormat="{}{0}, {1}">
+                                            <Binding Source="{x:Static vm:SidebarPanel.MoveDownTitle}" />
+                                            <Binding Path="Name" />
+                                        </MultiBinding>
+                                    </AutomationProperties.Name>
+                                    <ui:SymbolIcon Symbol="ArrowDown20" FontSize="13" />
+                                </Button>
+                            </StackPanel>
+                            <ui:ToggleSwitch Grid.Column="2" Margin="8,0,4,0" VerticalAlignment="Center"
+                                             IsChecked="{Binding ShowOnRail, Mode=TwoWay}"
+                                             Visibility="{Binding CanHide, Converter={StaticResource BooleanToVisibility}}">
+                                <AutomationProperties.Name>
+                                    <MultiBinding StringFormat="{}{0}, {1}">
+                                        <Binding Source="{x:Static vm:SidebarPanel.ShowOnRailTitle}" />
+                                        <Binding Path="Name" />
+                                    </MultiBinding>
+                                </AutomationProperties.Name>
+                            </ui:ToggleSwitch>
+                        </Grid>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

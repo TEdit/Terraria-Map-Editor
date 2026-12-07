@@ -138,11 +138,28 @@ public partial class SettingsViewModel
 
         return item.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
             || (item.Description?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ?? false)
-            || item.Category.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
+            || item.Category.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
+            || (item.EditorType == SettingEditorType.PanelVisibility &&
+                SidebarPanel.ByIndex.Any(panel => panel.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase)));
     }
 
     private void PopulateSettings(WorldViewModel wvm)
     {
+        AllSettings.Add(new SettingItem
+        {
+            Name = SidebarPanel.PanelsTitle,
+            Description = SidebarPanel.ShowOnRailTitle,
+            Category = SidebarPanel.PanelsTitle,
+            EditorType = SettingEditorType.PanelVisibility,
+            Getter = () => (UserSettingsService.Current.HiddenSidebarPanels, UserSettingsService.Current.SidebarPanelOrder),
+            Setter = value =>
+            {
+                var (hidden, order) = ((IReadOnlyList<SidebarTab>, IReadOnlyList<SidebarTab>))value;
+                UserSettingsService.Current.HiddenSidebarPanels = hidden;
+                UserSettingsService.Current.SidebarPanelOrder = order;
+            }
+        });
+
         // ── General ──
         AllSettings.Add(new SettingItem
         {

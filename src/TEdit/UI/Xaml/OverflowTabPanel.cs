@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using TEdit.Configuration;
+using TEdit.ViewModel;
 
 namespace TEdit.UI.Xaml;
 
@@ -31,6 +34,7 @@ public class OverflowTabPanel : Panel
     public OverflowTabPanel()
     {
         ClipToBounds = true;
+        AllowDrop = true;
 
         var style = new Style(typeof(System.Windows.Controls.Button));
         style.Setters.Add(new Setter(Control.BackgroundProperty, Brushes.Transparent));
@@ -45,13 +49,13 @@ public class OverflowTabPanel : Panel
 
         _overflowButton = new System.Windows.Controls.Button
         {
-            Width = 48,
-            Height = 48,
             Padding = new Thickness(0),
             Margin = new Thickness(0),
             ToolTip = Properties.Language.overflow_more_panels,
             Style = style,
         };
+        _overflowButton.SetResourceReference(FrameworkElement.WidthProperty, "ActivityBarItemSize");
+        _overflowButton.SetResourceReference(FrameworkElement.HeightProperty, "ActivityBarItemSize");
 
         // Use a plain TextBlock instead of WPF-UI SymbolIcon — SymbolIcon
         // overrides Foreground internally and ignores bindings on init.
@@ -68,7 +72,43 @@ public class OverflowTabPanel : Panel
 
         AddVisualChild(_overflowButton);
         AddLogicalChild(_overflowButton);
+        PropertyChangedEventManager.AddHandler(UserSettingsService.Current, OnOrderChanged,
+            nameof(UserSettings.SidebarPanelOrder));
     }
+
+    private void OnOrderChanged(object sender, PropertyChangedEventArgs e) => InvalidateMeasure();
+
+    protected override void OnDragOver(DragEventArgs e) => HandleRailDrop(e, move: false);
+
+    protected override void OnDrop(DragEventArgs e) => HandleRailDrop(e, move: true);
+
+    private void HandleRailDrop(DragEventArgs e, bool move)
+    {
+        if (e.Data.GetData(typeof(SidebarPanel)) is not SidebarPanel source)
+            return;
+
+        e.Handled = true;
+        e.Effects = DragDropEffects.None;
+        var point = e.GetPosition(this);
+        foreach (var tab in RailChildren().OfType<TabItem>())
+        {
+            if (_hiddenChildren.Contains(tab) || tab.Header is not SidebarPanel target || ReferenceEquals(source, target))
+                continue;
+            var bounds = LayoutInformation.GetLayoutSlot(tab);
+            if (!bounds.Contains(point))
+                continue;
+
+            e.Effects = DragDropEffects.Move;
+            if (move)
+                source.MoveRelativeTo(target, point.Y >= bounds.Top + bounds.Height / 2);
+            break;
+        }
+    }
+
+    // Keep the TabControl's logical order so existing panel navigation can keep using SidebarTab IDs.
+    private IEnumerable<UIElement> RailChildren() => InternalChildren.Cast<UIElement>()
+        .Where(child => child.Visibility != Visibility.Collapsed)
+        .OrderBy(child => child is TabItem { Header: SidebarPanel panel } ? panel.Position : int.MaxValue);
 
     private static ControlTemplate CreateButtonTemplate()
     {
@@ -101,7 +141,8 @@ public class OverflowTabPanel : Panel
         double maxWidth = 0;
         double totalHeight = 0;
 
-        foreach (UIElement child in InternalChildren)
+        var children = RailChildren().ToArray();
+        foreach (var child in children)
         {
             child.Measure(new Size(availableSize.Width, double.PositiveInfinity));
             totalHeight += child.DesiredSize.Height;
@@ -118,19 +159,13 @@ public class OverflowTabPanel : Panel
         bool hasOverflow = totalHeight > constrainedHeight;
         double budgetHeight = hasOverflow ? constrainedHeight - overflowHeight : constrainedHeight;
 
-        _hiddenChildren.Clear();
         double usedHeight = 0;
 
-        foreach (UIElement child in InternalChildren)
+        foreach (var child in children)
         {
-            if (usedHeight + child.DesiredSize.Height <= budgetHeight)
-            {
-                usedHeight += child.DesiredSize.Height;
-            }
-            else
-            {
-                _hiddenChildren.Add(child);
-            }
+            if (usedHeight + child.DesiredSize.Height > budgetHeight)
+                break;
+            usedHeight += child.DesiredSize.Height;
         }
 
         double desiredHeight = hasOverflow ? usedHeight + overflowHeight : usedHeight;
@@ -139,7 +174,8 @@ public class OverflowTabPanel : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        double totalHeight = InternalChildren.Cast<UIElement>().Sum(c => c.DesiredSize.Height);
+        var children = RailChildren().ToArray();
+        double totalHeight = children.Sum(child => child.DesiredSize.Height);
         bool hasOverflow = totalHeight > finalSize.Height;
         double overflowHeight = _overflowButton.DesiredSize.Height;
         double budgetHeight = hasOverflow ? finalSize.Height - overflowHeight : finalSize.Height;
@@ -148,7 +184,7 @@ public class OverflowTabPanel : Panel
         double y = 0;
         bool overflowing = false;
 
-        foreach (UIElement child in InternalChildren)
+        foreach (var child in children)
         {
             if (!overflowing && y + child.DesiredSize.Height <= budgetHeight)
             {
@@ -211,6 +247,17 @@ public class OverflowTabPanel : Panel
 
         string header = ExtractTooltipText(tabItem) ?? $"Tab {InternalChildren.IndexOf(tabItem) + 1}";
         var item = new MenuItem { Header = header };
+        if (tabItem.Header is SidebarPanel panel)
+        {
+            item.Icon = new ContentControl
+            {
+                Content = panel,
+                ContentTemplate = TryFindResource("SidebarPanelIcon") as DataTemplate,
+                Width = 16,
+                Height = 16,
+                Focusable = false
+            };
+        }
 
         // Find the parent TabControl so we can select this tab
         item.Click += (s, e) =>
@@ -218,7 +265,9 @@ public class OverflowTabPanel : Panel
             var tabControl = ItemsControl.ItemsControlFromItemContainer(tabItem) as TabControl;
             if (tabControl != null)
             {
-                tabControl.SelectedItem = tabItem;
+                tabControl.SetCurrentValue(Selector.SelectedItemProperty, tabItem);
+                if (tabControl is SidebarTabControl sidebar)
+                    sidebar.IsPanelPickerOpen = false;
             }
             else
             {

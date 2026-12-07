@@ -17,7 +17,8 @@ public enum SettingEditorType
     ComboBox,
     Path,
     Keybinding,
-    TextBox
+    TextBox,
+    PanelVisibility
 }
 
 public class SettingItem : INotifyPropertyChanged
@@ -69,6 +70,7 @@ public class SettingEditorTemplateSelector : DataTemplateSelector
     public DataTemplate SettingPathTemplate { get; set; }
     public DataTemplate SettingKeybindingTemplate { get; set; }
     public DataTemplate SettingTextBoxTemplate { get; set; }
+    public DataTemplate SettingPanelVisibilityTemplate { get; set; }
 
     public override DataTemplate SelectTemplate(object item, DependencyObject container)
     {
@@ -82,6 +84,7 @@ public class SettingEditorTemplateSelector : DataTemplateSelector
             SettingEditorType.Path => SettingPathTemplate,
             SettingEditorType.Keybinding => SettingKeybindingTemplate,
             SettingEditorType.TextBox => SettingTextBoxTemplate,
+            SettingEditorType.PanelVisibility => SettingPanelVisibilityTemplate,
             _ => base.SelectTemplate(item, container)
         };
     }

@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:vm="clr-namespace:TEdit.ViewModel"
+        xmlns:sidebar="clr-namespace:TEdit.View.Sidebar"
         xmlns:p="clr-namespace:TEdit.Properties"
         Title="{x:Static p:Language.menu_help_settings}"
         WindowStartupLocation="CenterOwner"
@@ -14,6 +15,9 @@
         MinWidth="400" MinHeight="300">
 
     <ui:FluentWindow.Resources>
+        <DataTemplate x:Key="SettingPanelVisibilityTemplate">
+            <sidebar:PanelVisibilityView />
+        </DataTemplate>
         <!-- Template selector for setting editor types -->
         <DataTemplate x:Key="SettingCheckBoxTemplate" DataType="{x:Type vm:SettingItem}">
             <DockPanel Margin="4,3">
@@ -245,7 +249,8 @@
                             SettingComboBoxTemplate="{StaticResource SettingComboBoxTemplate}"
                             SettingPathTemplate="{StaticResource SettingPathTemplate}"
                             SettingKeybindingTemplate="{StaticResource SettingKeybindingTemplate}"
-                            SettingTextBoxTemplate="{StaticResource SettingTextBoxTemplate}" />
+                            SettingTextBoxTemplate="{StaticResource SettingTextBoxTemplate}"
+                            SettingPanelVisibilityTemplate="{StaticResource SettingPanelVisibilityTemplate}" />
                     </ItemsControl.ItemTemplateSelector>
                 </ItemsControl>
             </ScrollViewer>

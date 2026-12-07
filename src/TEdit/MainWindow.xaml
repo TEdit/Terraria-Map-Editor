@@ -4,6 +4,7 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:View="clr-namespace:TEdit.View"
         xmlns:Sidebar="clr-namespace:TEdit.View.Sidebar"
+        xmlns:controls="clr-namespace:TEdit.UI.Xaml"
         x:Name="Shell"
         Title="{Binding WindowTitle}" Height="900" Width="1600"
         MaxWidth="4339"
@@ -479,105 +480,68 @@
                 </GridSplitter>
 
                 <!-- Side Panel: Activity Bar + Content (click active tab to collapse) -->
-                <TabControl x:Name="SidePanelTabs" Grid.Column="2"
-                            IsEnabled="{Binding IsWorldInteractionEnabled}"
+                <controls:SidebarTabControl x:Name="SidePanelTabs" Grid.Column="2"
                             Style="{StaticResource ActivityBarTabControl}"
                             Background="{DynamicResource ControlBackgroundBrush}"
                             SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
-                            PreviewMouseLeftButtonDown="SidePanelTabs_PreviewMouseLeftButtonDown">
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.editor_tabs_worldproperties}">
-                            <TabItem.Header><ui:SymbolIcon Symbol="Globe20" Filled="True" FontSize="24"/></TabItem.Header>
+                            CurrentShortcutClicked="SidePanelTabs_CurrentShortcutClicked"
+                            PanelPickerOpened="SidePanelTabs_PanelPickerOpened">
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <ScrollViewer VerticalScrollBarVisibility="Auto" >
                                 <View:WorldPropertiesView VerticalAlignment="Top"/>
                             </ScrollViewer>
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.sidebar_palette_tooltip}">
-                            <TabItem.Header><ui:SymbolIcon Symbol="PaintBrush20" Filled="True" FontSize="24"/></TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <Sidebar:PaletteSidebarView />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.editor_tabs_special}">
-                            <TabItem.Header>
-                                <Path Data="{StaticResource ChestIconGeometry}"
-                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}"
-                                      Width="24" Height="24" Stretch="Uniform"/>
-                            </TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <View:SpecialTileView />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.editor_tabs_sprites}">
-                            <TabItem.Header><ui:SymbolIcon Symbol="Couch20" Filled="True" FontSize="24"/></TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <View:SpriteView2 HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.editor_tabs_clipboard}">
-                            <TabItem.Header><ui:SymbolIcon Symbol="Clipboard20" Filled="True" FontSize="24"/></TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <View:ClipboardView HorizontalAlignment="Stretch" />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.editor_tabs_npc}">
-                            <TabItem.Header><ui:SymbolIcon Symbol="People20" Filled="True" FontSize="24"/></TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <View:NpcNameEditor HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.editor_tabs_analysis}">
-                            <TabItem.Header><ui:SymbolIcon Symbol="ChartMultiple20" Filled="True" FontSize="24"/></TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <View:WorldAnalysis />
                         </TabItem>
-          <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.tool_bestiary_title}">
-                            <TabItem.Header><ui:SymbolIcon Symbol="Trophy20" Filled="True" FontSize="24"/></TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <View:BestiaryEditor />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.editor_tabs_banners}">
-                            <TabItem.Header>
-                                <Path Data="{StaticResource BannerIconGeometry}"
-                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}"
-                                      Width="24" Height="24" Stretch="Uniform"/>
-                            </TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <View:BannerEditor />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.editor_tabs_tileentities}">
-                            <TabItem.Header>
-                                <Path Data="{StaticResource TileEntityIconGeometry}"
-                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}"
-                                      Width="24" Height="24" Stretch="Uniform"/>
-                            </TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <View:TileEntityExaminer />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.editor_tabs_creative}">
-                            <TabItem.Header><ui:SymbolIcon Symbol="Sparkle20" Filled="True" FontSize="24"/></TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <View:CreativePowers />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.sidebar_filter_tooltip}">
-                            <TabItem.Header><ui:SymbolIcon Symbol="Filter20" Filled="True" FontSize="24"/></TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <Sidebar:FilterSidebarView />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.sidebar_find_tooltip}">
-                            <TabItem.Header><ui:SymbolIcon Symbol="Search20" Filled="True" FontSize="24"/></TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <Sidebar:FindSidebarView />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.sidebar_scripting_tooltip}">
-                            <TabItem.Header><ui:SymbolIcon Symbol="Code20" Filled="True" FontSize="24"/></TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <Sidebar:ScriptingSidebarView />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.nbt_explorer_title}"
-                                 Visibility="{Binding HasTwldData, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <TabItem.Header>
-                                <ui:SymbolIcon Symbol="Database20" Filled="True" FontSize="24"/>
-                            </TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}"
+                                 Tag="{Binding HasTwldData}">
                             <Sidebar:NbtExplorerView />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}" ToolTip="{x:Static p:Language.player_editor_tooltip}"
-                                 Visibility="{Binding EnablePlayerEditor, Source={x:Static config:UserSettingsService.Current}, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <TabItem.Header>
-                                <Path Data="{StaticResource PlayerIconGeometry}"
-                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}"
-                                      Width="24" Height="24" Stretch="Uniform"/>
-                            </TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}"
+                                 Tag="{Binding EnablePlayerEditor, Source={x:Static config:UserSettingsService.Current}}">
                             <Sidebar:PlayerEditorView />
                         </TabItem>
-                        <TabItem Style="{StaticResource ActivityBarItem}"
-                                 ToolTip="{x:Static p:Language.history_title}"
-                                 AutomationProperties.Name="{x:Static p:Language.history_title}">
-                            <TabItem.Header><ui:SymbolIcon Symbol="History20" FontSize="24" Filled="True"/></TabItem.Header>
+                        <TabItem Style="{StaticResource ActivityBarItem}">
                             <Sidebar:UndoHistoryView />
                         </TabItem>
-                </TabControl>
+                </controls:SidebarTabControl>
             </Grid>
         </DockPanel>
         </Grid>

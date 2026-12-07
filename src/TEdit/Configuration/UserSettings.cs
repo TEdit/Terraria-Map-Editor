@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -46,6 +47,8 @@ public class UserSettings : INotifyPropertyChanged
     private List<string> _pinnedWorlds = new();
     private List<string> _recentWorlds = new();
     private Dictionary<string, List<InputBinding>> _inputBindings = new();
+    private IReadOnlyList<SidebarTab> _hiddenSidebarPanels = Array.Empty<SidebarTab>();
+    private IReadOnlyList<SidebarTab> _sidebarPanelOrder = Array.Empty<SidebarTab>();
     private bool _showSplashScreen = true;
     private bool _showCrashReportPrompt = true;
     private bool _showTextureLoadingNotice = true;
@@ -234,6 +237,44 @@ public class UserSettings : INotifyPropertyChanged
     {
         get => _enablePlayerEditor;
         set => SetField(ref _enablePlayerEditor, value);
+    }
+
+    public IReadOnlyList<SidebarTab> HiddenSidebarPanels
+    {
+        get => _hiddenSidebarPanels;
+        set
+        {
+            var panels = (value ?? Array.Empty<SidebarTab>())
+                .Where(CanHideSidebarPanel).Distinct().Order().ToArray();
+            if (!_hiddenSidebarPanels.SequenceEqual(panels))
+                SetField(ref _hiddenSidebarPanels, Array.AsReadOnly(panels));
+        }
+    }
+
+    public static bool CanHideSidebarPanel(SidebarTab panel) =>
+        Enum.IsDefined(panel) && panel is not (SidebarTab.WorldProperties or SidebarTab.Sprites or SidebarTab.Clipboard);
+
+    public bool IsSidebarPanelVisible(SidebarTab panel) => !HiddenSidebarPanels.Contains(panel);
+
+    public IReadOnlyList<SidebarTab> SidebarPanelOrder
+    {
+        get => _sidebarPanelOrder;
+        set
+        {
+            var panels = (value ?? Array.Empty<SidebarTab>()).Where(Enum.IsDefined).Distinct().ToArray();
+            if (!_sidebarPanelOrder.SequenceEqual(panels))
+                SetField(ref _sidebarPanelOrder, Array.AsReadOnly(panels));
+        }
+    }
+
+    public void SetSidebarPanelVisible(SidebarTab panel, bool visible)
+    {
+        if (!CanHideSidebarPanel(panel) || IsSidebarPanelVisible(panel) == visible)
+            return;
+
+        HiddenSidebarPanels = visible
+            ? HiddenSidebarPanels.Where(item => item != panel).ToArray()
+            : HiddenSidebarPanels.Append(panel).ToArray();
     }
 
     public bool ShowBuffRadii

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Shouldly;
 using TEdit.Configuration;
 using TEdit.Tests.Scripting;
@@ -10,6 +11,49 @@ namespace TEdit.Tests.Configuration;
 [Collection("Production editor")]
 public class UserSettingsTests
 {
+    [Fact]
+    public void SidebarPanels_DefaultToVisibleForExistingSettings()
+    {
+        var settings = JsonSerializer.Deserialize<UserSettings>("{}");
+
+        settings.ShouldNotBeNull();
+        Enum.GetValues<SidebarTab>().ShouldAllBe(panel => settings.IsSidebarPanelVisible(panel));
+    }
+
+    [Fact]
+    public void SidebarPanelPreferencesRoundTripAndRequiredPanelsStayVisible()
+    {
+        var options = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
+        var settings = JsonSerializer.Deserialize<UserSettings>(
+            """{"HiddenSidebarPanels":["WorldProperties","Sprites","Clipboard","Find","Find"]}""", options);
+
+        settings.ShouldNotBeNull();
+        settings.SetSidebarPanelVisible(SidebarTab.Sprites, false);
+        settings.SetSidebarPanelVisible(SidebarTab.History, false);
+        var restored = JsonSerializer.Deserialize<UserSettings>(JsonSerializer.Serialize(settings, options), options);
+
+        restored.ShouldNotBeNull();
+        restored.HiddenSidebarPanels.ShouldBe(new[] { SidebarTab.Find, SidebarTab.History });
+        restored.IsSidebarPanelVisible(SidebarTab.WorldProperties).ShouldBeTrue();
+        restored.IsSidebarPanelVisible(SidebarTab.Sprites).ShouldBeTrue();
+        restored.IsSidebarPanelVisible(SidebarTab.Clipboard).ShouldBeTrue();
+        restored.SetSidebarPanelVisible(SidebarTab.Find, true);
+        restored.IsSidebarPanelVisible(SidebarTab.Find).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SidebarPanelOrderNormalizesAndRoundTripsWithoutSorting()
+    {
+        var options = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
+        var settings = JsonSerializer.Deserialize<UserSettings>(
+            """{"SidebarPanelOrder":["Sprites","Find","Sprites","WorldProperties",999]}""", options);
+        var restored = JsonSerializer.Deserialize<UserSettings>(JsonSerializer.Serialize(settings, options), options);
+
+        restored.ShouldNotBeNull();
+        restored.SidebarPanelOrder.ShouldBe(new[] { SidebarTab.Sprites, SidebarTab.Find, SidebarTab.WorldProperties });
+        restored.HiddenSidebarPanels.ShouldBeEmpty();
+    }
+
     [Fact]
     public void WindowPlacement_DefaultsToRemembering_WhenSettingsAreMissing()
     {

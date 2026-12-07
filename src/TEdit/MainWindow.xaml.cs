@@ -110,13 +110,11 @@ public partial class MainWindow : FluentWindow
         {
             Resources["ActivityBarItemSize"] = 36.0;
             Resources["ActivityBarIconSize"] = 18.0;
-            Resources["ActivityBarItemPadding"] = new Thickness(8);
         }
         else
         {
             Resources["ActivityBarItemSize"] = 48.0;
             Resources["ActivityBarIconSize"] = 24.0;
-            Resources["ActivityBarItemPadding"] = new Thickness(12);
         }
     }
 
@@ -1071,7 +1069,6 @@ public partial class MainWindow : FluentWindow
 
     private GridLength _previousSidePanelWidth = new GridLength(440);
     private bool _isSidePanelCollapsed = false;
-    private int _lastSelectedTabIndex = 0;
 
     private void ExpandSidePanel()
     {
@@ -1124,30 +1121,13 @@ public partial class MainWindow : FluentWindow
             TimeSpan.FromSeconds(30));
     }
 
-    private void SidePanelTabs_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private void SidePanelTabs_PanelPickerOpened(object sender, EventArgs e) => ExpandSidePanel();
+
+    private void SidePanelTabs_CurrentShortcutClicked(object sender, EventArgs e)
     {
-        // Find if a TabItem was clicked
-        var clickedElement = e.OriginalSource as DependencyObject;
-        while (clickedElement != null && clickedElement is not TabItem)
-            clickedElement = System.Windows.Media.VisualTreeHelper.GetParent(clickedElement);
-
-        if (clickedElement is not TabItem clickedTab)
-            return;
-
-        int clickedIndex = SidePanelTabs.Items.IndexOf(clickedTab);
-        if (clickedIndex < 0)
-            return;
-
         if (_isSidePanelCollapsed)
-        {
             ExpandSidePanel();
-        }
-        else if (clickedIndex == SidePanelTabs.SelectedIndex)
-        {
+        else
             CollapseSidePanel();
-            e.Handled = true; // prevent tab from re-selecting
-        }
-
-        _lastSelectedTabIndex = clickedIndex;
     }
 }
