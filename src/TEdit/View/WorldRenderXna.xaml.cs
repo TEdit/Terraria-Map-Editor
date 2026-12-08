@@ -88,6 +88,8 @@ public partial class WorldRenderXna : UserControl
     private SpriteBatch _spriteBatch;
     private Textures _textureDictionary;
     public Textures TextureDictionary => _textureDictionary;
+    public static string GraphicsFailureTitle => Properties.Language.ResourceManager.GetString("graphics_failure_title");
+    public static string GraphicsFailureMessage => Properties.Language.ResourceManager.GetString("graphics_failure_message");
     private Texture2D[] _tileMap;
     private Texture2D _preview;
     private Dictionary<string, Texture2D> _textures = new Dictionary<string, Texture2D>();
@@ -594,6 +596,8 @@ public partial class WorldRenderXna : UserControl
         // Cancel background texture loading and preview timer when control is unloaded
         Unloaded += (s, e) =>
         {
+            if (xnaViewport.GraphicsService is { } service)
+                service.DeviceResetting -= ReleaseViewportTargets;
             _textureLoadCancellation?.Cancel();
             _previewProcessingTimer?.Stop();
             _viewStateSaveTimer?.Stop();
@@ -674,16 +678,14 @@ public partial class WorldRenderXna : UserControl
 
     private void UpdatePreview()
     {
-        if (xnaViewport.GraphicsService.GraphicsDevice != null)
+        if (xnaViewport.GraphicsService?.GraphicsDevice is not { } device || _wvm.ActiveTool == null)
+            return;
+        xnaViewport.RunGraphicsWork(() =>
         {
-            if (_wvm.ActiveTool != null)
-            {
-                var preview = _wvm.ActiveTool.PreviewTool();
-                if (preview != null)
-                    _preview = preview.ToTexture2D(xnaViewport.GraphicsService.GraphicsDevice);
-            }
-        }
-
+            var preview = _wvm.ActiveTool.PreviewTool();
+            if (preview != null)
+                _preview = preview.ToTexture2D(device);
+        });
     }
 
     private static Vector2 PointToVector2(Point point)
@@ -738,6 +740,7 @@ public partial class WorldRenderXna : UserControl
         if (_gameTimer.IsRunning) { return; }
 
         InitializeGraphicsComponents(e);
+        xnaViewport.GraphicsService.DeviceResetting += ReleaseViewportTargets;
         _graphicsEventArgs = e;
 
         // Apply minimap colors before texture loading (minimap mode overrides tile/wall colors)
@@ -1084,7 +1087,7 @@ public partial class WorldRenderXna : UserControl
         {
             Interval = TimeSpan.FromMilliseconds(16) // ~60 fps pace
         };
-        _previewProcessingTimer.Tick += (s, e) =>
+        _previewProcessingTimer.Tick += (s, e) => xnaViewport.RunGraphicsWork(() =>
         {
             if (_textureDictionary?.Valid == true)
             {
@@ -1109,7 +1112,7 @@ public partial class WorldRenderXna : UserControl
                     _wvm.Progress = new ProgressChangedEventArgs(100, Properties.Language.status_textures_loaded);
                 }
             }
-        };
+        });
         _previewProcessingTimer.Start();
         ErrorLogging.LogDebug("Preview processing timer started");
     }
@@ -1230,13 +1233,18 @@ public partial class WorldRenderXna : UserControl
         }
 
         // Initialize sprite views and style previews once all textures are queued
-        DispatcherHelper.CheckBeginInvokeOnUI(() =>
+        if (cancellationToken.IsCancellationRequested)
+            return;
+
+        DispatcherHelper.CheckBeginInvokeOnUI(() => xnaViewport.RunGraphicsWork(() =>
         {
+            if (cancellationToken.IsCancellationRequested)
+                return;
             _wvm.InitSpriteViews();
             GenerateStylePreviews();
             ViewModelLocator.PlayerEditorViewModel.BakeSkinVariantPreviews();
             ViewModelLocator.PlayerEditorViewModel.BakeHairStylePreviews();
-        });
+        }));
 
         // Generate item previews in batches on the graphics thread
         // (deferred to avoid blocking startup with ~5800 XNB file reads)
@@ -8135,24 +8143,29 @@ public partial class WorldRenderXna : UserControl
         return true;
     }
 
-    private void xnaViewport_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void xnaViewport_GraphicsFailed(object sender, EventArgs e)
     {
-        if (xnaViewport.GraphicsService == null)
-            return;
+        _textureLoadCancellation?.Cancel();
+        _previewProcessingTimer?.Stop();
+        _exportCts?.Cancel();
+        _wvm.CompleteManualStroke();
+#if DEBUG
+        _wvm.ExportTexturesAction = null;
+#endif
+    }
 
-        var present = xnaViewport.GraphicsService.GraphicsDevice.PresentationParameters;
-        present.BackBufferWidth = (int)xnaViewport.RenderSize.Width;
-        present.BackBufferHeight = (int)xnaViewport.RenderSize.Height;
-
-        // Device.Reset() invalidates all render targets — dispose and null them
-        // so they are recreated on the next frame.
+    private void ReleaseViewportTargets(object sender, EventArgs e)
+    {
         _buffRadiiTarget?.Dispose();
         _buffRadiiTarget = null;
         _worldRT?.Dispose();
         _worldRT = null;
-        _filterMaskTileMap = null;
-
-        xnaViewport.GraphicsService.GraphicsDevice.Reset(present);
+        if (_filterMaskTileMap != null)
+        {
+            foreach (var texture in _filterMaskTileMap)
+                texture?.Dispose();
+            _filterMaskTileMap = null;
+        }
     }
 
     #endregion
@@ -8610,6 +8623,12 @@ public partial class WorldRenderXna : UserControl
 
     internal byte[]? CaptureMapRegion(RectangleInt32 region, int scale)
     {
+        byte[]? image = null;
+        return xnaViewport.RunGraphicsWork(() => image = CaptureMapRegionCore(region, scale)) ? image : null;
+    }
+
+    private byte[]? CaptureMapRegionCore(RectangleInt32 region, int scale)
+    {
         var device = xnaViewport.GraphicsService?.GraphicsDevice;
         if (_spriteBatch == null || device == null || device.GraphicsDeviceStatus != GraphicsDeviceStatus.Normal ||
             _textureDictionary == null || _wvm.PixelMap == null)
@@ -8754,12 +8773,17 @@ public partial class WorldRenderXna : UserControl
     /// Exports map tiles to a folder for Leaflet viewing.
     /// Delegates to <see cref="Export.LeafletTileExporter"/>.
     /// </summary>
-    public async Task ExportTilesToFolderAsync(string outputDir, RectangleInt32 area, IProgress<ProgressChangedEventArgs>? progress = null)
+    public async Task<bool> ExportTilesToFolderAsync(string outputDir, RectangleInt32 area, IProgress<ProgressChangedEventArgs>? progress = null)
     {
+        if (xnaViewport.HasGraphicsFailure)
+        {
+            progress?.Report(new ProgressChangedEventArgs(0, GraphicsFailureMessage));
+            return false;
+        }
+
         using var operation = _wvm.BeginWorldOperation("Export map tiles", mutation: false);
-        if (operation == null) return;
-        if (_wvm.CurrentWorld == null) return;
-        if (area.Width <= 0 || area.Height <= 0) return;
+        if (operation == null || _wvm.CurrentWorld == null || area.Width <= 0 || area.Height <= 0)
+            return false;
 
         var worldName = _wvm.CurrentWorld?.Title ?? "Terraria World";
         var pixelMap = new Export.LeafletTileExporter.PixelMapState(
@@ -8787,11 +8811,19 @@ public partial class WorldRenderXna : UserControl
                 pixelMap, ExportTexturedTilesToFolder, overlayProgress,
                 layerProgress: p => _exportLayerPercent = p,
                 cancellationToken: _exportCts.Token);
+            return true;
         }
         catch (OperationCanceledException)
         {
             progress?.Report(new ProgressChangedEventArgs(0,
-                Properties.Language.export_tiles_cancelled ?? "Export cancelled."));
+                xnaViewport.HasGraphicsFailure ? GraphicsFailureMessage : Properties.Language.export_tiles_cancelled));
+            return false;
+        }
+        catch (Exception ex) when (GraphicsDeviceControl.FindDeviceLoss(ex) is int code)
+        {
+            xnaViewport.StopForDeviceLoss(code, ex);
+            progress?.Report(new ProgressChangedEventArgs(0, GraphicsFailureMessage));
+            return false;
         }
         finally
         {

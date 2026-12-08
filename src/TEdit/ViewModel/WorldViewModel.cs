@@ -182,7 +182,7 @@ public partial class WorldViewModel : ReactiveObject
     /// Action to export map tiles to a folder. Set by MainWindow to delegate to MapView.
     /// Parameters: outputDir, area, progress reporter.
     /// </summary>
-    public Func<string, RectangleInt32, IProgress<ProgressChangedEventArgs>, Task>? ExportMapTilesAction { get; set; }
+    public Func<string, RectangleInt32, IProgress<ProgressChangedEventArgs>, Task<bool>>? ExportMapTilesAction { get; set; }
 
     static WorldViewModel()
     {

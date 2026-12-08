@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:xnaContentHost="clr-namespace:TEdit.UI.Xaml.XnaContentHost"
+             xmlns:view="clr-namespace:TEdit.View"
              xmlns:p="clr-namespace:TEdit.Properties"
              mc:Ignorable="d" 
              d:DesignHeight="300" d:DesignWidth="300">
@@ -20,17 +21,45 @@
         <ScrollBar x:Name="ScrollBarH" Orientation="Horizontal" Grid.Row="2" Scroll="ScrollBar_Scroll" IsEnabled="{Binding IsWorldInteractionEnabled}" />
       <xnaContentHost:GraphicsDeviceControl x:Name="xnaViewport" 
                                     LoadContent="xnaViewport_LoadContent" 
+                                    GraphicsFailed="xnaViewport_GraphicsFailed"
                                     RenderXna="xnaViewport_RenderXna" 
                                     HwndMouseMove="xnaViewport_HwndMouseMove" 
                                     HwndLButtonDown="xnaViewport_HwndLButtonDown" 
                                     HwndLButtonUp="xnaViewport_HwndLButtonUp" 
                                     HwndRButtonDown="xnaViewport_HwndRButtonDown" 
                                     HwndRButtonUp="xnaViewport_HwndRButtonUp" 
-                                    SizeChanged="xnaViewport_SizeChanged" 
                                     HwndMButtonDown="xnaViewport_HwndMButtonDown"
                                     HwndMButtonUp="xnaViewport_HwndMButtonUp" 
                                     HwndMouseEnter="xnaViewport_HwndMouseEnter" 
                                     HwndMouseLeave="xnaViewport_HwndMouseLeave" 
-                                    HwndMouseWheel="xnaViewport_HwndMouseWheel" />
+                                    HwndMouseWheel="xnaViewport_HwndMouseWheel">
+          <xnaContentHost:GraphicsDeviceControl.Style>
+              <Style TargetType="xnaContentHost:GraphicsDeviceControl">
+                  <Style.Triggers>
+                      <Trigger Property="HasGraphicsFailure" Value="True">
+                          <Setter Property="Visibility" Value="Hidden" />
+                      </Trigger>
+                  </Style.Triggers>
+              </Style>
+          </xnaContentHost:GraphicsDeviceControl.Style>
+      </xnaContentHost:GraphicsDeviceControl>
+      <Border Background="{DynamicResource WindowBackgroundBrush}" Padding="24">
+          <Border.Style>
+              <Style TargetType="Border">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                      <DataTrigger Binding="{Binding HasGraphicsFailure, ElementName=xnaViewport}" Value="True">
+                          <Setter Property="Visibility" Value="Visible" />
+                      </DataTrigger>
+                  </Style.Triggers>
+              </Style>
+          </Border.Style>
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="400">
+              <TextBlock Text="{x:Static view:WorldRenderXna.GraphicsFailureTitle}" FontWeight="SemiBold"
+                         FontSize="18" TextWrapping="Wrap" TextAlignment="Center" />
+              <TextBlock Text="{x:Static view:WorldRenderXna.GraphicsFailureMessage}" Margin="0,8,0,0"
+                         TextWrapping="Wrap" TextAlignment="Center" />
+          </StackPanel>
+      </Border>
     </Grid>
 </UserControl>

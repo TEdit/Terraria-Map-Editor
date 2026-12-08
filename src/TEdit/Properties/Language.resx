@@ -5909,4 +5909,10 @@ Review the logs for file paths or other personal information before sharing. Ope
   <data name="history_deselect" xml:space="preserve">
     <value>Deselect</value>
   </data>
+  <data name="graphics_failure_title" xml:space="preserve">
+    <value>Map rendering paused</value>
+  </data>
+  <data name="graphics_failure_message" xml:space="preserve">
+    <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
+  </data>
 </root>

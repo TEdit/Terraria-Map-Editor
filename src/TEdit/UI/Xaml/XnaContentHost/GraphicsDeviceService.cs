@@ -91,14 +91,18 @@ public class GraphicsDeviceService : IGraphicsDeviceService
     public static GraphicsDeviceService AddRef(IntPtr windowHandle, int width, int height)
     {
         // Increment the "how many controls sharing the device" reference count.
-        if (Interlocked.Increment(ref referenceCount) == 1 || singletonInstance.GraphicsDevice == null || singletonInstance.GraphicsDevice.IsDisposed)
+        int count = Interlocked.Increment(ref referenceCount);
+        try
         {
-            // If this is the first control to start using the
-            // device, we must create the device.
-            singletonInstance.CreateDevice(windowHandle, width, height);
+            if (count == 1 || singletonInstance.GraphicsDevice == null || singletonInstance.GraphicsDevice.IsDisposed)
+                singletonInstance.CreateDevice(windowHandle, width, height);
+            return singletonInstance;
         }
-
-        return singletonInstance;
+        catch
+        {
+            Interlocked.Decrement(ref referenceCount);
+            throw;
+        }
     }
 
 
@@ -112,38 +116,37 @@ public class GraphicsDeviceService : IGraphicsDeviceService
         {
             // If this is the last control to finish using the
             // device, we should dispose the singleton instance.
-            if (disposing)
+            try
             {
-                if (DeviceDisposing != null)
-                    DeviceDisposing(this, EventArgs.Empty);
-
-                graphicsDevice.Dispose();
+                if (disposing)
+                {
+                    DeviceDisposing?.Invoke(this, EventArgs.Empty);
+                    graphicsDevice?.Dispose();
+                }
             }
-
-            graphicsDevice = null;
+            finally
+            {
+                graphicsDevice = null;
+            }
         }
     }
 
 
     /// <summary>
-    /// Resets the graphics device to whichever is bigger out of the specified
-    /// resolution or its current size. This behavior means the device will
-    /// demand-grow to the largest of all its GraphicsDeviceControl clients.
+    /// Resizes the swap chain to the current dimensions of the viewport.
     /// </summary>
     public void ResetDevice(int width, int height)
     {
-        if (DeviceResetting != null) { DeviceResetting(this, EventArgs.Empty); }
+        if (width < 1 || height < 1 ||
+            (parameters.BackBufferWidth == width && parameters.BackBufferHeight == height))
+            return;
 
-        parameters.BackBufferWidth = Math.Max(parameters.BackBufferWidth, width);
-        parameters.BackBufferHeight = Math.Max(parameters.BackBufferHeight, height);
-
-        // prevent backbuffer zero size
-        if (parameters.BackBufferWidth <= 0) { parameters.BackBufferWidth = 640; }
-        if (parameters.BackBufferHeight <= 0) { parameters.BackBufferHeight = 480; }
-
+        DeviceResetting?.Invoke(this, EventArgs.Empty);
+        parameters.BackBufferWidth = width;
+        parameters.BackBufferHeight = height;
         graphicsDevice.Reset(parameters);
 
-        if (DeviceReset != null) { DeviceReset(this, EventArgs.Empty); }
+        DeviceReset?.Invoke(this, EventArgs.Empty);
     }
 }
 

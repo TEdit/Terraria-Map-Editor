@@ -177,7 +177,7 @@ public partial class MainWindow : FluentWindow
         _vm.PanTo = PanTo;
         _vm.GetMapView = () => MapView;
         _vm.ExportSelection = (f, s, p) => MapView?.ExportSelectionToFileAsync(f, s, p) ?? Task.CompletedTask;
-        _vm.ExportMapTilesAction = (dir, area, p) => MapView?.ExportTilesToFolderAsync(dir, area, p) ?? Task.CompletedTask;
+        _vm.ExportMapTilesAction = (dir, area, p) => MapView?.ExportTilesToFolderAsync(dir, area, p) ?? Task.FromResult(false);
 
         await _mcp.ApplyAsync(UserSettingsService.Current.McpServer);
         if (UserSettingsService.Current.Telemetry == -1)

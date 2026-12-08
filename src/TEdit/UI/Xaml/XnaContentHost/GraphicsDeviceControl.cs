@@ -42,6 +42,15 @@ public class GraphicsDeviceControl : HwndHost
         get { return graphicsService; }
     }
 
+    private static readonly DependencyPropertyKey HasGraphicsFailurePropertyKey =
+        DependencyProperty.RegisterReadOnly(nameof(HasGraphicsFailure), typeof(bool), typeof(GraphicsDeviceControl),
+            new PropertyMetadata(false));
+
+    public static readonly DependencyProperty HasGraphicsFailureProperty = HasGraphicsFailurePropertyKey.DependencyProperty;
+    public bool HasGraphicsFailure => (bool)GetValue(HasGraphicsFailureProperty);
+    public event EventHandler<EventArgs> GraphicsFailed;
+    private readonly Action _renderFrame;
+
     // Track if the application has focus
     private bool applicationHasFocus = true;
 
@@ -177,6 +186,7 @@ public class GraphicsDeviceControl : HwndHost
 
     public GraphicsDeviceControl()
     {
+        _renderFrame = RenderFrame;
         // We must be notified of the control finishing loading so we can get the GraphicsDeviceService
         Loaded += new RoutedEventHandler(XnaWindowHost_Loaded);
 
@@ -193,17 +203,27 @@ public class GraphicsDeviceControl : HwndHost
 
     protected override void Dispose(bool disposing)
     {
-        // Release our reference to the GraphicsDeviceService if we have one
-        if (graphicsService != null)
+        var service = graphicsService;
+        graphicsService = null;
+        try
         {
-            graphicsService.Release(disposing);
-            graphicsService = null;
+            service?.Release(disposing);
         }
-
-        // Unhook the Rendering event so we no longer attempt to draw
-        CompositionTarget.Rendering -= CompositionTarget_Rendering;
-
-        base.Dispose(disposing);
+        catch (Exception ex) when (FindDeviceLoss(ex) != null)
+        {
+            // MonoGame can query the removed swap chain during disposal.
+            ErrorLogging.LogException(ex);
+        }
+        finally
+        {
+            CompositionTarget.Rendering -= CompositionTarget_Rendering;
+            if (disposing && Application.Current is { } app)
+            {
+                app.Activated -= Current_Activated;
+                app.Deactivated -= Current_Deactivated;
+            }
+            base.Dispose(disposing);
+        }
     }
 
     #endregion
@@ -304,8 +324,12 @@ public class GraphicsDeviceControl : HwndHost
             mouseState.Position = mouseState.PreviousPosition = new Point(capturedMouseClientX, capturedMouseClientY);
         }
 
-        // If we have no graphics service, we can't draw
-        if (graphicsService == null)
+        RunGraphicsWork(_renderFrame);
+    }
+
+    private void RenderFrame()
+    {
+        if (graphicsService?.GraphicsDevice is not { } device)
             return;
 
         // Get the current width and height of the control
@@ -316,37 +340,74 @@ public class GraphicsDeviceControl : HwndHost
         if (width < 1 || height < 1)
             return;
 
-        // Create the active viewport to which we'll render our content
-        Viewport viewport = new Viewport(0, 0, width, height);
-        graphicsService.GraphicsDevice.Viewport = viewport;
+        device.Viewport = new Viewport(0, 0, width, height);
+        RenderXna?.Invoke(this, new GraphicsDeviceEventArgs(device));
+        if (!HasGraphicsFailure)
+            device.Present();
+    }
 
-        // Invoke the event to render this control
-        if (RenderXna != null)
-            RenderXna(this, new GraphicsDeviceEventArgs(graphicsService.GraphicsDevice));
+    internal bool RunGraphicsWork(Action work)
+    {
+        if (HasGraphicsFailure)
+            return false;
 
-        // If lost control of graphics device, skip rendering
-        if (graphicsService.GraphicsDevice.GraphicsDeviceStatus == GraphicsDeviceStatus.Lost)
+        try
         {
-            graphicsService.ResetDevice(width, height);
-            return;
-        }
+            // MonoGame WindowsDX reports Normal and can swallow SharpDX errors from Present.
+            // Check the native device before rendering and before texture work on the UI timer.
+            if (graphicsService?.GraphicsDevice is { IsDisposed: false, Handle: SharpDX.Direct3D11.Device native } &&
+                StopForDeviceLoss(native.DeviceRemovedReason.Code))
+                return false;
 
-        if (graphicsService.GraphicsDevice.GraphicsDeviceStatus == GraphicsDeviceStatus.NotReset)
+            work();
+            return !HasGraphicsFailure;
+        }
+        catch (Exception ex) when (FindDeviceLoss(ex) is int code)
         {
-            graphicsService.ResetDevice(width, height);
-            return;
+            StopForDeviceLoss(code, ex);
+            return false;
         }
+    }
 
-        // Present to the screen, but only use the visible area of the back buffer
-        if (graphicsService.GraphicsDevice.GraphicsDeviceStatus == GraphicsDeviceStatus.Normal)
-            GraphicsService.GraphicsDevice.Present();
-        //graphicsService.GraphicsDevice.Present(viewport.Bounds, null, hWnd);
+    internal static int? FindDeviceLoss(Exception exception)
+    {
+        for (var current = exception; current != null; current = current.InnerException)
+        {
+            if (IsDeviceLoss(current.HResult))
+                return current.HResult;
+        }
+        return null;
+    }
+
+    private static bool IsDeviceLoss(int code) => (uint)code is
+        0x887A0005 or // DXGI_ERROR_DEVICE_REMOVED
+        0x887A0006 or // DXGI_ERROR_DEVICE_HUNG
+        0x887A0007;   // DXGI_ERROR_DEVICE_RESET
+
+    internal bool StopForDeviceLoss(int code, Exception exception = null)
+    {
+        // Direct3D returns a failing HRESULT from GetDeviceRemovedReason only when the device is lost.
+        if (code >= 0)
+            return false;
+        if (HasGraphicsFailure)
+            return true;
+
+        ErrorLogging.LogWarn($"Map rendering stopped after Direct3D device loss (0x{code:X8}).");
+        if (exception != null)
+            ErrorLogging.LogException(exception);
+
+        SetValue(HasGraphicsFailurePropertyKey, true);
+        CompositionTarget.Rendering -= CompositionTarget_Rendering;
+        ReleaseMouseCapture();
+        ResetMouseState();
+        GraphicsFailed?.Invoke(this, EventArgs.Empty);
+        return true;
     }
 
     void XnaWindowHost_Loaded(object sender, RoutedEventArgs e)
     {
-        if (DesignerProperties.GetIsInDesignMode(this)) { return; }
-        InitGraphicsDevice();
+        if (!DesignerProperties.GetIsInDesignMode(this) && hWnd != IntPtr.Zero)
+            RunGraphicsWork(() => InitGraphicsDevice());
     }
 
     bool InitGraphicsDevice()
@@ -367,8 +428,19 @@ public class GraphicsDeviceControl : HwndHost
 
     void XnaWindowHost_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (!InitGraphicsDevice() && graphicsService != null)
-            graphicsService.ResetDevice((int)ActualWidth, (int)ActualHeight);
+        if (hWnd == IntPtr.Zero || DesignerProperties.GetIsInDesignMode(this))
+            return;
+
+        var width = (int)e.NewSize.Width;
+        var height = (int)e.NewSize.Height;
+        if (width < 1 || height < 1)
+            return;
+
+        RunGraphicsWork(() =>
+        {
+            if (!InitGraphicsDevice())
+                graphicsService.ResetDevice(width, height);
+        });
     }
 
     void Current_Activated(object sender, EventArgs e)

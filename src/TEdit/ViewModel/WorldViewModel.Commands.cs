@@ -972,8 +972,8 @@ public partial class WorldViewModel
         IsTaskRunning = true;
         try
         {
-            if (ExportMapTilesAction != null)
-                await ExportMapTilesAction(dlg.SelectedPath, area, progress);
+            if (ExportMapTilesAction == null || !await ExportMapTilesAction(dlg.SelectedPath, area, progress))
+                return;
         }
         finally
         {
