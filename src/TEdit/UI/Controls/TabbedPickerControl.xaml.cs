@@ -156,7 +156,7 @@ public partial class TabbedPickerControl : UserControl
         UpdateListHeight();
         PART_SearchBox.PlaceholderText = Placeholder;
 
-        // Fork addition: this list stays open, so re-filter when Settings > Content version changes.
+        // This list stays open, so re-filter when Settings > Content version changes.
         Configuration.ContentVersionFilter.Changed -= OnContentVersionChanged;
         Configuration.ContentVersionFilter.Changed += OnContentVersionChanged;
         _filteredView?.Refresh();
@@ -288,7 +288,7 @@ public partial class TabbedPickerControl : UserControl
     {
         if (item == null) return false;
 
-        // Fork addition: hide content newer than Settings > Content version.
+        // Hide content newer than Settings > Content version.
         if (!Configuration.ContentVersionFilter.IsAllowed(item)) return false;
 
         // Tab filter: check ID against threshold

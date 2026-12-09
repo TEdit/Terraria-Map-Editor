@@ -50,7 +50,7 @@ public partial class SpriteTreePickerViewModel
 
         LoadData();
 
-        // Fork addition: rebuild (children are filtered at load) when Settings > Content version changes.
+        // Rebuild (children are filtered at load) when Settings > Content version changes.
         ContentVersionFilter.Changed += () =>
         {
             LoadData();
@@ -78,7 +78,7 @@ public partial class SpriteTreePickerViewModel
             {
                 foreach (var frame in tile.Frames.OrderBy(f => WorldConfiguration.GetLocalizedFrameName(tile, f)))
                 {
-                    // Fork addition: skip styles newer than the chosen content version.
+                    // Skip styles newer than the chosen content version.
                     if (!ContentVersionFilter.IsSpriteStyleAllowed(tile.Id, frame.UV)) continue;
 
                     var childNode = new SpriteTreeNodeViewModel(

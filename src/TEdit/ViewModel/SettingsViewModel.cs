@@ -437,7 +437,7 @@ public partial class SettingsViewModel
             Setter = v => settings.FilterDarkenAmount = (int)(double)v
         });
 
-        // Fork addition: hide picker content newer than the chosen Terraria version.
+        // Hide picker content newer than the chosen Terraria version.
         AllSettings.Add(new SettingItem
         {
             Name = Language.settings_content_version,
