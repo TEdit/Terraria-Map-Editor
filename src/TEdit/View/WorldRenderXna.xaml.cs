@@ -643,14 +643,14 @@ public partial class WorldRenderXna : UserControl
 
     void _wvm_RequestZoom(object sender, TEdit.Framework.Events.EventArgs<bool> e)
     {
-        if (e.Value1)
-        {
-            Zoom(1);
-        }
+        int direction = e.Value1 ? 1 : -1;
+
+        // Keyboard zoom while hovering the map anchors on the cursor, like the scroll wheel.
+        // Otherwise (e.g. the toolbar buttons) zoom around the center of the view.
+        if (xnaViewport.IsMouseInWindow)
+            Zoom(direction, _mousePosition.X, _mousePosition.Y);
         else
-        {
-            Zoom(-1);
-        }
+            Zoom(direction);
     }
 
 
@@ -704,14 +704,6 @@ public partial class WorldRenderXna : UserControl
 
         System.Windows.Media.Matrix m = PresentationSource.FromVisual(Application.Current.MainWindow).CompositionTarget.TransformToDevice;
         _dpiScale = new Vector2((float)m.M11, (float)m.M22);
-    }
-
-    public void LockOnTile(int tileX, int tileY, double mouseX, double mouseY)
-    {
-        _scrollPosition = new Vector2(
-            -tileX + (float)((mouseX) / _zoom) - 0.5f,
-            -tileY + (float)((mouseY) / _zoom) - 0.5f);
-        ClampScroll();
     }
 
     private void SaveViewState()
@@ -8250,28 +8242,52 @@ public partial class WorldRenderXna : UserControl
 
     public void Zoom(int direction, double x = -1, double y = -1, bool useAlternateZoomFunctionality = false)
     {
+        float oldZoom = _zoom;
         float tempZoom = _zoom;
         if (direction > 0)
             tempZoom = _zoom * 2F;
         if (direction < 0)
             tempZoom = _zoom / 2F;
-        Vector2Int32 curTile = _wvm.MouseOverTile.MouseState.Location;
         _zoom = MathHelper.Clamp(tempZoom, 0.125F, 64F);
 
-        if (x < 0 || y < 0 || useAlternateZoomFunctionality)
-            CenterOnTile(curTile.X, curTile.Y);
+        // Mouse positions from the HwndHost are physical pixels; the view is laid out in DIPs.
+        float dpiX = _dpiScale.X > 0 ? _dpiScale.X : 1f;
+        float dpiY = _dpiScale.Y > 0 ? _dpiScale.Y : 1f;
+        float viewW = (float)xnaViewport.ActualWidth;
+        float viewH = (float)xnaViewport.ActualHeight;
+
+        // Anchor point in DIPs: the cursor for wheel zoom, otherwise the viewport center.
+        bool hasCursor = x >= 0 && y >= 0;
+        float anchorX = hasCursor ? (float)x / dpiX : viewW / 2f;
+        float anchorY = hasCursor ? (float)y / dpiY : viewH / 2f;
+
+        // World coordinate (fractional tiles) currently under the anchor, using the pre-zoom scale.
+        // Computed fresh from the position rather than MouseOverTile, which is clamped to the
+        // world and can be stale (it isn't updated outside the world or while an operation is busy).
+        float worldX = anchorX / oldZoom - _scrollPosition.X;
+        float worldY = anchorY / oldZoom - _scrollPosition.Y;
+
+        if (useAlternateZoomFunctionality && hasCursor)
+        {
+            // Shift+wheel: bring the point under the cursor to the center of the view.
+            _scrollPosition = new Vector2(viewW / _zoom / 2f - worldX, viewH / _zoom / 2f - worldY);
+        }
         else
-            LockOnTile(curTile.X, curTile.Y, x, y);
+        {
+            // Keep the same world point under the anchor after the zoom change.
+            _scrollPosition = new Vector2(anchorX / _zoom - worldX, anchorY / _zoom - worldY);
+        }
+        ClampScroll();
 
         if (_wvm.CurrentWorld != null)
         {
             var r = GetViewingArea();
-            float viewW = (float)(xnaViewport.ActualWidth / _zoom);
-            float viewH = (float)(xnaViewport.ActualHeight / _zoom);
+            float viewTilesW = viewW / _zoom;
+            float viewTilesH = viewH / _zoom;
             ScrollBarH.ViewportSize = MathHelper.Clamp(r.Width, 1, float.MaxValue);
             ScrollBarV.ViewportSize = MathHelper.Clamp(r.Height, 1, float.MaxValue);
-            ScrollBarH.Minimum = -(viewW - 1);
-            ScrollBarV.Minimum = -(viewH - 1);
+            ScrollBarH.Minimum = -(viewTilesW - 1);
+            ScrollBarV.Minimum = -(viewTilesH - 1);
             ScrollBarH.Maximum = _wvm.CurrentWorld.TilesWide - 1;
             ScrollBarV.Maximum = _wvm.CurrentWorld.TilesHigh - 1;
         }

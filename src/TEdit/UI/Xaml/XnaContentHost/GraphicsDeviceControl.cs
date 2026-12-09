@@ -556,6 +556,9 @@ public class GraphicsDeviceControl : HwndHost
         public long dwExtraInfo;
     }
 
+    /// <summary>True while the mouse cursor is over the render window.</summary>
+    public bool IsMouseInWindow => mouseInWindow;
+
     protected override IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         try
