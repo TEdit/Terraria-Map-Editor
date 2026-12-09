@@ -513,7 +513,7 @@
     <value>Стена</value>
   </data>
   <data name="find_search_world" xml:space="preserve">
-    <value>Поиск мира</value>
+    <value>Поиск по миру</value>
   </data>
   <data name="find_selected_items" xml:space="preserve">
     <value>{0} items</value>
@@ -930,7 +930,7 @@
     <value>Русский</value>
   </data>
   <data name="menu_language_zh" xml:space="preserve">
-    <value>中文</value>
+    <value>中文 (简体)</value>
   </data>
   <data name="menu_language_zh_hant" xml:space="preserve">
     <value>Китайский (традиционный)</value>
@@ -1204,7 +1204,7 @@
     <value>Шум крыши</value>
   </data>
   <data name="newworld_seed" xml:space="preserve">
-    <value>Сид мира (сид)</value>
+    <value>Идентификатор мира (сид)</value>
   </data>
   <data name="newworld_surface" xml:space="preserve">
     <value>Уровень поверхности</value>
@@ -4959,7 +4959,7 @@ TEdit v{0}
     <value>Арабский</value>
   </data>
   <data name="enum_LanguageSelection_Chinese" xml:space="preserve">
-    <value>中文</value>
+    <value>中文 (简体)</value>
   </data>
   <data name="enum_LanguageSelection_ChineseTraditional" xml:space="preserve">
     <value>Китайский (традиционный)</value>

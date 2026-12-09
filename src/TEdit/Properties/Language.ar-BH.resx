@@ -501,7 +501,7 @@
     <value>صندوق</value>
   </data>
   <data name="find_result_type_sprite" xml:space="preserve">
-    <value>عفريت</value>
+    <value>عنصر رسومي</value>
   </data>
   <data name="find_result_type_tile" xml:space="preserve">
     <value>بلاط</value>
@@ -513,7 +513,7 @@
     <value>جدار</value>
   </data>
   <data name="find_search_world" xml:space="preserve">
-    <value>ابحث عن العالم</value>
+    <value>ابحث في العالم</value>
   </data>
   <data name="find_selected_items" xml:space="preserve">
     <value>{0} items</value>
@@ -690,7 +690,7 @@
     <value>نوع البلاطة</value>
   </data>
   <data name="mask_section_tile_coatings" xml:space="preserve">
-    <value>طلاءات البلاطات</value>
+    <value>كسوات البلاطات</value>
   </data>
   <data name="mask_section_tile_Duplicate[1]" xml:space="preserve">
     <value>نوع البلاطة</value>
@@ -702,7 +702,7 @@
     <value>نوع الجدار</value>
   </data>
   <data name="mask_section_wall_coatings" xml:space="preserve">
-    <value>طلاءات الجدران</value>
+    <value>كسوات الجدران</value>
   </data>
   <data name="mask_section_wall_paint" xml:space="preserve">
     <value>طلاء الجدران</value>

@@ -513,7 +513,7 @@ Premi riprova per scegliere una nuova cartella o annulla per usare {0} come perc
     <value>Muro</value>
   </data>
   <data name="find_search_world" xml:space="preserve">
-    <value>Mondo di ricerca</value>
+    <value>Cerca nel mondo</value>
   </data>
   <data name="find_selected_items" xml:space="preserve">
     <value>{0} items</value>
@@ -2095,7 +2095,7 @@ Premi riprova per scegliere una nuova cartella o annulla per usare {0} come perc
     <value>Fermati</value>
   </data>
   <data name="scripting_title" xml:space="preserve">
-    <value>Scrittura</value>
+    <value>Script</value>
   </data>
   <data name="settings_autosave" xml:space="preserve">
     <value>Abilita il salvataggio automatico</value>
@@ -2126,7 +2126,7 @@ Premi riprova per scegliere una nuova cartella o annulla per usare {0} come perc
     <value>Rendering</value>
   </data>
   <data name="settings_category_scripting" xml:space="preserve">
-    <value>Scrittura</value>
+    <value>Script</value>
   </data>
   <data name="settings_color_mode" xml:space="preserve">
     <value>Modalità colore</value>
@@ -2397,7 +2397,7 @@ Premi riprova per scegliere una nuova cartella o annulla per usare {0} come perc
     <value>Tavolozza</value>
   </data>
   <data name="sidebar_scripting_tooltip" xml:space="preserve">
-    <value>Scrittura</value>
+    <value>Script</value>
   </data>
   <data name="sidebar_tileentity_title" xml:space="preserve">
     <value>Entità Tile</value>
@@ -3668,7 +3668,7 @@ Vuoi abilitare la segnalazione degli errori?</value>
     <value>Niente trappole</value>
   </data>
   <data name="tool_wp_seed_remix" xml:space="preserve">
-    <value>Remixa</value>
+    <value>Remix</value>
   </data>
   <data name="tool_wp_seed_skyblock" xml:space="preserve">
     <value>Skyblock</value>
@@ -5868,7 +5868,7 @@ Prima di condividerlo, controlla nei log che non siano presenti percorsi di file
     <value>Characters</value>
   </data>
   <data name="sidebar_group_scripts" xml:space="preserve">
-    <value>Script di gioco</value>
+    <value>Script</value>
   </data>
   <data name="sidebar_short_powers" xml:space="preserve">
     <value>Powers</value>
