@@ -51,7 +51,7 @@ public partial class TileWallPickerViewModel
         FilteredItemsView = cvs.View;
         FilteredItemsView.Filter = FilterItem;
 
-        // Fork addition: re-filter when Settings > Content version changes.
+        // Re-filter when Settings > Content version changes.
         ContentVersionFilter.Changed += () => FilteredItemsView.Refresh();
 
         // React to search text changes
@@ -127,7 +127,7 @@ public partial class TileWallPickerViewModel
         AllItems.Add(new PickerItemViewModel(id, englishName, name, color));
     }
 
-    // Fork addition: Id means a tile, wall or item depending on this picker's source; liquids/wires are never hidden.
+    // Id means a tile, wall or item depending on this picker's source; liquids/wires are never hidden.
     private bool IsAllowedByContentVersion(PickerItemViewModel item)
     {
         switch (_dataSource)

@@ -1647,7 +1647,7 @@ public partial class WorldViewModel : ReactiveObject
         }
         ErrorLogging.LogDebug($"InitSpriteViews: {spriteCount} sprites loaded");
 
-        // Fork addition: re-filter both sprite lists when Settings > Content version changes.
+        // Re-filter both sprite lists when Settings > Content version changes.
         ContentVersionFilter.Changed -= RefreshSpriteViewsForContentVersion;
         ContentVersionFilter.Changed += RefreshSpriteViewsForContentVersion;
 
@@ -1656,7 +1656,7 @@ public partial class WorldViewModel : ReactiveObject
         {
             var sprite = (SpriteSheet)o;
 
-            // Fork addition: hide sprite sheets for tiles newer than the chosen content version.
+            // Hide sprite sheets for tiles newer than the chosen content version.
             if (!ContentVersionFilter.IsTileAllowed(sprite.Tile)) return false;
 
             // Tab filter: vanilla vs mod sprites
@@ -1688,7 +1688,7 @@ public partial class WorldViewModel : ReactiveObject
                 // Match against any child style name or raw name
                 foreach (var style in sprite.Styles)
                 {
-                    // Fork addition: a hidden (too-new) style must not pull its sheet into search results.
+                    // A hidden (too-new) style must not pull its sheet into search results.
                     if (!ContentVersionFilter.IsSpriteStyleAllowed(style.Tile, style.UV)) continue;
 
                     if (style.LocalizedName?.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0) return true;
@@ -1709,7 +1709,7 @@ public partial class WorldViewModel : ReactiveObject
         {
             var sprite = (SpriteItemPreview)o;
 
-            // Fork addition: hide styles newer than the chosen content version.
+            // Hide styles newer than the chosen content version.
             if (!ContentVersionFilter.IsSpriteStyleAllowed(sprite.Tile, sprite.UV)) return false;
 
             // If no tile filter AND no text filter, hide everything
@@ -2504,7 +2504,7 @@ public partial class WorldViewModel : ReactiveObject
 
             this.RaiseAndSetIfChanged(ref _currentWorld, value);
 
-            // Fork addition: "Match open world" content-version mode follows this world's save version.
+            // "Match open world" content-version mode follows this world's save version.
             ContentVersionFilter.SetOpenWorldVersion(value?.Version);
 
             FilterOverlayMap = null;
