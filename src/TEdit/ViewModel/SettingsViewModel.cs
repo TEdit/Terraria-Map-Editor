@@ -437,6 +437,23 @@ public partial class SettingsViewModel
             Setter = v => settings.FilterDarkenAmount = (int)(double)v
         });
 
+        // Hide picker content newer than the chosen Terraria version.
+        AllSettings.Add(new SettingItem
+        {
+            Name = Language.settings_content_version,
+            Description = Language.settings_content_version_desc,
+            Category = filterCategory,
+            EditorType = SettingEditorType.ComboBox,
+            Getter = () => new ContentVersionChoice(settings.ContentVersion),
+            Setter = v =>
+            {
+                if (v is not ContentVersionChoice choice) return;
+                settings.ContentVersion = choice.Key;
+                ContentVersionFilter.Reset();
+            },
+            ComboBoxItems = ContentVersionFilter.Options
+        });
+
         // ── Scripting ──
         AllSettings.Add(new SettingItem
         {
