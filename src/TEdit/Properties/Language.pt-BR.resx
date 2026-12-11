@@ -513,7 +513,7 @@ Clique em tentar novamente para escolher uma nova pasta ou cancelar para usar {0
     <value>Parede</value>
   </data>
   <data name="find_search_world" xml:space="preserve">
-    <value>Buscar no mundo</value>
+    <value>Mundo da Busca</value>
   </data>
   <data name="find_selected_items" xml:space="preserve">
     <value>{0} itens</value>
@@ -621,7 +621,7 @@ Clique em tentar novamente para escolher uma nova pasta ou cancelar para usar {0
     <value>Nenhum Líquido</value>
   </data>
   <data name="LiquidType_Shimmer" xml:space="preserve">
-    <value>Brilhante</value>
+    <value>Brilho</value>
   </data>
   <data name="LiquidType_Water" xml:space="preserve">
     <value>Água</value>
@@ -930,7 +930,7 @@ Clique em tentar novamente para escolher uma nova pasta ou cancelar para usar {0
     <value>Русский</value>
   </data>
   <data name="menu_language_zh" xml:space="preserve">
-    <value>中文 (简体)</value>
+    <value>中文</value>
   </data>
   <data name="menu_language_zh_hant" xml:space="preserve">
     <value>中文 (繁體)</value>
@@ -2095,7 +2095,7 @@ Clique em tentar novamente para escolher uma nova pasta ou cancelar para usar {0
     <value>Pare</value>
   </data>
   <data name="scripting_title" xml:space="preserve">
-    <value>Scripts</value>
+    <value>Roteiro</value>
   </data>
   <data name="settings_autosave" xml:space="preserve">
     <value>Habilitar salvamento automático</value>
@@ -2126,7 +2126,7 @@ Clique em tentar novamente para escolher uma nova pasta ou cancelar para usar {0
     <value>Renderização</value>
   </data>
   <data name="settings_category_scripting" xml:space="preserve">
-    <value>Scripts</value>
+    <value>Roteiro</value>
   </data>
   <data name="settings_color_mode" xml:space="preserve">
     <value>Modo de Cor</value>
@@ -2397,7 +2397,7 @@ Clique em tentar novamente para escolher uma nova pasta ou cancelar para usar {0
     <value>Paleta</value>
   </data>
   <data name="sidebar_scripting_tooltip" xml:space="preserve">
-    <value>Scripts</value>
+    <value>Roteiro</value>
   </data>
   <data name="sidebar_tileentity_title" xml:space="preserve">
     <value>Entidade de Bloco</value>
@@ -3668,7 +3668,7 @@ Você gostaria de ativar o relatório de erros?</value>
     <value>Sem armadilhas</value>
   </data>
   <data name="tool_wp_seed_remix" xml:space="preserve">
-    <value>Remix</value>
+    <value>Remixar</value>
   </data>
   <data name="tool_wp_seed_skyblock" xml:space="preserve">
     <value>Skyblock</value>
@@ -4959,7 +4959,7 @@ O erro é:
     <value>العربية</value>
   </data>
   <data name="enum_LanguageSelection_Chinese" xml:space="preserve">
-    <value>中文 (简体)</value>
+    <value>中文</value>
   </data>
   <data name="enum_LanguageSelection_ChineseTraditional" xml:space="preserve">
     <value>中文 (繁體)</value>
@@ -5868,7 +5868,7 @@ Confira os logs para verificar se há caminhos de arquivos ou outras informaçõ
     <value>Personagens</value>
   </data>
   <data name="sidebar_group_scripts" xml:space="preserve">
-    <value>Scripts</value>
+    <value>Scriptêncios</value>
   </data>
   <data name="sidebar_short_powers" xml:space="preserve">
     <value>Poderes</value>

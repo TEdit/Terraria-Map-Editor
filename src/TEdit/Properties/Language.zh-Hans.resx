@@ -5295,7 +5295,7 @@ TEdit 最大世界尺寸：{1}
     <value>小型碎石（1×1）</value>
   </data>
   <data name="frame_text_flat" xml:space="preserve">
-    <value>平坦</value>
+    <value>平铺</value>
   </data>
   <data name="frame_text_endcap_right" xml:space="preserve">
     <value>右端盖</value>
@@ -5892,7 +5892,7 @@ TEdit 最大世界尺寸：{1}
     <value>玩家</value>
   </data>
   <data name="sidebar_group_creative" xml:space="preserve">
-    <value>创作</value>
+    <value>旅行</value>
   </data>
   <data name="sidebar_move_panel_up" xml:space="preserve">
     <value>上移面板</value>

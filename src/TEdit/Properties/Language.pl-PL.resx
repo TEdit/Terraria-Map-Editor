@@ -621,7 +621,7 @@ Naciśnij spróbuj ponownie aby wybrać nowy folder lub anuluj aby użyć {0} ja
     <value>Nie ciecz</value>
   </data>
   <data name="LiquidType_Shimmer" xml:space="preserve">
-    <value>Blask</value>
+    <value>Migot</value>
   </data>
   <data name="LiquidType_Water" xml:space="preserve">
     <value>Woda</value>
@@ -930,7 +930,7 @@ Naciśnij spróbuj ponownie aby wybrać nowy folder lub anuluj aby użyć {0} ja
     <value>Rosyjski</value>
   </data>
   <data name="menu_language_zh" xml:space="preserve">
-    <value>中文 (简体)</value>
+    <value>中文</value>
   </data>
   <data name="menu_language_zh_hant" xml:space="preserve">
     <value>中文 (繁體)</value>
@@ -4959,7 +4959,7 @@ Błąd:
     <value>العربية</value>
   </data>
   <data name="enum_LanguageSelection_Chinese" xml:space="preserve">
-    <value>中文 (简体)</value>
+    <value>中文</value>
   </data>
   <data name="enum_LanguageSelection_ChineseTraditional" xml:space="preserve">
     <value>中文 (繁體)</value>
