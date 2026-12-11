@@ -513,7 +513,7 @@ Appuie sur réessayer pour choisir un nouveau dossier ou annule pour utiliser {0
     <value>Mur</value>
   </data>
   <data name="find_search_world" xml:space="preserve">
-    <value>Rechercher dans le monde</value>
+    <value>Recherche Monde</value>
   </data>
   <data name="find_selected_items" xml:space="preserve">
     <value>{0} éléments</value>
@@ -2541,10 +2541,10 @@ Appuie sur réessayer pour choisir un nouveau dossier ou annule pour utiliser {0
     <value>Avec l’outil Flèche, faites un clic droit sur un panneau, un coffre, un mannequin, un porte-armes, un cadre d’objets ou un sapin de Noël.</value>
   </data>
   <data name="spriteeditor_add_frame" xml:space="preserve">
-    <value>Ajouter une image</value>
+    <value>Ajouter un cadre</value>
   </data>
   <data name="spriteeditor_add_frame_tooltip" xml:space="preserve">
-    <value>Ajouter une nouvelle entrée d’image</value>
+    <value>Ajouter une nouvelle entrée de cadre</value>
   </data>
   <data name="spriteeditor_add_selection" xml:space="preserve">
     <value>Ajouter la sélection</value>
@@ -2559,16 +2559,16 @@ Appuie sur réessayer pour choisir un nouveau dossier ou annule pour utiliser {0
     <value>Détection automatique</value>
   </data>
   <data name="spriteeditor_auto_detect_tooltip" xml:space="preserve">
-    <value>Détecter automatiquement la grille d’images à partir des dimensions de la texture</value>
+    <value>Détecter automatiquement la grille des cadres à partir des dimensions de la texture</value>
   </data>
   <data name="spriteeditor_edit_tooltip" xml:space="preserve">
     <value>Ouvrir l’éditeur de sprites pour cette tuile</value>
   </data>
   <data name="spriteeditor_frames" xml:space="preserve">
-    <value>Images</value>
+    <value>Cadres</value>
   </data>
   <data name="spriteeditor_frame_properties" xml:space="preserve">
-    <value>Propriétés de l’image</value>
+    <value>Propriétés du cadre</value>
   </data>
   <data name="spriteeditor_gap_x" xml:space="preserve">
     <value>Espacement X :</value>
@@ -2595,10 +2595,10 @@ Appuie sur réessayer pour choisir un nouveau dossier ou annule pour utiliser {0
     <value>Régénérer la grille</value>
   </data>
   <data name="spriteeditor_regen_grid_tooltip" xml:space="preserve">
-    <value>Régénérer les images avec les paramètres actuels de la grille</value>
+    <value>Régénérer les cadres avec les paramètres actuels de la grille</value>
   </data>
   <data name="spriteeditor_remove_frame_tooltip" xml:space="preserve">
-    <value>Supprimer cette image</value>
+    <value>Supprimer ce cadre</value>
   </data>
   <data name="spriteeditor_row_heights" xml:space="preserve">
     <value>Hauteurs des lignes :</value>
@@ -2607,7 +2607,7 @@ Appuie sur réessayer pour choisir un nouveau dossier ou annule pour utiliser {0
     <value>Hauteurs en pixels de chaque ligne (par ex. 16, 18 pour les coffres). Vide = hauteur uniforme définie par la grille.</value>
   </data>
   <data name="spriteeditor_select_frame_hint" xml:space="preserve">
-    <value>Sélectionnez une image pour modifier ses propriétés</value>
+    <value>Sélectionnez un cadre pour modifier ses propriétés</value>
   </data>
   <data name="spriteeditor_single_frame" xml:space="preserve">
     <value>Image unique</value>
@@ -3209,7 +3209,7 @@ Souhaitez-vous activer le signalement d’erreurs ?</value>
     <value>Arrière-plan du monde souterrain</value>
   </data>
   <data name="tool_wp_boss_deerclops" xml:space="preserve">
-    <value>Deerclops</value>
+    <value>Deercclops</value>
   </data>
   <data name="tool_wp_boss_destroyer" xml:space="preserve">
     <value>Le Destroyer</value>
@@ -3668,7 +3668,7 @@ Souhaitez-vous activer le signalement d’erreurs ?</value>
     <value>Pas de pièges</value>
   </data>
   <data name="tool_wp_seed_remix" xml:space="preserve">
-    <value>Remix</value>
+    <value>Remixer</value>
   </data>
   <data name="tool_wp_seed_skyblock" xml:space="preserve">
     <value>Skyblock</value>

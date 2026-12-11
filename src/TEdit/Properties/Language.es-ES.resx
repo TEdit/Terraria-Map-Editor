@@ -513,7 +513,7 @@ Presione reintentar para elegir una nueva carpeta o cancelar para usar {0} como 
     <value>Pared</value>
   </data>
   <data name="find_search_world" xml:space="preserve">
-    <value>Buscar en el mundo</value>
+    <value>Buscar mundo</value>
   </data>
   <data name="find_selected_items" xml:space="preserve">
     <value>{0} elementos</value>
@@ -2397,7 +2397,7 @@ Presione reintentar para elegir una nueva carpeta o cancelar para usar {0} como 
     <value>Paleta</value>
   </data>
   <data name="sidebar_scripting_tooltip" xml:space="preserve">
-    <value>Scripts</value>
+    <value>Scripting</value>
   </data>
   <data name="sidebar_tileentity_title" xml:space="preserve">
     <value>Entidades de bloques</value>
@@ -2541,7 +2541,7 @@ Presione reintentar para elegir una nueva carpeta o cancelar para usar {0} como 
     <value>Con la herramienta de flecha, haz clic derecho en un cartel, cofre, maniquí, estante de armas, marco de objetos o árbol de Navidad.</value>
   </data>
   <data name="spriteeditor_add_frame" xml:space="preserve">
-    <value>Añadir fotograma</value>
+    <value>Añadir marco</value>
   </data>
   <data name="spriteeditor_add_frame_tooltip" xml:space="preserve">
     <value>Add a new frame entry</value>
@@ -2565,10 +2565,10 @@ Presione reintentar para elegir una nueva carpeta o cancelar para usar {0} como 
     <value>Open sprite sheet editor for this tile</value>
   </data>
   <data name="spriteeditor_frames" xml:space="preserve">
-    <value>Fotogramas</value>
+    <value>Marcos</value>
   </data>
   <data name="spriteeditor_frame_properties" xml:space="preserve">
-    <value>Propiedades del fotograma</value>
+    <value>Propiedades del marco</value>
   </data>
   <data name="spriteeditor_gap_x" xml:space="preserve">
     <value>Separación X:</value>
@@ -2610,7 +2610,7 @@ Presione reintentar para elegir una nueva carpeta o cancelar para usar {0} como 
     <value>Select a frame to edit its properties</value>
   </data>
   <data name="spriteeditor_single_frame" xml:space="preserve">
-    <value>Fotograma único</value>
+    <value>Marco único</value>
   </data>
   <data name="spriteeditor_single_frame_tooltip" xml:space="preserve">
     <value>Set frame size to cover entire texture as one frame</value>
@@ -5869,7 +5869,7 @@ Revisa los registros por si contienen rutas de archivos u otra información pers
     <value>Personajes</value>
   </data>
   <data name="sidebar_group_scripts" xml:space="preserve">
-    <value>Scripts</value>
+    <value>Scripts del juego</value>
   </data>
   <data name="sidebar_short_powers" xml:space="preserve">
     <value>Poderes</value>

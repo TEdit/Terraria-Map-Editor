@@ -711,7 +711,7 @@
     <value>電線</value>
   </data>
   <data name="mask_title" xml:space="preserve">
-    <value>篩選</value>
+    <value>覆蓋</value>
   </data>
   <data name="menu_copyfirstitem" xml:space="preserve">
     <value>第一項複製</value>
@@ -2391,7 +2391,7 @@
     <value>尋找</value>
   </data>
   <data name="sidebar_mask_tooltip" xml:space="preserve">
-    <value>篩選</value>
+    <value>覆蓋</value>
   </data>
   <data name="sidebar_palette_tooltip" xml:space="preserve">
     <value>調色板</value>
@@ -2562,7 +2562,7 @@
     <value>通過紋理尺寸自動檢測幀網格</value>
   </data>
   <data name="spriteeditor_edit_tooltip" xml:space="preserve">
-    <value>開啟此圖格的精靈圖集編輯器</value>
+    <value>打開該圖格的精靈圖表編輯器</value>
   </data>
   <data name="spriteeditor_frames" xml:space="preserve">
     <value>幀</value>
@@ -5892,7 +5892,7 @@ TEdit 最大世界尺寸：{1}
     <value>玩家</value>
   </data>
   <data name="sidebar_group_creative" xml:space="preserve">
-    <value>創作</value>
+    <value>旅行</value>
   </data>
   <data name="sidebar_move_panel_up" xml:space="preserve">
     <value>將面板上移</value>
