@@ -50,7 +50,7 @@ public partial class SpriteTreePickerViewModel
 
         LoadData();
 
-        // Rebuild (children are filtered at load) when Settings > Content version changes.
+        // Rebuild (children are filtered at load) when the current content version changes.
         ContentVersionFilter.Changed += () =>
         {
             LoadData();
@@ -61,6 +61,9 @@ public partial class SpriteTreePickerViewModel
 
     private void LoadData()
     {
+        // Keep compatible selections when switching versions.
+        var checkedNodes = RootNodes.SelectMany(root => root.Children.Prepend(root))
+            .Where(node => node.IsChecked).Select(node => (node.TileId, node.UV)).ToHashSet();
         RootNodes.Clear();
 
         // Get all framed tiles (sprites)
@@ -72,6 +75,8 @@ public partial class SpriteTreePickerViewModel
         foreach (var tile in framedTiles)
         {
             var rootNode = new SpriteTreeNodeViewModel(tile.Id, tile.Name, tile.LocalizedName, tile.Color);
+
+            rootNode.IsChecked = checkedNodes.Contains((tile.Id, null));
 
             // Add variant children from Frames
             if (tile.Frames != null)
@@ -88,6 +93,7 @@ public partial class SpriteTreePickerViewModel
                         tile.Color,
                         frame.UV
                     );
+                    childNode.IsChecked = checkedNodes.Contains((tile.Id, frame.UV));
                     rootNode.Children.Add(childNode);
                 }
             }

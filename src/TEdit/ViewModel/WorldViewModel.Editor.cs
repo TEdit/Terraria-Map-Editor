@@ -135,6 +135,7 @@ public partial class WorldViewModel
         var newWorld = await TransformWorldAsync(CurrentWorld, sel, bL, bT, bR, bB, uiProgress)
                               .ConfigureAwait(true);
 
+        CurrentFile = null;
         CurrentWorld = newWorld;
         FinalizeLoad();
     }
@@ -176,6 +177,7 @@ public partial class WorldViewModel
         var newWorld = await TransformWorldAsync(CurrentWorld, sel, bL, bT, bR, bB, uiProgress)
                               .ConfigureAwait(true);
 
+        CurrentFile = null;
         CurrentWorld = newWorld;
         FinalizeLoad();
     }
@@ -368,7 +370,6 @@ public partial class WorldViewModel
 
     private void FinalizeLoad()
     {
-        CurrentFile = null;
         PixelMap = RenderEntireWorld();
         UpdateTitle();
 

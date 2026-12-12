@@ -4142,13 +4142,25 @@ Please check that this folder exists and TEdit has read access.
     <value>Content Version</value>
   </data>
   <data name="settings_content_version_desc" xml:space="preserve">
-    <value>Only show tiles, walls, items and sprites that exist in this Terraria version. Filters pickers and searches only; world data is never changed.</value>
+    <value>Filter pickers and searches for this world. This does not change the world or its save version.</value>
   </data>
   <data name="settings_content_version_latest" xml:space="preserve">
-    <value>Latest (show everything)</value>
+    <value>Latest</value>
   </data>
   <data name="settings_content_version_world" xml:space="preserve">
-    <value>Match open world</value>
+    <value>Lock to world version</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>Specific version</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>Filter tiles to world version for vanilla worlds</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>Filter tiles to world version for tModLoader worlds</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>Automatically lock pickers and searches to the loaded version unless this world has its own selection.</value>
   </data>
   <data name="settings_darken_amount" xml:space="preserve">
     <value>Darken Amount</value>

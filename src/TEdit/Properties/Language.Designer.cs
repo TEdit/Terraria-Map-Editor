@@ -11394,7 +11394,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Only show tiles, walls, items and sprites that exist in this Terraria version. Filters pickers and searches only; world data is never changed..
+        ///   Looks up a localized string similar to Filter pickers and searches for this world. This does not change the world or its save version..
         /// </summary>
         public static string settings_content_version_desc {
             get {
@@ -11403,7 +11403,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Latest (show everything).
+        ///   Looks up a localized string similar to Latest.
         /// </summary>
         public static string settings_content_version_latest {
             get {
@@ -11412,7 +11412,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Match open world.
+        ///   Looks up a localized string similar to Lock to world version.
         /// </summary>
         public static string settings_content_version_world {
             get {
@@ -11420,6 +11420,42 @@ namespace TEdit.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Specific version.
+        /// </summary>
+        public static string settings_content_version_specific {
+            get {
+                return ResourceManager.GetString("settings_content_version_specific", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Filter tiles to world version for vanilla worlds.
+        /// </summary>
+        public static string settings_filter_vanilla_world {
+            get {
+                return ResourceManager.GetString("settings_filter_vanilla_world", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Filter tiles to world version for tModLoader worlds.
+        /// </summary>
+        public static string settings_filter_tmodloader_world {
+            get {
+                return ResourceManager.GetString("settings_filter_tmodloader_world", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Automatically lock pickers and searches to the loaded version unless this world has its own selection.
+        /// </summary>
+        public static string settings_filter_world_desc {
+            get {
+                return ResourceManager.GetString("settings_filter_world_desc", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Darken Amount.
         /// </summary>

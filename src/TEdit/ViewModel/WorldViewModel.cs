@@ -1647,7 +1647,7 @@ public partial class WorldViewModel : ReactiveObject
         }
         ErrorLogging.LogDebug($"InitSpriteViews: {spriteCount} sprites loaded");
 
-        // Re-filter both sprite lists when Settings > Content version changes.
+        // Re-filter both sprite lists when the current content version changes.
         ContentVersionFilter.Changed -= RefreshSpriteViewsForContentVersion;
         ContentVersionFilter.Changed += RefreshSpriteViewsForContentVersion;
 
@@ -2473,6 +2473,59 @@ public partial class WorldViewModel : ReactiveObject
         set { this.RaiseAndSetIfChanged(ref _currentFile, value); }
     }
 
+    private ContentVersionPreference _contentPreference = new();
+    public ContentVersionChoice[] ContentVersionOptions { get; } = ContentVersionFilter.GetOptions();
+
+    public bool LockToWorldVersion
+    {
+        get => _contentPreference.IsLocked(CurrentWorld, UserSettingsService.Current);
+        set
+        {
+            if (CurrentWorld == null || value == LockToWorldVersion) return;
+            SetContentVersion(value, SpecificContentVersion);
+        }
+    }
+
+    public bool CanSelectContentVersion => CurrentWorld != null && !LockToWorldVersion;
+
+    public string SpecificContentVersion
+    {
+        get => ContentVersionFilter.SpecificVersion(_contentPreference.SpecificVersion);
+        set
+        {
+            if (!CanSelectContentVersion || value == null || value == SpecificContentVersion) return;
+            SetContentVersion(false, value);
+        }
+    }
+
+    private void SetContentVersion(bool locked, string version)
+    {
+        var defaults = new ContentVersionPreference();
+        var specific = ContentVersionFilter.SpecificVersion(version);
+        _contentPreference = specific == ContentVersionFilter.Latest
+            ? (locked == defaults.IsLocked(CurrentWorld, UserSettingsService.Current) ? defaults : new(locked))
+            : new(locked, specific);
+        RefreshContentVersion();
+        SaveContentVersion();
+    }
+
+    public string ContentVersionLabel => LockToWorldVersion
+        ? WorldConfiguration.SaveConfiguration.GetGameVersionForSaveVersion(CurrentWorld.Version) ?? CurrentWorld.Version.ToString()
+        : ContentVersionOptions.First(o => o.Key == SpecificContentVersion).Label;
+
+    internal void RefreshContentVersion()
+    {
+        ContentVersionFilter.Apply(CurrentWorld, _contentPreference, UserSettingsService.Current);
+        this.RaisePropertyChanged(nameof(LockToWorldVersion));
+        this.RaisePropertyChanged(nameof(CanSelectContentVersion));
+        this.RaisePropertyChanged(nameof(SpecificContentVersion));
+        this.RaisePropertyChanged(nameof(ContentVersionLabel));
+    }
+
+    private void SaveContentVersion() =>
+        WorldViewStateManager.SaveContentVersion(CurrentFile,
+            _contentPreference == new ContentVersionPreference() ? null : _contentPreference);
+
     private ClipboardManager _clipboardManager;
     public World CurrentWorld
     {
@@ -2504,8 +2557,8 @@ public partial class WorldViewModel : ReactiveObject
 
             this.RaiseAndSetIfChanged(ref _currentWorld, value);
 
-            // "Match open world" content-version mode follows this world's save version.
-            ContentVersionFilter.SetOpenWorldVersion(value?.Version);
+            _contentPreference = WorldViewStateManager.GetState(CurrentFile)?.ContentVersion ?? new();
+            RefreshContentVersion();
 
             FilterOverlayMap = null;
             MinimapImage = null;
@@ -3638,6 +3691,7 @@ public partial class WorldViewModel : ReactiveObject
             })
             .ContinueWith(t =>
             {
+                CurrentFile = null;
                 CurrentWorld = t.Result;
                 HasTwldData = false;
                 NbtExplorer.Clear();
@@ -3646,7 +3700,6 @@ public partial class WorldViewModel : ReactiveObject
             .ContinueWith(t =>
             {
                 // Update UI elements after world generation and rendering
-                CurrentFile = null;
                 PixelMap = t.Result; // Set the pixel map for the world
                 UpdateTitle(); // Update the window title with the current world name
                 RefreshPoints();
@@ -4356,6 +4409,8 @@ public partial class WorldViewModel : ReactiveObject
             }
             else
             {
+                // First save and Save As give the open world a new preference key.
+                SaveContentVersion();
                 // Manual save: reset both autosave and user save tracking
                 _lastSavedUndoIndex = _undoManager.CurrentEditIndex;
                 _hasUnsavedPropertyChanges = false;

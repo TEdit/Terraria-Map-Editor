@@ -47,6 +47,19 @@ This document describes the internal architecture of TEdit's editor subsystems a
 - **Coating settings** — echo/illuminant for tiles and walls
 - **IsEraser** — inverts tile/wall placement to deletion
 
+### Content version
+
+The Content Version menu after Help filters pickers and searches for the open world.
+Lock to world version uses the loaded save version and disables the manual selector.
+Unlocking restores the selected release, falling back to Latest. Filter & Search has
+independent automatic lock defaults for vanilla (off) and tModLoader (on). TEdit
+remembers overrides by world path in `worldViewState.json` alongside the camera
+position. Unsaved worlds keep the choice in memory until the first save.
+
+`ContentVersionFilter` uses the tile, wall and item limits from `versions.json` and estimates
+sprite availability from placing items. Mod IDs remain visible. The selection has no effect
+on world data, rendering or the version used for saving.
+
 ### PaintMode Enum
 
 **File:** `src/TEdit.Editor/PaintMode.cs`

@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace TEdit.Configuration;
 
 /// <summary>
-/// Manages per-world camera state (zoom, scroll position).
+/// Manages per-world camera and picker preferences.
 /// Persists to worldViewState.json in the TEdit app data folder.
 /// </summary>
 public static class WorldViewStateManager
@@ -32,13 +32,24 @@ public static class WorldViewStateManager
         if (string.IsNullOrEmpty(worldPath)) return;
 
         var key = NormalizeKey(worldPath);
-        _states[key] = new WorldViewState
-        {
-            ScrollX = scrollX,
-            ScrollY = scrollY,
-            Zoom = zoom
-        };
+        if (!_states.TryGetValue(key, out var state))
+            _states[key] = state = new WorldViewState();
+        state.ScrollX = scrollX;
+        state.ScrollY = scrollY;
+        state.Zoom = zoom;
         _dirty = true;
+    }
+
+    public static void SaveContentVersion(string worldPath, ContentVersionPreference? choice)
+    {
+        if (string.IsNullOrEmpty(worldPath)) return;
+        var state = GetState(worldPath);
+        if (state?.ContentVersion == choice) return;
+
+        state ??= _states[NormalizeKey(worldPath)] = new WorldViewState();
+        state.ContentVersion = choice;
+        _dirty = true;
+        Flush();
     }
 
     /// <summary>
@@ -94,6 +105,7 @@ public static class WorldViewStateManager
 
 public class WorldViewState
 {
+    public ContentVersionPreference? ContentVersion { get; set; }
     public float ScrollX { get; set; }
     public float ScrollY { get; set; }
     public float Zoom { get; set; }
