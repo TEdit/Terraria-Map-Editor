@@ -45,6 +45,7 @@
         <ui:SymbolIcon x:Key="TB_CropIcon" x:Shared="false" Symbol="Crop20" FontSize="16"/>
         <ui:SymbolIcon x:Key="TB_ExpandIcon" x:Shared="false" Symbol="ArrowExpand20" FontSize="16"/>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <cv:IsNotNullConverter x:Key="IsNotNullConverter" />
         <cv:EnumToBoolConverter x:Key="boolEnumConverter" />
         <cv:KeybindingConverter x:Key="KeybindingConverter" />
         <DataTemplate x:Key="MenuItemTemplate">
@@ -103,6 +104,11 @@
         <!-- Keep the native map viewport outside the inherited IsEnabled toggle. -->
         <DockPanel Grid.Row="1" LastChildFill="True">
             <Menu DockPanel.Dock="Top" IsEnabled="{Binding IsWorldInteractionEnabled}">
+                <Menu.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <DockPanel LastChildFill="False" />
+                    </ItemsPanelTemplate>
+                </Menu.ItemsPanel>
                 <MenuItem>
                     <MenuItem.Header>
                         <StackPanel Orientation="Horizontal">
@@ -267,6 +273,33 @@
                     <MenuItem Header="{x:Static p:Language.menu_help_save_diagnostics}" Click="SaveDiagnosticsMenuItem_Click" />
                     <Separator Margin="1"/>
                     <MenuItem Header="{x:Static p:Language.menu_help_about}" Click="AboutMenuItem_Click" />
+                </MenuItem>
+                <MenuItem DockPanel.Dock="Right" IsEnabled="{Binding CurrentWorld, Converter={StaticResource IsNotNullConverter}}"
+                          ToolTip="{x:Static p:Language.settings_content_version_desc}">
+                    <MenuItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{x:Static p:Language.settings_content_version}" />
+                            <TextBlock Text="{Binding ContentVersionLabel}" Margin="6,0,0,0" FontWeight="SemiBold" />
+                            <ui:SymbolIcon Symbol="ChevronDown20" FontSize="10" Margin="5,0,0,0" />
+                        </StackPanel>
+                    </MenuItem.Header>
+                    <MenuItem Header="{x:Static p:Language.settings_content_version_world}"
+                              IsCheckable="True" IsChecked="{Binding LockToWorldVersion, Mode=TwoWay}"
+                              StaysOpenOnClick="True" />
+                    <Separator />
+                    <MenuItem StaysOpenOnClick="True" IsEnabled="{Binding CanSelectContentVersion}">
+                        <MenuItem.Template>
+                            <ControlTemplate TargetType="{x:Type MenuItem}">
+                                <StackPanel Margin="24,4,10,8">
+                                    <TextBlock Text="{x:Static p:Language.settings_content_version_specific}" Margin="0,0,0,4" />
+                                    <ComboBox ItemsSource="{Binding ContentVersionOptions}" DisplayMemberPath="Label"
+                                              SelectedValuePath="Key" SelectedValue="{Binding SpecificContentVersion, Mode=TwoWay}"
+                                              AutomationProperties.Name="{x:Static p:Language.settings_content_version_specific}"
+                                              IsSynchronizedWithCurrentItem="False" MinWidth="144" />
+                                </StackPanel>
+                            </ControlTemplate>
+                        </MenuItem.Template>
+                    </MenuItem>
                 </MenuItem>
             </Menu>
             <StatusBar DockPanel.Dock="Bottom" IsEnabled="{Binding IsWorldInteractionEnabled}" Background="{x:Null}" Padding="0" Foreground="{StaticResource TextBrush}">

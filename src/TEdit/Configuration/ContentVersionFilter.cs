@@ -11,7 +11,7 @@ namespace TEdit.Configuration;
 
 /// <summary>
 /// Hides picker content (tiles, walls, items, sprite styles) that does not exist in the
-/// Terraria version chosen in Settings > "Content version". Display filtering only: world
+/// Terraria version chosen for the current world. Display filtering only: world
 /// data, rendering and saving are untouched.
 ///
 /// Source of truth is versions.json (the same per-version MaxTileId / MaxWallId / MaxItemId
@@ -28,32 +28,21 @@ public static class ContentVersionFilter
 {
     public const string Latest = "Latest";
 
-    /// <summary>Setting key: use the save version of the currently open world (everything when none is open).</summary>
     public const string MatchWorld = "World";
 
-    /// <summary>
-    /// Choices shown in Settings. Add a game version string from versions.json to offer it.
-    /// 1.4.4.9 / 1.4.3.6 / 1.3.5.3 are the tModLoader 1.4.4 / 1.4.3 / 1.3 bases; 1.2.4.1 is the last 1.2.
-    /// </summary>
-    public static readonly ContentVersionChoice[] Options =
+    private static readonly string[] Versions = ["1.4.4.9", "1.4.3.6", "1.3.5.3", "1.2.4.1"];
+
+    public static ContentVersionChoice[] GetOptions() =>
     [
-        new(Latest),
-        new(MatchWorld),
-        new("1.4.4.9"),
-        new("1.4.3.6"),
-        new("1.3.5.3"),
-        new("1.2.4.1"),
+        new(Latest, Properties.Language.settings_content_version_latest),
+        .. Versions.Select(v => new ContentVersionChoice(v, v))
     ];
 
-    /// <summary>Raised on the UI thread after the effective version changes.</summary>
+    internal static string SpecificVersion(string? version) => Versions.Contains(version) ? version! : Latest;
+
     public static event Action? Changed;
-
+    public static string SelectedVersion { get; private set; } = Latest;
     private static uint? _openWorldVersion;
-
-    /// <summary>Tests set this to pick a version without reading or writing the user's settings file.</summary>
-    internal static string? SelectedVersionOverride { get; set; }
-
-    private static string SelectedVersion => SelectedVersionOverride ?? UserSettingsService.Current.ContentVersion;
 
     private static readonly Regex TrailingParenthetical = new(@"\s*\(.*?\)\s*$", RegexOptions.Compiled);
 
@@ -76,41 +65,19 @@ public static class ContentVersionFilter
         }
     }
 
-    /// <summary>Call after UserSettings.ContentVersion changes.</summary>
-    public static void Reset()
+    /// <summary>Resolve the choice on every world switch, even for worlds with the same save version.</summary>
+    internal static void Apply(World? world, ContentVersionPreference preference, UserSettings settings)
     {
+        var selected = world == null ? Latest
+            : preference.IsLocked(world, settings) ? MatchWorld
+            : SpecificVersion(preference.SpecificVersion);
+        uint? version = selected == MatchWorld ? world?.Version : null;
+        if (SelectedVersion == selected && _openWorldVersion == version) return;
+
+        SelectedVersion = selected;
+        _openWorldVersion = version;
         _built = false;
         Changed?.Invoke();
-    }
-
-    /// <summary>Call when a world is opened or closed (null). Only matters in "Match open world" mode.</summary>
-    public static void SetOpenWorldVersion(uint? saveVersion)
-    {
-        if (_openWorldVersion == saveVersion)
-        {
-            return;
-        }
-
-        _openWorldVersion = saveVersion;
-
-        bool followsWorld = string.Equals(SelectedVersion, MatchWorld, StringComparison.OrdinalIgnoreCase);
-
-        if (!followsWorld)
-        {
-            return;
-        }
-
-        // Worlds can finish loading off the UI thread; picker views must refresh on it.
-        var dispatcher = System.Windows.Application.Current?.Dispatcher;
-
-        if (dispatcher != null && !dispatcher.CheckAccess())
-        {
-            dispatcher.BeginInvoke(Reset);
-        }
-        else
-        {
-            Reset();
-        }
     }
 
     public static bool IsTileAllowed(int id)
@@ -177,6 +144,9 @@ public static class ContentVersionFilter
             // Equipment pickers (armor, accessories, dyes, food, racks...) bind Dictionary<int, ItemProperty>.
             case KeyValuePair<int, ItemProperty> itemEntry:
                 return IsItemAllowed(itemEntry.Key);
+            // The platform picker stores the flat frame's row as its style ID.
+            case FrameProperty frame when WorldConfiguration.PlatformProperties.Contains(frame):
+                return IsSpriteStyleAllowed(19, new Vector2Short(0, (short)(frame.Id * 18)));
             case SpriteItem style:
                 return IsSpriteStyleAllowed(style.Tile, style.UV);
             case SpriteSheet sheet:
@@ -269,6 +239,7 @@ public static class ContentVersionFilter
         var oldItemNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var newItemNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        var newPlacements = new HashSet<(int Tile, string Name)>();
         foreach (var item in WorldConfiguration.ItemProperties)
         {
             bool isModItem = item.Id > _latestMaxItemId;
@@ -285,6 +256,8 @@ public static class ContentVersionFilter
             else
             {
                 newItemNames.Add(item.Name);
+                if (item.CreateTile is int tileId)
+                    newPlacements.Add((tileId, item.Name));
             }
         }
 
@@ -299,7 +272,10 @@ public static class ContentVersionFilter
 
             foreach (var frame in tile.Frames)
             {
-                if (IsNewStyleName(frame.Name, oldItemNames, newItemNames))
+                // Paintings and banners store the placing item's name in Variety.
+                if (IsNewStyleName(frame.Name, oldItemNames, newItemNames) ||
+                    (frame.Variety != null && newPlacements.Contains((tile.Id, frame.Variety))
+                        && !oldItemNames.Contains(frame.Variety)))
                 {
                     newStyleUVs.Add(frame.UV);
                 }
@@ -345,25 +321,13 @@ public static class ContentVersionFilter
     }
 }
 
-/// <summary>
-/// One entry in the Settings "Content version" combo box. Key is what UserSettings stores
-/// ("Latest", "World" or a game version like "1.4.4.9"); ToString is the shown label.
-/// Record equality lets the combo box match a freshly built choice to the stored key.
-/// </summary>
-public sealed record ContentVersionChoice(string Key)
+public sealed record ContentVersionChoice(string Key, string Label);
+
+/// <summary>A null lock inherits the default for this kind of world. Locking retains the manual choice.</summary>
+public sealed record ContentVersionPreference(bool? LockToWorldVersion = null, string? SpecificVersion = null)
 {
-    public override string ToString()
-    {
-        if (string.Equals(Key, ContentVersionFilter.Latest, StringComparison.OrdinalIgnoreCase))
-        {
-            return Properties.Language.settings_content_version_latest;
-        }
-
-        if (string.Equals(Key, ContentVersionFilter.MatchWorld, StringComparison.OrdinalIgnoreCase))
-        {
-            return Properties.Language.settings_content_version_world;
-        }
-
-        return Key;
-    }
+    public bool IsLocked(World? world, UserSettings settings) =>
+        world != null && (LockToWorldVersion ?? (world.IsTModLoader
+            ? settings.FilterTModLoaderWorldContent
+            : settings.FilterVanillaWorldContent));
 }

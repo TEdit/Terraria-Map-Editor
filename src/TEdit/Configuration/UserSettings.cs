@@ -42,7 +42,8 @@ public class UserSettings : INotifyPropertyChanged
     private bool _minimapBackground = false;
     private FilterManager.FilterMode _filterMode = FilterManager.FilterMode.Darken;
     private int _filterDarkenAmount = 60;
-    private string _contentVersion = ContentVersionFilter.Latest;
+    private bool _filterVanillaWorldContent;
+    private bool _filterTModLoaderWorldContent = true;
     private int _maxBackups = 10;
     private int _scriptTimeoutSeconds = 60;
     private List<string> _pinnedWorlds = new();
@@ -302,14 +303,16 @@ public class UserSettings : INotifyPropertyChanged
         set => SetField(ref _minimapBackground, value);
     }
 
-    /// <summary>
-    /// Terraria version whose content the pickers show ("Latest" = everything).
-    /// Picker filtering only; world data is never touched. See ContentVersionFilter.
-    /// </summary>
-    public string ContentVersion
+    public bool FilterVanillaWorldContent
     {
-        get => _contentVersion;
-        set => SetField(ref _contentVersion, string.IsNullOrWhiteSpace(value) ? ContentVersionFilter.Latest : value);
+        get => _filterVanillaWorldContent;
+        set => SetField(ref _filterVanillaWorldContent, value);
+    }
+
+    public bool FilterTModLoaderWorldContent
+    {
+        get => _filterTModLoaderWorldContent;
+        set => SetField(ref _filterTModLoaderWorldContent, value);
     }
 
     [JsonConverter(typeof(JsonStringEnumConverter))]

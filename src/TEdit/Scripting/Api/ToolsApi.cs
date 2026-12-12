@@ -133,10 +133,10 @@ public class ToolsApi
             {
                 await _wvm.UndoManager.SaveUndoAsync(Properties.Language.history_script);
                 _cancellation.ThrowIfCancellationRequested();
+                _wvm.CurrentFile = filename;
                 _wvm.CurrentWorld = world;
                 installed = true;
                 _loaded?.Invoke();
-                _wvm.CurrentFile = filename;
                 _wvm.Selection.IsActive = false;
                 _wvm.PixelMap = new TEdit.Render.PixelMapManager();
                 _wvm.PixelMap.InitializeBuffers(world.TilesWide, world.TilesHigh);

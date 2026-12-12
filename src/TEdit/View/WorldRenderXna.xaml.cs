@@ -2933,7 +2933,7 @@ public partial class WorldRenderXna : UserControl
                     ? WorldViewStateManager.GetState(_wvm.CurrentFile)
                     : null;
 
-                if (savedState != null)
+                if (savedState is { Zoom: > 0 })
                 {
                     _zoom = savedState.Zoom;
                     _scrollPosition = new Vector2(savedState.ScrollX, savedState.ScrollY);

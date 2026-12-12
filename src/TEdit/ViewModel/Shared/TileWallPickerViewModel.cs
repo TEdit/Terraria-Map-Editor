@@ -51,8 +51,14 @@ public partial class TileWallPickerViewModel
         FilteredItemsView = cvs.View;
         FilteredItemsView.Filter = FilterItem;
 
-        // Re-filter when Settings > Content version changes.
-        ContentVersionFilter.Changed += () => FilteredItemsView.Refresh();
+        ContentVersionFilter.Changed += () =>
+        {
+            // Hidden entries must not remain active in Find or Filter.
+            foreach (var item in AllItems.Where(i => i.IsChecked && !IsAllowedByContentVersion(i)))
+                item.IsChecked = false;
+            FilteredItemsView.Refresh();
+            this.RaisePropertyChanged(nameof(SelectedCount));
+        };
 
         // React to search text changes
         this.WhenAnyValue(x => x.SearchText)

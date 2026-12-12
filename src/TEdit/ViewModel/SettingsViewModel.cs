@@ -437,22 +437,19 @@ public partial class SettingsViewModel
             Setter = v => settings.FilterDarkenAmount = (int)(double)v
         });
 
-        // Hide picker content newer than the chosen Terraria version.
-        AllSettings.Add(new SettingItem
-        {
-            Name = Language.settings_content_version,
-            Description = Language.settings_content_version_desc,
-            Category = filterCategory,
-            EditorType = SettingEditorType.ComboBox,
-            Getter = () => new ContentVersionChoice(settings.ContentVersion),
-            Setter = v =>
+        AddLayerCheckBox(Language.settings_filter_vanilla_world, Language.settings_filter_world_desc, filterCategory,
+            () => settings.FilterVanillaWorldContent, v =>
             {
-                if (v is not ContentVersionChoice choice) return;
-                settings.ContentVersion = choice.Key;
-                ContentVersionFilter.Reset();
-            },
-            ComboBoxItems = ContentVersionFilter.Options
-        });
+                settings.FilterVanillaWorldContent = v;
+                wvm.RefreshContentVersion();
+            });
+
+        AddLayerCheckBox(Language.settings_filter_tmodloader_world, Language.settings_filter_world_desc, filterCategory,
+            () => settings.FilterTModLoaderWorldContent, v =>
+            {
+                settings.FilterTModLoaderWorldContent = v;
+                wvm.RefreshContentVersion();
+            });
 
         // ── Scripting ──
         AllSettings.Add(new SettingItem

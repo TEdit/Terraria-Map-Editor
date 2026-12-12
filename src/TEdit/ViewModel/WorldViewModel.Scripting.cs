@@ -75,6 +75,7 @@ public partial class WorldViewModel
     internal void MarkScriptSaveCompleted(string filename)
     {
         CurrentFile = filename;
+        SaveContentVersion();
         _lastSavedUndoIndex = _lastUserSavedUndoIndex = UndoManager.CurrentEditIndex;
         _hasUnsavedPropertyChanges = _hasUnsavedUserPropertyChanges = false;
         this.RaisePropertyChanged(nameof(HasUnsavedChanges));
