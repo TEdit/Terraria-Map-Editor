@@ -18,6 +18,9 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
     private static readonly StringComparer Paths = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
     private readonly string _favoritesPath;
     private readonly WorldCache _cache;
+    private readonly string? _steamWorlds;
+    private readonly string[] _recent;
+    private readonly Func<IEnumerable<(string UserId, string WorldsPath)>>? _discoverCloud;
     private Dictionary<BackupEntryViewModel, WorldCache.Entry> _cachedBackups = [];
     private Dictionary<BackupEntryViewModel, WorldCache.Snapshot> _sidecars = [];
     private int _previewRequest;
@@ -41,9 +44,14 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
     public WorldExplorerViewModel(string? folder = null, string? favoritesPath = null)
         : this(folder, favoritesPath, new WorldCache(DocumentService.BackupDirectory, DocumentService.AutosaveDirectory)) { }
 
-    internal WorldExplorerViewModel(string? folder, string? favoritesPath, WorldCache cache)
+    internal WorldExplorerViewModel(string? folder, string? favoritesPath, WorldCache cache,
+        EditorPreferences? preferences = null,
+        Func<IEnumerable<(string UserId, string WorldsPath)>>? discoverCloud = null)
     {
         _cache = cache;
+        _steamWorlds = preferences?.SteamWorldsPath;
+        _recent = preferences?.RecentWorlds?.Take(20).ToArray() ?? [];
+        _discoverCloud = discoverCloud;
         _favoritesPath = favoritesPath ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "TEdit5", "favorites.json");
         var worlds = new DirectoryInfo(string.IsNullOrWhiteSpace(folder) ? DefaultWorldFolder() : folder);
@@ -146,6 +154,7 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
         var term = Search.Trim();
         Visible = _worlds.Where(w => w.IsTModLoader == Modded && (term.Length == 0 ||
             w.Title.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+            w.CloudLabel.Contains(term, StringComparison.OrdinalIgnoreCase) ||
             w.FilePath.Contains(term, StringComparison.OrdinalIgnoreCase))).Order().ToArray();
         this.RaisePropertyChanged(nameof(Visible));
         this.RaisePropertyChanged(nameof(IsEmpty));
@@ -271,6 +280,8 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
             }
         }
 
+        AddExternalWorlds(worlds, generated, token);
+
         // Cache names omit both the source directory and the original extension.
         // Keep vanilla and modded recovery files separate even when names collide.
         foreach (var entry in cacheEntries.OrderByDescending(e => e.World.Modified))
@@ -295,6 +306,63 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
             world.Backups.Insert(index, backup);
         }
         return worlds.ToArray();
+    }
+
+    private void AddExternalWorlds(List<WorldEntryViewModel> worlds, HashSet<string> generated, CancellationToken token)
+    {
+        var seen = worlds.Select(w => w.FilePath).ToHashSet(Paths);
+        var roots = new HashSet<string>(Paths) { WorldFolder, ModFolder };
+
+        static bool Unavailable(Exception ex) => ex is IOException or UnauthorizedAccessException
+            or System.Security.SecurityException or ArgumentException or NotSupportedException;
+
+        void Add(string file, bool cloud, string? account)
+        {
+            token.ThrowIfCancellationRequested();
+            if (string.IsNullOrWhiteSpace(file) || !Path.IsPathFullyQualified(file)) return;
+            var path = Path.GetFullPath(file);
+            if (!Paths.Equals(WorldPath(path), path) || generated.Contains(path) || !seen.Add(path)) return;
+            var info = new FileInfo(path);
+            if (!info.Exists)
+            {
+                if (!cloud) worlds.Add(new WorldEntryViewModel(path));
+                return;
+            }
+            if (!WorldCache.IsPlainDirectory(info.DirectoryName!) || !WorldCache.IsPlainFile(info)) return;
+            var header = World.ReadWorldHeader(path);
+            if (header == null) return;
+            var entry = new WorldEntryViewModel(header, isRecent: !cloud, isCloudSave: cloud, cloudUserId: account);
+            entry.IsTModLoader |= WorldCache.IsPlainFile(new FileInfo(DocumentService.SidecarPath(path)));
+            if (_favorites.TryGetValue(path, out bool favorite)) entry.IsFavorite = favorite;
+            worlds.Add(entry);
+        }
+
+        void ScanCloud(string? folder, string? user)
+        {
+            if (string.IsNullOrWhiteSpace(folder) || !Path.IsPathFullyQualified(folder)) return;
+            try
+            {
+                var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+                if (!roots.Add(root) || !WorldCache.IsPlainDirectory(root)) return;
+                foreach (var file in Directory.EnumerateFiles(root))
+                    try { Add(file, true, user); }
+                    catch (Exception ex) when (Unavailable(ex)) { System.Diagnostics.Trace.TraceWarning(ex.Message); }
+            }
+            catch (Exception ex) when (Unavailable(ex)) { System.Diagnostics.Trace.TraceWarning(ex.Message); }
+        }
+
+        ScanCloud(_steamWorlds, null);
+        try
+        {
+            if (_discoverCloud != null)
+                foreach (var (user, folder) in _discoverCloud()) ScanCloud(folder, user);
+        }
+        catch (Exception ex) when (Unavailable(ex)) { System.Diagnostics.Trace.TraceWarning(ex.Message); }
+
+        // Never enumerate the parent directory of a recent external file.
+        foreach (var path in _recent)
+            try { Add(path, false, null); }
+            catch (Exception ex) when (Unavailable(ex)) { System.Diagnostics.Trace.TraceWarning(ex.Message); }
     }
 
     private static WorldCache.Snapshot? Sidecar(string path)

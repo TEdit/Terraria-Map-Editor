@@ -5,7 +5,7 @@ namespace TEdit.Terraria.Tests.Player;
 
 public class PlayerCharacterTests
 {
-    [Fact]
+    [Test]
     public void DefaultConstructor_InitializesCollections()
     {
         var player = new PlayerCharacter();
@@ -21,7 +21,7 @@ public class PlayerCharacterTests
         player.Buffs.Count.ShouldBe(PlayerConstants.MaxBuffSlots);
     }
 
-    [Fact]
+    [Test]
     public void DefaultConstructor_InitializesArrays()
     {
         var player = new PlayerCharacter();
@@ -32,7 +32,7 @@ public class PlayerCharacterTests
         player.Loadouts.Length.ShouldBe(PlayerConstants.MaxLoadouts);
     }
 
-    [Fact]
+    [Test]
     public void PlayTime_ComputesFromTicks()
     {
         var player = new PlayerCharacter();
@@ -40,7 +40,7 @@ public class PlayerCharacterTests
         player.PlayTime.TotalHours.ShouldBe(2.5, 0.001);
     }
 
-    [Fact]
+    [Test]
     public void DefaultValues_AreReasonable()
     {
         var player = new PlayerCharacter();

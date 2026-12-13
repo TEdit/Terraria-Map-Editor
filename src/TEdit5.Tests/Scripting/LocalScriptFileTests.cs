@@ -1,4 +1,3 @@
-using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using TEdit.Properties;
 using TEdit.Scripting.Execution;
@@ -28,7 +27,7 @@ public sealed class LocalScriptFileTests : IDisposable
         draft.RockLevel = 190;
         draft.GenerateCaves = draft.GenerateUnderworld = false;
         draft.HillSize = 0;
-        var world = await generator.CreateAsync(null, TestContext.Current.CancellationToken);
+        var world = await generator.CreateAsync(null, TestContext.Current!.Execution.CancellationToken);
         _shell.ReplaceDocument(new DocumentViewModel(world, _shell.ToolSelection, _shell.ToolSelection.TilePicker));
         var vm = new ScriptingViewModel(_folder.FullName)
         {
@@ -42,9 +41,9 @@ public sealed class LocalScriptFileTests : IDisposable
         return vm;
     }
 
-    [AvaloniaTheory]
-    [InlineData(".js")]
-    [InlineData(".lua")]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(".js")]
+    [Arguments(".lua")]
     public async Task ScriptUsesConfiguredSteamFolderAndCopiesFilteredScriptSelection(string extension)
     {
         _shell.Preferences.SteamWorldsPath = _folder.FullName;
@@ -68,23 +67,23 @@ public sealed class LocalScriptFileTests : IDisposable
             tools.copySelection();
             """;
         await vm.RunAsync();
-        Assert.Contains(_folder.FullName, vm.Output);
-        Assert.True(onDispatcher, vm.Output);
-        Assert.Equal(SidebarTab.Clipboard, requested);
-        var copy = Assert.Single(doc.Schematics);
-        Assert.Same(copy, doc.SelectedSchematic);
+        await Assert.That(vm.Output).Contains(_folder.FullName);
+        await Assert.That(onDispatcher).IsTrue().Because(vm.Output);
+        await Assert.That(requested).IsEqualTo(SidebarTab.Clipboard);
+        var copy = doc.Schematics.ShouldHaveSingleItem();
+        await Assert.That(doc.SelectedSchematic).IsSameReferenceAs(copy);
         var area = doc.Selection.SelectionArea;
-        Assert.Equal((11, 12), (area.X, area.Y));
-        Assert.Equal((area.Width, area.Height), (copy.Size.X, copy.Size.Y));
-        Assert.False(copy.Tiles[0, 0].IsActive);
-        Assert.Equal(3, copy.Tiles[0, 0].Wall);
-        Assert.True(doc.World.Tiles[11, 12].IsActive);
-        Assert.False(doc.IsModified);
+        await Assert.That((area.X, area.Y)).IsEqualTo((11, 12));
+        await Assert.That((copy.Size.X, copy.Size.Y)).IsEqualTo((area.Width, area.Height));
+        await Assert.That(copy.Tiles[0, 0].IsActive).IsFalse();
+        await Assert.That(copy.Tiles[0, 0].Wall).IsEqualTo(3);
+        await Assert.That(doc.World.Tiles[11, 12].IsActive).IsTrue();
+        await Assert.That(doc.IsModified).IsFalse();
     }
 
-    [AvaloniaTheory]
-    [InlineData(".js")]
-    [InlineData(".lua")]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(".js")]
+    [Arguments(".lua")]
     public async Task FileAndPickerChangesAreLocalAndDoNotSaveOrDirtyWorld(string extension)
     {
         var vm = await Start(extension);
@@ -102,20 +101,20 @@ public sealed class LocalScriptFileTests : IDisposable
             : "assert(tools.getTilePickerTile() == 42 and tools.getTilePickerWall() == 18);";
         vm.Code += "print('checked');";
         await vm.RunAsync();
-        Assert.True(vm.Output.Contains("sample.wld") && vm.Output.Contains("checked"), vm.Output);
+        await Assert.That(vm.Output.Contains("sample.wld") && vm.Output.Contains("checked")).IsTrue().Because(vm.Output);
 
-        Assert.Equal(42, vm.Document!.TilePicker.Tile);
-        Assert.Equal(18, vm.Document.TilePicker.Wall);
-        Assert.Equal("sample.wld", vm.Document.FilePath);
-        Assert.False(vm.Document.IsModified);
-        Assert.Empty(_folder.EnumerateFiles());
-        Assert.NotNull(ScriptAccessPolicy.GetDenial(ScriptAccessProfile.McpEditing));
-        Assert.NotNull(ScriptAccessPolicy.GetDenial(ScriptAccessProfile.InspectOnly));
+        await Assert.That(vm.Document!.TilePicker.Tile).IsEqualTo(42);
+        await Assert.That(vm.Document.TilePicker.Wall).IsEqualTo(18);
+        await Assert.That(vm.Document.FilePath).IsEqualTo("sample.wld");
+        await Assert.That(vm.Document.IsModified).IsFalse();
+        await Assert.That(_folder.EnumerateFiles()).IsEmpty();
+        await Assert.That(ScriptAccessPolicy.GetDenial(ScriptAccessProfile.McpEditing)).IsNotNull();
+        await Assert.That(ScriptAccessPolicy.GetDenial(ScriptAccessProfile.InspectOnly)).IsNotNull();
     }
 
-    [AvaloniaTheory]
-    [InlineData(".js", "const write = tile.setType;")]
-    [InlineData(".lua", "local write = tile.setType;")]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(".js", "const write = tile.setType;")]
+    [Arguments(".lua", "local write = tile.setType;")]
     public async Task LoadRebindsSavedMethodsToTheNewDocumentAndItsOwnHistory(string extension, string capture)
     {
         var vm = await Start(extension);
@@ -138,24 +137,24 @@ public sealed class LocalScriptFileTests : IDisposable
             """;
         await vm.RunAsync();
 
-        Assert.True(vm.Output.Contains("finished"), vm.Output);
-        Assert.Equal(1, confirmations);
-        Assert.True(owned);
-        Assert.NotSame(original, vm.Document);
-        Assert.Same(_shell.SelectedDocument, vm.Document);
-        Assert.Equal(Path.Combine(_folder.FullName, "fresh.wld"), vm.Document!.FilePath);
-        Assert.Equal(7, original.World.Tiles[1, 2].Type);
-        Assert.Equal(9, vm.Document.World.Tiles[1, 2].Type);
-        Assert.Null(original.Operation);
-        Assert.Null(vm.Document.Operation);
-        Assert.True(vm.Document.IsModified);
-        Assert.Single(vm.Document.UndoManager.History);
+        await Assert.That(vm.Output.Contains("finished")).IsTrue().Because(vm.Output);
+        await Assert.That(confirmations).IsEqualTo(1);
+        await Assert.That(owned).IsTrue();
+        await Assert.That(vm.Document).IsNotSameReferenceAs(original);
+        await Assert.That(vm.Document).IsSameReferenceAs(_shell.SelectedDocument);
+        await Assert.That(vm.Document!.FilePath).IsEqualTo(Path.Combine(_folder.FullName, "fresh.wld"));
+        await Assert.That(original.World.Tiles[1, 2].Type).IsEqualTo(7);
+        await Assert.That(vm.Document.World.Tiles[1, 2].Type).IsEqualTo(9);
+        await Assert.That(original.Operation).IsNull();
+        await Assert.That(vm.Document.Operation).IsNull();
+        await Assert.That(vm.Document.IsModified).IsTrue();
+        await Assert.That(vm.Document.UndoManager.History).HasSingleItem();
         vm.Document.NavigateHistory(0);
-        Assert.Equal(3, vm.Document.World.Tiles[1, 2].Type);
-        Assert.False(vm.Document.IsModified);
+        await Assert.That(vm.Document.World.Tiles[1, 2].Type).IsEqualTo(3);
+        await Assert.That(vm.Document.IsModified).IsFalse();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task DeclinedOverwriteAndLoadKeepTheDocumentAndApprovedSaveUsesBackup()
     {
         var vm = await Start(".js");
@@ -163,8 +162,8 @@ public sealed class LocalScriptFileTests : IDisposable
         vm.Code = $"world.title = 'Saved'; tools.saveAs('copy', {document.World.Version});";
         await vm.RunAsync();
         var path = Path.Combine(_folder.FullName, "copy.wld");
-        Assert.True(File.Exists(path), vm.Output);
-        Assert.False(document.IsModified);
+        await Assert.That(File.Exists(path)).IsTrue().Because(vm.Output);
+        await Assert.That(document.IsModified).IsFalse();
         var original = File.ReadAllBytes(path);
         int prompts = 0;
         _shell.ConfirmScript = (_, _) => { prompts++; return Task.FromResult(false); };
@@ -174,22 +173,22 @@ public sealed class LocalScriptFileTests : IDisposable
             print('retained');
             """;
         await vm.RunAsync();
-        Assert.True(vm.Output.Contains("retained"), vm.Output);
-        Assert.Equal(2, prompts);
-        Assert.Same(document, vm.Document);
-        Assert.True(document.IsModified);
-        Assert.Equal(original, File.ReadAllBytes(path));
+        await Assert.That(vm.Output.Contains("retained")).IsTrue().Because(vm.Output);
+        await Assert.That(prompts).IsEqualTo(2);
+        await Assert.That(vm.Document).IsSameReferenceAs(document);
+        await Assert.That(document.IsModified).IsTrue();
+        await Assert.That(File.ReadAllBytes(path).AsSpan().SequenceEqual(original)).IsTrue();
 
         _shell.ConfirmScript = (_, _) => Task.FromResult(true);
         vm.Code = "if (tools.save()) print('published');";
         await vm.RunAsync();
-        Assert.True(vm.Output.Contains("published"), vm.Output);
-        Assert.Equal(original, File.ReadAllBytes(path + ".TEdit"));
-        Assert.False(document.IsModified);
-        Assert.Null(document.Operation);
+        await Assert.That(vm.Output.Contains("published")).IsTrue().Because(vm.Output);
+        await Assert.That(File.ReadAllBytes(path + ".TEdit").AsSpan().SequenceEqual(original)).IsTrue();
+        await Assert.That(document.IsModified).IsFalse();
+        await Assert.That(document.Operation).IsNull();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task SpriteCatalogIgnoresBrowserFiltersAndRebindsAfterLoad()
     {
         var vm = await Start(".js");
@@ -198,7 +197,7 @@ public sealed class LocalScriptFileTests : IDisposable
         var chest = browser.AllSheets.Single(sheet => sheet.Tile == 21);
         chest.Name = "Only in the first document";
         browser.Filter = "unmatched-test-sheet-6474093";
-        Assert.Empty(browser.Sheets);
+        await Assert.That(browser.Sheets).IsEmpty();
         vm.Code = """
             var place = sprites.placeByName;
             if (!tools.saveAs('fresh')) throw new Error('save');
@@ -210,19 +209,19 @@ public sealed class LocalScriptFileTests : IDisposable
             """;
         _shell.ConfirmScript = (_, _) => Task.FromResult(true);
         await vm.RunAsync();
-        Assert.True(vm.Output.Contains("rebound"), vm.Output);
-        Assert.NotSame(browser, vm.Document!.Inspection.Sprites);
-        Assert.Single(vm.Document.World.Chests);
+        await Assert.That(vm.Output.Contains("rebound")).IsTrue().Because(vm.Output);
+        await Assert.That(vm.Document!.Inspection.Sprites).IsNotSameReferenceAs(browser);
+        await Assert.That(vm.Document.World.Chests).HasSingleItem();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task StopDuringTheShellLoadKeepsTheOriginalDocument()
     {
         var vm = await Start(".js");
         var original = vm.Document!;
         vm.Code = "tools.saveAs('first');";
         await vm.RunAsync();
-        Assert.True(File.Exists(Path.Combine(_folder.FullName, "first.wld")), vm.Output);
+        await Assert.That(File.Exists(Path.Combine(_folder.FullName, "first.wld"))).IsTrue().Because(vm.Output);
         _shell.PropertyChanged += (_, e) =>
         {
             // The document lease moves to the busy shell before validation.
@@ -231,14 +230,14 @@ public sealed class LocalScriptFileTests : IDisposable
         };
         vm.Code = "tools.load('first');";
         await vm.RunAsync();
-        Assert.Contains(Language.scripting_cancel, vm.Output);
-        Assert.Same(original, vm.Document);
-        Assert.Same(original, _shell.SelectedDocument);
-        Assert.Null(original.Operation);
-        Assert.True(_shell.IsIdle);
+        await Assert.That(vm.Output).Contains(Language.scripting_cancel);
+        await Assert.That(vm.Document).IsSameReferenceAs(original);
+        await Assert.That(_shell.SelectedDocument).IsSameReferenceAs(original);
+        await Assert.That(original.Operation).IsNull();
+        await Assert.That(_shell.IsIdle).IsTrue();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task NestedBatchCannotReplaceItsWorldAndInvalidFilesReleaseOperation()
     {
         var vm = await Start(".js");
@@ -258,11 +257,11 @@ public sealed class LocalScriptFileTests : IDisposable
             print('same');
             """;
         await vm.RunAsync();
-        Assert.True(vm.Output.Contains("same"), vm.Output);
-        Assert.Same(document, vm.Document);
-        Assert.Equal(3, document.World.Tiles[1, 1].Type);
-        Assert.True(document.IsModified);
-        Assert.Null(document.Operation);
+        await Assert.That(vm.Output.Contains("same")).IsTrue().Because(vm.Output);
+        await Assert.That(vm.Document).IsSameReferenceAs(document);
+        await Assert.That(document.World.Tiles[1, 1].Type).IsEqualTo(3);
+        await Assert.That(document.IsModified).IsTrue();
+        await Assert.That(document.Operation).IsNull();
     }
 
     public void Dispose()

@@ -41,8 +41,8 @@ internal sealed class ClipboardPanel : DockPanel
         ToolTip.SetTip(import, Language.tool_clipboard_importschematic);
         var instant = new ToggleSwitch { OnContent = Language.tool_clipboard_instant_paste,
             OffContent = Language.tool_clipboard_instant_paste, HorizontalAlignment = HorizontalAlignment.Center };
-        instant.Bind(ToggleSwitch.IsCheckedProperty, new Binding(nameof(document.InstantPaste))
-            { Source = document, Mode = BindingMode.TwoWay });
+        instant.Bind(ToggleSwitch.IsCheckedProperty, new Binding(nameof(document.ToolSelection.InstantPaste))
+            { Source = document.ToolSelection, Mode = BindingMode.TwoWay });
         ToolTip.SetTip(instant, Language.tool_clipboard_instant_paste_tooltip);
 
         var settings = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 8, 4), Children = {
@@ -69,7 +69,8 @@ internal sealed class ClipboardPanel : DockPanel
                 ? filter : null);
         if (query == null) return ClipboardBuffer.GetSelectionBuffer(document.World, area);
         return ClipboardBuffer.GetSelectionBuffer(document.World, area, true,
-            query.ExcludeTile, query.ExcludeWall, query.ExcludeLiquid, query.ExcludeWire);
+            wallFilter: query.ExcludeWall, liquidFilter: query.ExcludeLiquid,
+            wireFilter: query.ExcludeWire, tilePositionFilter: query.ExcludeTile);
     }
 
     private Control Row(ClipboardBuffer item)

@@ -136,7 +136,7 @@
                 <CheckBox Content="{x:Static p:Language.tool_paint_inactive}" IsChecked="{Binding TilePicker.ActuatorInActive, Mode=TwoWay}" />
             </StackPanel>
         </Border>
-        <Border Classes="section" IsVisible="{Binding TilePicker.PaintMode, Converter={x:Static tools:PaintOptionsView.ShowRoute}}">
+        <Border Classes="section" IsVisible="{Binding ShowRoute}">
             <StackPanel IsEnabled="{Binding CanRoute}">
                 <TextBlock Text="{x:Static p:Language.tool_paint_wire_route}" />
                 <UniformGrid Columns="3" ToolTip.Tip="{x:Static p:Language.input_editor_wire_modecycle_desc}" ToolTip.ShowOnDisabled="True">

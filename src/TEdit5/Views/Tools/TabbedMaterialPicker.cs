@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -57,7 +58,18 @@ public sealed class TabbedMaterialPicker : Border
             tab.Click += (_, _) => SelectTab(tab == _mods);
         }
         ScrollViewer.SetHorizontalScrollBarVisibility(_list, ScrollBarVisibility.Disabled);
-        _list.ItemTemplate = new FuncDataTemplate<MaterialChoice>((choice, _) => MaterialPicker.Row(choice, Kind, showId: false));
+        _list.ItemTemplate = new FuncDataTemplate<MaterialChoice>((choice, _) =>
+        {
+            if (choice == null || choice.Id < ModThreshold) return MaterialPicker.Row(choice, Kind, showId: false);
+            var row = MaterialPicker.Row(choice with { Name = choice.ShortName }, Kind, showId: false)!;
+            if (!choice.StartsModGroup) return row;
+            return new StackPanel { Children =
+            {
+                new TextBlock { Text = choice.ModName, FontWeight = Avalonia.Media.FontWeight.SemiBold,
+                    TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis },
+                row
+            } };
+        });
         _list.SelectionChanged += (_, _) =>
         {
             if (!_synchronizing && _list.SelectedItem is MaterialChoice choice)
@@ -84,13 +96,24 @@ public sealed class TabbedMaterialPicker : Border
         _synchronizing = true;
         try
         {
-            var choices = MaterialChoice.VisibleCatalog(Kind, this)
-                .Where(item => (item.Id >= ModThreshold) == _mods.IsChecked && item.Matches(query)).ToArray();
+            var found = MaterialChoice.VisibleCatalog(Kind, this)
+                .Where(item => (item.Id >= ModThreshold) == _mods.IsChecked && item.Matches(query));
+            var choices = (_mods.IsChecked == true ? GroupMods(found) : found).ToArray();
             _list.ItemsSource = choices;
             _list.SelectedItem = choices.FirstOrDefault(item => item.Id == SelectedId);
             if (_list.SelectedIndex >= 0) _list.ScrollIntoView(_list.SelectedIndex);
         }
         finally { _synchronizing = false; }
+    }
+
+    internal static IEnumerable<MaterialChoice> GroupMods(IEnumerable<MaterialChoice> choices)
+    {
+        string? previous = null;
+        foreach (var item in choices.OrderBy(c => c.ModName).ThenBy(c => c.ShortName))
+        {
+            yield return item with { StartsModGroup = item.ModName.Length != 0 && previous != item.ModName };
+            previous = item.ModName;
+        }
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

@@ -90,10 +90,15 @@ public partial class App : Application
                 window.Opened += async (_, _) =>
                 {
                     splash?.Close();
+                    _ = window.ShowTextureNoticeAsync(vm.Preferences, System.Threading.Tasks.Task.WhenAll(
+                        AppTextures.Ready, AppTextures.ModsReady));
                     // Match the desktop editor's three-minute autosave only in the standalone editor.
                     var autosave = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(3) };
                     autosave.Tick += async (_, _) =>
                     {
+                        // Camera state is independent of recovery copies and the world's dirty flag.
+                        try { vm.SelectedDocument?.SaveCamera?.Invoke(); }
+                        catch (Exception error) { System.Diagnostics.Trace.TraceError(error.ToString()); }
                         try { await vm.AutosaveAsync(); }
                         catch (Exception error) { System.Diagnostics.Trace.TraceError(error.ToString()); }
                     };

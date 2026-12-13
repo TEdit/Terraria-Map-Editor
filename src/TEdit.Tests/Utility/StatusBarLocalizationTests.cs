@@ -2,20 +2,17 @@ using System.Globalization;
 using TEdit.Properties;
 using TEdit.Terraria;
 using TEdit.UI;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Utility;
 
-[CollectionDefinition("UI localization", DisableParallelization = true)]
-public class UiLocalizationCollection;
-
-[Collection("UI localization")]
+[NotInParallel]
 public class StatusBarLocalizationTests
 {
-    [Theory]
-    [InlineData("de-DE", "[leer]")]
-    [InlineData("zh-Hans", "[空]")]
-    [InlineData("ja-JP", "[空]")]
+    [Test]
+    [Arguments("de-DE", "[leer]")]
+    [Arguments("zh-Hans", "[空]")]
+    [Arguments("ja-JP", "[空]")]
     public void EmptyTileAndPaint_UseSelectedLanguage(string locale, string emptyLabel)
     {
         var previous = Language.Culture;
@@ -23,16 +20,16 @@ public class StatusBarLocalizationTests
         {
             Language.Culture = CultureInfo.GetCultureInfo(locale);
             var status = new MouseTile { Tile = new Tile() };
-            Assert.Equal(emptyLabel, status.TileName);
-            Assert.Equal(Language.common_none, status.Paint);
+            status.TileName.ShouldBe(emptyLabel);
+            status.Paint.ShouldBe(Language.common_none);
         }
         finally { Language.Culture = previous; }
     }
 
-    [Theory]
-    [InlineData("de-DE")]
-    [InlineData("zh-Hans")]
-    [InlineData("ja-JP")]
+    [Test]
+    [Arguments("de-DE")]
+    [Arguments("zh-Hans")]
+    [Arguments("ja-JP")]
     public void ExtrasAndPaintLabels_UseSelectedLanguage(string locale)
     {
         var previous = Language.Culture;
@@ -47,20 +44,20 @@ public class StatusBarLocalizationTests
                     TileColor = 1, WallColor = 2
                 }
             };
-            Assert.Contains(Language.mask_section_inactive, status.TileExtras);
-            Assert.Contains(Language.mask_section_actuator, status.TileExtras);
-            Assert.Contains(Language.tool_paint_wire_red, status.TileExtras);
-            Assert.Contains(Language.tool_paint_wire_blue, status.TileExtras);
-            Assert.StartsWith(Language.statusbar_tile_label + ":", status.Paint);
-            Assert.Contains(Language.statusbar_wall_label + ":", status.Paint);
+            status.TileExtras.ShouldContain(Language.mask_section_inactive, Case.Sensitive);
+            status.TileExtras.ShouldContain(Language.mask_section_actuator, Case.Sensitive);
+            status.TileExtras.ShouldContain(Language.tool_paint_wire_red, Case.Sensitive);
+            status.TileExtras.ShouldContain(Language.tool_paint_wire_blue, Case.Sensitive);
+            status.Paint.ShouldStartWith(Language.statusbar_tile_label + ":", Case.Sensitive);
+            status.Paint.ShouldContain(Language.statusbar_wall_label + ":", Case.Sensitive);
         }
         finally { Language.Culture = previous; }
     }
 
-    [Theory]
-    [InlineData("de-DE")]
-    [InlineData("zh-Hans")]
-    [InlineData("ja-JP")]
+    [Test]
+    [Arguments("de-DE")]
+    [Arguments("zh-Hans")]
+    [Arguments("ja-JP")]
     public void ReportedMissingLabels_HaveTranslationsWithoutParentFallback(string locale)
     {
         var resources = Language.ResourceManager.GetResourceSet(
@@ -73,16 +70,16 @@ public class StatusBarLocalizationTests
         })
         {
             var text = resources.GetString(key);
-            Assert.False(string.IsNullOrWhiteSpace(text), $"Missing {locale}: {key}");
+            string.IsNullOrWhiteSpace(text).ShouldBeFalse($"Missing {locale}: {key}");
             if (key.EndsWith("_prompt", StringComparison.Ordinal))
             {
-                Assert.Contains("{0}", text);
-                Assert.Contains("123", string.Format(text!, 123));
+                text.ShouldContain("{0}", Case.Sensitive);
+                string.Format(text!, 123).ShouldContain("123", Case.Sensitive);
             }
         }
     }
 
-    [Fact]
+    [Test]
     public void InvalidTileWallAndPaint_UseLocalizedMessages()
     {
         var previous = Language.Culture;
@@ -93,9 +90,9 @@ public class StatusBarLocalizationTests
             {
                 Tile = new Tile { IsActive = true, Type = ushort.MaxValue, Wall = ushort.MaxValue, TileColor = byte.MaxValue }
             };
-            Assert.Equal("无效物块（65535）", status.TileName);
-            Assert.Equal("无效墙壁（65535）", status.WallName);
-            Assert.Contains("未知油漆（255）", status.Paint);
+            status.TileName.ShouldBe("无效物块（65535）");
+            status.WallName.ShouldBe("无效墙壁（65535）");
+            status.Paint.ShouldContain("未知油漆（255）", Case.Sensitive);
         }
         finally { Language.Culture = previous; }
     }

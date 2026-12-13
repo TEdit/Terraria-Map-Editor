@@ -1,7 +1,6 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using TEdit.Properties;
@@ -15,10 +14,10 @@ namespace TEdit5.Tests.Tools;
 
 public class MaterialPickerTests
 {
-    [Theory]
-    [InlineData("de-DE")]
-    [InlineData("ar-BH")]
-    public void SyntheticMaterialsFollowTheEditorLanguageEvenWithAResidentCatalog(string locale)
+    [Test]
+    [Arguments("de-DE")]
+    [Arguments("ar-BH")]
+    public async Task SyntheticMaterialsFollowTheEditorLanguageEvenWithAResidentCatalog(string locale)
     {
         var air = WorldConfiguration.TileBricks.Single(t => t.Id == -1);
         string original = air.LocalizedName;
@@ -29,19 +28,19 @@ public class MaterialPickerTests
             foreach (var kind in new[] { MaterialKind.Tile, MaterialKind.TileMask })
             {
                 var choice = MaterialChoice.Catalog(kind).Single(item => item.Id == -1);
-                Assert.Equal(Language.common_air, choice.Name);
-                Assert.True(choice.Matches(Language.common_air));
+                await Assert.That(choice.Name).IsEqualTo(Language.common_air);
+                await Assert.That(choice.Matches(Language.common_air)).IsTrue();
             }
             foreach (var kind in new[] { MaterialKind.Wall, MaterialKind.WallMask })
-                Assert.Equal(Language.wall_sky, MaterialChoice.Catalog(kind).Single(item => item.Id == 0).Name);
-            Assert.Equal(Language.common_none, MaterialChoice.Catalog(MaterialKind.Paint).Single(item => item.Id == 0).Name);
-            Assert.Equal(original, air.LocalizedName);
+                await Assert.That(MaterialChoice.Catalog(kind).Single(item => item.Id == 0).Name).IsEqualTo(Language.wall_sky);
+            await Assert.That(MaterialChoice.Catalog(MaterialKind.Paint).Single(item => item.Id == 0).Name).IsEqualTo(Language.common_none);
+            await Assert.That(air.LocalizedName).IsEqualTo(original);
         }
         finally { CultureInfo.CurrentUICulture = previous; }
     }
 
-    [Fact]
-    public void LocalizedSearchUsesSharedTerrariaNamesWithoutChangingTheHostsCatalog()
+    [Test]
+    public async Task LocalizedSearchUsesSharedTerrariaNamesWithoutChangingTheHostsCatalog()
     {
         var tile = WorldConfiguration.TileBricks.Single(t => t.Id == 1);
         var store = TerrariaDataStore.Instance;
@@ -54,33 +53,33 @@ public class MaterialPickerTests
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(locale);
             string stone = names.Tiles[tile.Key!];
             var choice = MaterialChoice.Catalog(MaterialKind.Tile).Single(item => item.Id == tile.Id);
-            Assert.Equal(stone, choice.Name);
-            Assert.True(choice.Matches(stone));
-            Assert.True(choice.Matches("1"));
-            Assert.Equal(names.Walls["Stone"], MaterialChoice.Catalog(MaterialKind.Wall).Single(item => item.Id == 1).Name);
-            Assert.Equal(names.Items["RedPaint"], MaterialChoice.Catalog(MaterialKind.Paint).Single(item => item.Id == 1).Name);
-            Assert.Same(store, TerrariaDataStore.Instance);
-            Assert.Equal(before, (store.CurrentLocale, tile.Name, tile.LocalizedName));
+            await Assert.That(choice.Name).IsEqualTo(stone);
+            await Assert.That(choice.Matches(stone)).IsTrue();
+            await Assert.That(choice.Matches("1")).IsTrue();
+            await Assert.That(MaterialChoice.Catalog(MaterialKind.Wall).Single(item => item.Id == 1).Name).IsEqualTo(names.Walls["Stone"]);
+            await Assert.That(MaterialChoice.Catalog(MaterialKind.Paint).Single(item => item.Id == 1).Name).IsEqualTo(names.Items["RedPaint"]);
+            await Assert.That(TerrariaDataStore.Instance).IsSameReferenceAs(store);
+            await Assert.That((store.CurrentLocale, tile.Name, tile.LocalizedName)).IsEqualTo(before);
         }
         finally { CultureInfo.CurrentUICulture = previous; }
     }
 
-    [AvaloniaFact]
-    public void TransparentMaterialsKeepAnOutlineWithoutShrinkingOpaquePreviews()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task TransparentMaterialsKeepAnOutlineWithoutShrinkingOpaquePreviews()
     {
         foreach (var (kind, id) in new[] { (MaterialKind.Tile, -1), (MaterialKind.Wall, 0),
                      (MaterialKind.Paint, 0), (MaterialKind.Tile, 1) })
         {
             var choice = MaterialChoice.Catalog(kind).Single(item => item.Id == id);
-            var row = Assert.IsType<DockPanel>(MaterialPicker.Row(choice, kind));
-            var swatch = Assert.Single(row.Children.OfType<Border>());
-            Assert.NotNull(swatch.BorderBrush);
-            Assert.Equal(new Thickness(id == 1 ? 0 : 1), swatch.BorderThickness);
+            var row = MaterialPicker.Row(choice, kind).ShouldBeOfType<DockPanel>();
+            var swatch = row.Children.OfType<Border>().ShouldHaveSingleItem();
+            await Assert.That(swatch.BorderBrush).IsNotNull();
+            await Assert.That(swatch.BorderThickness).IsEqualTo(new Thickness(id == 1 ? 0 : 1));
         }
     }
 
-    [AvaloniaFact]
-    public void SelectedButtonsUpdatePreviewWithoutChangingTheModelDuringFiltering()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task SelectedButtonsUpdatePreviewWithoutChangingTheModelDuringFiltering()
     {
         var tile = new MaterialPicker { Kind = MaterialKind.Tile, SelectedId = 1 };
         var wall = new MaterialPicker { Kind = MaterialKind.WallMask, SelectedId = 1 };
@@ -88,54 +87,54 @@ public class MaterialPickerTests
         window.Show();
         try
         {
-            TilePreview Preview(MaterialPicker picker) => Assert.Single(picker.GetVisualDescendants().OfType<TilePreview>());
-            Assert.Equal("Tile", Preview(tile).Kind);
-            Assert.Equal("Wall", Preview(wall).Kind);
+            TilePreview Preview(MaterialPicker picker) => picker.GetVisualDescendants().OfType<TilePreview>().ShouldHaveSingleItem();
+            await Assert.That(Preview(tile).Kind).IsEqualTo("Tile");
+            await Assert.That(Preview(wall).Kind).IsEqualTo("Wall");
             tile.SelectedId = 2;
             window.UpdateLayout();
-            Assert.Equal(2, Preview(tile).Id);
-            var flyout = Assert.IsType<Flyout>(tile.Flyout);
-            var search = Assert.Single(Assert.IsType<DockPanel>(flyout.Content).Children.OfType<TextBox>());
-            Assert.Equal(Language.picker_search_tiles_placeholder, search.PlaceholderText);
-            Assert.IsType<PathIcon>(search.InnerLeftContent);
-            Assert.IsType<Button>(search.InnerRightContent);
+            await Assert.That(Preview(tile).Id).IsEqualTo(2);
+            var flyout = tile.Flyout.ShouldBeOfType<Flyout>();
+            var search = flyout.Content.ShouldBeOfType<DockPanel>().Children.OfType<TextBox>().ShouldHaveSingleItem();
+            await Assert.That(search.PlaceholderText).IsEqualTo(Language.picker_search_tiles_placeholder);
+            search.InnerLeftContent.ShouldBeOfType<PathIcon>();
+            search.InnerRightContent.ShouldBeOfType<Button>();
             search.Text = "1";
-            Assert.Equal(2, tile.SelectedId);
+            await Assert.That(tile.SelectedId).IsEqualTo(2);
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void NarrowPaletteKeepsSearchFieldsAndListsInsideEachTab()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task NarrowPaletteKeepsSearchFieldsAndListsInsideEachTab()
     {
         var palette = new PaletteView { DataContext = new ToolSelectionViewModel([]) };
         var window = new Window { Content = palette, Width = 360, Height = 600 };
         window.Show();
         try
         {
-            var tabs = Assert.Single(palette.GetLogicalDescendants().OfType<TabControl>());
+            var tabs = palette.GetLogicalDescendants().OfType<TabControl>().ShouldHaveSingleItem();
             for (int i = 0; i < 2; i++)
             {
                 tabs.SelectedIndex = i;
                 window.UpdateLayout();
                 var lists = palette.GetVisualDescendants().OfType<TabbedMaterialPicker>().ToArray();
-                Assert.Equal(2, lists.Length);
+                await Assert.That(lists.Length).IsEqualTo(2);
                 foreach (var list in lists)
                 {
                     var origin = list.TranslatePoint(default, palette)!.Value;
-                    Assert.True(origin.X >= 0 && origin.X + list.Bounds.Width <= palette.Bounds.Width);
-                    var field = Assert.Single(list.GetVisualDescendants().OfType<TextBox>());
-                    Assert.InRange(field.Bounds.Width, 110, 180);
+                    await Assert.That(origin.X >= 0 && origin.X + list.Bounds.Width <= palette.Bounds.Width).IsTrue();
+                    var field = list.GetVisualDescendants().OfType<TextBox>().ShouldHaveSingleItem();
+                    await Assert.That(field.Bounds.Width).IsBetween(110, 180);
                     var expected = list.Kind is MaterialKind.Tile or MaterialKind.TileMask ? "Tile" : "Wall";
-                    Assert.Contains(list.GetVisualDescendants().OfType<TilePreview>(), preview => preview.Kind == expected);
+                    await Assert.That(list.GetVisualDescendants().OfType<TilePreview>()).Contains(preview => preview.Kind == expected);
                 }
             }
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void PlatformButtonsUseTheSelectedFrame()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task PlatformButtonsUseTheSelectedFrame()
     {
         var frame = WorldConfiguration.PlatformProperties.First();
         var picker = new MaterialPicker { Kind = MaterialKind.Platform, SelectedId = frame.Id };
@@ -143,10 +142,10 @@ public class MaterialPickerTests
         window.Show();
         try
         {
-            var preview = Assert.Single(picker.GetVisualDescendants().OfType<TilePreview>());
-            Assert.Equal((int)TileType.Platform, preview.Id);
-            Assert.Equal(frame.UV.X, preview.U);
-            Assert.Equal(frame.UV.Y, preview.V);
+            var preview = picker.GetVisualDescendants().OfType<TilePreview>().ShouldHaveSingleItem();
+            await Assert.That(preview.Id).IsEqualTo((int)TileType.Platform);
+            await Assert.That(preview.U).IsEqualTo(frame.UV.X);
+            await Assert.That(preview.V).IsEqualTo(frame.UV.Y);
         }
         finally { window.Close(); }
     }

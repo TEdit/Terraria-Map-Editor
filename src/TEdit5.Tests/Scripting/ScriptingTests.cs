@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using TEdit.Properties;
@@ -12,75 +11,75 @@ namespace TEdit5.Tests.Scripting;
 
 public class ScriptingTests
 {
-    [Fact]
-    public void LocalToolsAndSaveExampleAreAvailableInTheSidebar()
+    [Test]
+    public async Task LocalToolsAndSaveExampleAreAvailableInTheSidebar()
     {
         using var temp = new ScriptDirectory();
         var model = new ScriptingViewModel(temp.Path);
-        Assert.Contains(model.Scripts, file => !file.IsLocal && file.Name == "save-all-difficulties.js");
+        await Assert.That(model.Scripts).Contains(file => !file.IsLocal && file.Name == "save-all-difficulties.js");
         var tools = ScriptCompletion.Suggest("tools.", 6, out _).Select(c => c.Name).ToArray();
         foreach (var name in new[] { "setTilePickerTile", "setTilePickerWall", "setFilePath",
                      "getCloudWorldsFolders", "save", "saveAs", "load" })
-            Assert.Contains(name, tools);
+            await Assert.That(tools).Contains(name);
     }
 
-    [Fact]
+    [Test]
     public async Task EmbeddedExamplesLoadReadOnlyAndSaveToUserScripts()
     {
         using var temp = new ScriptDirectory();
         var model = new ScriptingViewModel(temp.Path);
-        Assert.All(model.Languages, language => Assert.False(string.IsNullOrWhiteSpace(language.Name)));
-        var example = Assert.Single(model.Scripts, file => file.Name == "fill-selection.lua");
-        Assert.Null(example.Path);
+        foreach (var language in model.Languages) string.IsNullOrWhiteSpace(language.Name).ShouldBeFalse();
+        var example = model.Scripts.Where(file => file.Name == "fill-selection.lua").ShouldHaveSingleItem();
+        await Assert.That(example.Path).IsNull();
         await model.OpenAsync(example);
-        Assert.Equal(".lua", model.Engine.Extension);
-        Assert.False(model.IsModified);
-        Assert.Null(model.SavePath);
+        await Assert.That(model.Engine.Extension).IsEqualTo(".lua");
+        await Assert.That(model.IsModified).IsFalse();
+        await Assert.That(model.SavePath).IsNull();
         string original = model.Code;
-        Assert.NotEmpty(original);
+        await Assert.That(original).IsNotEmpty();
         model.Code += "\n-- test";
-        Assert.True(model.IsModified);
+        await Assert.That(model.IsModified).IsTrue();
         string path = Path.Combine(temp.Path, model.SuggestedName);
         await model.SaveAsync(path);
-        Assert.False(model.IsModified);
-        Assert.Equal(path, model.SavePath);
-        Assert.Equal(model.Code, await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
+        await Assert.That(model.IsModified).IsFalse();
+        await Assert.That(model.SavePath).IsEqualTo(path);
+        await Assert.That(await File.ReadAllTextAsync(path, TestContext.Current!.Execution.CancellationToken)).IsEqualTo(model.Code);
         await model.OpenAsync(example);
-        Assert.Equal(original, model.Code);
+        await Assert.That(model.Code).IsEqualTo(original);
         await model.OpenAsync(model.Scripts.Single(file => file.Path == path));
-        Assert.EndsWith("-- test", model.Code);
+        await Assert.That(model.Code).EndsWith("-- test");
         model.Engine = model.Languages.Single(language => language.Extension == ".js");
-        Assert.Null(model.SavePath);
-        Assert.EndsWith(".js", model.SuggestedName);
+        await Assert.That(model.SavePath).IsNull();
+        await Assert.That(model.SuggestedName).EndsWith(".js");
         await model.OpenAsync(model.Scripts.First(file => file.Name.EndsWith(".js")));
-        Assert.Equal(".js", model.Engine.Extension);
+        await Assert.That(model.Engine.Extension).IsEqualTo(".js");
         model.NewScript();
-        Assert.Empty(model.Code);
-        Assert.False(model.IsModified);
+        await Assert.That(model.Code).IsEmpty();
+        await Assert.That(model.IsModified).IsFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task FailedFileOperationsKeepTheDraftAndApiExportUsesSharedDocumentation()
     {
         using var temp = new ScriptDirectory();
         var model = new ScriptingViewModel(temp.Path) { Code = "// draft" };
-        await Assert.ThrowsAsync<FileNotFoundException>(() => model.OpenAsync(new("missing.js", Path.Combine(temp.Path, "missing.js"))));
+        await Assert.That(() => model.OpenAsync(new("missing.js", Path.Combine(temp.Path, "missing.js")))).ThrowsExactly<FileNotFoundException>();
         string docs = Path.Combine(temp.Path, "API_REFERENCE.md");
-        await Assert.ThrowsAsync<InvalidDataException>(() => model.SaveAsync(docs));
-        Assert.False(File.Exists(docs));
+        await Assert.That(() => model.SaveAsync(docs)).ThrowsExactly<InvalidDataException>();
+        await Assert.That(File.Exists(docs)).IsFalse();
         await model.ExportReferenceAsync(docs);
-        Assert.Equal(ScriptApiDocGenerator.GenerateMarkdown(), await File.ReadAllTextAsync(docs, TestContext.Current.CancellationToken));
+        await Assert.That(await File.ReadAllTextAsync(docs, TestContext.Current!.Execution.CancellationToken)).IsEqualTo(ScriptApiDocGenerator.GenerateMarkdown());
         model.Refresh();
-        Assert.DoesNotContain(model.Scripts, file => file.Path == docs);
+        await Assert.That(model.Scripts).DoesNotContain(file => file.Path == docs);
         model.Query = "TILE.getTileType";
-        Assert.Contains("tile.getTileType", Assert.Single(model.Api).Signatures);
-        Assert.Equal("// draft", model.Code);
-        Assert.True(model.IsModified);
+        await Assert.That(model.Api.ShouldHaveSingleItem().Signatures).Contains("tile.getTileType");
+        await Assert.That(model.Code).IsEqualTo("// draft");
+        await Assert.That(model.IsModified).IsTrue();
         model.Code = "";
-        Assert.False(model.IsModified);
+        await Assert.That(model.IsModified).IsFalse();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task SidebarTracksEditsDisablesExecutionWithoutADocumentAndSupportsDetachedClosePrompt()
     {
         var panel = new ScriptingPanel();
@@ -88,36 +87,36 @@ public class ScriptingTests
         window.Show();
         try
         {
-            var model = Assert.IsType<ScriptingViewModel>(panel.DataContext);
+            var model = panel.DataContext.ShouldBeOfType<ScriptingViewModel>();
             var editor = panel.FindControl<TextBox>("CodeEditor")!;
             var scripts = panel.FindControl<ComboBox>("Scripts")!;
             scripts.SelectedItem = model.Scripts.Single(file => file.Name == "fill-selection.lua" && !file.IsLocal);
-            Assert.NotEmpty(editor.Text!);
+            await Assert.That(editor.Text!).IsNotEmpty();
             window.UpdateLayout();
-            Assert.Contains("2", panel.FindControl<TextBlock>("LineNumbers")!.Text ?? string.Empty);
-            Assert.Equal(".lua", model.Engine.Extension);
-            Assert.False(panel.IsModified);
+            await Assert.That(panel.FindControl<TextBlock>("LineNumbers")!.Text ?? string.Empty).Contains("2");
+            await Assert.That(model.Engine.Extension).IsEqualTo(".lua");
+            await Assert.That(panel.IsModified).IsFalse();
             editor.Text = "// draft";
-            Assert.True(panel.IsModified);
-            Assert.Equal(editor.Text, model.Code);
+            await Assert.That(panel.IsModified).IsTrue();
+            await Assert.That(model.Code).IsEqualTo(editor.Text);
             var buttons = panel.GetVisualDescendants().OfType<Button>().ToArray();
             foreach (var label in new[] { Language.scripting_run, Language.scripting_stop })
-                Assert.False(Assert.Single(buttons, button => Equals(label, button.Content)).IsEffectivelyEnabled);
-            var api = Assert.Single(buttons.OfType<ToggleButton>(), button => Equals(button.Content, Language.scripting_api));
+                await Assert.That(buttons.Where(button => Equals(label, button.Content)).ShouldHaveSingleItem().IsEffectivelyEnabled).IsFalse();
+            var api = buttons.OfType<ToggleButton>().Where(button => Equals(button.Content, Language.scripting_api)).ShouldHaveSingleItem();
             api.IsChecked = true;
-            Assert.True(model.ShowApi);
+            await Assert.That(model.ShowApi).IsTrue();
             window.Content = null;
             var pending = panel.ConfirmDiscardAsync(window);
-            var prompt = Assert.Single(window.OwnedWindows);
+            var prompt = window.OwnedWindows.ShouldHaveSingleItem();
             prompt.Close(2);
-            Assert.False(await pending);
-            Assert.Equal("// draft", model.Code);
+            await Assert.That(await pending).IsFalse();
+            await Assert.That(model.Code).IsEqualTo("// draft");
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void CompletionReplacesOnlyTypedPrefixAndInsertsSharedModuleAndMethodNames()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task CompletionReplacesOnlyTypedPrefixAndInsertsSharedModuleAndMethodNames()
     {
         var panel = new ScriptingPanel();
         var window = new Window { Content = panel, Width = 360, Height = 650 };
@@ -132,16 +131,16 @@ public class ScriptingTests
             editor.Text = "var type = ti";
             editor.CaretIndex = editor.Text.Length;
             Press(Key.Space, KeyModifiers.Control);
-            Assert.True(suggestions.IsVisible);
+            await Assert.That(suggestions.IsVisible).IsTrue();
             Press(Key.Tab);
-            Assert.Equal("var type = tile", editor.Text);
+            await Assert.That(editor.Text).IsEqualTo("var type = tile");
             editor.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = "." });
-            Assert.True(suggestions.IsVisible);
+            await Assert.That(suggestions.IsVisible).IsTrue();
             editor.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = "getTileT" });
-            Assert.Equal(1, suggestions.ItemCount);
+            await Assert.That(suggestions.ItemCount).IsEqualTo(1);
             Press(Key.Enter);
-            Assert.Equal("var type = tile.getTileType", editor.Text);
-            Assert.False(suggestions.IsVisible);
+            await Assert.That(editor.Text).IsEqualTo("var type = tile.getTileType");
+            await Assert.That(suggestions.IsVisible).IsFalse();
         }
         finally { window.Close(); }
     }

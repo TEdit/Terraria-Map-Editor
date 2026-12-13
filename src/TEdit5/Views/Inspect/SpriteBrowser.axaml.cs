@@ -60,6 +60,6 @@ public partial class SpriteBrowser : UserControl
     {
         if (DataContext is SpriteBrowserViewModel { SelectedTile: { } tile } model &&
             TopLevel.GetTopLevel(this) is Window owner)
-            await new SpriteSheetEditorWindow(tile, model.SelectedStyle?.Style ?? 0).ShowDialog(owner);
+            await new SpriteSheetEditorWindow(tile, model.Edit(tile, model.SelectedStyle?.Style ?? 0)).ShowDialog(owner);
     }
 }

@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Optional beta version (for example 5.3-beta1). Leave blank for 5.3-beta0.
+        description: Optional beta version (for example 5.3-beta2). Leave blank for 5.3-beta1.
         type: string
         required: false
 
@@ -35,7 +35,7 @@ jobs:
         id: version
         shell: bash
         env:
-          VERSION: ${{ inputs.version || '5.3-beta0' }}
+          VERSION: ${{ inputs.version || '5.3-beta1' }}
         run: |
           component='(0|[1-9][0-9]{0,4})'
           number='(0|[1-9][0-9]{0,8})'
@@ -62,18 +62,15 @@ jobs:
         with:
           dotnet-version: '11.0.x'
       - &select-sdk
-        name: Select .NET 11 on runners with newer SDKs
+        name: Check the .NET 11 SDK selected by global.json
         shell: pwsh
         run: |
-          if (!(Test-Path -LiteralPath global.json)) {
-            dotnet new globaljson --sdk-version 11.0.101 --roll-forward latestFeature
-          }
           if ((dotnet --version) -notlike '11.0.*') { throw 'Expected the .NET 11 SDK.' }
 
       - name: Test bundled textures and cache
-        run: dotnet test src/TEdit.TexturePacks.Tests/TEdit.TexturePacks.Tests.csproj -c Release
+        run: dotnet test --project src/TEdit.TexturePacks.Tests -c Release --minimum-expected-tests 1
       - name: Test editor with bundled textures and Git LFS world fixtures
-        run: dotnet test src/TEdit5.Tests/TEdit5.Tests.csproj -c Release
+        run: dotnet test --project src/TEdit5.Tests -c Release --minimum-expected-tests 1
 
   portable:
     name: Portable ${{ matrix.rid }}
@@ -99,16 +96,16 @@ jobs:
       - *select-sdk
       - name: Test native texture and cache dependencies
         if: matrix.rid != 'linux-x64'
-        run: dotnet test src/TEdit.TexturePacks.Tests/TEdit.TexturePacks.Tests.csproj -c Release
+        run: dotnet test --project src/TEdit.TexturePacks.Tests -c Release --minimum-expected-tests 1
       - name: Test editor on native runner
         if: matrix.rid != 'linux-x64'
-        run: dotnet test src/TEdit5.Tests/TEdit5.Tests.csproj -c Release
+        run: dotnet test --project src/TEdit5.Tests -c Release --minimum-expected-tests 1
       - name: Check WPF MCP parity and toolbar behavior over loopback
         if: matrix.rid == 'win-x64'
         shell: pwsh
         run: |
-          $filter = 'FullyQualifiedName~TEdit.Tests.Mcp.WpfDesktopParityTests|FullyQualifiedName~TEdit.Tests.Mcp.WpfToolbarMcpTests'
-          dotnet test src/TEdit.Tests/TEdit.Tests.csproj -c Release -m:1 --filter $filter --blame-hang-timeout 120s --blame-hang-dump-type none -- RunConfiguration.TreatNoTestsAsError=true
+          $filter = '/*/*/(WpfDesktopParityTests)|(WpfToolbarMcpTests)/*'
+          dotnet test --project src/TEdit.Tests -c Release --treenode-filter $filter --minimum-expected-tests 3 --timeout 120s
       - name: Build and validate Release ZIP
         shell: pwsh
         run: |

@@ -9,14 +9,14 @@ using TEdit.Mcp;
 using TEdit.Render;
 using TEdit.Tests.Scripting;
 using TEdit.ViewModel;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Mcp;
 
-[Collection("Production editor")]
+[NotInParallel]
 public class DrawingTransportTests
 {
-    [Fact]
+    [Test]
     public async Task AuthenticatedRectangleRendersAndUndoesThroughEditor()
     {
         var ui = ProductionExecutionTests.Ui.Value;
@@ -40,19 +40,19 @@ public class DrawingTransportTests
             var port = ((IPEndPoint)probe.LocalEndpoint).Port;
             probe.Stop();
             await host.ApplyAsync(new(true, port, AllowEdits: true));
-            Assert.Equal(HostState.Running, host.State);
+            host.State.ShouldBe(HostState.Running);
             await using var client = await McpClient.CreateAsync(new HttpClientTransport(new() { Endpoint = new Uri(host.Endpoint),
                 TransportMode = HttpTransportMode.StreamableHttp,
                 AdditionalHeaders = new Dictionary<string, string> { ["Authorization"] = "Bearer " + host.Profiles.Issue("Drawing test") }
             }), cancellationToken: timeout.Token);
-            Assert.Contains("recommend that the user save a separate backup copy", client.ServerInstructions);
+            client.ServerInstructions.ShouldNotBeNull().ShouldContain("recommend that the user save a separate backup copy", Case.Sensitive);
             async Task<JsonElement> Call(string name, Dictionary<string,object?>? args = null)
             {
                 var result = await client.CallToolAsync(name,args,cancellationToken:timeout.Token);
                 return result.StructuredContent!.Value;
             }
             var status = (await Call("get_status")).GetProperty("data");
-            Assert.Equal("drawing",status.GetProperty("access").GetString());
+            status.GetProperty("access").GetString().ShouldBe("drawing");
             var revision = status.GetProperty("world");
             var args = new Dictionary<string,object?> {
                 ["instanceId"]=host.Instance, ["requestId"]=Guid.CreateVersion7(), ["worldId"]=revision.GetProperty("worldId").GetGuid(),
@@ -66,17 +66,17 @@ public class DrawingTransportTests
                 if (op.GetProperty("status").GetString() != "running") break;
                 await Task.Delay(15,timeout.Token);
             } while (true);
-            Assert.Equal("succeeded", op.GetProperty("status").GetString());
-            Assert.Equal(224,op.GetProperty("changedTiles").GetInt32());
-            Assert.Equal(id,(await Call("draw_rectangle",args)).GetProperty("data").GetProperty("id").GetGuid());
+            op.GetProperty("status").GetString().ShouldBe("succeeded");
+            op.GetProperty("changedTiles").GetInt32().ShouldBe(224);
+            (await Call("draw_rectangle",args)).GetProperty("data").GetProperty("id").GetGuid().ShouldBe(id);
             args["filled"]=true;
-            Assert.Equal("payload_conflict",(await Call("draw_rectangle",args)).GetProperty("errorCode").GetString());
+            (await Call("draw_rectangle",args)).GetProperty("errorCode").GetString().ShouldBe("payload_conflict");
             await ui.InvokeAsync(async () =>
             {
-                Assert.Equal(1,vm.UndoManager.CurrentIndex);
-                Assert.NotEqual(color,vm.PixelMap.GetPixelColor(10,10));
-                Assert.Equal((ushort)2,world.Tiles[49,29].Type);
-                Assert.NotEqual((ushort)2,world.Tiles[12,12].Type);
+                vm.UndoManager.CurrentIndex.ShouldBe(1);
+                vm.PixelMap.GetPixelColor(10,10).ShouldNotBe(color);
+                world.Tiles[49,29].Type.ShouldBe((ushort)2);
+                world.Tiles[12,12].Type.ShouldNotBe((ushort)2);
                 var evidence = Environment.GetEnvironmentVariable("TEDIT_DRAWING_EVIDENCE");
                 if (!string.IsNullOrEmpty(evidence))
                 {
@@ -88,10 +88,10 @@ public class DrawingTransportTests
                     TEdit.Terraria.World.Save(world, Path.Combine(evidence,"rectangle.wld"), incrementRevision:false);
                 }
                 await vm.UndoCommand.Execute().ToTask();
-                Assert.Equal(before,world.Tiles[10,10]);
-                Assert.Equal(color,vm.PixelMap.GetPixelColor(10,10));
+                world.Tiles[10,10].ShouldBe(before);
+                vm.PixelMap.GetPixelColor(10,10).ShouldBe(color);
                 await vm.RedoCommand.Execute().ToTask();
-                Assert.Equal((ushort)2,world.Tiles[10,10].Type);
+                world.Tiles[10,10].Type.ShouldBe((ushort)2);
             }).Task.Unwrap();
         }
         finally

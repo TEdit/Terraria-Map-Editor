@@ -1,5 +1,3 @@
-using Xunit;
-
 namespace TEdit.TexturePacks.Tests;
 
 public sealed class TextureCatalogTests : IDisposable
@@ -11,21 +9,21 @@ public sealed class TextureCatalogTests : IDisposable
 
     public void Dispose() => _root.Delete(recursive: true);
 
-    [Fact]
-    public void OfflineUsesBundledVanillaOnly()
+    [Test]
+    public async Task OfflineUsesBundledVanillaOnly()
     {
         using var catalog = new TextureCatalog(null, Cache);
-        Assert.True(catalog.HasContent);
+        await Assert.That(catalog.HasContent).IsTrue();
         using var tile = catalog.Open(@"images\tiles_0.XNB");
-        Assert.NotNull(tile);
-        Assert.Equal((288, 270, 288 * 270 * 4), (tile.Width, tile.Height, tile.ByteCount));
-        Assert.Null(catalog.Open("Tiles_65000"));
-        Assert.Null(catalog.Open("../Tiles_0"));
-        Assert.Null(catalog.OpenMod("missing", "Tiles", "Tiles_0"));
-        Assert.False(Directory.Exists(Cache));
+        await Assert.That(tile).IsNotNull();
+        await Assert.That((tile!.Width, tile.Height, tile.ByteCount)).IsEqualTo((288, 270, 288 * 270 * 4));
+        await Assert.That(catalog.Open("Tiles_65000")).IsNull();
+        await Assert.That(catalog.Open("../Tiles_0")).IsNull();
+        await Assert.That(catalog.OpenMod("missing", "Tiles", "Tiles_0")).IsNull();
+        await Assert.That(Directory.Exists(Cache)).IsFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task HalfDuringBuildThenUsesOriginalAndRetainsOutstandingLeases()
     {
         WriteXnb("TIles_0", 42);
@@ -41,52 +39,52 @@ public sealed class TextureCatalogTests : IDisposable
         using var sample = catalog.Open("Tiles_0");
         gate.Set();
         await catalog.Ready;
-        Assert.Equal(1, catalog.Generation);
-        Assert.Equal(288, sample!.Width);
-        Parallel.For(0, 32, _ =>
+        await Assert.That(catalog.Generation).IsEqualTo(1);
+        await Assert.That(sample!.Width).IsEqualTo(288);
+        await Parallel.ForAsync(0, 32, async (_, _) =>
         {
             using var sheet = catalog.Open("Images/Tiles_0");
-            Assert.Equal(3, sheet!.Width);
-            Assert.Equal(new byte[] { 42, 1, 2, 255, 0, 0, 0, 0, 0, 0, 0, 0 }, sheet.Bytes.ToArray());
+            await Assert.That(sheet!.Width).IsEqualTo(3);
+            await Assert.That(sheet.Bytes.ToArray().SequenceEqual(new byte[] { 42, 1, 2, 255, 0, 0, 0, 0, 0, 0, 0, 0 })).IsTrue();
         });
         catalog.Dispose();
-        Assert.Null(catalog.Open("Tiles_0"));
-        Assert.True(sample.Pixels.Length >= sample.ByteCount);
+        await Assert.That(catalog.Open("Tiles_0")).IsNull();
+        await Assert.That(sample.Pixels.Length >= sample.ByteCount).IsTrue();
         sample.Dispose();
-        Assert.Throws<ObjectDisposedException>(() => sample.Pixels);
+        await Assert.That(() => sample.Pixels).ThrowsExactly<ObjectDisposedException>();
     }
 
-    [Fact]
+    [Test]
     public async Task RefreshUsesShaForReplacementsAndDetectsAdditionsAndRemovals()
     {
         string path = WriteXnb("Wall_1", 15);
         var stamp = File.GetLastWriteTimeUtc(path);
         using var catalog = new TextureCatalog(_root.FullName, Cache);
         await catalog.Ready;
-        Assert.True(File.Exists(FilePath));
+        await Assert.That(File.Exists(FilePath)).IsTrue();
         using var before = catalog.Open("Wall_1");
-        Assert.Equal(15, before!.Pixels[0]);
+        await Assert.That(before!.Pixels[0]).IsEqualTo(15);
         var cacheStamp = File.GetLastWriteTimeUtc(FilePath);
         await catalog.RefreshAsync();
-        Assert.Equal(cacheStamp, File.GetLastWriteTimeUtc(FilePath));
+        await Assert.That(File.GetLastWriteTimeUtc(FilePath)).IsEqualTo(cacheStamp);
         WriteXnb("Wall_1", 16);
         File.SetLastWriteTimeUtc(path, stamp);
         WriteXnb("Item_1", 17);
         using var newFile = catalog.Open("Item_1");
-        Assert.Equal(17, newFile!.Pixels[0]);
+        await Assert.That(newFile!.Pixels[0]).IsEqualTo(17);
         await catalog.RefreshAsync();
         using var after = catalog.Open("Wall_1");
         using var added = catalog.Open("Item_1");
-        Assert.Equal(16, after!.Pixels[0]);
-        Assert.Equal(17, added!.Pixels[0]);
+        await Assert.That(after!.Pixels[0]).IsEqualTo(16);
+        await Assert.That(added!.Pixels[0]).IsEqualTo(17);
         File.Delete(path);
         await catalog.RefreshAsync();
         using var removed = catalog.Open("Wall_1");
-        Assert.Equal(468, removed!.Width);
-        Assert.Equal(4, catalog.Generation);
+        await Assert.That(removed!.Width).IsEqualTo(468);
+        await Assert.That(catalog.Generation).IsEqualTo(4);
     }
 
-    [Fact]
+    [Test]
     public async Task CorruptionLockedAndPartialSourcesAreIsolatedPerSheet()
     {
         string path = WriteXnb("Wall_1", 17);
@@ -98,19 +96,19 @@ public sealed class TextureCatalogTests : IDisposable
         using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None))
         {
             await catalog.RefreshAsync();
-            Assert.True(new FileInfo(FilePath).Length > 3);
+            await Assert.That(new FileInfo(FilePath).Length > 3).IsTrue();
             using var locked = catalog.Open("Wall_1");
             using var bad = catalog.Open("Tiles_0");
             using var item = catalog.Open("Item_1");
-            Assert.Equal(468, locked!.Width);
-            Assert.Equal(288, bad!.Width);
-            Assert.Equal(18, item!.Pixels[0]);
+            await Assert.That(locked!.Width).IsEqualTo(468);
+            await Assert.That(bad!.Width).IsEqualTo(288);
+            await Assert.That(item!.Pixels[0]).IsEqualTo(18);
         }
         using var direct = catalog.Open("Wall_1");
-        Assert.Equal(17, direct!.Pixels[0]);
+        await Assert.That(direct!.Pixels[0]).IsEqualTo(17);
     }
 
-    [Fact]
+    [Test]
     public async Task UnwritableCacheKeepsFullPixelsInMemory()
     {
         WriteXnb("Tiles_0", 37);
@@ -118,11 +116,11 @@ public sealed class TextureCatalogTests : IDisposable
         using var catalog = new TextureCatalog(_root.FullName, Cache);
         await catalog.Ready;
         using var sheet = catalog.Open("Tiles_0");
-        Assert.Equal(37, sheet!.Pixels[0]);
-        Assert.False(File.Exists(FilePath));
+        await Assert.That(sheet!.Pixels[0]).IsEqualTo(37);
+        await Assert.That(File.Exists(FilePath)).IsFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task ModPackRequiresInstalledSourceAndRebuildsOnArchiveDigestChange()
     {
         string file = WriteMod(64);
@@ -136,27 +134,27 @@ public sealed class TextureCatalogTests : IDisposable
             }
             using var catalog = new TextureCatalog(null, Cache, [_root.FullName]);
             await catalog.ModsReady;
-            Assert.Equal(1, catalog.ModGeneration);
+            await Assert.That(catalog.ModGeneration).IsEqualTo(1);
             using var mod = catalog.OpenMod("Test", "Tiles", "Tiles_0");
             using var vanilla = catalog.Open("Tiles_0");
-            Assert.Equal(value, mod!.Pixels[0]);
-            Assert.Equal(288, vanilla!.Width);
-            Assert.Null(catalog.OpenMod("Test", "Walls", "Tiles_0"));
-            Assert.Null(catalog.OpenMod("Test", "Items", "Tiles_0"));
-            Assert.Null(catalog.OpenMod("Other", "Tiles", "Tiles_0"));
-            Assert.Single(Directory.GetFiles(Path.Combine(Cache, "Mods")));
-            Assert.False(File.Exists(FilePath));
+            await Assert.That(mod!.Pixels[0]).IsEqualTo(value);
+            await Assert.That(vanilla!.Width).IsEqualTo(288);
+            await Assert.That(catalog.OpenMod("Test", "Walls", "Tiles_0")).IsNull();
+            await Assert.That(catalog.OpenMod("Test", "Items", "Tiles_0")).IsNull();
+            await Assert.That(catalog.OpenMod("Other", "Tiles", "Tiles_0")).IsNull();
+            await Assert.That(Directory.GetFiles(Path.Combine(Cache, "Mods"))).HasSingleItem();
+            await Assert.That(File.Exists(FilePath)).IsFalse();
             if (value == 99)
             {
                 File.Delete(file);
                 await catalog.RefreshModsAsync();
-                Assert.Equal(2, catalog.ModGeneration);
-                Assert.Null(catalog.OpenMod("Test", "Tiles", "Tiles_0"));
+                await Assert.That(catalog.ModGeneration).IsEqualTo(2);
+                await Assert.That(catalog.OpenMod("Test", "Tiles", "Tiles_0")).IsNull();
             }
         }
     }
 
-    [Fact]
+    [Test]
     public async Task DisposingDuringStartupIsSafe()
     {
         WriteXnb("Tiles_0", 8);
@@ -164,21 +162,21 @@ public sealed class TextureCatalogTests : IDisposable
         var catalog = new TextureCatalog(_root.FullName, Cache, [_root.FullName]);
         catalog.Dispose();
         await Task.WhenAll(catalog.Ready, catalog.ModsReady);
-        Assert.False(catalog.HasContent);
-        Assert.Null(catalog.Open("Tiles_0"));
-        Assert.Null(catalog.OpenMod("Test", "Tiles", "Tiles_0"));
-        Assert.Empty(Directory.GetFiles(_root.FullName, "*.tmp", SearchOption.AllDirectories));
+        await Assert.That(catalog.HasContent).IsFalse();
+        await Assert.That(catalog.Open("Tiles_0")).IsNull();
+        await Assert.That(catalog.OpenMod("Test", "Tiles", "Tiles_0")).IsNull();
+        await Assert.That(Directory.GetFiles(_root.FullName, "*.tmp", SearchOption.AllDirectories)).IsEmpty();
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task MissingOrCorruptBundleUsesXnbEvenBeforeReady(bool corrupt)
     {
         if (corrupt) File.WriteAllBytes(Path.Combine(_root.FullName, TexturePack.FileName), [1, 2, 3]);
         using var offline = new TextureCatalog(null, Cache, null, null, _root.FullName);
-        Assert.False(offline.HasContent);
-        Assert.Null(offline.Open("Tiles_0"));
+        await Assert.That(offline.HasContent).IsFalse();
+        await Assert.That(offline.Open("Tiles_0")).IsNull();
 
         WriteXnb("Tiles_0", 45);
         using var gate = new ManualResetEventSlim(false);
@@ -192,18 +190,18 @@ public sealed class TextureCatalogTests : IDisposable
         await blocked.Task.WaitAsync(TimeSpan.FromSeconds(10));
         try
         {
-            Assert.False(catalog.Ready.IsCompleted);
+            await Assert.That(catalog.Ready.IsCompleted).IsFalse();
             using var direct = catalog.Open("Tiles_0");
-            Assert.Equal(45, direct!.Pixels[0]);
-            Assert.Null(catalog.Open("Wall_1"));
+            await Assert.That(direct!.Pixels[0]).IsEqualTo(45);
+            await Assert.That(catalog.Open("Wall_1")).IsNull();
         }
         finally { gate.Set(); }
         await catalog.Ready;
         using var cached = catalog.Open("Tiles_0");
-        Assert.Equal(45, cached!.Pixels[0]);
+        await Assert.That(cached!.Pixels[0]).IsEqualTo(45);
     }
 
-    [Fact]
+    [Test]
     public async Task RestartAfterPartialRefreshRecoversRestoredFileAndRejectsRemovedFile()
     {
         string wall = WriteXnb("Wall_1", 11);
@@ -216,48 +214,48 @@ public sealed class TextureCatalogTests : IDisposable
             await first.RefreshAsync();
             using var fallback = first.Open("Wall_1");
             using var changed = first.Open("Item_1");
-            Assert.Equal(468, fallback!.Width);
-            Assert.Equal(13, changed!.Pixels[0]);
+            await Assert.That(fallback!.Width).IsEqualTo(468);
+            await Assert.That(changed!.Pixels[0]).IsEqualTo(13);
         }
 
         var lastComplete = File.ReadAllBytes(FilePath);
-        Assert.Throws<IOException>(() => TextureCacheFile.Write(FilePath, 0, writer =>
+        await Assert.That(() => TextureCacheFile.Write(FilePath, 0, writer =>
         {
             writer.Write(123);
             throw new IOException("Interrupted cache write");
-        }));
-        Assert.Equal(lastComplete, File.ReadAllBytes(FilePath));
-        Assert.Empty(Directory.GetFiles(Cache, "*.tmp"));
+        })).ThrowsExactly<IOException>();
+        await Assert.That(File.ReadAllBytes(FilePath).SequenceEqual(lastComplete)).IsTrue();
+        await Assert.That(Directory.GetFiles(Cache, "*.tmp")).IsEmpty();
         File.WriteAllBytes(FilePath + ".orphan.tmp", [1, 2, 3]);
         File.Delete(item);
         using var next = new TextureCatalog(_root.FullName, Cache);
         await next.Ready;
         using var restored = next.Open("Wall_1");
         using var removed = next.Open("Item_1");
-        Assert.Equal(11, restored!.Pixels[0]);
-        Assert.Equal(32, removed!.Width);
+        await Assert.That(restored!.Pixels[0]).IsEqualTo(11);
+        await Assert.That(removed!.Width).IsEqualTo(32);
     }
 
-    [Fact]
+    [Test]
     public async Task DamagedModCacheRecoversOnlyFromInstalledArchive()
     {
         var archive = WriteMod(91);
         using var catalog = new TextureCatalog(null, Cache, [_root.FullName]);
         await catalog.ModsReady;
-        string file = Assert.Single(Directory.GetFiles(Path.Combine(Cache, "Mods")));
+        string file = Directory.GetFiles(Path.Combine(Cache, "Mods")).Single();
         byte[] bytes = File.ReadAllBytes(file);
         bytes[^1] ^= 1;
         File.WriteAllBytes(file, bytes);
         await catalog.RefreshModsAsync();
         using var repaired = catalog.OpenMod("Test", "Tiles", "Tiles_0");
-        Assert.Equal(91, repaired!.Pixels[0]);
-        Assert.NotEqual(bytes[^1], File.ReadAllBytes(file)[^1]);
+        await Assert.That(repaired!.Pixels[0]).IsEqualTo(91);
+        await Assert.That(File.ReadAllBytes(file)[^1]).IsNotEqualTo(bytes[^1]);
         File.WriteAllText(archive, "invalid");
         await catalog.RefreshModsAsync();
-        Assert.Null(catalog.OpenMod("Test", "Tiles", "Tiles_0"));
+        await Assert.That(catalog.OpenMod("Test", "Tiles", "Tiles_0")).IsNull();
     }
 
-    [Fact]
+    [Test]
     public async Task WorkshopVersionsAndRootPriorityChooseOneInstalledArchive()
     {
         var workshop = _root.CreateSubdirectory("Workshop");
@@ -270,11 +268,11 @@ public sealed class TextureCatalogTests : IDisposable
         using var catalog = new TextureCatalog(null, Cache, [local.FullName, workshop.FullName]);
         await catalog.ModsReady;
         using var newer = catalog.OpenMod("Test", "Tiles", "Tiles_0");
-        Assert.Equal(12, newer!.Pixels[0]);
+        await Assert.That(newer!.Pixels[0]).IsEqualTo(12);
         File.Copy(WriteMod(15), Path.Combine(local.FullName, "Test.tmod"));
         await catalog.RefreshModsAsync();
         using var preferred = catalog.OpenMod("Test", "Tiles", "Tiles_0");
-        Assert.Equal(15, preferred!.Pixels[0]);
+        await Assert.That(preferred!.Pixels[0]).IsEqualTo(15);
     }
 
     private string WriteXnb(string key, byte red)
@@ -301,7 +299,7 @@ public sealed class TextureCatalogTests : IDisposable
         return path;
     }
 
-    [Fact]
+    [Test]
     public async Task ModNamesPreferExactThenUseCategorySpecificAliases()
     {
         WriteArchive(("Tiles/Coral", 1), ("Tiles/CoralTile", 2), ("Tiles/SandBlock", 3),
@@ -318,14 +316,14 @@ public sealed class TextureCatalogTests : IDisposable
         })
         {
             using var sheet = catalog.OpenMod("Test", category, name);
-            Assert.Equal(expected, sheet!.Pixels[0]);
+            await Assert.That(sheet!.Pixels[0]).IsEqualTo(expected);
         }
-        Assert.Null(catalog.OpenMod("Test", "Tiles", "Stone"));
-        Assert.Null(catalog.OpenMod("Test", "Tiles", "Unused"));
-        Assert.Null(catalog.OpenMod("Test", "Items", "CoralTile"));
+        await Assert.That(catalog.OpenMod("Test", "Tiles", "Stone")).IsNull();
+        await Assert.That(catalog.OpenMod("Test", "Tiles", "Unused")).IsNull();
+        await Assert.That(catalog.OpenMod("Test", "Items", "CoralTile")).IsNull();
     }
 
-    [Fact]
+    [Test]
     public async Task NonstandardPathsWorkOnlyForMissingCategories()
     {
         WriteArchive(("Components/UnitTile", 42), ("Items/Icon", 18), ("Stations/Stone", 33));
@@ -333,11 +331,11 @@ public sealed class TextureCatalogTests : IDisposable
         await catalog.ModsReady;
         using var tile = catalog.OpenMod("Test", "Tiles", "Unit");
         using var wall = catalog.OpenMod("Test", "Walls", "SafeStone");
-        Assert.Equal(42, tile!.Pixels[0]);
-        Assert.Equal(33, wall!.Pixels[0]);
-        Assert.Null(catalog.OpenMod("Test", "Tiles", "Icon"));
-        Assert.Null(catalog.OpenMod("Test", "Items", "UnitTile"));
-        Assert.Null(catalog.OpenMod("Test", "Flat", "Stone"));
+        await Assert.That(tile!.Pixels[0]).IsEqualTo(42);
+        await Assert.That(wall!.Pixels[0]).IsEqualTo(33);
+        await Assert.That(catalog.OpenMod("Test", "Tiles", "Icon")).IsNull();
+        await Assert.That(catalog.OpenMod("Test", "Items", "UnitTile")).IsNull();
+        await Assert.That(catalog.OpenMod("Test", "Flat", "Stone")).IsNull();
     }
 
     private string WriteMod(byte red) => WriteArchive(("Tiles/Tiles_0", red));

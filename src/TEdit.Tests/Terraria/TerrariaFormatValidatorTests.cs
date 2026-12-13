@@ -2,8 +2,7 @@ using System;
 using System.IO;
 using TEdit.Terraria;
 using TEdit.Terraria.IO;
-using Xunit;
-using Xunit.Abstractions;
+using Shouldly;
 
 namespace TEdit.Terraria.Tests;
 
@@ -14,12 +13,7 @@ namespace TEdit.Terraria.Tests;
 /// </summary>
 public class TerrariaFormatValidatorTests
 {
-    private readonly ITestOutputHelper _output;
 
-    public TerrariaFormatValidatorTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     // ─── Terraria-exact validation (from decompiled WorldFile.cs) ───
 
@@ -99,17 +93,17 @@ public class TerrariaFormatValidatorTests
             int maxTilesX = r.ReadInt32();
             int maxTilesY = r.ReadInt32();
 
-            _output.WriteLine($"World: \"{worldName}\" v{version} {maxTilesX}x{maxTilesY} id={worldId}");
-            _output.WriteLine($"Section count: {sectionCount}");
+            TestContext.Current!.OutputWriter.WriteLine($"World: \"{worldName}\" v{version} {maxTilesX}x{maxTilesY} id={worldId}");
+            TestContext.Current!.OutputWriter.WriteLine($"Section count: {sectionCount}");
             for (int i = 0; i < sectionCount; i++)
-                _output.WriteLine($"  Section[{i}]: {positions[i]:N0}");
+                TestContext.Current!.OutputWriter.WriteLine($"  Section[{i}]: {positions[i]:N0}");
 
             // Skip to section 1 (tiles) using section pointer
             // We DON'T validate header completeness — jump to tiles
             ms.Position = positions[1];
 
             // === Section 1: Tiles ===
-            _output.WriteLine($"\nValidating Tiles (start={positions[1]:N0})...");
+            TestContext.Current!.OutputWriter.WriteLine($"\nValidating Tiles (start={positions[1]:N0})...");
             for (int y = 0; y < maxTilesY; y++)
             {
                 for (int x = 0; x < maxTilesX;)
@@ -178,10 +172,10 @@ public class TerrariaFormatValidatorTests
 
             if (ms.Position != positions[2])
                 return (false, $"TILE SECTION END MISMATCH: reader at {ms.Position:N0}, expected {positions[2]:N0} (diff={ms.Position - positions[2]:+#;-#;0})");
-            _output.WriteLine($"  Tiles OK (end={ms.Position:N0})");
+            TestContext.Current!.OutputWriter.WriteLine($"  Tiles OK (end={ms.Position:N0})");
 
             // === Section 2: Chests ===
-            _output.WriteLine($"Validating Chests (start={positions[2]:N0})...");
+            TestContext.Current!.OutputWriter.WriteLine($"Validating Chests (start={positions[2]:N0})...");
             int chestCount = r.ReadInt16();
             int maxItems = 0;
             if (version < 294)
@@ -206,10 +200,10 @@ public class TerrariaFormatValidatorTests
 
             if (ms.Position != positions[3])
                 return (false, $"CHEST SECTION END MISMATCH: reader at {ms.Position:N0}, expected {positions[3]:N0} (diff={ms.Position - positions[3]:+#;-#;0})");
-            _output.WriteLine($"  Chests OK ({chestCount} chests, end={ms.Position:N0})");
+            TestContext.Current!.OutputWriter.WriteLine($"  Chests OK ({chestCount} chests, end={ms.Position:N0})");
 
             // === Section 3: Signs ===
-            _output.WriteLine($"Validating Signs (start={positions[3]:N0})...");
+            TestContext.Current!.OutputWriter.WriteLine($"Validating Signs (start={positions[3]:N0})...");
             int signCount = r.ReadInt16();
             for (int i = 0; i < signCount; i++)
             {
@@ -220,10 +214,10 @@ public class TerrariaFormatValidatorTests
 
             if (ms.Position != positions[4])
                 return (false, $"SIGN SECTION END MISMATCH: reader at {ms.Position:N0}, expected {positions[4]:N0} (diff={ms.Position - positions[4]:+#;-#;0})");
-            _output.WriteLine($"  Signs OK ({signCount} signs, end={ms.Position:N0})");
+            TestContext.Current!.OutputWriter.WriteLine($"  Signs OK ({signCount} signs, end={ms.Position:N0})");
 
             // === Section 4: NPCs ===
-            _output.WriteLine($"Validating NPCs (start={positions[4]:N0})...");
+            TestContext.Current!.OutputWriter.WriteLine($"Validating NPCs (start={positions[4]:N0})...");
             long npcSectionStart = ms.Position;
 
             // ShimmeredTownNPCs (v268+)
@@ -232,7 +226,7 @@ public class TerrariaFormatValidatorTests
                 int shimCount = r.ReadInt32();
                 for (int i = 0; i < shimCount; i++)
                     r.ReadInt32();
-                _output.WriteLine($"  Shimmered NPCs: {shimCount}");
+                TestContext.Current!.OutputWriter.WriteLine($"  Shimmered NPCs: {shimCount}");
             }
 
             // Town NPCs
@@ -261,7 +255,7 @@ public class TerrariaFormatValidatorTests
                 if (version >= 315)
                     r.ReadBoolean(); // homelessDespawn
             }
-            _output.WriteLine($"  Town NPCs: {npcCount}");
+            TestContext.Current!.OutputWriter.WriteLine($"  Town NPCs: {npcCount}");
 
             // Mobs (v140+)
             int mobCount = 0;
@@ -278,14 +272,14 @@ public class TerrariaFormatValidatorTests
                     r.ReadSingle(); // posY
                 }
             }
-            _output.WriteLine($"  Mobs: {mobCount}");
+            TestContext.Current!.OutputWriter.WriteLine($"  Mobs: {mobCount}");
 
             if (ms.Position != positions[5])
                 return (false, $"NPC SECTION END MISMATCH: reader at {ms.Position:N0}, expected {positions[5]:N0} (diff={ms.Position - positions[5]:+#;-#;0})");
-            _output.WriteLine($"  NPCs OK (end={ms.Position:N0})");
+            TestContext.Current!.OutputWriter.WriteLine($"  NPCs OK (end={ms.Position:N0})");
 
             // === Section 5: Tile Entities ===
-            _output.WriteLine($"Validating TileEntities (start={positions[5]:N0})...");
+            TestContext.Current!.OutputWriter.WriteLine($"Validating TileEntities (start={positions[5]:N0})...");
             if (version >= 122)
             {
                 int teCount = r.ReadInt32();
@@ -331,12 +325,12 @@ public class TerrariaFormatValidatorTests
                             return (false, $"Unknown tile entity type {teType} at position {ms.Position:N0}");
                     }
                 }
-                _output.WriteLine($"  TileEntities: {teCount}");
+                TestContext.Current!.OutputWriter.WriteLine($"  TileEntities: {teCount}");
             }
 
             if (ms.Position != positions[6])
                 return (false, $"TILE ENTITY SECTION END MISMATCH: reader at {ms.Position:N0}, expected {positions[6]:N0} (diff={ms.Position - positions[6]:+#;-#;0})");
-            _output.WriteLine($"  TileEntities OK (end={ms.Position:N0})");
+            TestContext.Current!.OutputWriter.WriteLine($"  TileEntities OK (end={ms.Position:N0})");
 
             // === Section 6: Pressure Plates ===
             if (version >= 170)
@@ -344,24 +338,24 @@ public class TerrariaFormatValidatorTests
                 int ppCount = r.ReadInt32();
                 for (int i = 0; i < ppCount; i++)
                     r.ReadInt64(); // x,y packed
-                _output.WriteLine($"  PressurePlates: {ppCount}");
+                TestContext.Current!.OutputWriter.WriteLine($"  PressurePlates: {ppCount}");
             }
 
             if (ms.Position != positions[7])
                 return (false, $"PRESSURE PLATE SECTION END MISMATCH: reader at {ms.Position:N0}, expected {positions[7]:N0}");
-            _output.WriteLine($"  PressurePlates OK (end={ms.Position:N0})");
+            TestContext.Current!.OutputWriter.WriteLine($"  PressurePlates OK (end={ms.Position:N0})");
 
             // === Section 7: Town Manager ===
             if (version >= 189)
             {
                 int tmCount = r.ReadInt32();
                 r.ReadBytes(12 * tmCount);
-                _output.WriteLine($"  TownManager rooms: {tmCount}");
+                TestContext.Current!.OutputWriter.WriteLine($"  TownManager rooms: {tmCount}");
             }
 
             if (ms.Position != positions[8])
                 return (false, $"TOWN MANAGER SECTION END MISMATCH: reader at {ms.Position:N0}, expected {positions[8]:N0}");
-            _output.WriteLine($"  TownManager OK (end={ms.Position:N0})");
+            TestContext.Current!.OutputWriter.WriteLine($"  TownManager OK (end={ms.Position:N0})");
 
             // === Section 8: Bestiary ===
             if (version >= 210)
@@ -381,12 +375,12 @@ public class TerrariaFormatValidatorTests
                 int chatCount = r.ReadInt32();
                 for (int i = 0; i < chatCount; i++)
                     r.ReadString();
-                _output.WriteLine($"  Bestiary: kills={killCount} sights={sightCount} chats={chatCount}");
+                TestContext.Current!.OutputWriter.WriteLine($"  Bestiary: kills={killCount} sights={sightCount} chats={chatCount}");
             }
 
             if (ms.Position != positions[9])
                 return (false, $"BESTIARY SECTION END MISMATCH: reader at {ms.Position:N0}, expected {positions[9]:N0}");
-            _output.WriteLine($"  Bestiary OK (end={ms.Position:N0})");
+            TestContext.Current!.OutputWriter.WriteLine($"  Bestiary OK (end={ms.Position:N0})");
 
             // === Section 9: Creative Powers ===
             if (version >= 220)
@@ -409,20 +403,20 @@ public class TerrariaFormatValidatorTests
                     }
                     powerCount++;
                 }
-                _output.WriteLine($"  CreativePowers: {powerCount} powers at {ms.Position:N0}");
+                TestContext.Current!.OutputWriter.WriteLine($"  CreativePowers: {powerCount} powers at {ms.Position:N0}");
             }
 
             if (ms.Position != positions[10])
                 return (false, $"CREATIVE POWERS SECTION END MISMATCH: reader at {ms.Position:N0}, expected {positions[10]:N0}");
-            _output.WriteLine($"  CreativePowers OK (end={ms.Position:N0})");
+            TestContext.Current!.OutputWriter.WriteLine($"  CreativePowers OK (end={ms.Position:N0})");
 
             // === Footer ===
             bool footerValid = r.ReadBoolean();
             string footerName = r.ReadString();
             int footerId = r.ReadInt32();
 
-            _output.WriteLine($"\nFooter: valid={footerValid} name=\"{footerName}\" id={footerId}");
-            _output.WriteLine($"Header: name=\"{worldName}\" id={worldId}");
+            TestContext.Current!.OutputWriter.WriteLine($"\nFooter: valid={footerValid} name=\"{footerName}\" id={footerId}");
+            TestContext.Current!.OutputWriter.WriteLine($"Header: name=\"{worldName}\" id={worldId}");
 
             if (!footerValid)
                 return (false, "Footer valid flag is false");
@@ -430,7 +424,7 @@ public class TerrariaFormatValidatorTests
                 return (false, $"Footer mismatch: name \"{footerName}\" != \"{worldName}\" AND id {footerId} != {worldId}");
 
             long remaining = ms.Length - ms.Position;
-            _output.WriteLine($"Remaining bytes after footer: {remaining}");
+            TestContext.Current!.OutputWriter.WriteLine($"Remaining bytes after footer: {remaining}");
 
             return (true, "VALID");
         }
@@ -495,12 +489,12 @@ public class TerrariaFormatValidatorTests
     /// checks that the reader position matches positions[1] at the end.
     /// This is the critical check that catches version-gate mismatches.
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\ConsoleWorld6.wld")]
-    [InlineData(".\\WorldFiles\\ConsoleCookie.wld")]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\ConsoleWorld6.wld")]
+    [Arguments(".\\WorldFiles\\ConsoleCookie.wld")]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void Validate_Header_FieldByField(string fileName)
     {
         if (!File.Exists(fileName) || new FileInfo(fileName).Length < 500) return;
@@ -510,7 +504,7 @@ public class TerrariaFormatValidatorTests
         ValidateHeaderFields(originalRaw, "ORIGINAL");
 
         var (world, error) = World.LoadWorld(fileName);
-        Assert.Null(error);
+        error.ShouldBeNull();
 
         var saveTest = fileName + ".hdr-validate.test";
         try
@@ -545,7 +539,7 @@ public class TerrariaFormatValidatorTests
         using var r = new BinaryReader(ms);
 
         int version = r.ReadInt32();
-        _output.WriteLine($"\n=== {label} v{version} ({rawData.Length:N0} bytes) ===");
+        TestContext.Current!.OutputWriter.WriteLine($"\n=== {label} v{version} ({rawData.Length:N0} bytes) ===");
 
         // Read FileMetadata (v >= 135)
         if (version >= 135)
@@ -572,7 +566,7 @@ public class TerrariaFormatValidatorTests
         }
 
         long headerStart = ms.Position;
-        _output.WriteLine($"Header starts at: {headerStart}, expected end: {positions[1]}");
+        TestContext.Current!.OutputWriter.WriteLine($"Header starts at: {headerStart}, expected end: {positions[1]}");
 
         // === BEGIN: Terraria's exact LoadHeader field order ===
         string worldName = r.ReadString(); Log(r, "worldName");
@@ -851,27 +845,27 @@ public class TerrariaFormatValidatorTests
         long expectedEnd = positions[1];
         long diff = actualEnd - expectedEnd;
 
-        _output.WriteLine($"\n*** Header end: actual={actualEnd}, expected={expectedEnd}, diff={diff:+#;-#;0} ***");
+        TestContext.Current!.OutputWriter.WriteLine($"\n*** Header end: actual={actualEnd}, expected={expectedEnd}, diff={diff:+#;-#;0} ***");
 
         if (diff != 0)
         {
-            _output.WriteLine($"!!! HEADER SIZE MISMATCH: {diff} bytes {(diff > 0 ? "OVER" : "UNDER")} !!!");
-            Assert.Fail($"{label} header ends at {actualEnd}, expected {expectedEnd} (diff={diff})");
+            TestContext.Current!.OutputWriter.WriteLine($"!!! HEADER SIZE MISMATCH: {diff} bytes {(diff > 0 ? "OVER" : "UNDER")} !!!");
+            throw new ShouldAssertException($"{label} header ends at {actualEnd}, expected {expectedEnd} (diff={diff})");
         }
     }
 
     private void Log(BinaryReader r, string field)
     {
-        _output.WriteLine($"  @{r.BaseStream.Position,8:N0} after {field}");
+        TestContext.Current!.OutputWriter.WriteLine($"  @{r.BaseStream.Position,8:N0} after {field}");
     }
 
     // ─── Test: validate original world files ────────────────────────
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\ConsoleCookie.wld")]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\ConsoleCookie.wld")]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void Validate_OriginalWorldFile(string fileName)
     {
         if (!File.Exists(fileName) || new FileInfo(fileName).Length < 500) return;
@@ -893,25 +887,25 @@ public class TerrariaFormatValidatorTests
             }
         }
 
-        _output.WriteLine($"=== ORIGINAL: {Path.GetFileName(fileName)} ({raw.Length:N0} bytes) ===");
+        TestContext.Current!.OutputWriter.WriteLine($"=== ORIGINAL: {Path.GetFileName(fileName)} ({raw.Length:N0} bytes) ===");
         var (valid, reason) = TerrariaValidateWorld(raw);
-        _output.WriteLine($"\nRESULT: {reason}");
-        Assert.True(valid, $"Original world failed validation: {reason}");
+        TestContext.Current!.OutputWriter.WriteLine($"\nRESULT: {reason}");
+        valid.ShouldBeTrue($"Original world failed validation: {reason}");
     }
 
     // ─── Test: validate TEdit round-tripped files ───────────────────
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\ConsoleCookie.wld")]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\ConsoleCookie.wld")]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void Validate_RoundTrippedWorldFile(string fileName)
     {
         if (!File.Exists(fileName) || new FileInfo(fileName).Length < 500) return;
 
         var (world, error) = World.LoadWorld(fileName);
-        Assert.Null(error);
+        error.ShouldBeNull();
 
         var saveTest = fileName + ".validate.test";
         try
@@ -935,10 +929,10 @@ public class TerrariaFormatValidatorTests
                 }
             }
 
-            _output.WriteLine($"=== ROUND-TRIPPED: {Path.GetFileName(fileName)} ({raw.Length:N0} bytes) ===");
+            TestContext.Current!.OutputWriter.WriteLine($"=== ROUND-TRIPPED: {Path.GetFileName(fileName)} ({raw.Length:N0} bytes) ===");
             var (valid, reason) = TerrariaValidateWorld(raw);
-            _output.WriteLine($"\nRESULT: {reason}");
-            Assert.True(valid, $"Round-tripped world failed validation: {reason}");
+            TestContext.Current!.OutputWriter.WriteLine($"\nRESULT: {reason}");
+            valid.ShouldBeTrue($"Round-tripped world failed validation: {reason}");
         }
         finally
         {
@@ -948,17 +942,17 @@ public class TerrariaFormatValidatorTests
 
     // ─── Test: validate EDITED world files ──────────────────────────
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\ConsoleCookie.wld")]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\ConsoleCookie.wld")]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void Validate_EditedWorldFile(string fileName)
     {
         if (!File.Exists(fileName) || new FileInfo(fileName).Length < 500) return;
 
         var (world, error) = World.LoadWorld(fileName);
-        Assert.Null(error);
+        error.ShouldBeNull();
 
         // Make edits
         int editX = world.TilesWide / 2;
@@ -988,10 +982,10 @@ public class TerrariaFormatValidatorTests
                 }
             }
 
-            _output.WriteLine($"=== EDITED: {Path.GetFileName(fileName)} ({raw.Length:N0} bytes) ===");
+            TestContext.Current!.OutputWriter.WriteLine($"=== EDITED: {Path.GetFileName(fileName)} ({raw.Length:N0} bytes) ===");
             var (valid, reason) = TerrariaValidateWorld(raw);
-            _output.WriteLine($"\nRESULT: {reason}");
-            Assert.True(valid, $"Edited world failed validation: {reason}");
+            TestContext.Current!.OutputWriter.WriteLine($"\nRESULT: {reason}");
+            valid.ShouldBeTrue($"Edited world failed validation: {reason}");
         }
         finally
         {

@@ -15,7 +15,7 @@ public class DataIntegrityTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void Tiles_RoundTrip_NoDataLoss()
     {
         var tiles = JsonDataLoader.LoadListFromResource<TileProperty>("tiles.json");
@@ -37,7 +37,7 @@ public class DataIntegrityTests
         }
     }
 
-    [Fact]
+    [Test]
     public void Walls_RoundTrip_NoDataLoss()
     {
         var walls = JsonDataLoader.LoadListFromResource<WallProperty>("walls.json");
@@ -52,7 +52,7 @@ public class DataIntegrityTests
         }
     }
 
-    [Fact]
+    [Test]
     public void Items_RoundTrip_NoDataLoss()
     {
         var items = JsonDataLoader.LoadListFromResource<ItemProperty>("items.json");
@@ -70,7 +70,7 @@ public class DataIntegrityTests
         }
     }
 
-    [Fact]
+    [Test]
     public void Npcs_RoundTrip_NoDataLoss()
     {
         var npcs = JsonDataLoader.LoadListFromResource<NpcData>("npcs.json");
@@ -80,7 +80,7 @@ public class DataIntegrityTests
         restored.Count.ShouldBe(npcs.Count);
     }
 
-    [Fact]
+    [Test]
     public void Paints_RoundTrip_NoDataLoss()
     {
         var paints = JsonDataLoader.LoadListFromResource<PaintProperty>("paints.json");
@@ -90,7 +90,7 @@ public class DataIntegrityTests
         restored.Count.ShouldBe(paints.Count);
     }
 
-    [Fact]
+    [Test]
     public void Prefixes_RoundTrip_NoDataLoss()
     {
         var prefixes = JsonDataLoader.LoadListFromResource<PrefixData>("prefixes.json");
@@ -100,7 +100,7 @@ public class DataIntegrityTests
         restored.Count.ShouldBe(prefixes.Count);
     }
 
-    [Fact]
+    [Test]
     public void GlobalColors_RoundTrip_NoDataLoss()
     {
         var colors = JsonDataLoader.LoadListFromResource<GlobalColorEntry>("globalColors.json");
@@ -110,7 +110,7 @@ public class DataIntegrityTests
         restored.Count.ShouldBe(colors.Count);
     }
 
-    [Fact]
+    [Test]
     public void Versions_RoundTrip_PreservesEntries()
     {
         using var stream = JsonDataLoader.GetDataStream("versions.json");
@@ -124,7 +124,7 @@ public class DataIntegrityTests
         restored.GetMaxVersion().ShouldBe(mgr.GetMaxVersion());
     }
 
-    [Fact]
+    [Test]
     public void Bestiary_RoundTrip_NoDataLoss()
     {
         var bestiary = JsonDataLoader.LoadFromResource<BestiaryNpcConfiguration>("bestiaryNpcs.json");
@@ -135,7 +135,7 @@ public class DataIntegrityTests
         restored.NpcData.Count.ShouldBe(bestiary.NpcData.Count);
     }
 
-    [Fact]
+    [Test]
     public void MorphBiomes_RoundTrip_NoDataLoss()
     {
         using var stream = JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -150,35 +150,35 @@ public class DataIntegrityTests
     }
 
     // Specific count validation tests
-    [Fact]
+    [Test]
     public void Tiles_HaveExpectedMinimumCount()
     {
         var tiles = JsonDataLoader.LoadListFromResource<TileProperty>("tiles.json");
         tiles.Count.ShouldBeGreaterThanOrEqualTo(692);
     }
 
-    [Fact]
+    [Test]
     public void Walls_HaveExpectedMinimumCount()
     {
         var walls = JsonDataLoader.LoadListFromResource<WallProperty>("walls.json");
         walls.Count.ShouldBeGreaterThanOrEqualTo(346);
     }
 
-    [Fact]
+    [Test]
     public void Items_HaveExpectedMinimumCount()
     {
         var items = JsonDataLoader.LoadListFromResource<ItemProperty>("items.json");
         items.Count.ShouldBeGreaterThanOrEqualTo(5400);
     }
 
-    [Fact]
+    [Test]
     public void Npcs_HaveExpectedMinimumCount()
     {
         var npcs = JsonDataLoader.LoadListFromResource<NpcData>("npcs.json");
         npcs.Count.ShouldBeGreaterThanOrEqualTo(60);
     }
 
-    [Fact]
+    [Test]
     public void Prefixes_HaveExpectedCount()
     {
         var prefixes = JsonDataLoader.LoadListFromResource<PrefixData>("prefixes.json");
@@ -186,7 +186,7 @@ public class DataIntegrityTests
         prefixes.Count.ShouldBeGreaterThanOrEqualTo(85);
     }
 
-    [Fact]
+    [Test]
     public void Tiles_ContainKnownEntries()
     {
         var tiles = JsonDataLoader.LoadListFromResource<TileProperty>("tiles.json");
@@ -209,7 +209,7 @@ public class DataIntegrityTests
         tileById[19].IsPlatform.ShouldBe(true);
     }
 
-    [Fact]
+    [Test]
     public void Versions_ContainKnownVersions()
     {
         using var stream = JsonDataLoader.GetDataStream("versions.json");

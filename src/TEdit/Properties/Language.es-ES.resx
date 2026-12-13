@@ -5940,4 +5940,224 @@ Revisa los registros por si contienen rutas de archivos u otra información pers
   <data name="settings_filter_world_desc" xml:space="preserve">
     <value>Limita automáticamente las listas de selección y las búsquedas a la versión cargada, salvo que este mundo tenga su propia configuración.</value>
   </data>
+  <data name="about_os" xml:space="preserve">
+    <value>Sistema operativo</value>
+  </data>
+  <data name="about_runtime" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>¿Eliminar {0:N0} archivos de la caché ({1})? Se eliminarán las copias de seguridad y los guardados automáticos de TEdit. Se conservarán los archivos de mundos de Terraria y los archivos .bak.</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>Se han exportado {0} texturas a {1}</value>
+  </data>
+  <data name="dialog_resize_format_unsupported" xml:space="preserve">
+    <value>No se puede cambiar el tamaño de los mundos con mods ni de los mundos de Windows Phone.</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Mundo de Windows Phone v1.2.4.3</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>Imagen PNG</value>
+  </data>
+  <data name="frame_coordinate_u" xml:space="preserve">
+    <value>U</value>
+  </data>
+  <data name="frame_coordinate_v" xml:space="preserve">
+    <value>V</value>
+  </data>
+  <data name="keybind_capture_keyboard" xml:space="preserve">
+    <value>Pulsa una tecla…</value>
+  </data>
+  <data name="keybind_conflict" xml:space="preserve">
+    <value>{0} ya está asignado a «{1}». Elimina primero esa asignación.</value>
+  </data>
+  <data name="player_buff_format" xml:space="preserve">
+    <value>Bufo n.º {0}</value>
+  </data>
+  <data name="player_color_hue" xml:space="preserve">
+    <value>T</value>
+  </data>
+  <data name="player_color_lightness" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="player_color_saturation" xml:space="preserve">
+    <value>S</value>
+  </data>
+  <data name="player_editor_confirm_save" xml:space="preserve">
+    <value>¿Sobrescribir {0}? Se conservará una copia de seguridad en la misma carpeta que el archivo del jugador.</value>
+  </data>
+  <data name="player_editor_discard_changes" xml:space="preserve">
+    <value>¿Descartar los cambios sin guardar de este jugador?</value>
+  </data>
+  <data name="player_editor_file_exists" xml:space="preserve">
+    <value>Elige otro nombre de archivo para guardar una copia del jugador.</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>Masculino (predeterminado)</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>Masculino (pegatina)</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>Masculino (gánster)</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>Masculino (abrigo)</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>Femenino (predeterminado)</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>Femenino (pegatina)</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>Femenino (gánster)</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>Femenino (abrigo)</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>Vestido</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>Femenino (vestido)</value>
+  </data>
+  <data name="player_slot_accessory" xml:space="preserve">
+    <value>Acc. {0}</value>
+  </data>
+  <data name="player_slot_hook" xml:space="preserve">
+    <value>Gancho</value>
+  </data>
+  <data name="player_slot_light_pet" xml:space="preserve">
+    <value>Mascota luminosa</value>
+  </data>
+  <data name="player_slot_minecart" xml:space="preserve">
+    <value>Vagoneta</value>
+  </data>
+  <data name="player_slot_pet" xml:space="preserve">
+    <value>Mascota</value>
+  </data>
+  <data name="player_slot_vanity" xml:space="preserve">
+    <value>Est. {0}</value>
+  </data>
+  <data name="plugin_replay_back" xml:space="preserve">
+    <value>Retroceder un paso</value>
+  </data>
+  <data name="plugin_replay_forward" xml:space="preserve">
+    <value>Avanzar un paso</value>
+  </data>
+  <data name="plugin_replay_pause" xml:space="preserve">
+    <value>Pausa</value>
+  </data>
+  <data name="plugin_replay_play" xml:space="preserve">
+    <value>Reproducir</value>
+  </data>
+  <data name="plugin_replay_record" xml:space="preserve">
+    <value>Grabar</value>
+  </data>
+  <data name="plugin_replay_saved" xml:space="preserve">
+    <value>Grabación guardada en {0}</value>
+  </data>
+  <data name="plugin_replay_unsaved" xml:space="preserve">
+    <value>¿Guardar la grabación actual antes de cerrar?</value>
+  </data>
+  <data name="renderer_benchmark_title" xml:space="preserve">
+    <value>TEdit • Prueba de rendimiento de Avalonia</value>
+  </data>
+  <data name="renderer_preview_title" xml:space="preserve">
+    <value>TEdit • Vista previa de sprites de solo lectura • Arrastra para mover la vista y usa la rueda para ajustar el zoom</value>
+  </data>
+  <data name="renderer_reference_title" xml:space="preserve">
+    <value>TEdit • Referencia de MonoGame {0}</value>
+  </data>
+  <data name="renderer_skia_unavailable" xml:space="preserve">
+    <value>El motor de renderizado actual no es compatible con Skia.</value>
+  </data>
+  <data name="renderer_wayland_start_failed" xml:space="preserve">
+    <value>No se pudo iniciar Wayland. Si dispones de X11 o XWayland, vuelve a iniciar TEdit sin --wayland. De lo contrario, comprueba los requisitos del compositor que se indican a continuación.</value>
+  </data>
+  <data name="scripting_javascript" xml:space="preserve">
+    <value>JavaScript</value>
+  </data>
+  <data name="scripting_lua" xml:space="preserve">
+    <value>Lua</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>¿Sobrescribir {0}? Se conservará una copia de seguridad en la misma carpeta que el archivo del mundo.</value>
+  </data>
+  <data name="settings_mcp" xml:space="preserve">
+    <value>MCP</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>Carpeta de mods locales</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>Carpeta que contiene los mods locales de tModLoader.</value>
+  </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>Volver a buscar texturas de Terraria y de los mods al guardar los ajustes</value>
+  </data>
+  <data name="sidebar_bestiary_id" xml:space="preserve">
+    <value>BID</value>
+  </data>
+  <data name="sidebar_npc_id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="sponsor_discord" xml:space="preserve">
+    <value>Discord</value>
+  </data>
+  <data name="sponsor_github" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="sponsor_patreon" xml:space="preserve">
+    <value>Patreon</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>En caso de errores no controlados, Microsoft Application Insights recibe la categoría del error, la versión de TEdit, la familia del sistema operativo y la hora del error. Microsoft recibe tu dirección IP al establecer la conexión. Los informes no incluyen mensajes de error, trazas de la pila, archivos ni datos de la cuenta. El envío de informes es opcional. Puedes cambiar tu elección en la sección «Privacidad» de los ajustes.</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>¿Permitir que TEdit envíe informes de errores no controlados a Microsoft Application Insights?</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>Interés en el envío de informes de errores anónimos</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>Esta versión solo guarda tu preferencia. No envía informes.</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>¿Te interesaría enviar informes de errores anónimos?
+
+«Sí» guarda «me interesa» en este dispositivo. «No» guarda «no me interesa». Si cierras esta ventana, la pregunta quedará sin responder.
+
+Ninguna de las dos respuestas autoriza a TEdit a enviar informes ahora ni en el futuro.</value>
+  </data>
+  <data name="tileentity_id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="tileentity_net_id" xml:space="preserve">
+    <value>ID de red</value>
+  </data>
+  <data name="tileentity_x" xml:space="preserve">
+    <value>X</value>
+  </data>
+  <data name="tileentity_y" xml:space="preserve">
+    <value>Y</value>
+  </data>
+  <data name="wind_speed_mph_format" xml:space="preserve">
+    <value>{0} mph</value>
+  </data>
+  <data name="world_explorer_cloud" xml:space="preserve">
+    <value>Steam Cloud</value>
+  </data>
+  <data name="world_explorer_cloud_user" xml:space="preserve">
+    <value>Steam Cloud · {0}</value>
+  </data>
+  <data name="world_explorer_recent" xml:space="preserve">
+    <value>Abiertos recientemente</value>
+  </data>
 </root>

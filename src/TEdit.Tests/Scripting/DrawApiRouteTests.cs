@@ -3,11 +3,10 @@ using TEdit.Editor;
 using TEdit.Geometry;
 using TEdit.Scripting.Api;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
-public class DrawApiRouteTests
+public class DrawApiRouteTests : IDisposable
 {
     private readonly World _world;
     private readonly NoOpUndoManager _undo;
@@ -22,7 +21,9 @@ public class DrawApiRouteTests
         _api = new DrawApi(_world, _undo, _selection);
     }
 
-    [Fact]
+    public void Dispose() => _undo.Dispose();
+
+    [Test]
     public void RouteWire_90_SetsWireOnPath()
     {
         _api.SetWire(red: true);
@@ -35,7 +36,7 @@ public class DrawApiRouteTests
         _world.Tiles[25, 20].WireRed.ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void RouteWire_45_SetsWireOnPath()
     {
         _api.SetWire(blue: true);
@@ -46,7 +47,7 @@ public class DrawApiRouteTests
         _world.Tiles[25, 20].WireBlue.ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void RouteWire_ReturnsCorrectCount()
     {
         _api.SetWire(red: true);
@@ -55,7 +56,7 @@ public class DrawApiRouteTests
         count.ShouldBe(16);
     }
 
-    [Fact]
+    [Test]
     public void RouteWire_AutoDirection()
     {
         _api.SetWire(green: true);
@@ -64,7 +65,7 @@ public class DrawApiRouteTests
         _world.Tiles[25, 20].WireGreen.ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void RouteWire_WithTileMode()
     {
         _api.SetTile(1); // Stone
@@ -78,7 +79,7 @@ public class DrawApiRouteTests
         }
     }
 
-    [Fact]
+    [Test]
     public void RouteBus_PlacesMultipleWires()
     {
         _api.SetWire(red: true);
@@ -93,7 +94,7 @@ public class DrawApiRouteTests
         count.ShouldBeGreaterThan(singleCount);
     }
 
-    [Fact]
+    [Test]
     public void RouteBus_SingleWire_MatchesSingleRoute()
     {
         _api.SetWire(red: true);
@@ -108,7 +109,7 @@ public class DrawApiRouteTests
         busCount.ShouldBe(singleCount);
     }
 
-    [Fact]
+    [Test]
     public void RouteWirePath_ReturnsCoordinates()
     {
         var path = _api.RouteWirePath(10, 10, 20, 15, "90", "h");
@@ -120,14 +121,14 @@ public class DrawApiRouteTests
         path[path.Count - 1]["y"].ShouldBe(15);
     }
 
-    [Fact]
+    [Test]
     public void RouteBusPath_ReturnsCoordinates()
     {
         var path = _api.RouteBusPath(3, 10, 10, 30, 20, "90", "h");
         path.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void RouteBus_45_UsesWiderSpacing()
     {
         _api.SetWire(yellow: true);

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TEdit.Common.IO;
-using Xunit;
 using Shouldly;
 
 namespace TEdit.Terraria.Tests.TModLoader;
@@ -40,7 +39,7 @@ public class ModDataSerializerTests
         return new List<TagCompound> { g1, g2 };
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_ChestModData()
     {
         var chest = new Chest(10, 20);
@@ -97,7 +96,7 @@ public class ModDataSerializerTests
         chest.Items[1].ModPrefixName.ShouldBe("Melodic");
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_TileEntityModData()
     {
         var entity = new TileEntity
@@ -136,7 +135,7 @@ public class ModDataSerializerTests
         entity.ModGlobalData.Count.ShouldBe(2);
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_TileEntityWithModItems()
     {
         var entity = new TileEntity { Type = 1 };
@@ -167,7 +166,7 @@ public class ModDataSerializerTests
         entity.Items[0].ModGlobalData.Count.ShouldBe(2);
     }
 
-    [Fact]
+    [Test]
     public void NoModData_WritesNothing()
     {
         var chest = new Chest(0, 0);
@@ -184,7 +183,7 @@ public class ModDataSerializerTests
         ms.Length.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void NoMagicMarker_ReturnsFalse()
     {
         using var ms = new MemoryStream();
@@ -202,7 +201,7 @@ public class ModDataSerializerTests
         br.BaseStream.Position.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void EmptyStream_ReturnsFalse()
     {
         using var ms = new MemoryStream();
@@ -212,7 +211,7 @@ public class ModDataSerializerTests
         result.ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_MixedChestsAndEntities()
     {
         // Chest with one mod item and one vanilla item
@@ -265,7 +264,7 @@ public class ModDataSerializerTests
         entity2.ModItemData.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void BuildPayload_DeepCopiesData()
     {
         var chest = new Chest(0, 0);
@@ -291,7 +290,7 @@ public class ModDataSerializerTests
         items[0].GetCompound("id").GetInt("damage").ShouldBe(9999);
     }
 
-    [Fact]
+    [Test]
     public void BackwardCompat_OldFormatWithTrailingData()
     {
         // Simulate reading an old undo file that has some trailing data

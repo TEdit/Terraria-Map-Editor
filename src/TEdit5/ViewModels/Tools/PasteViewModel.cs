@@ -72,7 +72,11 @@ public sealed class PasteViewModel : ReactiveObject
         if (_document.Paste == this && _document.Operation == null) _document.Paste = null;
     }
 
-    public async Task AcceptAsync()
+    public Task AcceptAsync() => CommitAsync(repeat: false);
+
+    public Task StampAsync() => CommitAsync(repeat: _document.InstantPaste);
+
+    private async Task CommitAsync(bool repeat)
     {
         if (_document.Paste != this ||
             !(Options.PasteTiles || Options.PasteWalls || Options.PasteLiquids || Options.PasteSprites || Options.PasteWires))
@@ -84,10 +88,12 @@ public sealed class PasteViewModel : ReactiveObject
         int x = X, y = Y;
         int height = Math.Min(Height, _document.World.TilesHigh - y);
         int width = Math.Min(Width, _document.World.TilesWide - x);
-        SizedBuffer.Paste(_document.World, new(x, y), _document.UndoManager, Options, Language.menu_edit_paste);
+        var buffer = SizedBuffer;
+        _document.Selection.IsActive = false;
+        buffer.Paste(_document.World, new(x, y), _document.UndoManager, Options, Language.menu_edit_paste);
         // ClipboardBuffer starts the undo commit. Wait for the queued write before releasing the operation.
         await _document.UndoManager.SaveUndoAsync(Language.menu_edit_paste);
         _document.NotifyRegion(x, y, height, width);
-        if (_document.Paste == this) _document.Paste = null;
+        if (!repeat && _document.Paste == this) _document.Paste = null;
     }
 }

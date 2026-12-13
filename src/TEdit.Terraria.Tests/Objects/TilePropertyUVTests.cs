@@ -8,7 +8,7 @@ namespace TEdit.Terraria.Tests.Objects;
 /// <summary>
 /// Tests for TextureWrap and UV coordinate conversion in TileProperty.
 /// </summary>
-[Collection("SharedState")]
+[NotInParallel]
 public class TilePropertyUVTests : IDisposable
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
@@ -28,7 +28,7 @@ public class TilePropertyUVTests : IDisposable
 
     #region TextureWrap Serialization Tests
 
-    [Fact]
+    [Test]
     public void TextureWrap_Serialize_UAxisWithOffset()
     {
         var wrap = new TextureWrap
@@ -45,7 +45,7 @@ public class TilePropertyUVTests : IDisposable
         json.ShouldNotContain("wrapThreshold"); // JsonIgnore
     }
 
-    [Fact]
+    [Test]
     public void TextureWrap_Serialize_VAxisWithOffset()
     {
         var wrap = new TextureWrap
@@ -59,7 +59,7 @@ public class TilePropertyUVTests : IDisposable
         json.ShouldContain("\"axis\": \"V\"");
     }
 
-    [Fact]
+    [Test]
     public void TextureWrap_Serialize_WithConditionalV()
     {
         var wrap = new TextureWrap
@@ -74,7 +74,7 @@ public class TilePropertyUVTests : IDisposable
         json.ShouldContain("\"conditionalV\": 18");
     }
 
-    [Fact]
+    [Test]
     public void TextureWrap_RoundTrip_PreservesAllProperties()
     {
         var original = new TextureWrap
@@ -93,7 +93,7 @@ public class TilePropertyUVTests : IDisposable
         restored.WrapThreshold.ShouldBe(0); // Not serialized, default value
     }
 
-    [Fact]
+    [Test]
     public void TileProperty_WithTextureWrap_RoundTrip()
     {
         var original = new TileProperty
@@ -120,14 +120,14 @@ public class TilePropertyUVTests : IDisposable
 
     #region Tile Configuration Tests
 
-    [Theory]
-    [InlineData(87, TextureWrapAxis.U, 36, null)]   // Pianos
-    [InlineData(88, TextureWrapAxis.U, 36, null)]   // Dressers
-    [InlineData(89, TextureWrapAxis.U, 36, null)]   // Benches/Sofas
-    [InlineData(93, TextureWrapAxis.V, 36, null)]   // Lamps (V-axis)
-    [InlineData(101, TextureWrapAxis.U, 72, null)]  // Bookcases
-    [InlineData(185, TextureWrapAxis.U, 18, (short)18)]  // Small decorations (conditional)
-    [InlineData(187, TextureWrapAxis.U, 36, null)]  // Large decorations
+    [Test]
+    [Arguments(87, TextureWrapAxis.U, 36, null)]   // Pianos
+    [Arguments(88, TextureWrapAxis.U, 36, null)]   // Dressers
+    [Arguments(89, TextureWrapAxis.U, 36, null)]   // Benches/Sofas
+    [Arguments(93, TextureWrapAxis.V, 36, null)]   // Lamps (V-axis)
+    [Arguments(101, TextureWrapAxis.U, 72, null)]  // Bookcases
+    [Arguments(185, TextureWrapAxis.U, 18, (short)18)]  // Small decorations (conditional)
+    [Arguments(187, TextureWrapAxis.U, 36, null)]  // Large decorations
     public void TileProperties_HasCorrectTextureWrap(int tileId, TextureWrapAxis expectedAxis, short expectedOffset, short? expectedConditionalV)
     {
         var tile = WorldConfiguration.TileProperties[tileId];
@@ -142,11 +142,11 @@ public class TilePropertyUVTests : IDisposable
             tile.TextureWrap.ConditionalV.ShouldBeNull();
     }
 
-    [Theory]
-    [InlineData(0)]   // Dirt Block
-    [InlineData(1)]   // Stone Block
-    [InlineData(4)]   // Torch
-    [InlineData(10)]  // Wood
+    [Test]
+    [Arguments(0)]   // Dirt Block
+    [Arguments(1)]   // Stone Block
+    [Arguments(4)]   // Torch
+    [Arguments(10)]  // Wood
     public void TileProperties_NonWrappedTiles_HaveNoTextureWrap(int tileId)
     {
         var tile = WorldConfiguration.TileProperties[tileId];
@@ -158,7 +158,7 @@ public class TilePropertyUVTests : IDisposable
 
     #region GetRenderUV/GetWorldUV Roundtrip Tests
 
-    [Fact]
+    [Test]
     public void GetRenderUV_NonWrappedTile_ReturnsUnchanged()
     {
         // Tile 4 (Torch) has no texture wrap
@@ -168,7 +168,7 @@ public class TilePropertyUVTests : IDisposable
         result.Y.ShouldBe((short)50);
     }
 
-    [Fact]
+    [Test]
     public void GetWorldUV_NonWrappedTile_ReturnsUnchanged()
     {
         // Tile 4 (Torch) has no texture wrap
@@ -178,7 +178,7 @@ public class TilePropertyUVTests : IDisposable
         result.Y.ShouldBe((short)50);
     }
 
-    [Fact]
+    [Test]
     public void GetRenderUV_WrapThresholdZero_ReturnsUnchanged()
     {
         // Before textures are loaded, WrapThreshold is 0
@@ -194,13 +194,13 @@ public class TilePropertyUVTests : IDisposable
         }
     }
 
-    [Theory]
-    [InlineData(87, 0, 0)]       // Piano at origin
-    [InlineData(87, 54, 0)]      // Piano 2nd variant
-    [InlineData(93, 0, 0)]       // Lamp at origin
-    [InlineData(93, 18, 0)]      // Lamp 2nd variant
-    [InlineData(101, 0, 0)]      // Bookcase at origin
-    [InlineData(187, 54, 0)]     // Large deco 2nd variant
+    [Test]
+    [Arguments(87, 0, 0)]       // Piano at origin
+    [Arguments(87, 54, 0)]      // Piano 2nd variant
+    [Arguments(93, 0, 0)]       // Lamp at origin
+    [Arguments(93, 18, 0)]      // Lamp 2nd variant
+    [Arguments(101, 0, 0)]      // Bookcase at origin
+    [Arguments(187, 54, 0)]     // Large deco 2nd variant
     public void GetRenderUV_SmallUV_ReturnsUnchanged(ushort tileId, short u, short v)
     {
         // Small UV values (within first texture row) should be unchanged
@@ -214,7 +214,7 @@ public class TilePropertyUVTests : IDisposable
 
     #region JSON Deserialization Tests
 
-    [Fact]
+    [Test]
     public void TileProperty_DeserializesTextureWrap()
     {
         var json = """
@@ -237,7 +237,7 @@ public class TilePropertyUVTests : IDisposable
         tileProperty.TextureWrap.ConditionalV.ShouldBe((short)18);
     }
 
-    [Fact]
+    [Test]
     public void TileProperty_DeserializesWithoutTextureWrap()
     {
         var json = """

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using Shouldly;
 using TEdit.Utility;
-using Xunit;
 
 namespace TEdit.Tests.Utility;
 
@@ -25,7 +24,7 @@ public sealed class FileMaintenanceTests : IDisposable
         }
     }
 
-    [Fact]
+    [Test]
     public void ClearDirectoryContents_DeletesNestedFilesAndPreservesExclusions()
     {
         string nestedDirectory = Path.Combine(_tempDirectory, "nested");

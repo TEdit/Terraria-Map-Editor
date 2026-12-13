@@ -10,7 +10,7 @@ public class WallPropertyTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void RoundTrip_PreservesAllProperties()
     {
         var original = new WallProperty
@@ -28,7 +28,7 @@ public class WallPropertyTests
         restored.Color.ShouldBe(original.Color);
     }
 
-    [Fact]
+    [Test]
     public void Defaults_AreCorrect()
     {
         var wall = new WallProperty();

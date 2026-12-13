@@ -19,9 +19,16 @@ public partial class InspectionState : ReactiveObject
     [Reactive] private WorldMatch? _currentResult;
     [Reactive] private object? _selectedObject;
     public SpriteBrowserViewModel? Sprites { get; private set; }
+    internal string? SpriteDataDirectory { get; set; }
     internal ObjectTarget? PendingNbtTarget { get; set; }
-    internal QueryPickerViewModel FindPicker { get; } = new(filter: false);
-    internal QueryPickerViewModel FilterPicker { get; } = new(filter: true);
+    internal QueryPickerViewModel FindPicker { get; }
+    internal QueryPickerViewModel FilterPicker { get; }
+
+    public InspectionState(DocumentViewModel? document = null)
+    {
+        FindPicker = new(false, document);
+        FilterPicker = new(true, document);
+    }
     private (string Choice, uint? LockedVersion) _contentVersion = (ContentVersionFilter.Latest, null);
 
     internal void RefreshContentVersion(uint worldVersion)
@@ -51,13 +58,35 @@ public partial class InspectionState : ReactiveObject
     public SpriteBrowserViewModel GetSprites(DocumentViewModel document)
     {
         if (Sprites != null) return Sprites;
-        Sprites = new(document.World) { ThumbnailSize = document.Layers.SpriteThumbnailSize };
+        Sprites = new(document.World, SpriteDataDirectory) { ThumbnailSize = document.Layers.SpriteThumbnailSize };
         Sprites.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(Sprites.ThumbnailSize))
                 document.Layers.SpriteThumbnailSize = (int)Sprites.ThumbnailSize;
+            else if (e.PropertyName is nameof(Sprites.SelectedStyle) or nameof(Sprites.SelectedBiomeIndex))
+                this.RaisePropertyChanged(nameof(Sprites));
+        };
+        document.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(document.CursorTileCoordinate))
+                Sprites.UpdateBiome((int)document.CursorTileCoordinate.X, (int)document.CursorTileCoordinate.Y);
         };
         Sprites.StyleSelected += () => document.ToolSelection.SelectTool("Sprite2");
+        Sprites.SheetsChanged += () =>
+        {
+            FindPicker.RefreshSprites();
+            FilterPicker.RefreshSprites();
+            if (Filter?.Query.HasSprites == true)
+            {
+                IsFilterEnabled = false;
+                Filter = null;
+            }
+            if (Results.HasOverlay)
+            {
+                CurrentResult = null;
+                Results = new([], 0);
+            }
+        };
         return Sprites;
     }
 

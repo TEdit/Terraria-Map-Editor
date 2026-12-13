@@ -45,6 +45,7 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
         ToolSelection = toolSelection;
         Preferences = preferences ?? new();
         ToolSelection.Layers = Preferences.Layers;
+        ToolSelection.RestorePreferences(Preferences);
         Sidebar = new(Preferences);
     }
 
@@ -66,6 +67,7 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
             if (value != null)
             {
                 value.WorldViews = Preferences.WorldViews;
+                value.Inspection.SpriteDataDirectory = Preferences.SpriteDataDirectory;
                 value.ContentPreference ??= value.WorldViews.GetContentVersion(value.FilePath) ?? new();
                 value.PropertyChanged += DocumentChanged;
                 value.Saved += DocumentSaved;

@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TEdit.Properties;
@@ -28,8 +27,8 @@ public sealed class PlayerEditorTests : IDisposable
         return PlayerEditorViewModel.Load(_path);
     }
 
-    [AvaloniaFact]
-    public void SixTabsCanBeViewedWithoutEditing()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task SixTabsCanBeViewedWithoutEditing()
     {
         var panel = new PlayerEditorPanel();
         var window = new Window { Width = 360, Height = 660, Content = panel };
@@ -39,51 +38,51 @@ public sealed class PlayerEditorTests : IDisposable
             var editor = Load();
             panel.DataContext = editor;
             var tabs = panel.FindControl<TabControl>("Tabs")!;
-            Assert.Equal(6, tabs.ItemCount);
+            await Assert.That(tabs.ItemCount).IsEqualTo(6);
             for (int i = 0; i < tabs.ItemCount; i++)
             {
                 tabs.SelectedIndex = i;
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                Assert.False(panel.IsModified, tabs.Items[i]?.ToString());
-                Assert.True(tabs.IsEffectivelyVisible);
+                await Assert.That(panel.IsModified).IsFalse().Because(tabs.Items[i]?.ToString() ?? i.ToString());
+                await Assert.That(tabs.IsEffectivelyVisible).IsTrue();
                 if (i == 2)
                 {
                     var banks = panel.FindControl<TabControl>("BankTabs")!;
-                    Assert.Equal(4, banks.ItemCount);
+                    await Assert.That(banks.ItemCount).IsEqualTo(4);
                     banks.SelectedIndex = 3;
                     Dispatcher.UIThread.RunJobs();
                     window.UpdateLayout();
-                    Assert.Same(editor.Player.Bank4[0], editor.Bank.Selected.Item);
+                    await Assert.That(editor.Bank.Selected.Item).IsSameReferenceAs(editor.Player.Bank4[0]);
                 }
                 if (i == 4)
                 {
-                    var stats = Assert.Single(tabs.GetVisualDescendants().OfType<PlayerStatsPanel>());
+                    var stats = tabs.GetVisualDescendants().OfType<PlayerStatsPanel>().ShouldHaveSingleItem();
                     var rows = stats.FindControl<Grid>("Statistics")!.Children.OfType<NumericUpDown>();
-                    Assert.Equal(5, rows.Select(row => row.Bounds.Y).Distinct().Count());
+                    await Assert.That(rows.Select(row => row.Bounds.Y).Distinct().Count()).IsEqualTo(5);
                 }
                 if (i <= 2)
                 {
-                    var slots = Assert.Single(tabs.GetVisualDescendants().OfType<PlayerSlotsPanel>());
-                    Assert.IsType<PlayerSlotsViewModel>(slots.DataContext);
-                    Assert.True(slots.GetVisualDescendants().OfType<ListBox>().Single().Bounds.Height > 0);
+                    var slots = tabs.GetVisualDescendants().OfType<PlayerSlotsPanel>().ShouldHaveSingleItem();
+                    slots.DataContext.ShouldBeOfType<PlayerSlotsViewModel>();
+                    await Assert.That(slots.GetVisualDescendants().OfType<ListBox>().Single().Bounds.Height > 0).IsTrue();
                 }
             }
 
-            Assert.Equal(1, editor.LoadoutIndex);
-            Assert.Equal(3, editor.Player.Team);
-            Assert.Equal(2, editor.Player.Difficulty);
+            await Assert.That(editor.LoadoutIndex).IsEqualTo(1);
+            await Assert.That(editor.Player.Team).IsEqualTo(3);
+            await Assert.That(editor.Player.Difficulty).IsEqualTo(2);
             panel.FindControl<TextBox>("PlayerName")!.SetCurrentValue(TextBox.TextProperty, "Renamed");
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal("Renamed", editor.Player.Name);
+            await Assert.That(editor.Player.Name).IsEqualTo("Renamed");
             window.Content = null;
-            Assert.True(panel.IsModified);
+            await Assert.That(panel.IsModified).IsTrue();
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void ShortSidebarKeepsExpandedColorsAndItemActionsReachable()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task ShortSidebarKeepsExpandedColorsAndItemActionsReachable()
     {
         var panel = new PlayerEditorPanel { DataContext = Load() };
         var window = new Window { Width = 360, Height = 300, Content = panel };
@@ -92,27 +91,27 @@ public sealed class PlayerEditorTests : IDisposable
         {
             var viewport = panel.FindControl<ScrollViewer>("PlayerViewport")!;
             var tabs = panel.FindControl<TabControl>("Tabs")!;
-            var colors = Assert.Single(panel.GetVisualDescendants().OfType<Expander>());
+            var colors = panel.GetVisualDescendants().OfType<Expander>().ShouldHaveSingleItem();
             colors.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
-            Assert.True(viewport.Extent.Height > viewport.Viewport.Height);
-            Assert.True(viewport.Extent.Width <= viewport.Viewport.Width + 1);
-            Assert.True(tabs.Bounds.Y >= colors.Bounds.Bottom);
-            Assert.True(tabs.Bounds.Height >= 320);
+            await Assert.That(viewport.Extent.Height > viewport.Viewport.Height).IsTrue();
+            await Assert.That(viewport.Extent.Width <= viewport.Viewport.Width + 1).IsTrue();
+            await Assert.That(tabs.Bounds.Y >= colors.Bounds.Bottom).IsTrue();
+            await Assert.That(tabs.Bounds.Height >= 320).IsTrue();
             viewport.ScrollToEnd();
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
-            var slots = Assert.Single(tabs.GetVisualDescendants().OfType<PlayerSlotsPanel>());
+            var slots = tabs.GetVisualDescendants().OfType<PlayerSlotsPanel>().ShouldHaveSingleItem();
             var list = slots.FindControl<ListBox>("SlotList")!;
-            Assert.True(list.Bounds.Height >= 40);
-            Assert.True(viewport.Offset.Y > 0);
-            Assert.False(panel.IsModified);
+            await Assert.That(list.Bounds.Height >= 40).IsTrue();
+            await Assert.That(viewport.Offset.Y > 0).IsTrue();
+            await Assert.That(panel.IsModified).IsFalse();
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task DetachedPanelCanCancelDiscardAndKeepPlayerChanges()
     {
         var editor = Load();
@@ -121,71 +120,71 @@ public sealed class PlayerEditorTests : IDisposable
         owner.Show();
         try
         {
-            Assert.True(await panel.ConfirmDiscardAsync(owner));
+            await Assert.That(await panel.ConfirmDiscardAsync(owner)).IsTrue();
             editor.Player.StatMana = 40;
             owner.Content = null;
             var pending = panel.ConfirmDiscardAsync(owner);
-            var dialog = Assert.Single(owner.OwnedWindows);
+            var dialog = owner.OwnedWindows.ShouldHaveSingleItem();
             dialog.Close(1);
-            Assert.False(await pending);
-            Assert.True(panel.IsModified);
-            Assert.Equal(40, editor.Player.StatMana);
+            await Assert.That(await pending).IsFalse();
+            await Assert.That(panel.IsModified).IsTrue();
+            await Assert.That(editor.Player.StatMana).IsEqualTo(40);
 
             pending = panel.ConfirmDiscardAsync(owner);
-            Assert.Single(owner.OwnedWindows).Close(0);
-            Assert.True(await pending);
+            owner.OwnedWindows.ShouldHaveSingleItem().Close(0);
+            await Assert.That(await pending).IsTrue();
         }
         finally { owner.Close(); }
     }
 
-    [AvaloniaFact]
-    public void ColorSlidersAndHexEditTheSameAppearanceField()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task ColorSlidersAndHexEditTheSameAppearanceField()
     {
         var editor = Load();
-        Assert.Equal(7, editor.Colors.Length);
+        await Assert.That(editor.Colors.Length).IsEqualTo(7);
         var hair = editor.Colors[0];
         hair.Hex = "#FF0000";
-        Assert.Equal(255, editor.Player.Appearance.HairColor.R);
-        Assert.Equal(0, editor.Player.Appearance.HairColor.B);
+        await Assert.That(editor.Player.Appearance.HairColor.R).IsEqualTo(255);
+        await Assert.That(editor.Player.Appearance.HairColor.B).IsEqualTo(0);
         hair.Hue = 240;
-        Assert.Equal("0000FF", hair.Hex);
-        Assert.Equal(255, editor.Player.Appearance.HairColor.B);
-        Assert.True(editor.IsModified);
+        await Assert.That(hair.Hex).IsEqualTo("0000FF");
+        await Assert.That(editor.Player.Appearance.HairColor.B).IsEqualTo(255);
+        await Assert.That(editor.IsModified).IsTrue();
     }
 
-    [AvaloniaFact]
-    public void SaveCopyRoundTripsEncryptedChangesAndRefusesToOverwrite()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task SaveCopyRoundTripsEncryptedChangesAndRefusesToOverwrite()
     {
         var editor = Load();
         var original = File.ReadAllBytes(_path);
-        Assert.Equal(40, Assert.Single(editor.Research).Count);
+        await Assert.That(editor.Research.ShouldHaveSingleItem().Count).IsEqualTo(40);
         editor.Player.Appearance.Hair = 42;
-        Assert.True(editor.IsModified);
+        await Assert.That(editor.IsModified).IsTrue();
         editor.Player.Buffs[0].Type = 5;
         editor.Player.Buffs[0].Time = 1200;
         editor.Player.StatLifeMax = 180;
         editor.Player.UsedAegisFruit = true;
-        Assert.Throws<IOException>(() => editor.SaveCopy(_path));
-        Assert.True(editor.IsModified);
+        await Assert.That(() => editor.SaveCopy(_path)).ThrowsExactly<IOException>();
+        await Assert.That(editor.IsModified).IsTrue();
         editor.SaveCopy(_copy);
-        Assert.False(editor.IsModified);
-        Assert.Equal(original, File.ReadAllBytes(_path));
+        await Assert.That(editor.IsModified).IsFalse();
+        await Assert.That(File.ReadAllBytes(_path).AsSpan().SequenceEqual(original)).IsTrue();
 
         var saved = PlayerFile.Load(_copy);
-        Assert.Equal(42, saved.Appearance.Hair);
-        Assert.Equal(180, saved.StatLifeMax);
-        Assert.True(saved.UsedAegisFruit);
-        Assert.Equal(5, saved.Buffs[0].Type);
-        Assert.Equal(1200, saved.Buffs[0].Time);
-        Assert.Equal(40, saved.CreativeSacrifices["DirtBlock"]);
+        await Assert.That(saved.Appearance.Hair).IsEqualTo(42);
+        await Assert.That(saved.StatLifeMax).IsEqualTo(180);
+        await Assert.That(saved.UsedAegisFruit).IsTrue();
+        await Assert.That(saved.Buffs[0].Type).IsEqualTo(5);
+        await Assert.That(saved.Buffs[0].Time).IsEqualTo(1200);
+        await Assert.That(saved.CreativeSacrifices["DirtBlock"]).IsEqualTo(40);
         editor.Player.Name = "Changed";
-        Assert.Throws<IOException>(() => editor.SaveCopy(_copy));
-        Assert.True(editor.IsModified);
-        Assert.Equal("Alex", PlayerFile.Load(_copy).Name);
+        await Assert.That(() => editor.SaveCopy(_copy)).ThrowsExactly<IOException>();
+        await Assert.That(editor.IsModified).IsTrue();
+        await Assert.That(PlayerFile.Load(_copy).Name).IsEqualTo("Alex");
     }
 
-    [AvaloniaFact]
-    public void ConfirmedSaveBacksUpExactOriginalAndDetectsExternalChanges()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task ConfirmedSaveBacksUpExactOriginalAndDetectsExternalChanges()
     {
         var editor = Load();
         var original = File.ReadAllBytes(_path);
@@ -193,20 +192,20 @@ public sealed class PlayerEditorTests : IDisposable
         var backup = editor.Save();
         try
         {
-            Assert.Equal(original, File.ReadAllBytes(backup));
-            Assert.Equal("Changed", PlayerFile.Load(_path).Name);
-            Assert.False(editor.IsModified);
+            await Assert.That(File.ReadAllBytes(backup).AsSpan().SequenceEqual(original)).IsTrue();
+            await Assert.That(PlayerFile.Load(_path).Name).IsEqualTo("Changed");
+            await Assert.That(editor.IsModified).IsFalse();
             editor.Player.Name = "Unsaved";
             PlayerFile.Save(_path, new PlayerCharacter { Name = "External" });
-            Assert.Throws<IOException>(() => editor.Save());
-            Assert.Equal("External", PlayerFile.Load(_path).Name);
-            Assert.Equal(original, File.ReadAllBytes(backup));
-            Assert.True(editor.IsModified);
+            await Assert.That(() => editor.Save()).ThrowsExactly<IOException>();
+            await Assert.That(PlayerFile.Load(_path).Name).IsEqualTo("External");
+            await Assert.That(File.ReadAllBytes(backup).AsSpan().SequenceEqual(original)).IsTrue();
+            await Assert.That(editor.IsModified).IsTrue();
         }
         finally { File.Delete(backup); }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task SaveAsRequiresConfirmationAndBacksUpTheSelectedDestination()
     {
         var editor = Load();
@@ -216,27 +215,27 @@ public sealed class PlayerEditorTests : IDisposable
         var backup = _copy + ".bak";
         try
         {
-            Assert.False(await editor.SaveWithConfirmationAsync(_copy, (_, _) => Task.FromResult(false)));
-            Assert.Equal(destination, File.ReadAllBytes(_copy));
-            Assert.False(File.Exists(backup));
-            Assert.Equal(_path, editor.FilePath);
-            Assert.True(editor.IsModified);
-            Assert.True(await editor.SaveWithConfirmationAsync(_copy, (title, prompt) =>
+            await Assert.That(await editor.SaveWithConfirmationAsync(_copy, (_, _) => Task.FromResult(false))).IsFalse();
+            await Assert.That(File.ReadAllBytes(_copy).AsSpan().SequenceEqual(destination)).IsTrue();
+            await Assert.That(File.Exists(backup)).IsFalse();
+            await Assert.That(editor.FilePath).IsEqualTo(_path);
+            await Assert.That(editor.IsModified).IsTrue();
+            await Assert.That(await editor.SaveWithConfirmationAsync(_copy, (title, prompt) =>
             {
-                Assert.Equal(Language.player_editor_save, title);
-                Assert.Contains(_copy, prompt);
+                title.ShouldBe(Language.player_editor_save);
+                prompt.ShouldContain(_copy);
                 return Task.FromResult(true);
-            }));
-            Assert.Equal(destination, File.ReadAllBytes(backup));
-            Assert.Equal("Chosen", PlayerFile.Load(_copy).Name);
-            Assert.Equal("Alex", PlayerFile.Load(_path).Name);
-            Assert.Equal(_copy, editor.FilePath);
-            Assert.False(editor.IsModified);
+            })).IsTrue();
+            await Assert.That(File.ReadAllBytes(backup).AsSpan().SequenceEqual(destination)).IsTrue();
+            await Assert.That(PlayerFile.Load(_copy).Name).IsEqualTo("Chosen");
+            await Assert.That(PlayerFile.Load(_path).Name).IsEqualTo("Alex");
+            await Assert.That(editor.FilePath).IsEqualTo(_copy);
+            await Assert.That(editor.IsModified).IsFalse();
         }
         finally { File.Delete(backup); }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task ConflictPromptOnlyAuthorizesThePlayerVersionItDisplayed()
     {
         var editor = Load();
@@ -245,105 +244,105 @@ public sealed class PlayerEditorTests : IDisposable
         var backup = _path + ".bak";
         try
         {
-            await Assert.ThrowsAsync<IOException>(() => editor.SaveWithConfirmationAsync(_path, (title, _) =>
+            await Assert.That(() => editor.SaveWithConfirmationAsync(_path, (title, _) =>
             {
-                Assert.Equal(Language.dialog_player_modified_title, title);
+                title.ShouldBe(Language.dialog_player_modified_title);
                 PlayerFile.Save(_path, new PlayerCharacter { Name = "Changed again" });
                 return Task.FromResult(true);
-            }));
-            Assert.True(editor.IsModified);
-            Assert.False(File.Exists(backup));
-            Assert.Equal("Changed again", PlayerFile.Load(_path).Name);
-            Assert.True(await editor.SaveWithConfirmationAsync(_path, (title, prompt) =>
+            })).ThrowsExactly<IOException>();
+            await Assert.That(editor.IsModified).IsTrue();
+            await Assert.That(File.Exists(backup)).IsFalse();
+            await Assert.That(PlayerFile.Load(_path).Name).IsEqualTo("Changed again");
+            await Assert.That(await editor.SaveWithConfirmationAsync(_path, (title, prompt) =>
             {
-                Assert.Equal(Language.dialog_player_modified_title, title);
-                Assert.Contains(_path, prompt);
+                title.ShouldBe(Language.dialog_player_modified_title);
+                prompt.ShouldContain(_path);
                 return Task.FromResult(true);
-            }));
-            Assert.Equal("Changed again", PlayerFile.Load(backup).Name);
-            Assert.Equal("Mine", PlayerFile.Load(_path).Name);
+            })).IsTrue();
+            await Assert.That(PlayerFile.Load(backup).Name).IsEqualTo("Changed again");
+            await Assert.That(PlayerFile.Load(_path).Name).IsEqualTo("Mine");
 
             File.Delete(_path);
-            Assert.False(await editor.SaveWithConfirmationAsync(_path, (_, _) => Task.FromResult(false)));
-            Assert.False(File.Exists(_path));
-            Assert.True(await editor.SaveWithConfirmationAsync(_path, (title, _) =>
-                Task.FromResult(title == Language.dialog_player_modified_title)));
-            Assert.Equal("Mine", PlayerFile.Load(_path).Name);
-            Assert.Equal("Changed again", PlayerFile.Load(backup).Name);
+            await Assert.That(await editor.SaveWithConfirmationAsync(_path, (_, _) => Task.FromResult(false))).IsFalse();
+            await Assert.That(File.Exists(_path)).IsFalse();
+            await Assert.That(await editor.SaveWithConfirmationAsync(_path, (title, _) =>
+                Task.FromResult(title == Language.dialog_player_modified_title))).IsTrue();
+            await Assert.That(PlayerFile.Load(_path).Name).IsEqualTo("Mine");
+            await Assert.That(PlayerFile.Load(backup).Name).IsEqualTo("Changed again");
         }
         finally { File.Delete(backup); }
     }
 
-    [AvaloniaFact]
-    public void EditingLoadoutsKeepsEquippedIndexAndSeparatesVisibility()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task EditingLoadoutsKeepsEquippedIndexAndSeparatesVisibility()
     {
         var editor = Load();
         editor.LoadoutIndex = 2;
-        Assert.Same(editor.Player.Loadouts[2].Armor[0], editor.Equipment.Selected.Item);
-        Assert.False(editor.IsModified);
+        await Assert.That(editor.Equipment.Selected.Item).IsSameReferenceAs(editor.Player.Loadouts[2].Armor[0]);
+        await Assert.That(editor.IsModified).IsFalse();
         editor.Equipment.Selected.Visible = false;
-        Assert.True(editor.IsModified);
+        await Assert.That(editor.IsModified).IsTrue();
         editor.Equipment.Assign(new PlayerItem(3, 20));
         editor.Equipment.AssignDye(new PlayerItem(4, 1));
         editor.Equipment.Copy();
         editor.Equipment.SelectedIndex = 1;
         editor.Equipment.Paste();
-        Assert.Equal(4, editor.Equipment.Selected.Dye!.NetId);
-        Assert.Equal(3, editor.Equipment.Selected.Item.NetId);
-        Assert.Same(editor.Equipment.Slots[1].Dye, editor.Equipment.Slots[4].Dye);
+        await Assert.That(editor.Equipment.Selected.Dye!.NetId).IsEqualTo(4);
+        await Assert.That(editor.Equipment.Selected.Item.NetId).IsEqualTo(3);
+        await Assert.That(editor.Equipment.Slots[4].Dye).IsSameReferenceAs(editor.Equipment.Slots[1].Dye);
         editor.Equipment.Clear();
-        Assert.Equal(0, editor.Equipment.Selected.Dye.NetId);
+        await Assert.That(editor.Equipment.Selected.Dye.NetId).IsEqualTo(0);
         editor.LoadoutIndex = 1;
-        Assert.Same(editor.Player.Armor[0], editor.Equipment.Selected.Item);
+        await Assert.That(editor.Equipment.Selected.Item).IsSameReferenceAs(editor.Player.Armor[0]);
         editor.Equipment.Assign(new PlayerItem(5, 1));
         editor.Equipment.SelectedIndex = PlayerConstants.MaxArmorSlots;
         editor.Equipment.Selected.Visible = false;
         editor.SaveCopy(_copy);
 
         var result = PlayerFile.Load(_copy);
-        Assert.Equal(1, result.CurrentLoadoutIndex);
-        Assert.True(result.Loadouts[2].Hide[0]);
-        Assert.False(result.HideVisibleAccessory[0]);
-        Assert.Equal(1, result.HideMisc);
-        Assert.Equal(5, result.Armor[0].NetId);
-        Assert.Equal(3, result.Loadouts[2].Armor[0].NetId);
-        Assert.Equal(4, result.Loadouts[2].Dye[0].NetId);
+        await Assert.That(result.CurrentLoadoutIndex).IsEqualTo(1);
+        await Assert.That(result.Loadouts[2].Hide[0]).IsTrue();
+        await Assert.That(result.HideVisibleAccessory[0]).IsFalse();
+        await Assert.That(result.HideMisc).IsEqualTo(1);
+        await Assert.That(result.Armor[0].NetId).IsEqualTo(5);
+        await Assert.That(result.Loadouts[2].Armor[0].NetId).IsEqualTo(3);
+        await Assert.That(result.Loadouts[2].Dye[0].NetId).IsEqualTo(4);
     }
 
-    [AvaloniaFact]
-    public void PortraitFollowsViewedLoadoutVanityDyesAndVisibility()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task PortraitFollowsViewedLoadoutVanityDyesAndVisibility()
     {
         var editor = Load();
         int updates = 0;
         editor.PortraitChanged += () => updates++;
         editor.ShowArmorPreview = false;
-        Assert.Null(PlayerOutfit.Resolve(editor).Head);
+        await Assert.That(PlayerOutfit.Resolve(editor).Head).IsNull();
         editor.ShowArmorPreview = true;
-        Assert.False(editor.IsModified);
-        Assert.Equal(2, updates);
+        await Assert.That(editor.IsModified).IsFalse();
+        await Assert.That(updates).IsEqualTo(2);
 
         var head = WorldConfiguration.ArmorHeadItems.Values.First(i => i.Id > 0);
         var vanity = WorldConfiguration.ArmorHeadItems.Values.First(i => i.Id > 0 && i.Head != head.Head);
         var dye = editor.Dyes.First();
         editor.Equipment.Assign(new PlayerItem(head.Id, 1));
         editor.Equipment.AssignDye(new PlayerItem(dye.Id, 1));
-        Assert.Equal(head.Head, PlayerOutfit.Resolve(editor).Head);
-        Assert.Equal(WorldConfiguration.DyeColorById[dye.Id].Color, PlayerOutfit.Resolve(editor).HeadDye);
+        await Assert.That(PlayerOutfit.Resolve(editor).Head).IsEqualTo(head.Head);
+        await Assert.That(PlayerOutfit.Resolve(editor).HeadDye).IsEqualTo(WorldConfiguration.DyeColorById[dye.Id].Color);
         editor.Equipment.SelectedIndex = 3;
         editor.Equipment.Assign(new PlayerItem(vanity.Id, 1));
-        Assert.Equal(vanity.Head, PlayerOutfit.Resolve(editor).Head);
+        await Assert.That(PlayerOutfit.Resolve(editor).Head).IsEqualTo(vanity.Head);
         editor.Equipment.Slots[0].Visible = false;
-        Assert.Null(PlayerOutfit.Resolve(editor).Head);
+        await Assert.That(PlayerOutfit.Resolve(editor).Head).IsNull();
         editor.Equipment.Slots[0].Visible = true;
         editor.LoadoutIndex = 0;
-        Assert.Null(PlayerOutfit.Resolve(editor).Head);
+        await Assert.That(PlayerOutfit.Resolve(editor).Head).IsNull();
         editor.LoadoutIndex = 1;
-        Assert.Equal(vanity.Head, PlayerOutfit.Resolve(editor).Head);
-        Assert.True(updates >= 9);
+        await Assert.That(PlayerOutfit.Resolve(editor).Head).IsEqualTo(vanity.Head);
+        await Assert.That(updates >= 9).IsTrue();
     }
 
-    [AvaloniaFact]
-    public void AppearanceAndEquipmentPickersUseSharedCatalogsAndWriteSelectedSlotOnly()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task AppearanceAndEquipmentPickersUseSharedCatalogsAndWriteSelectedSlotOnly()
     {
         var editor = Load();
         var panel = new PlayerEditorPanel { DataContext = editor };
@@ -353,59 +352,59 @@ public sealed class PlayerEditorTests : IDisposable
         {
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
-            Assert.False(editor.IsModified);
-            Assert.Equal(PlayerConstants.MaxHairStyles, editor.HairStyles.Length);
-            Assert.Equal(10, editor.SkinVariants.Length);
+            await Assert.That(editor.IsModified).IsFalse();
+            await Assert.That(editor.HairStyles.Length).IsEqualTo(PlayerConstants.MaxHairStyles);
+            await Assert.That(editor.SkinVariants.Length).IsEqualTo(10);
             panel.FindControl<ComboBox>("HairPicker")!.SelectedIndex = 9;
             panel.FindControl<ComboBox>("SkinPicker")!.SelectedIndex = 6;
-            Assert.Equal(9, editor.Player.Appearance.Hair);
-            Assert.Equal(6, editor.Player.Appearance.SkinVariant);
-            var slots = Assert.Single(panel.GetVisualDescendants().OfType<PlayerSlotsPanel>());
+            await Assert.That(editor.Player.Appearance.Hair).IsEqualTo(9);
+            await Assert.That(editor.Player.Appearance.SkinVariant).IsEqualTo(6);
+            var slots = panel.GetVisualDescendants().OfType<PlayerSlotsPanel>().ShouldHaveSingleItem();
             var list = slots.FindControl<ListBox>("SlotList")!;
-            Assert.Equal(SelectionMode.Single, list.SelectionMode);
-            Assert.Same(editor.Heads, editor.Equipment.Choices);
+            await Assert.That(list.SelectionMode).IsEqualTo(SelectionMode.Single);
+            await Assert.That(editor.Equipment.Choices).IsSameReferenceAs(editor.Heads);
             list.SelectedIndex = 1;
-            Assert.Same(editor.Bodies, editor.Equipment.Choices);
+            await Assert.That(editor.Equipment.Choices).IsSameReferenceAs(editor.Bodies);
             list.SelectedIndex = 5;
-            Assert.Same(editor.Legs, editor.Equipment.Choices);
+            await Assert.That(editor.Equipment.Choices).IsSameReferenceAs(editor.Legs);
             list.SelectedIndex = 6;
-            Assert.Same(editor.Accessories, editor.Equipment.Choices);
+            await Assert.That(editor.Equipment.Choices).IsSameReferenceAs(editor.Accessories);
             editor.Equipment.Assign(new PlayerItem(editor.Accessories.First().Id, 1));
             var prefix = slots.FindControl<ComboBox>("PrefixPicker")!;
             prefix.SelectedIndex = 1;
-            Assert.Equal(editor.Prefixes[1].Id, editor.Equipment.Slots[6].Item.Prefix);
+            await Assert.That(editor.Equipment.Slots[6].Item.Prefix).IsEqualTo(editor.Prefixes[1].Id);
             list.SelectedIndex = 0;
-            Assert.Equal(0, editor.Equipment.Selected.Item.Prefix);
-            Assert.Equal(editor.Prefixes[1].Id, editor.Equipment.Slots[6].Item.Prefix);
+            await Assert.That(editor.Equipment.Selected.Item.Prefix).IsEqualTo(0);
+            await Assert.That(editor.Equipment.Slots[6].Item.Prefix).IsEqualTo(editor.Prefixes[1].Id);
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void InventoryCopiesAcrossAllBanksWithIndependentStacks()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task InventoryCopiesAcrossAllBanksWithIndependentStacks()
     {
         var editor = Load();
         editor.Inventory.Copy();
-        Assert.False(editor.IsModified);
+        await Assert.That(editor.IsModified).IsFalse();
         editor.Inventory.Clear();
-        Assert.True(editor.IsModified);
+        await Assert.That(editor.IsModified).IsTrue();
         for (int i = 0; i < 4; i++)
         {
             editor.BankIndex = i;
             editor.Bank.Paste();
-            Assert.Equal(33, editor.Bank.Selected.Item.StackSize);
-            Assert.Equal(i == 3, editor.Bank.Selected.Item.Favorited);
+            await Assert.That(editor.Bank.Selected.Item.StackSize).IsEqualTo(33);
+            await Assert.That(editor.Bank.Selected.Item.Favorited).IsEqualTo(i == 3);
             editor.Bank.Selected.Item.StackSize = i + 1;
         }
         editor.SaveCopy(_copy);
 
         var result = PlayerFile.Load(_copy);
-        Assert.Equal(0, result.Inventory[0].NetId);
-        Assert.Equal(1, result.Bank1[0].StackSize);
-        Assert.Equal(2, result.Bank2[0].StackSize);
-        Assert.Equal(3, result.Bank3[0].StackSize);
-        Assert.Equal(4, result.Bank4[0].StackSize);
-        Assert.True(result.Bank4[0].Favorited);
+        await Assert.That(result.Inventory[0].NetId).IsEqualTo(0);
+        await Assert.That(result.Bank1[0].StackSize).IsEqualTo(1);
+        await Assert.That(result.Bank2[0].StackSize).IsEqualTo(2);
+        await Assert.That(result.Bank3[0].StackSize).IsEqualTo(3);
+        await Assert.That(result.Bank4[0].StackSize).IsEqualTo(4);
+        await Assert.That(result.Bank4[0].Favorited).IsTrue();
     }
 
     public void Dispose()

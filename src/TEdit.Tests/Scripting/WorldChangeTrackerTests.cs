@@ -1,13 +1,12 @@
 using Shouldly;
 using TEdit.Scripting.Execution;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
 public class WorldChangeTrackerTests
 {
-    [Fact]
+    [Test]
     public void PropertyAndNestedEntityChangesInvalidateRevision()
     {
         var world = ExecutionWorldFixture.Create();
@@ -28,7 +27,7 @@ public class WorldChangeTrackerTests
         gate.GetRevision(world)!.Value.Revision.ShouldBeGreaterThan(before.Revision);
     }
 
-    [Fact]
+    [Test]
     public void UncoordinatedPropertyWriteIsRejectedBeforeAssignment()
     {
         var world = ExecutionWorldFixture.Create();

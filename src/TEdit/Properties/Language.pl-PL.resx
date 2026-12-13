@@ -5939,4 +5939,224 @@ Przed udostępnieniem sprawdź, czy w dziennikach nie ma ścieżek do plików an
   <data name="settings_filter_world_desc" xml:space="preserve">
     <value>Automatycznie ogranicza listy wyboru i wyniki wyszukiwania do wczytanej wersji, chyba że ten świat ma własne ustawienie.</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>Przy zapisywaniu ustawień ponownie wyszukaj tekstury gry Terraria i modów</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>Czy zezwolić aplikacji TEdit na wysyłanie raportów o nieobsłużonych błędach do usługi Microsoft Application Insights?</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>W przypadku nieobsłużonego błędu usługa Microsoft Application Insights otrzymuje kategorię błędu, wersję aplikacji TEdit, rodzinę systemu operacyjnego i czas wystąpienia błędu. Przy nawiązywaniu połączenia firma Microsoft otrzymuje Twój adres IP. Raporty nie zawierają komunikatów o błędach, śladów stosu, plików ani danych konta. Wysyłanie raportów jest dobrowolne. Możesz zmienić decyzję w sekcji Prywatność w ustawieniach.</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>Interesuje mnie anonimowe zgłaszanie błędów</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>Czy interesuje Cię anonimowe zgłaszanie błędów?
+
+Wybór „Tak” zapisze na tym urządzeniu odpowiedź „Interesuje mnie”, a „Nie” zapisze „Nie interesuje mnie”. Zamknięcie okna pozostawia pytanie bez odpowiedzi.
+
+Żadna z odpowiedzi nie upoważnia aplikacji TEdit do wysyłania raportów teraz ani w przyszłości.</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>Ta wersja zapisuje tylko Twój wybór. Nie wysyła żadnych raportów.</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>Folder lokalnych modów</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>Folder zawierający lokalne mody tModLoadera.</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>Obraz PNG</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>Mężczyzna (domyślny)</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>Mężczyzna (naklejka)</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>Mężczyzna (gangster)</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>Mężczyzna (płaszcz)</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>Kobieta (domyślna)</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>Kobieta (naklejka)</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>Kobieta (gangsterka)</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>Kobieta (płaszcz)</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>Sukienka</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>Kobieta (sukienka)</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>Nadpisać {0}? Kopia zapasowa zostanie zachowana obok pliku świata.</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Świat z Windows Phone w wersji 1.2.4.3</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>Wyeksportowano tekstury ({0}) do {1}</value>
+  </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>Usunąć pliki z pamięci podręcznej w liczbie {0:N0} ({1})? Spowoduje to usunięcie kopii zapasowych i automatycznych zapisów aplikacji TEdit. Pliki światów gry Terraria i pliki .bak pozostaną bez zmian.</value>
+  </data>
+  <data name="wind_speed_mph_format" xml:space="preserve">
+    <value>{0} mil/h</value>
+  </data>
+  <data name="scripting_javascript" xml:space="preserve">
+    <value>JavaScript</value>
+  </data>
+  <data name="scripting_lua" xml:space="preserve">
+    <value>Lua</value>
+  </data>
+  <data name="player_editor_discard_changes" xml:space="preserve">
+    <value>Odrzucić niezapisane zmiany tej postaci?</value>
+  </data>
+  <data name="player_editor_file_exists" xml:space="preserve">
+    <value>Wybierz nową nazwę pliku, aby zapisać kopię postaci.</value>
+  </data>
+  <data name="player_editor_confirm_save" xml:space="preserve">
+    <value>Nadpisać {0}? Kopia zapasowa zostanie zachowana obok pliku postaci.</value>
+  </data>
+  <data name="player_color_hue" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="player_color_saturation" xml:space="preserve">
+    <value>S</value>
+  </data>
+  <data name="player_color_lightness" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="player_slot_vanity" xml:space="preserve">
+    <value>Wyg.{0}</value>
+  </data>
+  <data name="player_slot_accessory" xml:space="preserve">
+    <value>Akc. {0}</value>
+  </data>
+  <data name="player_slot_pet" xml:space="preserve">
+    <value>Zwierzak</value>
+  </data>
+  <data name="player_slot_light_pet" xml:space="preserve">
+    <value>Świecący zwierzak</value>
+  </data>
+  <data name="player_slot_minecart" xml:space="preserve">
+    <value>Wagonik</value>
+  </data>
+  <data name="player_slot_hook" xml:space="preserve">
+    <value>Hak</value>
+  </data>
+  <data name="player_buff_format" xml:space="preserve">
+    <value>Wzmocnienie nr {0}</value>
+  </data>
+  <data name="dialog_resize_format_unsupported" xml:space="preserve">
+    <value>Nie można zmieniać rozmiaru światów z modami ani światów z Windows Phone.</value>
+  </data>
+  <data name="frame_coordinate_u" xml:space="preserve">
+    <value>U</value>
+  </data>
+  <data name="frame_coordinate_v" xml:space="preserve">
+    <value>V</value>
+  </data>
+  <data name="keybind_capture_keyboard" xml:space="preserve">
+    <value>Naciśnij klawisz...</value>
+  </data>
+  <data name="keybind_conflict" xml:space="preserve">
+    <value>Skrót {0} jest już przypisany do działania „{1}”. Najpierw usuń to przypisanie.</value>
+  </data>
+  <data name="about_os" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="about_runtime" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="settings_mcp" xml:space="preserve">
+    <value>MCP</value>
+  </data>
+  <data name="tileentity_net_id" xml:space="preserve">
+    <value>ID sieciowe</value>
+  </data>
+  <data name="tileentity_id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="tileentity_x" xml:space="preserve">
+    <value>X</value>
+  </data>
+  <data name="tileentity_y" xml:space="preserve">
+    <value>Y</value>
+  </data>
+  <data name="sidebar_npc_id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="sidebar_bestiary_id" xml:space="preserve">
+    <value>BID</value>
+  </data>
+  <data name="sponsor_patreon" xml:space="preserve">
+    <value>Patreon</value>
+  </data>
+  <data name="sponsor_github" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="sponsor_discord" xml:space="preserve">
+    <value>Discord</value>
+  </data>
+  <data name="renderer_skia_unavailable" xml:space="preserve">
+    <value>Bieżący moduł renderowania nie obsługuje biblioteki Skia.</value>
+  </data>
+  <data name="renderer_wayland_start_failed" xml:space="preserve">
+    <value>Nie udało się uruchomić Waylanda. Jeśli jest dostępny X11 lub XWayland, uruchom aplikację ponownie bez opcji --wayland. W przeciwnym razie sprawdź poniższe wymagania dotyczące kompozytora.</value>
+  </data>
+  <data name="renderer_benchmark_title" xml:space="preserve">
+    <value>TEdit • Test wydajności Avalonia</value>
+  </data>
+  <data name="renderer_preview_title" xml:space="preserve">
+    <value>TEdit • Podgląd sprite’ów tylko do odczytu • Przeciągnij, aby przesunąć, przewiń, aby zmienić powiększenie</value>
+  </data>
+  <data name="renderer_reference_title" xml:space="preserve">
+    <value>TEdit • Wzorzec MonoGame {0}</value>
+  </data>
+  <data name="plugin_replay_unsaved" xml:space="preserve">
+    <value>Zapisać bieżące nagranie powtórki przed zamknięciem?</value>
+  </data>
+  <data name="plugin_replay_pause" xml:space="preserve">
+    <value>Wstrzymaj</value>
+  </data>
+  <data name="plugin_replay_play" xml:space="preserve">
+    <value>Odtwórz</value>
+  </data>
+  <data name="plugin_replay_back" xml:space="preserve">
+    <value>Krok wstecz</value>
+  </data>
+  <data name="plugin_replay_forward" xml:space="preserve">
+    <value>Krok do przodu</value>
+  </data>
+  <data name="plugin_replay_record" xml:space="preserve">
+    <value>Nagraj</value>
+  </data>
+  <data name="plugin_replay_saved" xml:space="preserve">
+    <value>Powtórkę zapisano w {0}</value>
+  </data>
+  <data name="world_explorer_cloud" xml:space="preserve">
+    <value>Steam Cloud</value>
+  </data>
+  <data name="world_explorer_cloud_user" xml:space="preserve">
+    <value>Steam Cloud · {0}</value>
+  </data>
+  <data name="world_explorer_recent" xml:space="preserve">
+    <value>Ostatnio otwierane</value>
+  </data>
 </root>

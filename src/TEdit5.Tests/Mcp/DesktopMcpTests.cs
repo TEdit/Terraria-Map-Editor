@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
-using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using ModelContextProtocol.Client;
 using TEdit.Mcp;
@@ -26,7 +25,7 @@ public class DesktopMcpTests
         return model;
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task DrawingChecksRevisionOperationUndoAndCancellation()
     {
         using var model = CreateEditor();
@@ -36,32 +35,32 @@ public class DesktopMcpTests
         var revision = editor.WorldOperations.Revision!.Value;
         var line = new TEdit.Scripting.Api.DrawingSpec("line", 12, 10, 22, 10, false, 1, "tile", 1, false, -1);
         using (doc.TryBeginOperation(nameof(DesktopMcpTests)))
-            Assert.Equal("busy", (await host.Run(line, revision, default))!.ErrorCode);
+            await Assert.That((await host.Run(line, revision, default))!.ErrorCode).IsEqualTo("busy");
         using var stop = new CancellationTokenSource();
         stop.Cancel();
-        Assert.Equal("canceled", (await host.Run(line, revision, stop.Token))!.Status);
-        Assert.Empty(doc.UndoManager.History);
+        await Assert.That((await host.Run(line, revision, stop.Token))!.Status).IsEqualTo("canceled");
+        await Assert.That(doc.UndoManager.History).IsEmpty();
         var result = await host.Run(line, revision, default);
-        Assert.Equal("succeeded", result!.Status);
-        Assert.Equal(11, result.ChangedTiles);
-        Assert.Single(doc.UndoManager.History);
-        Assert.True(doc.IsModified);
-        Assert.Null(doc.Operation);
-        Assert.Equal("stale_world", (await host.Run(line, revision, default))!.ErrorCode);
+        await Assert.That(result!.Status).IsEqualTo("succeeded");
+        await Assert.That(result.ChangedTiles).IsEqualTo(11);
+        await Assert.That(doc.UndoManager.History).HasSingleItem();
+        await Assert.That(doc.IsModified).IsTrue();
+        await Assert.That(doc.Operation).IsNull();
+        await Assert.That((await host.Run(line, revision, default))!.ErrorCode).IsEqualTo("stale_world");
         var beforeUndo = editor.WorldOperations.Revision!.Value;
         doc.NavigateHistory(0);
-        Assert.False(doc.World.Tiles[12, 10].IsActive);
-        Assert.Equal("stale_world", (await host.Run(line, beforeUndo, default))!.ErrorCode);
+        await Assert.That(doc.World.Tiles[12, 10].IsActive).IsFalse();
+        await Assert.That((await host.Run(line, beforeUndo, default))!.ErrorCode).IsEqualTo("stale_world");
         var latest = editor.WorldOperations.Revision!.Value;
         var sprite = new TEdit.Scripting.Api.DrawingSpec("sprite", 5, 5, 5, 5, true, 1, "tile", 337, false, -1);
         var placement = await host.Run(sprite, latest, default);
-        Assert.Equal("succeeded", placement!.Status);
-        Assert.Equal(6, placement.ChangedTiles);
-        Assert.Equal(337, doc.World.Tiles[6, 7].Type);
+        await Assert.That(placement!.Status).IsEqualTo("succeeded");
+        await Assert.That(placement.ChangedTiles).IsEqualTo(6);
+        await Assert.That(doc.World.Tiles[6, 7].Type).IsEqualTo(337);
         editor.Detach();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task FloatingPasteExposesCommittedTilesUntilAcceptedAndKeepsMutationsBlocked()
     {
         using var model = CreateEditor();
@@ -79,27 +78,27 @@ public class DesktopMcpTests
         async Task<bool> ReadTile()
         {
             var result = await source.Read((world, _) => world.Tiles[4, 5].IsActive, default);
-            Assert.Null(result.ErrorCode);
+            result.ErrorCode.ShouldBeNull();
             return result.ToProtocol().StructuredContent!.Value.GetProperty("data").GetProperty("snapshot").GetBoolean();
         }
 
-        Assert.False(await ReadTile());
-        Assert.Equal(revision, editor.WorldOperations.Revision);
+        await Assert.That(await ReadTile()).IsFalse();
+        await Assert.That(editor.WorldOperations.Revision).IsEqualTo(revision);
         var drawing = new DrawingHost(editor, Dispatcher.UIThread);
         var spec = new TEdit.Scripting.Api.DrawingSpec("line", 4, 5, 6, 5, false, 1, "tile", 1, false, -1);
-        Assert.Equal("busy", (await drawing.Run(spec, revision, default))!.ErrorCode);
-        Assert.Equal("busy", (await source.LoadWorld("unused.wld", default)).ErrorCode);
+        await Assert.That((await drawing.Run(spec, revision, default))!.ErrorCode).IsEqualTo("busy");
+        await Assert.That((await source.LoadWorld("unused.wld", default)).ErrorCode).IsEqualTo("busy");
         using (document.TryBeginOperation("edit"))
-            Assert.Equal("busy", (await source.Read((_, _) => true, default)).ErrorCode);
-        Assert.Same(paste, document.Paste);
-        Assert.Empty(document.UndoManager.History);
+            await Assert.That((await source.Read((_, _) => true, default)).ErrorCode).IsEqualTo("busy");
+        await Assert.That(document.Paste).IsSameReferenceAs(paste);
+        await Assert.That(document.UndoManager.History).IsEmpty();
         await paste.AcceptAsync();
-        Assert.True(await ReadTile());
-        Assert.NotEqual(revision, editor.WorldOperations.Revision);
+        await Assert.That(await ReadTile()).IsTrue();
+        await Assert.That(editor.WorldOperations.Revision).IsNotEqualTo(revision);
         editor.Detach();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task InspectOnlyDisallowsChangesAndMapsAreBounded()
     {
         using var model = CreateEditor();
@@ -115,27 +114,27 @@ public class DesktopMcpTests
             doc.GetMapView = () => camera;
             doc.CaptureMapRegionAsync = (rect, scale, ct) =>
             {
-                Assert.NotNull(doc.Operation);
-                Assert.Equal(8, scale);
-                Assert.Equal(2, rect.Width);
+                doc.Operation.ShouldNotBeNull();
+                scale.ShouldBe(8);
+                rect.Width.ShouldBe(2);
                 return Task.FromResult<byte[]?>([137, 80, 78, 71]);
             };
-            Assert.Equal(HostState.Disabled, host.State);
-            Assert.Empty(folder.GetFiles());
-            Assert.True((await map.SetView(2, 2, 3, default)).IsError);
-            Assert.True((await map.SetOption("grid", false, default)).IsError);
-            Assert.True((await map.CaptureRegion(0, 0, 500, 10, default)).IsError);
+            await Assert.That(host.State).IsEqualTo(HostState.Disabled);
+            await Assert.That(folder.GetFiles()).IsEmpty();
+            await Assert.That((await map.SetView(2, 2, 3, default)).IsError).IsTrue();
+            await Assert.That((await map.SetOption("grid", false, default)).IsError).IsTrue();
+            await Assert.That((await map.CaptureRegion(0, 0, 500, 10, default)).IsError).IsTrue();
             var image = await map.CaptureRegion(0, 0, 2, 2, default);
-            Assert.IsType<ModelContextProtocol.Protocol.ImageContentBlock>(Assert.Single(image.Content));
-            Assert.Null(doc.Operation);
+            image.Content.ShouldHaveSingleItem().ShouldBeOfType<ModelContextProtocol.Protocol.ImageContentBlock>();
+            await Assert.That(doc.Operation).IsNull();
             doc.MarkModified();
-            Assert.Equal("unsaved_changes", (await source.LoadWorld("unused.wld", default)).ErrorCode);
+            await Assert.That((await source.LoadWorld("unused.wld", default)).ErrorCode).IsEqualTo("unsaved_changes");
             editor.Detach();
         }
         finally { folder.Delete(true); }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task CancelingAnUnattendedLoadDoesNotReplaceTheActiveDocument()
     {
         using var model = CreateEditor();
@@ -152,17 +151,17 @@ public class DesktopMcpTests
             generator.Draft.GroundLevel = 100;
             generator.Draft.RockLevel = 190;
             generator.Draft.GenerateCaves = generator.Draft.GenerateUnderworld = false;
-            var candidate = await generator.CreateAsync(null, TestContext.Current.CancellationToken);
+            var candidate = await generator.CreateAsync(null, TestContext.Current!.Execution.CancellationToken);
             var path = Path.Combine(folder.FullName, "candidate.wld");
             await World.SaveAsync(candidate, path);
             model.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(model.IsIdle) && !model.IsIdle) stop.Cancel();
             };
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => source.LoadWorld(path, stop.Token));
+            await Assert.That(() => source.LoadWorld(path, stop.Token)).Throws<OperationCanceledException>();
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             while (!model.IsIdle) await Task.Delay(10, timeout.Token);
-            Assert.Same(current, model.SelectedDocument);
+            await Assert.That(model.SelectedDocument).IsSameReferenceAs(current);
         }
         finally
         {
@@ -171,7 +170,7 @@ public class DesktopMcpTests
         }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task TemporaryProfileCanReadDrawAndBeRevoked()
     {
         using var model = CreateEditor();
@@ -185,23 +184,23 @@ public class DesktopMcpTests
             int port = ((IPEndPoint)probe.LocalEndpoint).Port;
             probe.Stop();
             await service.ApplyAsync(new(true, port));
-            Assert.Equal(HostState.Running, service.State);
+            await Assert.That(service.State).IsEqualTo(HostState.Running);
             var key = service.Profiles.Issue("integration");
             var profile = Guid.ParseExact(key[..32], "N");
             await using (var read = await AgentBridge.ConnectAsync(service.Endpoint, profile, folder.FullName, timeout.Token))
             {
                 var tools = await read.ListToolsAsync(cancellationToken: timeout.Token);
-                Assert.Contains(tools, t => t.Name == "get_world_info");
-                Assert.DoesNotContain(tools, t => t.Name is "execute_script" or "draw_line");
+                await Assert.That(tools).Contains(t => t.Name == "get_world_info");
+                await Assert.That(tools).DoesNotContain(t => t.Name is "execute_script" or "draw_line");
             }
             var previous = service.Endpoint;
             await service.ApplyAsync(new(true, port, AllowEdits: true));
-            Assert.NotEqual(previous, service.Endpoint);
-            Assert.Equal(profile, service.Profiles.Authenticate(key));
+            await Assert.That(service.Endpoint).IsNotEqualTo(previous);
+            await Assert.That(service.Profiles.Authenticate(key)).IsEqualTo(profile);
             await using var client = await AgentBridge.ConnectAsync(service.Endpoint, profile, folder.FullName, timeout.Token);
             var listed = await client.ListToolsAsync(cancellationToken: timeout.Token);
-            Assert.Contains(listed, t => t.Name == "draw_line");
-            Assert.DoesNotContain(listed, t => t.Name == "execute_script");
+            await Assert.That(listed).Contains(t => t.Name == "draw_line");
+            await Assert.That(listed).DoesNotContain(t => t.Name == "execute_script");
             async Task<JsonElement> Call(string name, Dictionary<string, object?>? args = null)
             {
                 var result = await client.CallToolAsync(name, args, cancellationToken: timeout.Token);
@@ -214,7 +213,7 @@ public class DesktopMcpTests
             async Task Toggle(string option, bool value)
             {
                 var reply = await Call("set_map_view_option", new() { ["option"] = option, ["enabled"] = value });
-                Assert.Equal(value, reply.GetProperty("snapshot").GetProperty("enabled").GetBoolean());
+                reply.GetProperty("snapshot").GetProperty("enabled").GetBoolean().ShouldBe(value);
             }
             await Toggle("textures", true);
             await Toggle("worldBorder", false);
@@ -222,27 +221,27 @@ public class DesktopMcpTests
             await Toggle("redWires", false);
             await Toggle("glowMasks", false);
             await Toggle("buffRadii", true);
-            Assert.True(layers.ShowTextures);
-            Assert.False(layers.ShowWorldBorder);
-            Assert.False(layers.ShowGrid);
-            Assert.False(layers.ShowRedWires);
+            await Assert.That(layers.ShowTextures).IsTrue();
+            await Assert.That(layers.ShowWorldBorder).IsFalse();
+            await Assert.That(layers.ShowGrid).IsFalse();
+            await Assert.That(layers.ShowRedWires).IsFalse();
             layers.ShowBlueWires = false;
             layers.BackgroundScaleZoom = 4;
             EditorPreferences Reload() => JsonSerializer.Deserialize<EditorPreferences>(
                 JsonSerializer.Serialize(model.Preferences))!;
             var saved = Reload().Layers;
-            Assert.False(saved.ShowTextures);
-            Assert.True(saved.ShowWorldBorder);
-            Assert.True(saved.ShowGrid);
-            Assert.True(saved.ShowRedWires);
-            Assert.False(saved.ShowBlueWires);
-            Assert.Equal(4, saved.BackgroundScaleZoom);
-            Assert.False(saved.ShowGlowMasks);
-            Assert.True(saved.ShowBuffRadii);
+            await Assert.That(saved.ShowTextures).IsFalse();
+            await Assert.That(saved.ShowWorldBorder).IsTrue();
+            await Assert.That(saved.ShowGrid).IsTrue();
+            await Assert.That(saved.ShowRedWires).IsTrue();
+            await Assert.That(saved.ShowBlueWires).IsFalse();
+            await Assert.That(saved.BackgroundScaleZoom).IsEqualTo(4);
+            await Assert.That(saved.ShowGlowMasks).IsFalse();
+            await Assert.That(saved.ShowBuffRadii).IsTrue();
             layers.ShowTextures = false;
             layers.ShowTextures = true;
-            Assert.True(Reload().Layers.ShowTextures);
-            Assert.False(doc.IsModified);
+            await Assert.That(Reload().Layers.ShowTextures).IsTrue();
+            await Assert.That(doc.IsModified).IsFalse();
             var status = await Call("get_status");
             var world = status.GetProperty("world");
             Dictionary<string, object?> args = new()
@@ -253,24 +252,24 @@ public class DesktopMcpTests
                 ["thickness"] = 1, ["selectionOnly"] = false, ["matchId"] = -1
             };
             var id = (await Call("draw_line", args)).GetProperty("id").GetGuid();
-            Assert.Equal(id, (await Call("draw_line", args)).GetProperty("id").GetGuid());
+            await Assert.That((await Call("draw_line", args)).GetProperty("id").GetGuid()).IsEqualTo(id);
             var op = await Call("get_operation", new() { ["operationId"] = id });
             while (op.GetProperty("status").GetString() == "running")
                 op = await Call("get_operation", new() { ["operationId"] = id });
-            Assert.Equal("succeeded", op.GetProperty("status").GetString());
-            Assert.Equal(3, op.GetProperty("changedTiles").GetInt32());
-            Assert.Single(model.SelectedDocument!.UndoManager.History);
+            await Assert.That(op.GetProperty("status").GetString()).IsEqualTo("succeeded");
+            await Assert.That(op.GetProperty("changedTiles").GetInt32()).IsEqualTo(3);
+            await Assert.That(model.SelectedDocument!.UndoManager.History).HasSingleItem();
             await service.RevokeAsync(profile);
-            Assert.Null(service.Profiles.Authenticate(key));
+            await Assert.That(service.Profiles.Authenticate(key)).IsNull();
             await service.ApplyAsync(new());
-            Assert.False(File.Exists(Path.Combine(folder.FullName, "endpoint.json")));
+            await Assert.That(File.Exists(Path.Combine(folder.FullName, "endpoint.json"))).IsFalse();
         }
         finally { folder.Delete(true); }
     }
 
-    [AvaloniaTheory]
-    [InlineData("javascript")]
-    [InlineData("lua")]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments("javascript")]
+    [Arguments("lua")]
     public async Task ScriptWorkerChangesStayInSingleDocument(string language)
     {
         using var model = CreateEditor();
@@ -279,18 +278,18 @@ public class DesktopMcpTests
         var host = new ScriptHost(editor, Dispatcher.UIThread, exe);
         var script = new ScriptInput(language, "draw.fillRegion(5,6,7,8,'tile',1,false,-1)\ndraw.placeSprite(15,15,337,0,false)\nlog.print(tile.getTileType(5,6))\nworld.set('hardMode', true)");
         var outcome = await host.Run(script, editor.WorldOperations.Revision!.Value, default);
-        Assert.NotNull(outcome);
-        Assert.True(outcome.Status == "succeeded", outcome.ErrorCode);
-        Assert.Equal(15, outcome.ChangedTiles);
-        Assert.Equal("1", Assert.Single(outcome.Script!.Log));
+        await Assert.That(outcome).IsNotNull();
+        await Assert.That(outcome.Status == "succeeded").IsTrue().Because(outcome.ErrorCode ?? outcome.Status);
+        await Assert.That(outcome.ChangedTiles).IsEqualTo(15);
+        await Assert.That(outcome.Script!.Log.ShouldHaveSingleItem()).IsEqualTo("1");
         var doc = model.SelectedDocument!;
-        Assert.Equal(337, doc.World.Tiles[16, 17].Type);
-        Assert.Single(doc.UndoManager.History);
+        await Assert.That(doc.World.Tiles[16, 17].Type).IsEqualTo(337);
+        await Assert.That(doc.UndoManager.History).HasSingleItem();
         doc.NavigateHistory(0);
-        Assert.False(doc.World.Tiles[16, 17].IsActive);
-        Assert.False(doc.World.Tiles[5, 6].IsActive);
-        Assert.True(doc.World.HardMode);
-        Assert.True(doc.IsModified);
+        await Assert.That(doc.World.Tiles[16, 17].IsActive).IsFalse();
+        await Assert.That(doc.World.Tiles[5, 6].IsActive).IsFalse();
+        await Assert.That(doc.World.HardMode).IsTrue();
+        await Assert.That(doc.IsModified).IsTrue();
         editor.Detach();
     }
 }

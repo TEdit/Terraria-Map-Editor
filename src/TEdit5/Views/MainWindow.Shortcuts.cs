@@ -43,6 +43,7 @@ public partial class MainWindow
         EndHolds();
         _keys.Clear();
         _pointerBindings.Reload(Model.Preferences);
+        Model.ToolSelection.RefreshToolTips(Model.Preferences);
         void Register(string id, Action run, Func<bool> enabled)
         {
             foreach (var gesture in ShortcutBindings.GetBindings(Model.Preferences, id))
@@ -108,12 +109,18 @@ public partial class MainWindow
     private void RunEditorGesture(string id)
     {
         if (id == "editor.pan" || _current is not { } doc || Model.ToolSelection.ActiveTool is not DocumentTool tool) return;
+        ExecuteEditorGesture(tool, doc, id);
+    }
+
+    internal static void ExecuteEditorGesture(DocumentTool tool, DocumentViewModel doc, string id)
+    {
         bool secondary = id == "editor.secondary";
+        var target = doc.CursorTileCoordinate;
         try
         {
-            tool.Start(doc.WorldEditor, doc.CursorTileCoordinate, !secondary, secondary, EditorPointerBindings.LogicalModifiers(id));
+            tool.Start(doc.WorldEditor, target, !secondary, secondary, EditorPointerBindings.LogicalModifiers(id));
         }
-        finally { tool.Finish(); }
+        finally { tool.Finish(doc.WorldEditor, target); }
     }
 
     protected override void OnKeyDown(KeyEventArgs e)

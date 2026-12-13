@@ -9,7 +9,7 @@ using TEdit5.ViewModels;
 
 namespace TEdit5.Services;
 
-public sealed class EditorPreferences
+public sealed partial class EditorPreferences
 {
     private static readonly string PathName = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TEdit5", "desktop.json");
@@ -19,10 +19,26 @@ public sealed class EditorPreferences
     public bool FilterVanillaWorldContent { get; set; }
     public bool FilterTModLoaderWorldContent { get; set; } = true;
     [JsonIgnore] internal WorldViewStateStore WorldViews { get; set; } = new();
+    [JsonIgnore] internal string? SpriteDataDirectory { get; set; }
     public string? WorldFolder { get; set; }
     public string? TerrariaPath { get; set; }
     public string? SteamWorkshopPath { get; set; }
     public string? SteamWorldsPath { get; set; }
+    public List<string> RecentWorlds { get; set; } = [];
+
+    internal void RememberWorld(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return;
+        var full = Path.GetFullPath(path);
+        var paths = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+        if (!paths.Equals(ViewModels.Inspect.WorldExplorerViewModel.WorldPath(full), full) ||
+            paths.Equals(Path.GetDirectoryName(full), DocumentService.BackupDirectory) ||
+            paths.Equals(Path.GetDirectoryName(full), DocumentService.AutosaveDirectory)) return;
+        RecentWorlds ??= [];
+        RecentWorlds.RemoveAll(p => paths.Equals(p, full));
+        RecentWorlds.Insert(0, full);
+        if (RecentWorlds.Count > 20) RecentWorlds.RemoveRange(20, RecentWorlds.Count - 20);
+    }
     public string? ModFolder { get; set; }
     public int ScriptTimeoutSeconds { get; set; } = 60;
     public bool Autosave { get; set; } = true;
@@ -30,6 +46,7 @@ public sealed class EditorPreferences
     public UpdateChannel UpdateChannel { get; set; } = DesktopStartup.DefaultUpdateChannel();
     public bool ShowNews { get; set; } = true;
     public bool ShowSplashScreen { get; set; } = true;
+    public bool ShowTextureLoadingNotice { get; set; } = true;
     public int PickerHoldThresholdMs { get; set; } = 150;
     public bool ShowCrashReportPrompt { get; set; } = true;
     public int Telemetry { get; set; } = -1;
@@ -86,6 +103,7 @@ public sealed class EditorPreferences
                 settings.PanelWidth = Math.Clamp(settings.PanelWidth, 200, 600);
                 settings.Persist = true;
                 settings.WorldViews = views;
+                settings.SpriteDataDirectory = Path.GetDirectoryName(PathName);
                 return settings;
             }
         }
@@ -93,7 +111,7 @@ public sealed class EditorPreferences
         {
             Trace.TraceWarning(e.ToString());
         }
-        return new() { Persist = true, WorldViews = views };
+        return new() { Persist = true, WorldViews = views, SpriteDataDirectory = Path.GetDirectoryName(PathName) };
     }
 
     public void Save()

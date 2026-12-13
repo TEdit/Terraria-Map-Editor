@@ -33,12 +33,25 @@
             <TextBlock Opacity="0.7" Margin="8,0" VerticalAlignment="Center"
                        Text="{Binding TileId, StringFormat={x:Static p:Language.sprite_tile_id_format}}"/>
         </DockPanel>
-        <Border Grid.Row="1" Background="#262626" BorderBrush="#383838" BorderThickness="1">
+        <Border Grid.Row="1" Background="#2D2D2D" BorderBrush="#383838" BorderThickness="1">
             <Grid>
-                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="SheetViewport" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                     <Canvas x:Name="TextureHost" HorizontalAlignment="Left" VerticalAlignment="Top">
-                        <Image x:Name="Sheet" RenderOptions.BitmapInterpolationMode="None" Stretch="Fill" PointerPressed="SelectFrame"/>
-                        <Border x:Name="Highlight" IsHitTestVisible="False" BorderBrush="Yellow" BorderThickness="2" IsVisible="False"/>
+                        <Canvas.Background>
+                            <DrawingBrush TileMode="Tile" DestinationRect="0,0,8,8">
+                                <DrawingBrush.Drawing>
+                                    <DrawingGroup>
+                                        <GeometryDrawing Brush="#3A3A3A" Geometry="M0,0 L8,0 8,8 0,8 Z"/>
+                                        <GeometryDrawing Brush="#2A2A2A" Geometry="M0,0 L4,0 4,4 0,4 Z M4,4 L8,4 8,8 4,8 Z"/>
+                                    </DrawingGroup>
+                                </DrawingBrush.Drawing>
+                            </DrawingBrush>
+                        </Canvas.Background>
+                        <Image x:Name="Sheet" RenderOptions.BitmapInterpolationMode="None" Stretch="Fill" PointerPressed="BeginSelection"
+                               PointerMoved="MoveSelection" PointerReleased="EndSelection" PointerExited="LeaveSheet"
+                               PointerCaptureLost="CaptureLost"/>
+                        <Border x:Name="Region" IsHitTestVisible="False" BorderBrush="Cyan" Background="#3044CCFF" BorderThickness="1" IsVisible="False"/>
+                        <Border x:Name="Highlight" IsHitTestVisible="False" BorderBrush="Yellow" Background="#28FFFF00" BorderThickness="2" IsVisible="False"/>
                     </Canvas>
                 </ScrollViewer>
                 <TextBlock x:Name="NoTexture" Text="{x:Static p:Language.spriteeditor_status_no_texture}" Opacity="0.7"
@@ -123,11 +136,18 @@
                 </Grid>
             </StackPanel>
         </ScrollViewer>
-        <Grid Grid.Row="2" Grid.ColumnSpan="3" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" Opacity="0.8"/>
-            <Button Grid.Column="1" Click="Reset" Content="{x:Static p:Language.common_reset}"/>
-            <Button Grid.Column="2" Click="SaveCopy" Content="{x:Static p:Language.menu_file_saveas}" Background="#5CCA5C" Foreground="Black"/>
-            <Button Grid.Column="3" Click="CloseEditor" Content="{x:Static p:Language.common_close}" IsCancel="True"/>
+        <Grid Grid.Row="2" Grid.ColumnSpan="3" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="5">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="MouseCoords" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.8" MaxLines="3" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <Button Grid.Column="1" x:Name="AddSelectionButton" IsVisible="False" Click="AddSelection"
+                    Content="{x:Static p:Language.spriteeditor_add_selection}" ToolTip.Tip="{x:Static p:Language.spriteeditor_add_selection_tooltip}"/>
+            <Button Grid.Column="2" Click="Reset" Content="{x:Static p:Language.common_reset}"/>
+            <Button Grid.Column="3" Click="SaveCopy" Content="{x:Static p:Language.menu_file_saveas}"/>
+            <Button Grid.Column="4" x:Name="SaveButton" Click="Save" IsVisible="{Binding CanSave}"
+                    Content="{x:Static p:Language.common_save}" Background="#5CCA5C" Foreground="Black"/>
+            <Button Grid.Column="5" Click="CloseEditor" Content="{x:Static p:Language.common_close}" IsCancel="True"/>
         </Grid>
     </Grid>
 </Window>

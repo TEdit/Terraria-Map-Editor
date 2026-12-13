@@ -167,6 +167,12 @@ public sealed partial class SettingsViewModel : ReactiveObject
         if (!CanSave) return false;
         var settings = model.Preferences;
         CopyLayers(Layers, model.ToolSelection.Layers);
+        if (model.SelectedDocument?.Inspection is { Filter: { } filter } inspection)
+            inspection.Filter = filter with
+            {
+                Hide = Layers.FilterMode == TEdit.ViewModel.FilterManager.FilterMode.Hide,
+                Darken = Layers.FilterDarkenAmount / 100d
+            };
         if (model.SelectedDocument?.Inspection.Sprites is { } browser)
             browser.ThumbnailSize = Layers.SpriteThumbnailSize;
         settings.Language = SelectedLanguage.Code;

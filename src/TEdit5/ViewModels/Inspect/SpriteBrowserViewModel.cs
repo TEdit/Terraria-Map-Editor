@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TEdit.Configuration;
+using TEdit.Editor;
 using TEdit.Geometry;
 using TEdit.Terraria;
 using TEdit.Terraria.Objects;
+using TEdit.Terraria.TModLoader;
+using TEdit5.Services;
 
 namespace TEdit5.ViewModels.Inspect;
 
@@ -13,32 +16,46 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
 {
     private readonly SpriteSheet[] _sheets;
     private readonly Dictionary<SpriteSheet, TileProperty> _tileBySheet = [];
-    private readonly Dictionary<ushort, TileProperty> _modTiles = [];
+    private readonly Dictionary<ushort, TileProperty> _originals = [];
+    private readonly Dictionary<ushort, TileProperty> _tiles = [];
+    private readonly Dictionary<ushort, ModTileOverride> _overrides = [];
+    private readonly SpriteOverrides _store;
+    internal World? World { get; }
+    internal event Action? SheetsChanged;
     private readonly Dictionary<ushort, string[]> _biomes = [];
     private string _filter = "";
     private bool _vanilla, _mods;
     private SpriteSheet? _selectedSheet;
     private SpriteItem? _selectedStyle;
     private int _automaticIndex;
+    private int _cursorX, _cursorY;
     private int? _manualIndex;
     [Reactive] private double _thumbnailSize = 48;
 
-    public SpriteBrowserViewModel(World world) : this(WorldConfiguration.TileProperties.Where(t =>
-        t.Id < WorldConfiguration.TileCount || world.TwldData?.VirtualTileIdToMapIndex.ContainsKey((ushort)t.Id) == true))
+    public SpriteBrowserViewModel(World world, string? dataDirectory = null) : this(WorldConfiguration.TileProperties.Where(t =>
+        t.Id < WorldConfiguration.TileCount || world.TwldData?.VirtualTileIdToMapIndex.ContainsKey((ushort)t.Id) == true), dataDirectory)
     {
+        World = world;
+        Vanilla = true;
     }
 
-    internal SpriteBrowserViewModel(IEnumerable<TileProperty> tiles)
+    internal SpriteBrowserViewModel(IEnumerable<TileProperty> tiles, string? dataDirectory = null)
     {
+        _store = new SpriteOverrides(dataDirectory);
         var sheets = new List<SpriteSheet>();
-        foreach (var tile in tiles.Where(t => t.IsFramed && t.Id >= 0))
+        foreach (var original in tiles.Where(t => t.IsFramed && t.Id >= 0 && t.Id <= ushort.MaxValue))
         {
+            var saved = _store.Read(original);
+            var tile = SpriteOverrides.Apply(original, saved);
             bool mod = tile.Id >= WorldConfiguration.TileCount;
             if (!mod && tile.Frames is not { Count: > 0 }) continue;
             var sheet = CreateSheet(tile);
             sheets.Add(sheet);
             _tileBySheet.Add(sheet, tile);
-            if (mod) _modTiles[sheet.Tile] = tile;
+            _originals[sheet.Tile] = original;
+            _tiles[sheet.Tile] = tile;
+            if (saved != null) _overrides[sheet.Tile] = saved;
+            HasModSprites |= mod;
             if (tile.BiomeVariants is { Count: > 0 })
                 _biomes[sheet.Tile] = tile.BiomeVariants.Select(b => WorldConfiguration.GetLocalizedSpriteStyle(b.Name)).ToArray();
         }
@@ -47,8 +64,48 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
         if (ContentVersionFilter.IsActive) Refresh();
     }
 
-    internal bool HasModSprites => _modTiles.Count != 0;
-    internal TileProperty? ModTile(ushort id) => _modTiles.GetValueOrDefault(id);
+    internal bool HasModSprites { get; }
+    internal TileProperty? ModTile(ushort id) => id >= WorldConfiguration.TileCount ? Tile(id) : null;
+    internal TileProperty? Tile(ushort id) => _tiles.GetValueOrDefault(id);
+    internal short[]? RowHeights(ushort id) => _overrides.GetValueOrDefault(id)?.CoordinateHeights;
+
+    internal SpriteSheetEditorViewModel Edit(TileProperty tile, int index)
+    {
+        var id = (ushort)tile.Id;
+        return new SpriteSheetEditorViewModel(tile, index, _overrides.GetValueOrDefault(id),
+            (value, selected) => Apply(id, value, selected));
+    }
+
+    private TileProperty Apply(ushort id, ModTileOverride? value, int selected)
+    {
+        var original = _originals[id];
+        var saved = value ?? _store.Read(original, bundledOnly: true);
+        var tile = SpriteOverrides.Apply(original, saved);
+        var next = CreateSheet(tile);
+        var index = Array.FindIndex(_sheets, sheet => sheet.Tile == id);
+        _store.Write(original, value);
+        if (saved != null) _overrides[id] = saved;
+        else _overrides.Remove(id);
+        _tiles[id] = tile;
+        _tileBySheet.Remove(_sheets[index]);
+        _tileBySheet[next] = tile;
+        _sheets[index] = next;
+        var biome = SelectedSheet?.Tile == id ? _manualIndex : null;
+        SelectedSheet = null;
+        Refresh();
+        if (Sheets.Contains(next))
+        {
+            SetSheet(next);
+            if (biome.HasValue)
+            {
+                AutoBiome = false;
+                SelectedBiomeIndex = biome.Value;
+            }
+            SelectedStyle = Styles.FirstOrDefault(style => style.Style == selected) ?? Styles.FirstOrDefault();
+        }
+        SheetsChanged?.Invoke();
+        return tile;
+    }
 
     public event Action? StyleSelected;
     public IReadOnlyList<SpriteSheet> AllSheets => _sheets;
@@ -69,14 +126,16 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
         var frames = tile.Frames is { Count: > 0 } ? tile.Frames : [new FrameProperty { Name = tile.Name }];
         foreach (var frame in frames)
         {
-            sheet.Styles.Add(new SpriteItem
+            var style = new SpriteItem
             {
                 Tile = sheet.Tile, Style = sheet.Styles.Count, Name = frame.ToString(),
                 LocalizedName = WorldConfiguration.GetLocalizedFrameName(tile, frame), UV = frame.UV,
                 SizeTiles = frame.Size.X > 0 && frame.Size.Y > 0 ? frame.Size : size[0],
                 SizePixelsInterval = sheet.SizePixelsInterval, Anchor = frame.Anchor,
                 StyleColor = frame.Color.A > 0 ? frame.Color : tile.Color
-            });
+            };
+            SpritePreviewConfiguration.Configure(style, tile, frame);
+            sheet.Styles.Add(style);
         }
         return sheet;
     }
@@ -137,6 +196,16 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
         }
     }
 
+    internal void Pick(SpriteItem style)
+    {
+        // Sampling an existing tile is independent of a previous browser search.
+        // Bring its sheet into view without changing the content-version lock.
+        if (style.Tile >= WorldConfiguration.TileCount && Vanilla) Mods = true;
+        else if (style.Tile < WorldConfiguration.TileCount && Mods) Vanilla = true;
+        if (Filter.Length != 0 && !Styles.Contains(style)) Filter = "";
+        SelectedStyle = style;
+    }
+
     private void SetSheet(SpriteSheet? sheet)
     {
         this.RaiseAndSetIfChanged(ref _selectedSheet, sheet, nameof(SelectedSheet));
@@ -144,6 +213,7 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(CanEdit));
         RefreshStyles();
         _manualIndex = null;
+        UpdateBiome(_cursorX, _cursorY);
         this.RaisePropertyChanged(nameof(Biomes));
         this.RaisePropertyChanged(nameof(HasBiomes));
         this.RaisePropertyChanged(nameof(AutoBiome));
@@ -172,6 +242,19 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
             _manualIndex = value;
             this.RaisePropertyChanged();
         }
+    }
+
+    internal void UpdateBiome(int x, int y)
+    {
+        _cursorX = x;
+        _cursorY = y;
+        if (World?.Tiles == null || !HasBiomes) return;
+        SetAutoBiome(SelectedSheet?.Tile switch
+        {
+            5 => World.GetTreeTypeAtPosition(x, y) + 1,
+            323 => World.GetPalmTreeTypeAtPosition(x, y),
+            _ => 0
+        });
     }
 
     public void SetAutoBiome(int index)

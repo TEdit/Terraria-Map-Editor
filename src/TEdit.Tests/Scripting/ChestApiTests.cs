@@ -1,7 +1,6 @@
 using Shouldly;
 using TEdit.Scripting.Api;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
@@ -16,13 +15,13 @@ public class ChestApiTests
         _api = new ChestApi(_world);
     }
 
-    [Fact]
+    [Test]
     public void Count_ReturnsChestCount()
     {
         _api.Count.ShouldBe(2);
     }
 
-    [Fact]
+    [Test]
     public void GetAll_ReturnsAllChests()
     {
         var chests = _api.GetAll();
@@ -31,7 +30,7 @@ public class ChestApiTests
         chests[1]["name"].ShouldBe("Wooden Chest");
     }
 
-    [Fact]
+    [Test]
     public void GetAt_ReturnsChestAtPosition()
     {
         var chest = _api.GetAt(10, 40);
@@ -39,28 +38,28 @@ public class ChestApiTests
         chest!["name"].ShouldBe("Gold Chest");
     }
 
-    [Fact]
+    [Test]
     public void GetAt_ReturnsNullForNoChest()
     {
         var chest = _api.GetAt(0, 0);
         chest.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void FindByItem_FindsChestsWithItem()
     {
         var results = _api.FindByItem(73); // Gold Coin
         results.Count.ShouldBe(2); // Both chests have gold coins
     }
 
-    [Fact]
+    [Test]
     public void FindByItem_NoResults()
     {
         var results = _api.FindByItem(9999);
         results.Count.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void SetItem_ModifiesChestItem()
     {
         _api.SetItem(10, 40, 0, 100, 5, 0);
@@ -71,7 +70,7 @@ public class ChestApiTests
         chest.Items[0].StackSize.ShouldBe(5);
     }
 
-    [Fact]
+    [Test]
     public void ClearItem_RemovesItem()
     {
         _api.ClearItem(10, 40, 0);
@@ -81,7 +80,7 @@ public class ChestApiTests
         chest.Items[0].StackSize.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void AddItem_AddsToFirstEmptySlot()
     {
         var result = _api.AddItem(10, 40, 200, 10, 0);
@@ -92,7 +91,7 @@ public class ChestApiTests
         chest.Items[2].StackSize.ShouldBe(10);
     }
 
-    [Fact]
+    [Test]
     public void GetAt_ItemsArrayIncludesAllSlots()
     {
         var chest = _api.GetAt(10, 40);
@@ -102,7 +101,7 @@ public class ChestApiTests
         items.Count.ShouldBe(40); // All 40 slots present
     }
 
-    [Fact]
+    [Test]
     public void GetAt_EmptySlotsShowEmptyName()
     {
         var chest = _api.GetAt(10, 40);

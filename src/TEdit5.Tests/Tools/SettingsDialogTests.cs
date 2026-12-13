@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using TEdit.Properties;
@@ -15,8 +14,8 @@ namespace TEdit5.Tests.Tools;
 
 public class SettingsDialogTests
 {
-    [AvaloniaFact]
-    public void CompactSettingsSlidersShowValuesAndEditOnlyTheDraft()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task CompactSettingsSlidersShowValuesAndEditOnlyTheDraft()
     {
         var preferences = new EditorPreferences();
         var draft = new SettingsViewModel(preferences, MainWindow.Languages());
@@ -26,33 +25,32 @@ public class SettingsDialogTests
             dialog.Show();
             dialog.SetRenderScaling(1.25);
             draft.Search = Language.settings_window_launch_mode_desc;
-            Assert.True(draft.ShowStartup);
+            await Assert.That(draft.ShowStartup).IsTrue();
             foreach (var (label, step, value) in new[] { (Language.settings_max_backups, 1, 21),
                 (Language.settings_texture_zoom, 1, 8), (Language.settings_darken_amount, 10, 70) })
             {
                 draft.Search = label;
                 dialog.UpdateLayout();
-                var slider = Assert.Single(dialog.GetVisualDescendants().OfType<Slider>(),
-                    s => Avalonia.Automation.AutomationProperties.GetName(s) == label);
-                Assert.True(slider.IsEffectivelyVisible);
-                Assert.True(slider.Bounds.Width > 120);
-                Assert.Equal(step, slider.TickFrequency);
+                var slider = dialog.GetVisualDescendants().OfType<Slider>().Where(s => Avalonia.Automation.AutomationProperties.GetName(s) == label).ShouldHaveSingleItem();
+                await Assert.That(slider.IsEffectivelyVisible).IsTrue();
+                await Assert.That(slider.Bounds.Width > 120).IsTrue();
+                await Assert.That(slider.TickFrequency).IsEqualTo(step);
                 slider.SetCurrentValue(Slider.ValueProperty, (double)value);
-                var row = Assert.IsType<DockPanel>(slider.Parent);
-                Assert.Equal(value.ToString(), Assert.Single(row.Children.OfType<TextBlock>()).Text);
+                var row = slider.Parent.ShouldBeOfType<DockPanel>();
+                await Assert.That(row.Children.OfType<TextBlock>().ShouldHaveSingleItem().Text).IsEqualTo(value.ToString());
             }
-            Assert.Equal(21, draft.MaxBackups);
-            Assert.Equal(8, draft.Layers.TextureVisibilityZoomLevel);
-            Assert.Equal(70, draft.Layers.FilterDarkenAmount);
-            Assert.Equal(10, preferences.MaxBackups);
-            Assert.Equal(6, preferences.Layers.TextureVisibilityZoomLevel);
-            Assert.Equal(60, preferences.Layers.FilterDarkenAmount);
+            await Assert.That(draft.MaxBackups).IsEqualTo(21);
+            await Assert.That(draft.Layers.TextureVisibilityZoomLevel).IsEqualTo(8);
+            await Assert.That(draft.Layers.FilterDarkenAmount).IsEqualTo(70);
+            await Assert.That(preferences.MaxBackups).IsEqualTo(10);
+            await Assert.That(preferences.Layers.TextureVisibilityZoomLevel).IsEqualTo(6);
+            await Assert.That(preferences.Layers.FilterDarkenAmount).IsEqualTo(60);
         }
         finally { dialog.Close(); }
     }
 
-    [AvaloniaFact]
-    public void ApplyCommitsOnlyEditablePreferencesAndRefreshesTheRail()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task ApplyCommitsOnlyEditablePreferencesAndRefreshesTheRail()
     {
         var preferences = new EditorPreferences { PanelWidth = 387 };
         using var model = new MainWindowViewModel(new DocumentService(), new ToolSelectionViewModel([]), preferences);
@@ -63,32 +61,32 @@ public class SettingsDialogTests
         };
 
         settings.SelectedLanguage = settings.Languages.Single(item => item.Code == "ja-JP");
-        Assert.True(settings.LanguageChanged);
+        await Assert.That(settings.LanguageChanged).IsTrue();
         settings.Sidebar.Show(SidebarTab.Filter, false);
         settings.Sidebar.Move(SidebarTab.Find, 0);
-        Assert.Empty(preferences.PanelOrder);
-        Assert.Empty(preferences.Hidden);
-        Assert.True(preferences.ShowExplorerOnStart);
-        Assert.Null(preferences.Language);
+        await Assert.That(preferences.PanelOrder).IsEmpty();
+        await Assert.That(preferences.Hidden).IsEmpty();
+        await Assert.That(preferences.ShowExplorerOnStart).IsTrue();
+        await Assert.That(preferences.Language).IsNull();
 
         int changes = 0;
         model.Sidebar.Changed += () => changes++;
-        Assert.True(settings.Apply(model));
-        Assert.Equal(-1, preferences.Telemetry);
-        Assert.Equal(1, changes);
-        Assert.Equal("ja-JP", preferences.Language);
-        Assert.Equal(Path.GetTempPath(), preferences.WorldFolder);
-        Assert.False(preferences.ShowExplorerOnStart);
-        Assert.Equal(387, preferences.PanelWidth);
-        Assert.Contains(SidebarTab.Filter, preferences.Hidden);
-        Assert.Equal(SidebarTab.Find, model.Sidebar.Shortcuts.First().Id);
+        await Assert.That(settings.Apply(model)).IsTrue();
+        await Assert.That(preferences.Telemetry).IsEqualTo(-1);
+        await Assert.That(changes).IsEqualTo(1);
+        await Assert.That(preferences.Language).IsEqualTo("ja-JP");
+        await Assert.That(preferences.WorldFolder).IsEqualTo(Path.GetTempPath());
+        await Assert.That(preferences.ShowExplorerOnStart).IsFalse();
+        await Assert.That(preferences.PanelWidth).IsEqualTo(387);
+        await Assert.That(preferences.Hidden).Contains(SidebarTab.Filter);
+        await Assert.That(model.Sidebar.Shortcuts.First().Id).IsEqualTo(SidebarTab.Find);
 
         settings.Sidebar.Show(SidebarTab.Filter, true);
-        Assert.Contains(SidebarTab.Filter, preferences.Hidden);
+        await Assert.That(preferences.Hidden).Contains(SidebarTab.Filter);
     }
 
-    [AvaloniaFact]
-    public void MissingFolderPreventsPartialSaveAndBlankRestoresDefault()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task MissingFolderPreventsPartialSaveAndBlankRestoresDefault()
     {
         using var model = new MainWindowViewModel(new DocumentService(), new ToolSelectionViewModel([]));
         var settings = new SettingsViewModel(model.Preferences, MainWindow.Languages())
@@ -96,34 +94,34 @@ public class SettingsDialogTests
             WorldFolder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString()),
             ShowExplorerOnStart = false
         };
-        Assert.False(settings.CanSave);
-        Assert.False(settings.Apply(model));
-        Assert.True(model.Preferences.ShowExplorerOnStart);
+        await Assert.That(settings.CanSave).IsFalse();
+        await Assert.That(settings.Apply(model)).IsFalse();
+        await Assert.That(model.Preferences.ShowExplorerOnStart).IsTrue();
         settings.WorldFolder = "   ";
-        Assert.True(settings.Apply(model));
-        Assert.Null(model.Preferences.WorldFolder);
+        await Assert.That(settings.Apply(model)).IsTrue();
+        await Assert.That(model.Preferences.WorldFolder).IsNull();
     }
 
-    [AvaloniaFact]
-    public void LayerDraftDoesNotAffectLiveVisibilityUntilSave()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task LayerDraftDoesNotAffectLiveVisibilityUntilSave()
     {
         using var model = new MainWindowViewModel(new DocumentService(), new ToolSelectionViewModel([]));
         model.ToolSelection.Layers.ShowBlueWires = false;
         var settings = new SettingsViewModel(model.Preferences, MainWindow.Languages());
-        Assert.False(settings.Layers.ShowAllWires);
-        Assert.All(settings.Categories.Values.SelectMany(list => list), row => Assert.False(string.IsNullOrWhiteSpace(row.Label)));
+        await Assert.That(settings.Layers.ShowAllWires).IsFalse();
+        foreach (var row in settings.Categories.Values.SelectMany(list => list)) string.IsNullOrWhiteSpace(row.Label).ShouldBeFalse();
         settings.Search = Language.settings_show_all_wires;
-        Assert.False(settings.NoResults);
-        Assert.True(settings.HasMatches(Language.settings_category_layers));
+        await Assert.That(settings.NoResults).IsFalse();
+        await Assert.That(settings.HasMatches(Language.settings_category_layers)).IsTrue();
         settings.Layers.ShowAllWires = true;
         settings.Layers.TextureVisibilityZoomLevel = 7;
-        Assert.False(model.ToolSelection.Layers.ShowBlueWires);
-        Assert.True(settings.Apply(model));
-        Assert.True(model.ToolSelection.Layers.ShowAllWires);
-        Assert.Equal(7, model.Preferences.Layers.TextureVisibilityZoomLevel);
+        await Assert.That(model.ToolSelection.Layers.ShowBlueWires).IsFalse();
+        await Assert.That(settings.Apply(model)).IsTrue();
+        await Assert.That(model.ToolSelection.Layers.ShowAllWires).IsTrue();
+        await Assert.That(model.Preferences.Layers.TextureVisibilityZoomLevel).IsEqualTo(7);
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task SearchUsesTranslatedLabelsAndCancelDiscardsTheDraft()
     {
         var owner = new Window();
@@ -135,19 +133,19 @@ public class SettingsDialogTests
             var dialog = new SettingsDialog { DataContext = settings };
             Task<bool> result = dialog.ShowDialog<bool>(owner);
             settings.Search = Language.settings_worlds_path;
-            Assert.True(settings.ShowPaths);
-            Assert.False(settings.ShowGeneral);
+            await Assert.That(settings.ShowPaths).IsTrue();
+            await Assert.That(settings.ShowGeneral).IsFalse();
             settings.Search = Language.sidebar_palette_tooltip;
-            Assert.True(settings.ShowPanels);
+            await Assert.That(settings.ShowPanels).IsTrue();
             settings.Search = string.Empty;
             settings.Sidebar.Show(SidebarTab.Filter, false);
             settings.ShowExplorerOnStart = false;
             var cancel = dialog.GetVisualDescendants().OfType<Button>()
                 .Single(button => Equals(button.Content, Language.settings_cancel));
             cancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert.False(await result);
-            Assert.Empty(preferences.Hidden);
-            Assert.True(preferences.ShowExplorerOnStart);
+            await Assert.That(await result).IsFalse();
+            await Assert.That(preferences.Hidden).IsEmpty();
+            await Assert.That(preferences.ShowExplorerOnStart).IsTrue();
         }
         finally
         {

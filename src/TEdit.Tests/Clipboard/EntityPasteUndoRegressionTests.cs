@@ -7,20 +7,17 @@ using TEdit.Geometry;
 using TEdit.Terraria;
 using TEdit.Terraria.TModLoader;
 using TEdit.Tests.Scripting;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Clipboard;
 
 // UndoManager uses a process-wide cache directory and filenames.
-[CollectionDefinition("UndoManager replay", DisableParallelization = true)]
-public sealed class UndoManagerReplayCollection;
-
-[Collection("UndoManager replay")]
+[NotInParallel]
 public sealed class EntityPasteUndoRegressionTests
 {
     public enum EntityKind { Chest, Sign, ItemFrame, DisplayDoll, ModChest, ModItemFrame }
 
-    [Fact]
+    [Test]
     public void ValidationRepairsMissingEntityDataWithoutRenumberingSparseIds()
     {
         var world = ExecutionWorldFixture.Create(150, 150);
@@ -29,15 +26,15 @@ public sealed class EntityPasteUndoRegressionTests
             world.Tiles[x, y] = new Tile { IsActive = true, Type = (ushort)TileType.LogicSensor };
         world.TileEntities.Add(TileEntity.CreateForTile(world.Tiles[10, 10], 10, 10, 512));
         world.Validate();
-        Assert.Equal(1024, world.TileEntities.Count);
-        Assert.Equal(1024, world.TileEntities.Select(e => e.Id).Distinct().Count());
-        Assert.Equal(512, world.GetTileEntityAtTile(10, 10).Id);
+        world.TileEntities.Count.ShouldBe(1024);
+        world.TileEntities.Select(e => e.Id).Distinct().Count().ShouldBe(1024);
+        world.GetTileEntityAtTile(10, 10).Id.ShouldBe(512);
     }
 
-    [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
     public async Task PasteUsesWorldLocalEntityIdsAndPreservesThemThroughUndoAndSave(bool modded, bool modItem)
     {
         var world = ExecutionWorldFixture.Create();
@@ -65,8 +62,8 @@ public sealed class EntityPasteUndoRegressionTests
         VerifyPastes(world);
         undo.Undo();
         undo.Undo();
-        Assert.Equal(2, world.TileEntities.Count);
-        Assert.Equal(41, world.GetTileEntityAtTile(40, 10).Id);
+        world.TileEntities.Count.ShouldBe(2);
+        world.GetTileEntityAtTile(40, 10).Id.ShouldBe(41);
         AssertEntity(world, kind, 40, 10, 2);
         undo.Redo();
         undo.Redo();
@@ -81,45 +78,45 @@ public sealed class EntityPasteUndoRegressionTests
             var path = Path.Combine(folder.FullName, "test.wld");
             await World.SaveAsync(world, path);
             var (loaded, error) = World.LoadWorld(path);
-            Assert.Null(error);
+            error.ShouldBeNull();
             VerifyPastes(loaded);
-            Assert.Equal(43, loaded.GetTileEntityAtTile(60, 10).Id);
+            loaded.GetTileEntityAtTile(60, 10).Id.ShouldBe(43);
         }
         finally { folder.Delete(true); }
 
         void VerifyPastes(World current)
         {
-            Assert.Equal(3, current.GetTileEntityAtTile(10, 10).Id);
-            Assert.Equal(41, current.GetTileEntityAtTile(40, 10).Id);
-            Assert.Equal(42, current.GetTileEntityAtTile(50, 10).Id);
+            current.GetTileEntityAtTile(10, 10).Id.ShouldBe(3);
+            current.GetTileEntityAtTile(40, 10).Id.ShouldBe(41);
+            current.GetTileEntityAtTile(50, 10).Id.ShouldBe(42);
             foreach (int x in new[] { 10, 40, 50 })
             {
                 var entity = current.GetTileEntityAtTile(x, 10);
-                Assert.Equal(1, entity.StackSize);
+                entity.StackSize.ShouldBe((short)1);
                 if (modded)
                 {
                     var item = entity.ToItem();
-                    if (modItem) Assert.Equal("TestItem", item.ModItemName);
-                    else Assert.Equal(29, item.NetId);
-                    Assert.Equal(1, item.StackSize);
-                    Assert.Equal("TestPrefix", item.ModPrefixName);
-                    Assert.Equal(11, item.ModGlobalData.Single().GetInt("marker"));
-                    Assert.Equal(1, entity.ModItemData.GetInt("marker"));
-                    Assert.Equal(11, entity.ModGlobalData.Single().GetInt("marker"));
+                    if (modItem) item.ModItemName.ShouldBe("TestItem");
+                    else item.NetId.ShouldBe(29);
+                    item.StackSize.ShouldBe(1);
+                    item.ModPrefixName.ShouldBe("TestPrefix");
+                    item.ModGlobalData.Single().GetInt("marker").ShouldBe(11);
+                    entity.ModItemData.GetInt("marker").ShouldBe(1);
+                    entity.ModGlobalData.Single().GetInt("marker").ShouldBe(11);
                 }
             }
         }
     }
 
-    public static IEnumerable<object[]> PasteCases()
+    public static IEnumerable<(EntityKind Kind, bool Shifted)> PasteCases()
     {
         foreach (var kind in Enum.GetValues<EntityKind>())
         foreach (bool shifted in new[] { false, true })
-            yield return new object[] { kind, shifted };
+            yield return (kind, shifted);
     }
 
-    [Theory]
-    [MemberData(nameof(PasteCases))]
+    [Test]
+    [MethodDataSource(nameof(PasteCases))]
     public void PasteEntities_PreservesOriginalAndPastedDataAcrossRepeatedUndoRedo(EntityKind kind, bool shifted)
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -148,7 +145,7 @@ public sealed class EntityPasteUndoRegressionTests
         {
             AssertEntity(world, kind, 10, 10, 1);
             AssertEntity(world, kind, 14 + offset, 14 + offset, 2);
-            Assert.Equal(4, EntityCount(world, kind));
+            EntityCount(world, kind).ShouldBe(4);
         }
         void CheckPasted()
         {
@@ -158,13 +155,13 @@ public sealed class EntityPasteUndoRegressionTests
         }
     }
 
-    [Theory]
-    [InlineData(EntityKind.Chest)]
-    [InlineData(EntityKind.Sign)]
-    [InlineData(EntityKind.ItemFrame)]
-    [InlineData(EntityKind.DisplayDoll)]
-    [InlineData(EntityKind.ModChest)]
-    [InlineData(EntityKind.ModItemFrame)]
+    [Test]
+    [Arguments(EntityKind.Chest)]
+    [Arguments(EntityKind.Sign)]
+    [Arguments(EntityKind.ItemFrame)]
+    [Arguments(EntityKind.DisplayDoll)]
+    [Arguments(EntityKind.ModChest)]
+    [Arguments(EntityKind.ModItemFrame)]
     public void PasteNextToEntity_DoesNotChangeNeighborOutsideSelection(EntityKind kind)
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -190,17 +187,17 @@ public sealed class EntityPasteUndoRegressionTests
             AssertEntity(world, kind, 40, 10, expected);
             AssertEntity(world, kind, 38, 10, 2);
             AssertEntity(world, kind, 10, 10, 1);
-            Assert.Equal(3, EntityCount(world, kind));
+            EntityCount(world, kind).ShouldBe(3);
         }
     }
 
-    [Theory]
-    [InlineData(EntityKind.ModChest, false, 0)]
-    [InlineData(EntityKind.ModChest, true, 0)]
-    [InlineData(EntityKind.ModChest, true, 1)]
-    [InlineData(EntityKind.ModItemFrame, false, 0)]
-    [InlineData(EntityKind.ModItemFrame, true, 0)]
-    [InlineData(EntityKind.ModItemFrame, true, 1)]
+    [Test]
+    [Arguments(EntityKind.ModChest, false, 0)]
+    [Arguments(EntityKind.ModChest, true, 0)]
+    [Arguments(EntityKind.ModChest, true, 1)]
+    [Arguments(EntityKind.ModItemFrame, false, 0)]
+    [Arguments(EntityKind.ModItemFrame, true, 0)]
+    [Arguments(EntityKind.ModItemFrame, true, 1)]
     public void EraseVirtualModEntity_PreservesTileIdentityAndPayloadAcrossUndoRedo(
         EntityKind kind, bool hasNeighbor, int entityOffset)
     {
@@ -234,20 +231,20 @@ public sealed class EntityPasteUndoRegressionTests
         undo.SaveUndo();
         for (int cycle = 0; cycle < 3; cycle++)
         {
-            Assert.Equal(hasNeighbor ? 1 : 0, EntityCount(world, kind));
+            EntityCount(world, kind).ShouldBe(hasNeighbor ? 1 : 0);
             if (hasNeighbor)
                 AssertEntity(world, kind, 38, 10, 2, virtualType);
             undo.Undo();
             AssertEntity(world, kind, 40, 10, 1, virtualType, entityOffset);
-            Assert.Equal(hasNeighbor ? 2 : 1, EntityCount(world, kind));
+            EntityCount(world, kind).ShouldBe(hasNeighbor ? 2 : 1);
             if (hasNeighbor)
                 AssertEntity(world, kind, 38, 10, 2, virtualType);
             undo.Redo();
             for (int x = 40; x < 42; x++)
             for (int y = 10; y < 12; y++)
-                Assert.False(world.Tiles[x, y].IsActive);
+                world.Tiles[x, y].IsActive.ShouldBeFalse();
         }
-        Assert.Equal(hasNeighbor ? 1 : 0, EntityCount(world, kind));
+        EntityCount(world, kind).ShouldBe(hasNeighbor ? 1 : 0);
         if (hasNeighbor)
             AssertEntity(world, kind, 38, 10, 2, virtualType);
     }
@@ -337,61 +334,61 @@ public sealed class EntityPasteUndoRegressionTests
         for (int dy = 0; dy < Height(kind); dy++)
         {
             var tile = world.Tiles[x + dx, y + dy];
-            Assert.True(tile.IsActive);
-            Assert.Equal(tileType ?? TileId(kind), tile.Type);
-            Assert.Equal((short)(dx * 18), tile.U);
-            Assert.Equal((short)(dy * 18), tile.V);
+            tile.IsActive.ShouldBeTrue();
+            tile.Type.ShouldBe(tileType ?? TileId(kind));
+            tile.U.ShouldBe((short)(dx * 18));
+            tile.V.ShouldBe((short)(dy * 18));
         }
         x += entityOffset;
         y += entityOffset;
         if (IsChest(kind))
         {
-            var chest = Assert.Single(world.Chests, c => c.X == x && c.Y == y);
-            Assert.Equal($"Chest {value}", chest.Name);
+            var chest = world.Chests.Where(c => c.X == x && c.Y == y).ShouldHaveSingleItem();
+            chest.Name.ShouldBe($"Chest {value}");
             foreach (int slot in new[] { 0, 39 })
             {
-                Assert.Equal(29, chest.Items[slot].NetId);
-                Assert.Equal(value + slot, chest.Items[slot].StackSize);
-                Assert.Equal((byte)value, chest.Items[slot].Prefix);
+                chest.Items[slot].NetId.ShouldBe(29);
+                chest.Items[slot].StackSize.ShouldBe(value + slot);
+                chest.Items[slot].Prefix.ShouldBe((byte)value);
             }
             if (IsMod(kind))
             {
-                Assert.Equal("TestMod", chest.Items[0].ModName);
-                Assert.Equal("TestItem", chest.Items[0].ModItemName);
-                Assert.Equal(value, chest.Items[0].ModItemData.GetInt("marker"));
-                Assert.Equal(value + 10, Assert.Single(chest.Items[0].ModGlobalData).GetInt("marker"));
+                chest.Items[0].ModName.ShouldBe("TestMod");
+                chest.Items[0].ModItemName.ShouldBe("TestItem");
+                chest.Items[0].ModItemData.GetInt("marker").ShouldBe(value);
+                chest.Items[0].ModGlobalData.ShouldHaveSingleItem().GetInt("marker").ShouldBe(value + 10);
             }
         }
         else if (kind == EntityKind.Sign)
-            Assert.Equal($"Sign {value}\nSecond line", Assert.Single(world.Signs, s => s.X == x && s.Y == y).Text);
+            world.Signs.Where(s => s.X == x && s.Y == y).ShouldHaveSingleItem().Text.ShouldBe($"Sign {value}\nSecond line");
         else
         {
-            var entity = Assert.Single(world.TileEntities, e => e.PosX == x && e.PosY == y);
-            Assert.Equal((byte)(kind == EntityKind.DisplayDoll ? TileEntityType.DisplayDoll : TileEntityType.ItemFrame), entity.Type);
+            var entity = world.TileEntities.Where(e => e.PosX == x && e.PosY == y).ShouldHaveSingleItem();
+            entity.Type.ShouldBe((byte)(kind == EntityKind.DisplayDoll ? TileEntityType.DisplayDoll : TileEntityType.ItemFrame));
             if (kind == EntityKind.DisplayDoll)
             {
-                Assert.Equal(9, entity.Items.Count);
-                Assert.Equal(9, entity.Dyes.Count);
+                entity.Items.Count.ShouldBe(9);
+                entity.Dyes.Count.ShouldBe(9);
                 for (int i = 0; i < 8; i++)
                 {
-                    Assert.Equal(29, entity.Items[i].Id);
-                    Assert.Equal(1007, entity.Dyes[i].Id);
-                    Assert.Equal(value + i, entity.Items[i].StackSize);
-                    Assert.Equal(value + i, entity.Dyes[i].StackSize);
-                    Assert.Equal((byte)value, entity.Items[i].Prefix);
-                    Assert.Equal((byte)value, entity.Dyes[i].Prefix);
+                    entity.Items[i].Id.ShouldBe((short)29);
+                    entity.Dyes[i].Id.ShouldBe((short)1007);
+                    ((int)entity.Items[i].StackSize).ShouldBe(value + i);
+                    ((int)entity.Dyes[i].StackSize).ShouldBe(value + i);
+                    entity.Items[i].Prefix.ShouldBe((byte)value);
+                    entity.Dyes[i].Prefix.ShouldBe((byte)value);
                 }
             }
             else
             {
-                Assert.Equal(29, entity.NetId);
-                Assert.Equal(value, entity.StackSize);
-                Assert.Equal((byte)value, entity.Prefix);
+                entity.NetId.ShouldBe(29);
+                ((int)entity.StackSize).ShouldBe(value);
+                entity.Prefix.ShouldBe((byte)value);
             }
             if (IsMod(kind))
             {
-                Assert.Equal(value, entity.ModItemData.GetInt("marker"));
-                Assert.Equal(value + 10, Assert.Single(entity.ModGlobalData).GetInt("marker"));
+                entity.ModItemData.GetInt("marker").ShouldBe(value);
+                entity.ModGlobalData.ShouldHaveSingleItem().GetInt("marker").ShouldBe(value + 10);
             }
         }
     }

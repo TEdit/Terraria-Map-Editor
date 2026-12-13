@@ -9,7 +9,7 @@ using TEdit.Render;
 using TEdit.Terraria;
 using TEdit.Tests.Scripting;
 using TEdit.ViewModel;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Mcp;
 
@@ -40,7 +40,7 @@ internal sealed class McpEditorSession(int width = 100, int height = 100) : IAsy
         probe.Stop();
         Host = new(Vm, Ui, hostDirectory ?? Temp.FullName);
         await Host.ApplyAsync(new(true, port, AllowEdits: edits, AllowScripts: scripts));
-        Assert.Equal(HostState.Running, Host.State);
+        Host.State.ShouldBe(HostState.Running);
         _credential = Host.Profiles.Issue("TEdit tests " + Guid.NewGuid().ToString("N"));
         Writer = await Connect();
         Observer = await Connect();
@@ -55,14 +55,14 @@ internal sealed class McpEditorSession(int width = 100, int height = 100) : IAsy
     public async Task<JsonElement> Call(McpClient client, string name, Dictionary<string, object?>? args = null)
     {
         var result = await client.CallToolAsync(name, args, cancellationToken: Deadline.Token);
-        Assert.False(result.IsError, result.StructuredContent.ToString());
+        result.IsError.ShouldBe((bool?)false, result.StructuredContent.ToString());
         return result.StructuredContent!.Value.GetProperty("data");
     }
 
     public async Task<Guid> Start(string tool, Dictionary<string, object?> args)
     {
         var status = await Call(Writer, "get_status");
-        Assert.Equal("client_profile", status.GetProperty("connectionMode").GetString());
+        status.GetProperty("connectionMode").GetString().ShouldBe("client_profile");
         var revision = status.GetProperty("world");
         args["instanceId"] = status.GetProperty("instanceId").GetGuid();
         args["requestId"] = status.GetProperty("nextRequestId").GetGuid();
@@ -84,9 +84,9 @@ internal sealed class McpEditorSession(int width = 100, int height = 100) : IAsy
     public async Task Expect(string tool, Dictionary<string, object?> args, int count, string? error = null)
     {
         var op = await Finish(await Start(tool, args));
-        Assert.Equal(error, op.GetProperty("errorCode").GetString());
-        Assert.Equal(error == null ? "succeeded" : "failed", op.GetProperty("status").GetString());
-        Assert.Equal(count, op.GetProperty("changedTiles").GetInt32());
+        op.GetProperty("errorCode").GetString().ShouldBe(error);
+        op.GetProperty("status").GetString().ShouldBe(error == null ? "succeeded" : "failed");
+        op.GetProperty("changedTiles").GetInt32().ShouldBe(count);
     }
 
     public async ValueTask DisposeAsync()

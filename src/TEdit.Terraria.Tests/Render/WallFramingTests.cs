@@ -4,7 +4,7 @@ using TEdit.Terraria.Render;
 
 namespace TEdit.Terraria.Tests.Render;
 
-[Collection("SharedState")]
+[NotInParallel]
 public class WallFramingTests
 {
     static WallFramingTests()
@@ -35,7 +35,7 @@ public class WallFramingTests
 
     #region Neighbor Index Tests
 
-    [Fact]
+    [Test]
     public void NoNeighbors_ReturnsIndex0Frame()
     {
         var world = CreateSmallWorld();
@@ -48,7 +48,7 @@ public class WallFramingTests
         uv.Y.ShouldBeOneOf(3, 6);
     }
 
-    [Fact]
+    [Test]
     public void AllNeighbors_ReturnsIndex15OrHigher()
     {
         var world = CreateSmallWorld();
@@ -66,7 +66,7 @@ public class WallFramingTests
         uv.ShouldNotBe(new Vector2Int32(0, 0));
     }
 
-    [Fact]
+    [Test]
     public void NorthNeighborOnly_ReturnsIndex1Frame()
     {
         var world = CreateSmallWorld();
@@ -80,7 +80,7 @@ public class WallFramingTests
         uv.X.ShouldBeOneOf(6, 7, 8, 4);
     }
 
-    [Fact]
+    [Test]
     public void SouthNeighborOnly_ReturnsIndex8Frame()
     {
         var world = CreateSmallWorld();
@@ -93,19 +93,19 @@ public class WallFramingTests
         uv.Y.ShouldBeOneOf(0, 5);
     }
 
-    [Theory]
-    [InlineData(true, false, false, false, 1)]   // N
-    [InlineData(false, true, false, false, 2)]   // W
-    [InlineData(false, false, true, false, 4)]   // E
-    [InlineData(false, false, false, true, 8)]   // S
-    [InlineData(true, true, false, false, 3)]    // N+W
-    [InlineData(true, false, true, false, 5)]    // N+E
-    [InlineData(false, true, true, false, 6)]    // W+E
-    [InlineData(true, true, true, false, 7)]     // N+W+E
-    [InlineData(true, false, false, true, 9)]    // N+S
-    [InlineData(false, true, false, true, 10)]   // W+S
-    [InlineData(false, false, true, true, 12)]   // E+S
-    [InlineData(true, true, true, true, 15)]     // all (before center adjustment)
+    [Test]
+    [Arguments(true, false, false, false, 1)]   // N
+    [Arguments(false, true, false, false, 2)]   // W
+    [Arguments(false, false, true, false, 4)]   // E
+    [Arguments(false, false, false, true, 8)]   // S
+    [Arguments(true, true, false, false, 3)]    // N+W
+    [Arguments(true, false, true, false, 5)]    // N+E
+    [Arguments(false, true, true, false, 6)]    // W+E
+    [Arguments(true, true, true, false, 7)]     // N+W+E
+    [Arguments(true, false, false, true, 9)]    // N+S
+    [Arguments(false, true, false, true, 10)]   // W+S
+    [Arguments(false, false, true, true, 12)]   // E+S
+    [Arguments(true, true, true, true, 15)]     // all (before center adjustment)
     public void NeighborCombinations_ProduceValidFrames(bool n, bool w, bool e, bool s, int expectedBaseIndex)
     {
         var world = CreateSmallWorld();
@@ -126,7 +126,7 @@ public class WallFramingTests
 
     #region LargeFrameType Tests
 
-    [Fact]
+    [Test]
     public void PhlebasPattern_RepeatsCorrectly()
     {
         // Phlebas is a 4x3 repeating pattern (y%4, x%3)
@@ -150,7 +150,7 @@ public class WallFramingTests
         results[3, 2].ShouldBe(2); // 3-1
     }
 
-    [Fact]
+    [Test]
     public void PhlebasPattern_PeriodicOverLargerArea()
     {
         // Verify periodicity: frame at (x,y) == frame at (x+3, y+4)
@@ -163,7 +163,7 @@ public class WallFramingTests
             }
     }
 
-    [Fact]
+    [Test]
     public void LazurePattern_RepeatsCorrectly()
     {
         // Lazure is a 2x2 repeating pattern (x%2, y%2)
@@ -179,7 +179,7 @@ public class WallFramingTests
         results[1, 1].ShouldBe(3); // 4-1
     }
 
-    [Fact]
+    [Test]
     public void LazurePattern_PeriodicOverLargerArea()
     {
         for (int x = 0; x < 6; x++)
@@ -191,7 +191,7 @@ public class WallFramingTests
             }
     }
 
-    [Fact]
+    [Test]
     public void DefaultMode_IsDeterministic()
     {
         // Same position should always give same result
@@ -200,7 +200,7 @@ public class WallFramingTests
         f1.ShouldBe(f2);
     }
 
-    [Fact]
+    [Test]
     public void DefaultMode_Returns0Through2()
     {
         var seen = new HashSet<int>();
@@ -216,7 +216,7 @@ public class WallFramingTests
 
     #region CenterWallFrameLookup Tests
 
-    [Fact]
+    [Test]
     public void CenterLookup_AllNeighbors_ProducesIndices15Through19()
     {
         var world = CreateSmallWorld();
@@ -242,11 +242,11 @@ public class WallFramingTests
 
     #region TruncatesWalls Tests
 
-    [Theory]
-    [InlineData(54)]   // Torches
-    [InlineData(328)]  // Cannon
-    [InlineData(459)]  // Explosives
-    [InlineData(748)]  // Special tile
+    [Test]
+    [Arguments(54)]   // Torches
+    [Arguments(328)]  // Cannon
+    [Arguments(459)]  // Explosives
+    [Arguments(748)]  // Special tile
     public void TruncatesWalls_TileCountsAsWallNeighbor(int tileType)
     {
         var world = CreateSmallWorld();
@@ -265,7 +265,7 @@ public class WallFramingTests
         uvWithTruncates.ShouldNotBe(uvNoNeighbor);
     }
 
-    [Fact]
+    [Test]
     public void NonTruncatesWalls_ActiveTileDoesNotCountAsNeighbor()
     {
         var world = CreateSmallWorld();
@@ -288,7 +288,7 @@ public class WallFramingTests
 
     #region Boundary Tests
 
-    [Fact]
+    [Test]
     public void BoundaryTile_AtEdge_ReturnsZero()
     {
         var world = CreateSmallWorld();
@@ -298,7 +298,7 @@ public class WallFramingTests
         uv.ShouldBe(new Vector2Int32(0, 0));
     }
 
-    [Fact]
+    [Test]
     public void BoundaryTile_AtMaxEdge_ReturnsZero()
     {
         var world = CreateSmallWorld();
@@ -310,7 +310,7 @@ public class WallFramingTests
         uv.ShouldBe(new Vector2Int32(0, 0));
     }
 
-    [Fact]
+    [Test]
     public void InteriorTile_OneFromEdge_WorksCorrectly()
     {
         var world = CreateSmallWorld();
@@ -325,14 +325,14 @@ public class WallFramingTests
 
     #region Lookup Table Validation
 
-    [Fact]
+    [Test]
     public void WallFrameLookup_Has20Entries()
     {
         var lookup = WallFraming.GetWallFrameLookup();
         lookup.Length.ShouldBe(20);
     }
 
-    [Fact]
+    [Test]
     public void WallFrameLookup_EachEntryHas4Variants()
     {
         var lookup = WallFraming.GetWallFrameLookup();
@@ -340,7 +340,7 @@ public class WallFramingTests
             lookup[i].Length.ShouldBe(4, $"Entry {i} should have 4 variants");
     }
 
-    [Fact]
+    [Test]
     public void WallFrameLookup_AllCoordinatesAreMultiplesOf36()
     {
         var lookup = WallFraming.GetWallFrameLookup();
@@ -352,7 +352,7 @@ public class WallFramingTests
             }
     }
 
-    [Fact]
+    [Test]
     public void PhlebasLookup_HasCorrectDimensions()
     {
         var lookup = WallFraming.GetPhlebasLookup();
@@ -361,7 +361,7 @@ public class WallFramingTests
             row.Length.ShouldBe(3);
     }
 
-    [Fact]
+    [Test]
     public void LazureLookup_HasCorrectDimensions()
     {
         var lookup = WallFraming.GetLazureLookup();
@@ -370,7 +370,7 @@ public class WallFramingTests
             row.Length.ShouldBe(2);
     }
 
-    [Fact]
+    [Test]
     public void CenterWallFrameLookup_HasCorrectDimensions()
     {
         var lookup = WallFraming.GetCenterWallFrameLookup();

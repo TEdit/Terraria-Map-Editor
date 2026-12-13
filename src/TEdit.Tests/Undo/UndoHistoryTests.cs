@@ -10,14 +10,14 @@ using TEdit.Geometry;
 using TEdit.Tests.Scripting;
 using TEdit.View.Sidebar;
 using TEdit.ViewModel;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Undo;
 
-[Collection("UndoManager replay")]
+[NotInParallel]
 public sealed class UndoHistoryTests
 {
-    [Fact]
+    [Test]
     public async Task UndoAndRedoRetainOperationNamesAndMoveCurrentPosition()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -28,34 +28,34 @@ public sealed class UndoHistoryTests
         elapsed = TimeSpan.FromMilliseconds(1200);
         await Commit("Brush", 2);
 
-        Assert.Equal(2, undo.CurrentIndex);
-        Assert.Equal(0, undo.RedoCount);
-        Assert.Equal(new[] { "Pencil", "Brush" }, undo.History.Select(entry => entry.Label));
+        undo.CurrentIndex.ShouldBe(2);
+        undo.RedoCount.ShouldBe(0);
+        undo.History.Select(entry => entry.Label).ShouldBe(new[] { "Pencil", "Brush" });
         var first = undo.History[0];
         var second = undo.History[1];
-        Assert.Equal("100ms", UndoHistoryEntry.FormatElapsed(first.Elapsed, CultureInfo.InvariantCulture));
-        Assert.Equal("1.2s", UndoHistoryEntry.FormatElapsed(second.Elapsed, CultureInfo.InvariantCulture));
-        Assert.Equal(UndoHistoryState.Applied, first.State);
-        Assert.Equal(UndoHistoryState.Current, second.State);
+        UndoHistoryEntry.FormatElapsed(first.Elapsed, CultureInfo.InvariantCulture).ShouldBe("100ms");
+        UndoHistoryEntry.FormatElapsed(second.Elapsed, CultureInfo.InvariantCulture).ShouldBe("1.2s");
+        first.State.ShouldBe(UndoHistoryState.Applied);
+        second.State.ShouldBe(UndoHistoryState.Current);
 
-        Assert.Single(undo.Undo());
-        Assert.Equal(UndoHistoryState.Current, first.State);
-        Assert.Equal(UndoHistoryState.Undone, second.State);
-        Assert.Single(undo.Undo());
-        Assert.Equal(0, undo.CurrentIndex);
-        Assert.Equal(2, undo.RedoCount);
-        Assert.All(undo.History, row => Assert.Equal(UndoHistoryState.Undone, row.State));
+        undo.Undo().ShouldHaveSingleItem();
+        first.State.ShouldBe(UndoHistoryState.Current);
+        second.State.ShouldBe(UndoHistoryState.Undone);
+        undo.Undo().ShouldHaveSingleItem();
+        undo.CurrentIndex.ShouldBe(0);
+        undo.RedoCount.ShouldBe(2);
+        foreach (var row in undo.History) row.State.ShouldBe(UndoHistoryState.Undone);
 
-        Assert.Single(undo.Redo());
-        Assert.Single(undo.Redo());
-        Assert.Empty(undo.Redo());
-        Assert.Equal(2, undo.CurrentIndex);
-        Assert.Equal(0, undo.RedoCount);
-        Assert.Same(first, undo.History[0]);
-        Assert.Same(second, undo.History[1]);
-        Assert.Equal(TimeSpan.FromMilliseconds(100), first.Elapsed);
-        Assert.Equal(TimeSpan.FromMilliseconds(1200), second.Elapsed);
-        Assert.Equal(UndoHistoryState.Current, second.State);
+        undo.Redo().ShouldHaveSingleItem();
+        undo.Redo().ShouldHaveSingleItem();
+        undo.Redo().ShouldBeEmpty();
+        undo.CurrentIndex.ShouldBe(2);
+        undo.RedoCount.ShouldBe(0);
+        undo.History[0].ShouldBeSameAs(first);
+        undo.History[1].ShouldBeSameAs(second);
+        first.Elapsed.ShouldBe(TimeSpan.FromMilliseconds(100));
+        second.Elapsed.ShouldBe(TimeSpan.FromMilliseconds(1200));
+        second.State.ShouldBe(UndoHistoryState.Current);
 
         async Task Commit(string label, int x)
         {
@@ -65,7 +65,7 @@ public sealed class UndoHistoryTests
         }
     }
 
-    [Fact]
+    [Test]
     public async Task RapidCommitsCanBeReplayedWithoutWaitingBetweenEdits()
     {
         const int strokeCount = 64;
@@ -79,21 +79,21 @@ public sealed class UndoHistoryTests
             undo.SaveUndo("Pencil");
         }
 
-        Assert.Equal(strokeCount, undo.CurrentIndex);
+        undo.CurrentIndex.ShouldBe(strokeCount);
         for (int stroke = strokeCount; stroke > 0; stroke--)
         {
-            Assert.Single(await undo.UndoAsync(world));
-            Assert.Equal(stroke - 1, world.Tiles[1, 1].Wall);
+            (await undo.UndoAsync(world)).ShouldHaveSingleItem();
+            ((int)world.Tiles[1, 1].Wall).ShouldBe(stroke - 1);
         }
 
         for (int stroke = 1; stroke <= strokeCount; stroke++)
         {
-            Assert.Single(await undo.RedoAsync(world));
-            Assert.Equal(stroke, world.Tiles[1, 1].Wall);
+            (await undo.RedoAsync(world)).ShouldHaveSingleItem();
+            ((int)world.Tiles[1, 1].Wall).ShouldBe(stroke);
         }
     }
 
-    [Fact]
+    [Test]
     public async Task EmptyCommitKeepsRedoBranchAndNewEditReplacesIt()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -102,26 +102,26 @@ public sealed class UndoHistoryTests
         world.Tiles[1, 1].Wall = 1;
         await undo.SaveUndoAsync("Pencil");
 
-        Assert.Single(undo.Undo());
+        undo.Undo().ShouldHaveSingleItem();
         await undo.SaveUndoAsync("Empty brush");
-        Assert.Equal("Pencil", Assert.Single(undo.History).Label);
-        Assert.Equal(1, undo.RedoCount);
+        undo.History.ShouldHaveSingleItem().Label.ShouldBe("Pencil");
+        undo.RedoCount.ShouldBe(1);
 
         undo.SaveTile(2, 1);
         world.Tiles[2, 1].Wall = 1;
         await ((IUndoManager)undo).SaveUndoAsync("Fill");
-        Assert.Equal("Fill", Assert.Single(undo.History).Label);
-        Assert.Equal(0, undo.RedoCount);
-        Assert.Empty(undo.Redo());
+        undo.History.ShouldHaveSingleItem().Label.ShouldBe("Fill");
+        undo.RedoCount.ShouldBe(0);
+        undo.Redo().ShouldBeEmpty();
 
         undo.ClearHistory();
-        Assert.Empty(undo.History);
-        Assert.False(undo.HasHistory);
-        Assert.Equal(0, undo.CurrentIndex);
-        Assert.Equal(0, undo.RedoCount);
+        undo.History.ShouldBeEmpty();
+        undo.HasHistory.ShouldBeFalse();
+        undo.CurrentIndex.ShouldBe(0);
+        undo.RedoCount.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public async Task SidebarShowsLatestEditFirstAndClearsWhenReplacingWorld()
     {
         var ui = ProductionExecutionTests.Ui.Value;
@@ -138,16 +138,15 @@ public sealed class UndoHistoryTests
 
                 var buffer = ClipboardBuffer.GetSelectionBuffer(vm.CurrentWorld, new RectangleInt32(1, 1, 1, 1));
                 vm.Clipboard.PasteBufferIntoWorld(vm.CurrentWorld, new Vector2Int32(2, 1), buffer);
-                Assert.Equal(1, vm.CurrentWorld.Tiles[2, 1].Wall);
+                vm.CurrentWorld.Tiles[2, 1].Wall.ShouldBe((ushort)1);
 
                 await Dispatcher.Yield(DispatcherPriority.DataBind);
-                Assert.Equal(new[] { TEdit.Properties.Language.menu_edit_paste, TEdit.Properties.Language.history_edit },
-                    view.HistoryItems.Items.Cast<UndoHistoryEntry>().Select(row => row.Label));
+                view.HistoryItems.Items.Cast<UndoHistoryEntry>().Select(row => row.Label).ShouldBe(new[] { TEdit.Properties.Language.menu_edit_paste, TEdit.Properties.Language.history_edit });
 
                 vm.CurrentWorld = TestWorldFactory.CreateSmallWorld();
                 await Dispatcher.Yield(DispatcherPriority.DataBind);
-                Assert.Empty(vm.UndoManager.History);
-                Assert.Empty(view.HistoryItems.Items);
+                vm.UndoManager.History.ShouldBeEmpty();
+                view.HistoryItems.Items.Count.ShouldBe(0);
             }
             finally
             {
@@ -156,7 +155,7 @@ public sealed class UndoHistoryTests
         }).Task.Unwrap();
     }
 
-    [Fact]
+    [Test]
     public async Task SidebarEntriesNavigateBackwardAndForwardWithoutDiscardingHistory()
     {
         await ProductionExecutionTests.Ui.Value.InvokeAsync(async () =>
@@ -184,23 +183,23 @@ public sealed class UndoHistoryTests
                 var entries = FindButtons(view.HistoryItems).ToArray();
 
                 await Navigate(entries.Single(row => Equals(row.CommandParameter, 1)));
-                Assert.Equal(1, vm.UndoManager.CurrentIndex);
-                Assert.Equal(1, world.Tiles[1, 1].Wall);
-                Assert.Equal(2, vm.UndoManager.RedoCount);
+                vm.UndoManager.CurrentIndex.ShouldBe(1);
+                world.Tiles[1, 1].Wall.ShouldBe((ushort)1);
+                vm.UndoManager.RedoCount.ShouldBe(2);
 
                 await Navigate(view.StartHistoryButton);
-                Assert.Equal(0, vm.UndoManager.CurrentIndex);
-                Assert.Equal(0, world.Tiles[1, 1].Wall);
+                vm.UndoManager.CurrentIndex.ShouldBe(0);
+                world.Tiles[1, 1].Wall.ShouldBe((ushort)0);
 
                 await Navigate(entries.Single(row => Equals(row.CommandParameter, 3)));
-                Assert.Equal(3, vm.UndoManager.CurrentIndex);
-                Assert.Equal(3, world.Tiles[1, 1].Wall);
-                Assert.Equal(3, vm.UndoManager.History.Count);
+                vm.UndoManager.CurrentIndex.ShouldBe(3);
+                world.Tiles[1, 1].Wall.ShouldBe((ushort)3);
+                vm.UndoManager.History.Count.ShouldBe(3);
 
                 async Task Navigate(Button button)
                 {
-                    Assert.Same(vm.NavigateUndoHistoryCommand, button.Command);
-                    await vm.NavigateUndoHistoryCommand.Execute(Assert.IsType<int>(button.CommandParameter)).ToTask();
+                    button.Command.ShouldBeSameAs(vm.NavigateUndoHistoryCommand);
+                    await vm.NavigateUndoHistoryCommand.Execute(button.CommandParameter.ShouldBeOfType<int>()).ToTask();
                 }
             }
             finally
@@ -210,7 +209,7 @@ public sealed class UndoHistoryTests
         }).Task.Unwrap().WaitAsync(TimeSpan.FromSeconds(15));
     }
 
-    [Fact]
+    [Test]
     public async Task SelectionChangesShareHistoryWithoutChangingTileBuffersOrSaveState()
     {
         await ProductionExecutionTests.Ui.Value.InvokeAsync(async () =>
@@ -224,37 +223,37 @@ public sealed class UndoHistoryTests
 
                 vm.SelectEntireWorld();
                 vm.SelectEntireWorld();
-                Assert.Single(vm.UndoManager.History);
-                Assert.False(vm.HasUnsavedUserChanges);
-                Assert.Equal(0, vm.UndoManager.CurrentEditIndex);
+                vm.UndoManager.History.ShouldHaveSingleItem();
+                vm.HasUnsavedUserChanges.ShouldBeFalse();
+                vm.UndoManager.CurrentEditIndex.ShouldBe(0);
                 var selectedArea = vm.Selection.SelectionArea;
 
                 await Edit(1);
                 await vm.DeselectCommand.Execute().ToTask();
                 vm.ClearSelection();
                 await Edit(2);
-                Assert.Equal(4, vm.UndoManager.CurrentIndex);
-                Assert.Equal(2, vm.UndoManager.CurrentEditIndex);
-                Assert.False(vm.Selection.IsActive);
+                vm.UndoManager.CurrentIndex.ShouldBe(4);
+                vm.UndoManager.CurrentEditIndex.ShouldBe(2);
+                vm.Selection.IsActive.ShouldBeFalse();
 
                 await vm.NavigateUndoHistoryCommand.Execute(1).ToTask();
-                Assert.Equal(0, world.Tiles[1, 1].Wall);
-                Assert.True(vm.Selection.IsActive);
-                Assert.Equal(selectedArea, vm.Selection.SelectionArea);
-                Assert.False(vm.HasUnsavedUserChanges);
+                world.Tiles[1, 1].Wall.ShouldBe((ushort)0);
+                vm.Selection.IsActive.ShouldBeTrue();
+                vm.Selection.SelectionArea.ShouldBe(selectedArea);
+                vm.HasUnsavedUserChanges.ShouldBeFalse();
 
                 await vm.NavigateUndoHistoryCommand.Execute(4).ToTask();
-                Assert.Equal(2, world.Tiles[1, 1].Wall);
-                Assert.False(vm.Selection.IsActive);
+                world.Tiles[1, 1].Wall.ShouldBe((ushort)2);
+                vm.Selection.IsActive.ShouldBeFalse();
 
                 await vm.NavigateUndoHistoryCommand.Execute(1).ToTask();
                 vm.ClearSelection();
                 await Edit(3);
                 await vm.NavigateUndoHistoryCommand.Execute(0).ToTask();
                 await vm.NavigateUndoHistoryCommand.Execute(3).ToTask();
-                Assert.Equal(3, world.Tiles[1, 1].Wall);
-                Assert.False(vm.Selection.IsActive);
-                Assert.Equal(3, vm.UndoManager.History.Count);
+                world.Tiles[1, 1].Wall.ShouldBe((ushort)3);
+                vm.Selection.IsActive.ShouldBeFalse();
+                vm.UndoManager.History.Count.ShouldBe(3);
 
                 async Task Edit(ushort wall)
                 {

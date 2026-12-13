@@ -5,11 +5,10 @@ using TEdit.Editor;
 using TEdit.Geometry;
 using TEdit.Scripting.Api;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
-public class GenerateApiTests
+public class GenerateApiTests : IDisposable
 {
     private readonly World _world;
     private readonly NoOpUndoManager _undo;
@@ -22,9 +21,11 @@ public class GenerateApiTests
         _api = new GenerateApi(_world, _undo, new NoOpSelection(), new Random(12345));
     }
 
+    public void Dispose() => _undo.Dispose();
+
     // ── ListOreTypes ──────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void ListOreTypes_ReturnsAllOres()
     {
         var ores = _api.ListOreTypes();
@@ -33,7 +34,7 @@ public class GenerateApiTests
         ores.Length.ShouldBe(18); // copper through luminite
     }
 
-    [Fact]
+    [Test]
     public void ListOreTypes_ContainsExpectedOres()
     {
         var ores = _api.ListOreTypes();
@@ -46,7 +47,7 @@ public class GenerateApiTests
         names.ShouldContain("luminite");
     }
 
-    [Fact]
+    [Test]
     public void ListOreTypes_HasCorrectTileIds()
     {
         var ores = _api.ListOreTypes();
@@ -59,7 +60,7 @@ public class GenerateApiTests
 
     // ── TileRunner ────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void TileRunner_PlacesTilesInSolidArea()
     {
         // Place gold ore (type 8) in the stone layer
@@ -76,7 +77,7 @@ public class GenerateApiTests
         found.ShouldBeTrue("TileRunner should have placed at least one tile of the given type");
     }
 
-    [Fact]
+    [Test]
     public void TileRunner_SavesUndoForModifiedTiles()
     {
         _undo.SavedTiles.Clear();
@@ -85,7 +86,7 @@ public class GenerateApiTests
         _undo.SavedTiles.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void TileRunner_SkipsFrameImportantTiles()
     {
         // Place a frame-important tile (e.g., chest tile type 21)
@@ -99,7 +100,7 @@ public class GenerateApiTests
         _world.Tiles[fx, fy].Type.ShouldBe((ushort)21);
     }
 
-    [Fact]
+    [Test]
     public void TileRunner_WithSpeedBias_PlacesTilesAwayFromStart()
     {
         // Speed bias should cause tiles to appear away from the start point
@@ -122,7 +123,7 @@ public class GenerateApiTests
 
     // ── Tunnel ────────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Tunnel_ClearsTilesInSolidArea()
     {
         int cx = 100, cy = 80;
@@ -142,7 +143,7 @@ public class GenerateApiTests
         foundCleared.ShouldBeTrue("Tunnel should have cleared at least one tile");
     }
 
-    [Fact]
+    [Test]
     public void Tunnel_SavesUndoForClearedTiles()
     {
         _undo.SavedTiles.Clear();
@@ -151,7 +152,7 @@ public class GenerateApiTests
         _undo.SavedTiles.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void Tunnel_DoesNotPlaceAnyTileType()
     {
         // Record existing tile types around center
@@ -167,7 +168,7 @@ public class GenerateApiTests
 
     // ── Lake ──────────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Lake_CarvesAndFillsWithLiquid()
     {
         int cx = 100, cy = 80;
@@ -185,7 +186,7 @@ public class GenerateApiTests
         foundLiquid.ShouldBeTrue("Lake should place liquid in carved area");
     }
 
-    [Fact]
+    [Test]
     public void Lake_LiquidSettlesToBottom()
     {
         int cx = 100, cy = 80;
@@ -210,7 +211,7 @@ public class GenerateApiTests
             "Bottom of carved area should have liquid");
     }
 
-    [Fact]
+    [Test]
     public void Lake_LavaTypeIsCorrect()
     {
         // Use a large world fully filled with stone for reliable carving
@@ -235,7 +236,7 @@ public class GenerateApiTests
         foundLava.ShouldBeTrue("Lake with 'lava' should place lava liquid");
     }
 
-    [Fact]
+    [Test]
     public void Lake_HoneyTypeIsCorrect()
     {
         var world = TestWorldFactory.CreateSmallWorld(500, 500);
@@ -259,7 +260,7 @@ public class GenerateApiTests
         foundHoney.ShouldBeTrue("Lake with 'honey' should place honey liquid");
     }
 
-    [Fact]
+    [Test]
     public void Lake_SavesUndoForCarvedTiles()
     {
         _undo.SavedTiles.Clear();
@@ -270,7 +271,7 @@ public class GenerateApiTests
 
     // ── OreVein ───────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void OreVein_PlacesNamedOre()
     {
         int cx = 100, cy = 80;
@@ -285,7 +286,7 @@ public class GenerateApiTests
         foundGold.ShouldBeTrue("OreVein('gold') should place gold ore (tile 8)");
     }
 
-    [Fact]
+    [Test]
     public void OreVein_SmallSizeIsSmaller()
     {
         // Place small and large, count tiles
@@ -307,7 +308,7 @@ public class GenerateApiTests
         countSmall.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void OreVein_UnknownOreDoesNothing()
     {
         _undo.SavedTiles.Clear();
@@ -316,7 +317,7 @@ public class GenerateApiTests
         _undo.SavedTiles.Count.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void OreVein_IsCaseInsensitive()
     {
         int cx = 100, cy = 80;
@@ -333,28 +334,28 @@ public class GenerateApiTests
 
     // ── Edge cases ────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void TileRunner_AtWorldEdge_DoesNotThrow()
     {
         Should.NotThrow(() => _api.TileRunner(0, 0, 5.0, 10, 8));
         Should.NotThrow(() => _api.TileRunner(199, 199, 5.0, 10, 8));
     }
 
-    [Fact]
+    [Test]
     public void Tunnel_AtWorldEdge_DoesNotThrow()
     {
         Should.NotThrow(() => _api.Tunnel(0, 0, 5.0, 10));
         Should.NotThrow(() => _api.Tunnel(199, 199, 5.0, 10));
     }
 
-    [Fact]
+    [Test]
     public void Lake_AtWorldEdge_DoesNotThrow()
     {
         Should.NotThrow(() => _api.Lake(5, 5, "water", 0.5));
         Should.NotThrow(() => _api.Lake(195, 195, "water", 0.5));
     }
 
-    [Fact]
+    [Test]
     public void TileRunner_ZeroStrength_DoesNothing()
     {
         _undo.SavedTiles.Clear();
@@ -363,7 +364,7 @@ public class GenerateApiTests
         _undo.SavedTiles.Count.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void TileRunner_ZeroSteps_DoesNothing()
     {
         _undo.SavedTiles.Clear();
@@ -374,7 +375,7 @@ public class GenerateApiTests
 
     // ── IceBiome ──────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void IceBiome_ConvertsStoneToIce()
     {
         int count = _api.IceBiome(50, 40, 50, 50);
@@ -390,7 +391,7 @@ public class GenerateApiTests
         foundIce.ShouldBeTrue("IceBiome should convert stone to ice");
     }
 
-    [Fact]
+    [Test]
     public void IceBiome_ConvertsDirtToSnow()
     {
         _api.IceBiome(50, 35, 50, 20);
@@ -406,7 +407,7 @@ public class GenerateApiTests
 
     // ── MushroomBiome ──────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void MushroomBiome_ConvertsTilesToMud()
     {
         int count = _api.MushroomBiome(50, 40, 50, 50);
@@ -423,7 +424,7 @@ public class GenerateApiTests
 
     // ── MarbleCave ─────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void MarbleCave_PlacesMarbleTiles()
     {
         _api.MarbleCave(100, 80);
@@ -437,7 +438,7 @@ public class GenerateApiTests
         foundMarble.ShouldBeTrue("MarbleCave should place marble tiles (367)");
     }
 
-    [Fact]
+    [Test]
     public void MarbleCave_PlacesMarbleWalls()
     {
         _api.MarbleCave(100, 80);
@@ -453,7 +454,7 @@ public class GenerateApiTests
 
     // ── GraniteCave ────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void GraniteCave_PlacesGraniteTiles()
     {
         _api.GraniteCave(100, 80);
@@ -469,7 +470,7 @@ public class GenerateApiTests
 
     // ── Corruption ─────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Corruption_ConvertsToEvilTiles()
     {
         int count = _api.Corruption(50, 35, 40, 60);
@@ -486,7 +487,7 @@ public class GenerateApiTests
         foundEvil.ShouldBeTrue("Corruption should convert tiles to ebonstone/corrupt grass");
     }
 
-    [Fact]
+    [Test]
     public void Corruption_CarvesChasms()
     {
         _api.Corruption(80, 35, 40, 80);
@@ -503,7 +504,7 @@ public class GenerateApiTests
 
     // ── Crimson ────────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Crimson_ConvertsToCrimsonTiles()
     {
         int count = _api.Crimson(50, 35, 40, 60);
@@ -521,7 +522,7 @@ public class GenerateApiTests
 
     // ── Hallow ─────────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Hallow_ConvertsToHallowedTiles()
     {
         int count = _api.Hallow(50, 35, 50, 60);
@@ -539,7 +540,7 @@ public class GenerateApiTests
 
     // ── SpiderCave ─────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void SpiderCave_PlacesCobwebs()
     {
         _api.SpiderCave(100, 80);
@@ -553,7 +554,7 @@ public class GenerateApiTests
         foundCobweb.ShouldBeTrue("SpiderCave should place cobwebs");
     }
 
-    [Fact]
+    [Test]
     public void SpiderCave_PlacesSpiderWalls()
     {
         _api.SpiderCave(100, 80);
@@ -569,7 +570,7 @@ public class GenerateApiTests
 
     // ── Beehive ────────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Beehive_PlacesHiveBlocksAndHoney()
     {
         _api.Beehive(100, 80, 15);
@@ -589,7 +590,7 @@ public class GenerateApiTests
 
     // ── Desert ─────────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Desert_PlacesSandAndSandstone()
     {
         int count = _api.Desert(50, 35, 60, 60);
@@ -610,7 +611,7 @@ public class GenerateApiTests
 
     // ── Jungle ─────────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Jungle_PlacesMudAndJungleGrass()
     {
         int count = _api.Jungle(50, 35, 60, 60);
@@ -631,7 +632,7 @@ public class GenerateApiTests
 
     // ── Pyramid ────────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Pyramid_PlacesSandstoneBricks()
     {
         _api.Pyramid(100, 50, 40);
@@ -647,7 +648,7 @@ public class GenerateApiTests
 
     // ── Dungeon ────────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Dungeon_PlacesDungeonBricks()
     {
         _api.Dungeon(100, 40, 1, 0);
@@ -663,7 +664,7 @@ public class GenerateApiTests
 
     // ── SmoothWorld ────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void SmoothWorld_SlopesExposedEdges()
     {
         // Create an irregular surface by removing some tiles to expose edges
@@ -685,7 +686,7 @@ public class GenerateApiTests
 
     // ── PlaceVines ─────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void PlaceVines_GrowsVinesFromGrass()
     {
         // First place grass on surface
@@ -711,7 +712,7 @@ public class GenerateApiTests
 
     // ── PlacePlants ────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void PlacePlants_GrowsPlantsOnGrass()
     {
         // Set up grass surface with air above
@@ -733,7 +734,7 @@ public class GenerateApiTests
 
     // ── Ocean ─────────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Ocean_PlacesSandAndWater()
     {
         // Use a wider world for ocean generation
@@ -759,7 +760,7 @@ public class GenerateApiTests
         foundWater.ShouldBeTrue("Ocean should place water");
     }
 
-    [Fact]
+    [Test]
     public void Ocean_RightEdge_PlacesSandAndWater()
     {
         var world = TestWorldFactory.CreateWorldWithTerrain(500, 300);
@@ -778,7 +779,7 @@ public class GenerateApiTests
         foundSand.ShouldBeTrue("Right ocean should place sand near right edge");
     }
 
-    [Fact]
+    [Test]
     public void Ocean_ExponentialDepth_DeeperAtEdge()
     {
         var world = TestWorldFactory.CreateWorldWithTerrain(500, 300);
@@ -805,7 +806,7 @@ public class GenerateApiTests
 
     // ── Underworld ───────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Underworld_PlacesAshAndLava()
     {
         var world = TestWorldFactory.CreateSmallWorld(200, 400);
@@ -830,7 +831,7 @@ public class GenerateApiTests
         foundLava.ShouldBeTrue("Underworld should place lava");
     }
 
-    [Fact]
+    [Test]
     public void Underworld_HasHellstone()
     {
         var world = TestWorldFactory.CreateSmallWorld(300, 500);
@@ -847,7 +848,7 @@ public class GenerateApiTests
         foundHellstone.ShouldBeTrue("Underworld should place hellstone veins");
     }
 
-    [Fact]
+    [Test]
     public void Underworld_AutoDetectsYStart()
     {
         var world = TestWorldFactory.CreateSmallWorld(200, 400);
@@ -861,7 +862,7 @@ public class GenerateApiTests
 
     // ── Corruption V-Shape ───────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Corruption_VShape_WiderAtDepth()
     {
         var world = TestWorldFactory.CreateWorldWithTerrain(300, 200);
@@ -903,71 +904,71 @@ public class GenerateApiTests
 
     // ── Shape Parameter ────────────────────────────────────────────────
 
-    [Theory]
-    [InlineData("rectangle")]
-    [InlineData("ellipse")]
-    [InlineData("trapezoid")]
-    [InlineData("diagonalLeft")]
-    [InlineData("diagonalRight")]
-    [InlineData("hemisphere")]
+    [Test]
+    [Arguments("rectangle")]
+    [Arguments("ellipse")]
+    [Arguments("trapezoid")]
+    [Arguments("diagonalLeft")]
+    [Arguments("diagonalRight")]
+    [Arguments("hemisphere")]
     public void IceBiome_WithShape_DoesNotThrow(string shape)
     {
         Should.NotThrow(() => _api.IceBiome(50, 40, 50, 50, shape));
     }
 
-    [Theory]
-    [InlineData("rectangle")]
-    [InlineData("ellipse")]
-    [InlineData("diagonalLeft")]
+    [Test]
+    [Arguments("rectangle")]
+    [Arguments("ellipse")]
+    [Arguments("diagonalLeft")]
     public void Corruption_WithShape_DoesNotThrow(string shape)
     {
         Should.NotThrow(() => _api.Corruption(50, 35, 40, 60, shape));
     }
 
-    [Theory]
-    [InlineData("rectangle")]
-    [InlineData("ellipse")]
-    [InlineData("diagonalRight")]
+    [Test]
+    [Arguments("rectangle")]
+    [Arguments("ellipse")]
+    [Arguments("diagonalRight")]
     public void Crimson_WithShape_DoesNotThrow(string shape)
     {
         Should.NotThrow(() => _api.Crimson(50, 35, 40, 60, shape));
     }
 
-    [Theory]
-    [InlineData("rectangle")]
-    [InlineData("ellipse")]
-    [InlineData("diagonalLeft")]
+    [Test]
+    [Arguments("rectangle")]
+    [Arguments("ellipse")]
+    [Arguments("diagonalLeft")]
     public void Hallow_WithShape_DoesNotThrow(string shape)
     {
         Should.NotThrow(() => _api.Hallow(50, 35, 50, 60, shape));
     }
 
-    [Theory]
-    [InlineData("rectangle")]
-    [InlineData("ellipse")]
+    [Test]
+    [Arguments("rectangle")]
+    [Arguments("ellipse")]
     public void MushroomBiome_WithShape_DoesNotThrow(string shape)
     {
         Should.NotThrow(() => _api.MushroomBiome(50, 40, 50, 50, shape));
     }
 
-    [Theory]
-    [InlineData("rectangle")]
-    [InlineData("ellipse")]
-    [InlineData("hemisphere")]
+    [Test]
+    [Arguments("rectangle")]
+    [Arguments("ellipse")]
+    [Arguments("hemisphere")]
     public void Desert_WithShape_DoesNotThrow(string shape)
     {
         Should.NotThrow(() => _api.Desert(50, 35, 60, 60, shape));
     }
 
-    [Theory]
-    [InlineData("rectangle")]
-    [InlineData("ellipse")]
+    [Test]
+    [Arguments("rectangle")]
+    [Arguments("ellipse")]
     public void Jungle_WithShape_DoesNotThrow(string shape)
     {
         Should.NotThrow(() => _api.Jungle(50, 35, 60, 60, shape));
     }
 
-    [Fact]
+    [Test]
     public void Jungle_DitheredEdges_HasFewerTilesAtBoundary()
     {
         // With ditherWidth > 0, edges should have fewer converted tiles than center
@@ -988,7 +989,7 @@ public class GenerateApiTests
         centerMud.ShouldBeGreaterThan(0, "Center of jungle should have mud tiles");
     }
 
-    [Fact]
+    [Test]
     public void Jungle_NoDither_HasHardEdges()
     {
         // With ditherWidth=0, edges should be just as dense as center
@@ -996,7 +997,7 @@ public class GenerateApiTests
         count.ShouldBeGreaterThan(0, "Jungle with no dither should still convert tiles");
     }
 
-    [Fact]
+    [Test]
     public void IceBiome_TrapezoidShape_ConvertsMoreTilesUnderground()
     {
         // Trapezoid should convert tiles across the region (wider at bottom)
@@ -1004,7 +1005,7 @@ public class GenerateApiTests
         count.ShouldBeGreaterThan(0, "Trapezoid shape should convert tiles");
     }
 
-    [Fact]
+    [Test]
     public void Corruption_DiagonalShape_ConvertsTiles()
     {
         int count = _api.Corruption(50, 35, 40, 60, "diagonalLeft");
@@ -1013,7 +1014,7 @@ public class GenerateApiTests
 
     // ── Edge Cases ─────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void BiomeMethods_AtWorldEdge_DoNotThrow()
     {
         Should.NotThrow(() => _api.IceBiome(0, 0, 20, 20));
@@ -1024,7 +1025,7 @@ public class GenerateApiTests
         Should.NotThrow(() => _api.Hallow(0, 0, 20, 20));
     }
 
-    [Fact]
+    [Test]
     public void StructureMethods_AtWorldEdge_DoNotThrow()
     {
         Should.NotThrow(() => _api.Beehive(5, 80, 5));
@@ -1033,7 +1034,7 @@ public class GenerateApiTests
         Should.NotThrow(() => _api.UndergroundHouse(100, 80, 0));
     }
 
-    [Fact]
+    [Test]
     public void DecorationMethods_DoNotThrow()
     {
         Should.NotThrow(() => _api.PlacePots(50, 40, 50, 50, 5));

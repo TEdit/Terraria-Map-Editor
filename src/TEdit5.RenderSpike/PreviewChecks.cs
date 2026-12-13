@@ -56,7 +56,7 @@ internal static class PreviewChecks
         var styles = model.Sheets.Single(s => s.Tile == 242).Styles.Take(16).ToArray();
         if (styles.Length != 16) throw new InvalidOperationException("Expected 16 painting styles.");
 
-        // Compare identical regions using the old synchronous per-row path and the browser's new path.
+        // Compare the same styles using the old synchronous per-row path and the browser's new path.
         using (var warm = SpritePreviews.Load(242, new PixelRect(0, 0, 1, 1)))
             if (warm == null) throw new InvalidOperationException("Could not open painting sheet.");
         var timer = Stopwatch.StartNew();
@@ -105,7 +105,7 @@ internal static class PreviewChecks
         await Show(chest);
         var imageRow = Preview();
         if (imageRow.DataContext != styles[1] || imageRow.Source?.Size.Width !=
-            styles[1].SizeTiles.X * styles[1].SizePixelsInterval.X - WorldConfiguration.TileProperties[242].FrameGap.X)
+            styles[1].SizeTiles.X * WorldConfiguration.TileProperties[242].TextureGrid.X)
             throw new InvalidOperationException("Stale recycled thumbnail.");
         panel.Children.Clear();
         if (imageRow.Source != null) throw new InvalidOperationException("Detached bitmap retained.");

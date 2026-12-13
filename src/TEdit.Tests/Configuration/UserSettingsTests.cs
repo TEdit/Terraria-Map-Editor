@@ -4,14 +4,13 @@ using Shouldly;
 using TEdit.Configuration;
 using TEdit.Tests.Scripting;
 using TEdit.ViewModel;
-using Xunit;
 
 namespace TEdit.Tests.Configuration;
 
-[Collection("Production editor")]
+[NotInParallel]
 public class UserSettingsTests
 {
-    [Fact]
+    [Test]
     public void SidebarPanels_DefaultToVisibleForExistingSettings()
     {
         var settings = JsonSerializer.Deserialize<UserSettings>("{}");
@@ -20,7 +19,7 @@ public class UserSettingsTests
         Enum.GetValues<SidebarTab>().ShouldAllBe(panel => settings.IsSidebarPanelVisible(panel));
     }
 
-    [Fact]
+    [Test]
     public void SidebarPanelPreferencesRoundTripAndRequiredPanelsStayVisible()
     {
         var options = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
@@ -41,7 +40,7 @@ public class UserSettingsTests
         restored.IsSidebarPanelVisible(SidebarTab.Find).ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void SidebarPanelOrderNormalizesAndRoundTripsWithoutSorting()
     {
         var options = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
@@ -54,7 +53,7 @@ public class UserSettingsTests
         restored.HiddenSidebarPanels.ShouldBeEmpty();
     }
 
-    [Fact]
+    [Test]
     public void WindowPlacement_DefaultsToRemembering_WhenSettingsAreMissing()
     {
         var settings = JsonSerializer.Deserialize<UserSettings>("{}");
@@ -64,11 +63,11 @@ public class UserSettingsTests
         settings.MainWindowBounds.ShouldBeNull();
     }
 
-    [Theory]
-    [InlineData(WindowLaunchMode.Default, false)]
-    [InlineData(WindowLaunchMode.CenterScreen, false)]
-    [InlineData(WindowLaunchMode.Maximized, true)]
-    [InlineData(WindowLaunchMode.RememberLastPosition, true)]
+    [Test]
+    [Arguments(WindowLaunchMode.Default, false)]
+    [Arguments(WindowLaunchMode.CenterScreen, false)]
+    [Arguments(WindowLaunchMode.Maximized, true)]
+    [Arguments(WindowLaunchMode.RememberLastPosition, true)]
     public void WindowPlacementAndLaunchModeSurviveSerialization(WindowLaunchMode mode, bool maximized)
     {
         var bounds = new WindowBounds(-1425, 175, 1200, 800, IsMaximized: maximized);
@@ -81,7 +80,7 @@ public class UserSettingsTests
         settings.MainWindowBounds.ShouldBe(bounds);
     }
 
-    [Fact]
+    [Test]
     public void ShowTextures_DefaultsToTrueForExistingSettings()
     {
         var settings = JsonSerializer.Deserialize<UserSettings>("{}");
@@ -90,7 +89,7 @@ public class UserSettingsTests
         settings.ShowTextures.ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void TextureSettingsSurviveSerialization()
     {
         var json = JsonSerializer.Serialize(new UserSettings { ShowTextures = false, TextureVisibilityZoomLevel = 9f });
@@ -101,7 +100,7 @@ public class UserSettingsTests
         settings.TextureVisibilityZoomLevel.ShouldBe(9f);
     }
 
-    [Fact]
+    [Test]
     public void ShowWorldBorder_DefaultsToFalse_WhenSettingIsMissing()
     {
         var settings = JsonSerializer.Deserialize<UserSettings>("{}");
@@ -109,9 +108,9 @@ public class UserSettingsTests
         settings.ShowWorldBorder.ShouldBeFalse();
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void WorldBorderVisibilitySurvivesSerialization(bool visible)
     {
         var json = JsonSerializer.Serialize(new UserSettings { ShowWorldBorder = visible });
@@ -120,7 +119,7 @@ public class UserSettingsTests
         settings.ShowWorldBorder.ShouldBe(visible);
     }
 
-    [Fact]
+    [Test]
     public async Task WorldBorderVisibility_PersistsEditorChangesOnly()
     {
         await ProductionExecutionTests.Ui.Value.InvokeAsync(() =>
@@ -149,7 +148,7 @@ public class UserSettingsTests
         });
     }
 
-    [Fact]
+    [Test]
     public void ShowSplashScreen_DefaultsToTrue_WhenSettingIsMissing()
     {
         var settings = JsonSerializer.Deserialize<UserSettings>("{}");
@@ -158,7 +157,7 @@ public class UserSettingsTests
         settings.ShowSplashScreen.ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void ShowSplashScreen_CanBeDisabledAndSerialized()
     {
         var json = JsonSerializer.Serialize(new UserSettings { ShowSplashScreen = false });
@@ -168,7 +167,7 @@ public class UserSettingsTests
         settings.ShowSplashScreen.ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void GridSettings_DefaultToOneTileGridAtOrigin_WhenMissing()
     {
         var settings = JsonSerializer.Deserialize<UserSettings>("{}");
@@ -180,7 +179,7 @@ public class UserSettingsTests
         settings.GridOffsetY.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void GridSettings_SurviveSerialization()
     {
         var json = JsonSerializer.Serialize(new UserSettings { GridSpacingX = 10, GridSpacingY = 3, GridOffsetX = -4, GridOffsetY = 7 });
@@ -193,7 +192,7 @@ public class UserSettingsTests
         settings.GridOffsetY.ShouldBe(7);
     }
 
-    [Fact]
+    [Test]
     public void GridSettings_ClampOutOfRangePersistedValues()
     {
         var settings = JsonSerializer.Deserialize<UserSettings>(

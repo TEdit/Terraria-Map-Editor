@@ -9,7 +9,7 @@ namespace TEdit.Terraria.Tests.DataModel;
 
 public class MorphConfigurationTests
 {
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_Works()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -19,7 +19,7 @@ public class MorphConfigurationTests
         config.Biomes.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void GenerateProfile_SemanticallyMatchesPinnedLegacyDataset()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.generate.json");
@@ -32,7 +32,7 @@ public class MorphConfigurationTests
             "the explicit Generate biome mode must preserve every reviewed legacy mapping");
     }
 
-    [Fact]
+    [Test]
     public void GenerateProfile_IsOneCanonicalEmbeddedResource()
     {
         var resources = typeof(MorphConfiguration).Assembly.GetManifestResourceNames()
@@ -82,7 +82,7 @@ public class MorphConfigurationTests
         element.WriteTo(writer);
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_NormalMorphsAreNonDestructive()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -107,7 +107,7 @@ public class MorphConfigurationTests
             "normal biome morphing must preserve tiles and sprites when no exact target exists");
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_SubstrateConversionsStayWithinReversibleFamilies()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -151,7 +151,7 @@ public class MorphConfigurationTests
             "MORPH must not collapse substrate identity; unsupported biome counterparts are preserved");
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_MorphGroupsContainOnlyBiomeCounterparts()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -176,7 +176,7 @@ public class MorphConfigurationTests
             actualBiomesByGroup[group].ShouldBe(expectedBiomes.OrderBy(name => name), ignoreOrder: false);
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_VinesAndThornsConvertEveryCounterpart()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -219,7 +219,7 @@ public class MorphConfigurationTests
         unexpected.ShouldBeEmpty("sprite groups must not absorb visually unrelated tiles");
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_EverySpriteGroupVariantHasExactReplacement()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -242,7 +242,7 @@ public class MorphConfigurationTests
             "every sprite counterpart must use an exact tile replacement or frame/UV transform");
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_UnsupportedDirectSpriteTransformsArePreserved()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -264,7 +264,7 @@ public class MorphConfigurationTests
             "a hand-authored sprite transform without a complete counterpart family must leave the sprite unchanged");
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_CaveSpikeFamiliesAreCompleteAndReversible()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -303,7 +303,7 @@ public class MorphConfigurationTests
             .SourceIds.ShouldBeEmpty("Desert must not collapse unrelated cave-spike families into sandstone");
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_SourceIdsResolveToOneRulePerBiome()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -319,7 +319,7 @@ public class MorphConfigurationTests
             "rule order must not determine which biome conversion wins");
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_WallConversionsStayWithinReversibleFamilies()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -372,7 +372,7 @@ public class MorphConfigurationTests
             "walls without an exact biome counterpart must be preserved");
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_ConvertsEveryCanonicalTileCounterpart()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -436,7 +436,7 @@ public class MorphConfigurationTests
         gaps.ShouldBeEmpty("canonical biome-specific tile counterparts must convert");
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_ConvertsEveryCanonicalWallCounterpart()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -517,7 +517,7 @@ public class MorphConfigurationTests
         gaps.ShouldBeEmpty("canonical biome-specific wall counterparts must convert");
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_CanonicalConversionsHaveDeterministicReturnPaths()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -556,7 +556,7 @@ public class MorphConfigurationTests
         }
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_EveryConfiguredCanonicalMappingHasReturnRule()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -727,7 +727,7 @@ public class MorphConfigurationTests
         if (levels.HellId.HasValue) yield return levels.HellId.Value;
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_ExpandsMorphGroups()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -746,7 +746,7 @@ public class MorphConfigurationTests
         corruptionTiles.ShouldContain(m => m.Name.StartsWith("group:Orbs"));
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_UsesCurrentEvilJungleConversions()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -773,7 +773,7 @@ public class MorphConfigurationTests
             .ShouldNotContain(m => m.SourceIds.Contains((ushort)59));
     }
 
-    [Fact]
+    [Test]
     public void IsMoss_ReturnsTrueForMossTypes()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("morphBiomes.json");
@@ -787,7 +787,7 @@ public class MorphConfigurationTests
         }
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_JsonSerialization()
     {
         var original = new MorphConfiguration
@@ -814,7 +814,7 @@ public class MorphConfigurationTests
         restored.IsMoss(381).ShouldBe(true);
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_MorphGroups_Serialization()
     {
         var original = new MorphConfiguration
@@ -851,7 +851,7 @@ public class MorphConfigurationTests
         restored.MorphGroups[0].Variants["Corruption"].TileId.ShouldBe((ushort)636);
     }
 
-    [Fact]
+    [Test]
     public void ExpandGroups_DifferentTileIds_GeneratesMorphIdEntries()
     {
         var config = new MorphConfiguration
@@ -899,7 +899,7 @@ public class MorphConfigurationTests
         purifyTiles[0].Default.SkyId.ShouldBe((ushort)52);
     }
 
-    [Fact]
+    [Test]
     public void ExpandGroups_SameTileIdDifferentFrames_GeneratesSpriteOffsets()
     {
         var config = new MorphConfiguration
@@ -949,7 +949,7 @@ public class MorphConfigurationTests
         crimsonTiles[0].SpriteOffsets[0].OffsetU.ShouldBe((short)54);
     }
 
-    [Fact]
+    [Test]
     public void ExpandGroups_MixedGroup_GeneratesBothSwapAndOffset()
     {
         var config = new MorphConfiguration
@@ -992,7 +992,7 @@ public class MorphConfigurationTests
         corruptionTiles.ShouldContain(m => m.SourceIds.Contains((ushort)26) && m.SpriteOffsets.Count > 0);
     }
 
-    [Fact]
+    [Test]
     public void ExpandGroups_DeleteVariant_SetsDeleteFlag()
     {
         var config = new MorphConfiguration
@@ -1028,7 +1028,7 @@ public class MorphConfigurationTests
         purifyTiles[0].SourceIds.ShouldContain((ushort)32);
     }
 
-    [Fact]
+    [Test]
     public void ExpandGroups_HandAuthoredRulesTakePrecedence()
     {
         var config = new MorphConfiguration
@@ -1082,7 +1082,7 @@ public class MorphConfigurationTests
         purifyTiles[0].SourceIds.ShouldContain((ushort)636);
     }
 
-    [Fact]
+    [Test]
     public void ExpandGroups_MissingBiome_SkipsGracefully()
     {
         var config = new MorphConfiguration
@@ -1116,7 +1116,7 @@ public class MorphConfigurationTests
         corruptionTiles[0].SourceIds.ShouldContain((ushort)62);
     }
 
-    [Fact]
+    [Test]
     public void ExpandGroups_DifferentTileIds_SetsSpriteReplacement()
     {
         var config = new MorphConfiguration
@@ -1158,7 +1158,7 @@ public class MorphConfigurationTests
         hallowTiles[0].SpriteReplacement!.TargetTileId.ShouldBe((ushort)133);
     }
 
-    [Fact]
+    [Test]
     public void ExpandGroups_DeleteVariant_DoesNotSetSpriteReplacement()
     {
         var config = new MorphConfiguration

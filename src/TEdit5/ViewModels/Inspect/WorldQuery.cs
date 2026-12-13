@@ -6,6 +6,7 @@ using TEdit.Configuration;
 using TEdit.Geometry;
 using TEdit.Properties;
 using TEdit.Terraria;
+using TEdit5.Services;
 
 namespace TEdit5.ViewModels.Inspect;
 
@@ -37,15 +38,19 @@ public record QueryChoice(QueryCategory Category, int Id, string Name, Vector2Sh
         ? $"{Id}  {Name} ({uv.X}, {uv.Y})"
         : $"{Id}  {Name}";
 
-    public static IEnumerable<QueryChoice> Choices(QueryCategory category) => category switch
+    public static IEnumerable<QueryChoice> Choices(QueryCategory category, DocumentViewModel? document = null) => category switch
     {
         QueryCategory.Items => WorldConfiguration.ItemProperties.Where(i => i.Id > 0)
             .OrderBy(i => i.LocalizedName).Select(i => new QueryChoice(category, i.Id, i.LocalizedName, Identity: i.Name)),
-        QueryCategory.Tiles => WorldConfiguration.TileBricks.OrderBy(t => t.LocalizedName)
-            .Select(t => new QueryChoice(category, t.Id, t.Id < 0 ? Language.common_air : t.LocalizedName, Identity: t.Name, Color: t.Color)),
-        QueryCategory.Walls => WorldConfiguration.WallProperties.Where(w => w.Id > 0)
-            .OrderBy(w => w.LocalizedName).Select(w => new QueryChoice(category, w.Id, w.LocalizedName, Identity: w.Name, Color: w.Color)),
-        QueryCategory.Sprites => Sprites(),
+        QueryCategory.Tiles => WorldConfiguration.TileBricks.Where(t => t.Id < WorldConfiguration.TileCount)
+            .Select(t => new QueryChoice(category, t.Id, t.Id < 0 ? Language.common_air : t.LocalizedName, Identity: t.Name, Color: t.Color))
+            .Concat(ModMaterial.Tiles(document?.World.TwldData, false).Select(m => new QueryChoice(category, m.Id, m.Name, Identity: m.Name, Color: m.Color)))
+            .OrderBy(t => t.Name),
+        QueryCategory.Walls => WorldConfiguration.WallProperties.Where(w => w.Id > 0 && w.Id < WorldConfiguration.WallCount)
+            .Select(w => new QueryChoice(category, w.Id, w.LocalizedName, Identity: w.Name, Color: w.Color))
+            .Concat(ModMaterial.Walls(document?.World.TwldData).Select(m => new QueryChoice(category, m.Id, m.Name, Identity: m.Name, Color: m.Color)))
+            .OrderBy(w => w.Name),
+        QueryCategory.Sprites => Sprites(document),
         QueryCategory.Liquids => [
             new(category, (int)LiquidType.Water, Language.LiquidType_Water),
             new(category, (int)LiquidType.Lava, Language.LiquidType_Lava),
@@ -59,9 +64,13 @@ public record QueryChoice(QueryCategory Category, int Id, string Name, Vector2Sh
         _ => throw new ArgumentOutOfRangeException(nameof(category))
     };
 
-    private static IEnumerable<QueryChoice> Sprites()
+    private static IEnumerable<QueryChoice> Sprites(DocumentViewModel? document)
     {
-        foreach (var tile in WorldConfiguration.TileProperties.Where(t => t.IsFramed).OrderBy(t => t.LocalizedName))
+        var browser = document?.Inspection.GetSprites(document);
+        var vanilla = WorldConfiguration.TileProperties.Where(t => t.IsFramed && t.Id >= 0 && t.Id < WorldConfiguration.TileCount)
+            .Select(t => browser?.Tile((ushort)t.Id) ?? t);
+        var mods = ModMaterial.Tiles(document?.World.TwldData, true).Select(m => browser?.Tile((ushort)m.Id)).OfType<TEdit.Terraria.Objects.TileProperty>();
+        foreach (var tile in vanilla.Concat(mods).OrderBy(t => t.LocalizedName))
         {
             yield return new(QueryCategory.Sprites, tile.Id, tile.LocalizedName, Identity: tile.Name, Color: tile.Color);
             if (tile.Frames == null) continue;
@@ -88,6 +97,23 @@ public record WorldMatch(string Name, string Kind, int X, int Y, double? Distanc
 
 public record SearchResults(IReadOnlyList<WorldMatch> Rows, int Total)
 {
+    // A dense world can have millions of hits. Keep one bit per tile, independent
+    // of the row limit. Script-created result lists do not request a map overlay.
+    private readonly System.Collections.BitArray? _hits;
+    private readonly int _width, _height;
+
+    internal SearchResults(IReadOnlyList<WorldMatch> rows, int total, int width, int height,
+        System.Collections.BitArray? hits) : this(rows, total)
+    {
+        _width = width;
+        _height = height;
+        _hits = hits;
+    }
+
+    public bool HasOverlay => _hits != null;
+    public bool IsHighlighted(int x, int y) =>
+        _hits != null && (uint)x < (uint)_width && (uint)y < (uint)_height && _hits[y * _width + x];
+
     public string Summary(int index) => Total == 0 ? Language.find_no_results :
         Total > Rows.Count ? string.Format(Language.find_result_summary_limited, index + 1, Rows.Count, Total)
             : string.Format(Language.find_result_summary, index + 1, Rows.Count);
@@ -145,10 +171,17 @@ public sealed class WorldQuery
         return next._selected.Length == _selected.Length && next._hiddenStyles.SetEquals(_hiddenStyles) ? this : next;
     }
 
+    internal bool HasSprites => _spriteIds.Count > 0;
     private bool HasMapCriteria => _tiles.Count + _walls.Count + _spriteIds.Count > 0;
 
     internal bool HasClipboardCriteria => HasMapCriteria || _liquids.Count != 0 || _wires.Count != 0;
     internal bool ExcludeTile(int type) => !_tiles.ContainsKey(type) && !_spriteIds.Contains(type);
+    internal bool ExcludeTile(World world, int x, int y)
+    {
+        ref readonly var tile = ref world.Tiles[x, y];
+        return !_tiles.ContainsKey(tile.IsActive ? tile.Type : -1) &&
+            (!tile.IsActive || !_spriteIds.Contains(tile.Type) || SpriteName(world, tile.Type, world.GetAnchor(x, y)) == null);
+    }
     internal bool ExcludeWall(int type) => !_walls.ContainsKey(type);
     internal bool ExcludeLiquid(int type) => !_liquids.Contains(type);
     // ClipboardBuffer uses red/blue/green/yellow bit flags. The picker uses sequential IDs.
@@ -186,9 +219,26 @@ public sealed class WorldQuery
     {
         var rows = new List<WorldMatch>();
         int total = 0;
+        System.Collections.BitArray? hits = null;
+        void Highlight(int x, int y, bool footprint)
+        {
+            if (!world.ValidTileLocation(x, y)) return;
+            int width = world.TilesWide, height = world.TilesHigh;
+            hits ??= new System.Collections.BitArray(checked(width * height));
+            hits[y * width + x] = true;
+            if (!footprint) return;
+            ref readonly var tile = ref world.Tiles[x, y];
+            if (!tile.IsActive || tile.Type >= WorldConfiguration.TileProperties.Count) return;
+            var size = WorldConfiguration.TileProperties[tile.Type].GetFrameSize(tile.V);
+            for (int py = y; py < y + size.Y && py < height; py++)
+            for (int px = x; px < x + size.X && px < width; px++)
+                hits[py * width + px] = true;
+        }
+
         void Add(string name, string kind, int x, int y, int id, object? source = null,
             QueryCategory category = QueryCategory.Items, Vector2Short? uv = null)
         {
+            Highlight(x, y, source != null || category == QueryCategory.Sprites);
             if (++total > DisplayLimit) return;
             double dx = x - world.SpawnX, dy = y - world.SpawnY;
             rows.Add(new(name, kind, x, y, distance ? Math.Sqrt(dx * dx + dy * dy) : null, source)
@@ -231,6 +281,10 @@ public sealed class WorldQuery
                     Add(wall, Language.find_result_type_wall, x, y, t.Wall, category: QueryCategory.Walls);
                 if (!t.IsActive || !_spriteIds.Contains(t.Type)) continue;
                 var anchor = world.GetAnchor(x, y);
+                if (SpriteName(world, t.Type, anchor) is not { } name) continue;
+                // Some animated or edited sheets have cells outside the catalog's
+                // nominal footprint. Record the hit before collapsing rows by anchor.
+                Highlight(x, y, false);
                 // Most anchors are visited directly. Only track those outside the selected
                 // rectangle, where several visible fragments may refer to the same sprite.
                 if (anchor.X != x || anchor.Y != y)
@@ -238,16 +292,13 @@ public sealed class WorldQuery
                     if (selection == null || selection.Value.Contains(anchor.X, anchor.Y) ||
                         !seen.Add((anchor.X, anchor.Y))) continue;
                 }
-                if (SpriteName(world, t.Type, anchor) is { } name)
-                {
-                    ref readonly var first = ref world.Tiles[anchor.X, anchor.Y];
-                    Add(name, Language.find_result_type_sprite, anchor.X, anchor.Y, t.Type,
-                        category: QueryCategory.Sprites, uv: new Vector2Short(first.U, first.V));
-                }
+                ref readonly var first = ref world.Tiles[anchor.X, anchor.Y];
+                Add(name, Language.find_result_type_sprite, anchor.X, anchor.Y, t.Type,
+                    category: QueryCategory.Sprites, uv: new Vector2Short(first.U, first.V));
             }
         }
 
         if (distance) rows.Sort((a, b) => Nullable.Compare(a.Distance, b.Distance));
-        return new(rows, total);
+        return new(rows, total, world.TilesWide, world.TilesHigh, hits);
     }
 }

@@ -5939,4 +5939,224 @@ TEdit v{0}
   <data name="settings_filter_world_desc" xml:space="preserve">
     <value>Автоматически ограничивает списки выбора и результаты поиска версией загруженного мира, если для него не задана отдельная настройка.</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>Повторно искать текстуры Terraria и модов при сохранении настроек</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>Разрешить TEdit отправлять отчёты о необработанных ошибках в Microsoft Application Insights?</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>При необработанных ошибках в Microsoft Application Insights передаются категория ошибки, версия TEdit, семейство операционной системы и время. При подключении Microsoft получает ваш IP-адрес. Отчёты не содержат сообщений об ошибках, трассировок стека, файлов и данных учётной записи. Отправка отчётов добровольна. Вы можете изменить свой выбор в разделе «Конфиденциальность» настроек.</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>Меня интересуют анонимные отчёты об ошибках</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>Вас интересуют анонимные отчёты об ошибках?
+
+При выборе «Да» на этом устройстве сохранится ответ «Интересуют», при выборе «Нет» — «Не интересуют». Если закрыть окно, вопрос останется без ответа.
+
+Ни один из вариантов не разрешает TEdit отправлять отчёты сейчас или в будущем.</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>В этой сборке сохраняется только ваш выбор. Отчёты не отправляются.</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>Папка локальных модов</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>Папка с локальными модами tModLoader.</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>Изображение PNG</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>Мужской (стандартный)</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>Мужской (наклейка)</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>Мужской (гангстер)</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>Мужской (пальто)</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>Женский (стандартный)</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>Женский (наклейка)</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>Женский (гангстер)</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>Женский (пальто)</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>Платье</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>Женский (платье)</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>Перезаписать {0}? Резервная копия сохранится рядом с файлом мира.</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Мир Windows Phone версии 1.2.4.3</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>Экспортировано текстур ({0}) в {1}</value>
+  </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>Удалить файлы кэша в количестве {0:N0} ({1})? Это удалит резервные копии и автосохранения TEdit. Файлы миров Terraria и файлы .bak не будут затронуты.</value>
+  </data>
+  <data name="wind_speed_mph_format" xml:space="preserve">
+    <value>{0} миль/ч</value>
+  </data>
+  <data name="scripting_javascript" xml:space="preserve">
+    <value>JavaScript</value>
+  </data>
+  <data name="scripting_lua" xml:space="preserve">
+    <value>Lua</value>
+  </data>
+  <data name="player_editor_discard_changes" xml:space="preserve">
+    <value>Отменить несохранённые изменения этого персонажа?</value>
+  </data>
+  <data name="player_editor_file_exists" xml:space="preserve">
+    <value>Выберите новое имя файла для сохранения копии персонажа.</value>
+  </data>
+  <data name="player_editor_confirm_save" xml:space="preserve">
+    <value>Перезаписать {0}? Резервная копия сохранится рядом с файлом персонажа.</value>
+  </data>
+  <data name="player_color_hue" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="player_color_saturation" xml:space="preserve">
+    <value>S</value>
+  </data>
+  <data name="player_color_lightness" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="player_slot_vanity" xml:space="preserve">
+    <value>Ст.{0}</value>
+  </data>
+  <data name="player_slot_accessory" xml:space="preserve">
+    <value>Акс. {0}</value>
+  </data>
+  <data name="player_slot_pet" xml:space="preserve">
+    <value>Питомец</value>
+  </data>
+  <data name="player_slot_light_pet" xml:space="preserve">
+    <value>Светящийся питомец</value>
+  </data>
+  <data name="player_slot_minecart" xml:space="preserve">
+    <value>Вагонетка</value>
+  </data>
+  <data name="player_slot_hook" xml:space="preserve">
+    <value>Крюк</value>
+  </data>
+  <data name="player_buff_format" xml:space="preserve">
+    <value>Эффект №{0}</value>
+  </data>
+  <data name="dialog_resize_format_unsupported" xml:space="preserve">
+    <value>Изменение размера недоступно для миров с модами и миров Windows Phone.</value>
+  </data>
+  <data name="frame_coordinate_u" xml:space="preserve">
+    <value>U</value>
+  </data>
+  <data name="frame_coordinate_v" xml:space="preserve">
+    <value>V</value>
+  </data>
+  <data name="keybind_capture_keyboard" xml:space="preserve">
+    <value>Нажмите клавишу...</value>
+  </data>
+  <data name="keybind_conflict" xml:space="preserve">
+    <value>Сочетание {0} уже назначено для действия «{1}». Сначала удалите эту привязку.</value>
+  </data>
+  <data name="about_os" xml:space="preserve">
+    <value>ОС</value>
+  </data>
+  <data name="about_runtime" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="settings_mcp" xml:space="preserve">
+    <value>MCP</value>
+  </data>
+  <data name="tileentity_net_id" xml:space="preserve">
+    <value>Сетевой ID</value>
+  </data>
+  <data name="tileentity_id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="tileentity_x" xml:space="preserve">
+    <value>X</value>
+  </data>
+  <data name="tileentity_y" xml:space="preserve">
+    <value>Y</value>
+  </data>
+  <data name="sidebar_npc_id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="sidebar_bestiary_id" xml:space="preserve">
+    <value>BID</value>
+  </data>
+  <data name="sponsor_patreon" xml:space="preserve">
+    <value>Patreon</value>
+  </data>
+  <data name="sponsor_github" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="sponsor_discord" xml:space="preserve">
+    <value>Discord</value>
+  </data>
+  <data name="renderer_skia_unavailable" xml:space="preserve">
+    <value>Текущий модуль отрисовки не поддерживает Skia.</value>
+  </data>
+  <data name="renderer_wayland_start_failed" xml:space="preserve">
+    <value>Не удалось запустить Wayland. Если доступен X11 или XWayland, запустите приложение снова без --wayland. Иначе проверьте приведённые ниже требования к композитному менеджеру.</value>
+  </data>
+  <data name="renderer_benchmark_title" xml:space="preserve">
+    <value>TEdit • Тест производительности Avalonia</value>
+  </data>
+  <data name="renderer_preview_title" xml:space="preserve">
+    <value>TEdit • Просмотр спрайтов без редактирования • Перетаскивайте для перемещения, прокручивайте для масштабирования</value>
+  </data>
+  <data name="renderer_reference_title" xml:space="preserve">
+    <value>TEdit • Эталон MonoGame {0}</value>
+  </data>
+  <data name="plugin_replay_unsaved" xml:space="preserve">
+    <value>Сохранить текущую запись повтора перед закрытием?</value>
+  </data>
+  <data name="plugin_replay_pause" xml:space="preserve">
+    <value>Пауза</value>
+  </data>
+  <data name="plugin_replay_play" xml:space="preserve">
+    <value>Воспроизвести</value>
+  </data>
+  <data name="plugin_replay_back" xml:space="preserve">
+    <value>Шаг назад</value>
+  </data>
+  <data name="plugin_replay_forward" xml:space="preserve">
+    <value>Шаг вперёд</value>
+  </data>
+  <data name="plugin_replay_record" xml:space="preserve">
+    <value>Записать</value>
+  </data>
+  <data name="plugin_replay_saved" xml:space="preserve">
+    <value>Повтор сохранён в {0}</value>
+  </data>
+  <data name="world_explorer_cloud" xml:space="preserve">
+    <value>Steam Cloud</value>
+  </data>
+  <data name="world_explorer_cloud_user" xml:space="preserve">
+    <value>Steam Cloud · {0}</value>
+  </data>
+  <data name="world_explorer_recent" xml:space="preserve">
+    <value>Недавно открытые</value>
+  </data>
 </root>

@@ -1,12 +1,11 @@
 using Shouldly;
 using TEdit.ViewModel;
-using Xunit;
 
 namespace TEdit.Terraria.Tests.ViewModel;
 
 public class FindResultAccumulatorTests
 {
-    [Fact]
+    [Test]
     public void Add_CountsEveryMatchWhileLimitingDisplayedResults()
     {
         var accumulator = new FindResultAccumulator(1000);

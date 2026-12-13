@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using TEdit.Editor;
 using TEdit.Geometry;
@@ -44,70 +43,70 @@ public class WorldTransformTests
         return world;
     }
 
-    [Fact]
-    public void ExpandCentersOddDifferencesAndCopiesWithoutValidationOrSharedState()
+    [Test]
+    public async Task ExpandCentersOddDifferencesAndCopiesWithoutValidationOrSharedState()
     {
         var source = CreateWorld();
         var copy = WorldTransform.Expand(source, 251, 121);
-        Assert.Equal(new Vector2Int32(251, 121), copy.Size);
-        Assert.Equal(251 * 16, copy.RightWorld);
-        Assert.Equal(121 * 16, copy.BottomWorld);
-        Assert.True(copy.Tiles[24, 10].IsEmpty);
-        Assert.Equal(source.Tiles[31, 15], copy.Tiles[56, 25]);
-        Assert.Equal(source.Tiles[199, 99], copy.Tiles[224, 109]);
-        Assert.True(copy.Tiles[225, 110].IsEmpty);
-        Assert.Equal(65, copy.SpawnX);
-        Assert.Equal(35, copy.SpawnY);
-        Assert.Equal(65, copy.TeamSpawns[0].X);
-        Assert.Equal(45, copy.GroundLevel);
-        Assert.Equal(70, copy.RockLevel);
-        Assert.Equal(75, copy.TreeX0);
-        Assert.Equal(215, copy.DungeonX);
-        Assert.Equal(60 * 16 + 2, copy.NPCs[0].Position.X);
-        Assert.Equal(26, copy.NPCs[0].Home.Y);
-        Assert.Equal(source.WorldGUID, copy.WorldGUID);
-        Assert.Equal(source.FileRevision, copy.FileRevision);
-        Assert.True(copy.CreativePowers.GetPowerBool(CreativePowerId.time_setfrozen));
+        await Assert.That(copy.Size).IsEqualTo(new Vector2Int32(251, 121));
+        await Assert.That(copy.RightWorld).IsEqualTo(251 * 16);
+        await Assert.That(copy.BottomWorld).IsEqualTo(121 * 16);
+        await Assert.That(copy.Tiles[24, 10].IsEmpty).IsTrue();
+        await Assert.That(copy.Tiles[56, 25]).IsEqualTo(source.Tiles[31, 15]);
+        await Assert.That(copy.Tiles[224, 109]).IsEqualTo(source.Tiles[199, 99]);
+        await Assert.That(copy.Tiles[225, 110].IsEmpty).IsTrue();
+        await Assert.That(copy.SpawnX).IsEqualTo(65);
+        await Assert.That(copy.SpawnY).IsEqualTo(35);
+        await Assert.That(copy.TeamSpawns[0].X).IsEqualTo(65);
+        await Assert.That(copy.GroundLevel).IsEqualTo(45);
+        await Assert.That(copy.RockLevel).IsEqualTo(70);
+        await Assert.That(copy.TreeX0).IsEqualTo(75);
+        await Assert.That(copy.DungeonX).IsEqualTo(215);
+        await Assert.That(copy.NPCs[0].Position.X).IsEqualTo(60 * 16 + 2);
+        await Assert.That(copy.NPCs[0].Home.Y).IsEqualTo(26);
+        await Assert.That(copy.WorldGUID).IsEqualTo(source.WorldGUID);
+        await Assert.That(copy.FileRevision).IsEqualTo(source.FileRevision);
+        await Assert.That(copy.CreativePowers.GetPowerBool(CreativePowerId.time_setfrozen)).IsTrue();
 
         copy.NPCs[0].Home.X = 0;
         copy.Tiles[56, 25] = default;
         copy.Chests[0].Items[0].NetId = 2;
         copy.Bestiary.NPCKills.Clear();
-        Assert.True(source.Tiles[31, 15].WireBlue);
-        Assert.Equal(35, source.NPCs[0].Home.X);
-        Assert.Equal(0, source.Chests[0].Items[0].NetId);
-        Assert.Equal(15, source.Bestiary.NPCKills["Zombie"]);
-        Assert.Equal(12u, source.FileRevision);
+        await Assert.That(source.Tiles[31, 15].WireBlue).IsTrue();
+        await Assert.That(source.NPCs[0].Home.X).IsEqualTo(35);
+        await Assert.That(source.Chests[0].Items[0].NetId).IsEqualTo(0);
+        await Assert.That(source.Bestiary.NPCKills["Zombie"]).IsEqualTo(15);
+        await Assert.That(source.FileRevision).IsEqualTo(12u);
     }
 
-    [Theory]
-    [InlineData(true, 41, 83)]
-    [InlineData(false, 0, 0)]
-    public void CropKeepsOnlySelectedObjectsAndRepositionsThem(bool borders, int margin, int extra)
+    [Test]
+    [Arguments(true, 41, 83)]
+    [Arguments(false, 0, 0)]
+    public async Task CropKeepsOnlySelectedObjectsAndRepositionsThem(bool borders, int margin, int extra)
     {
         var source = CreateWorld();
         var copy = WorldTransform.Crop(source, new RectangleInt32(30, 10, 100, 70), borders);
-        Assert.Equal(new Vector2Int32(100 + extra, 70 + extra), copy.Size);
-        Assert.Equal(source.Tiles[31, 15], copy.Tiles[margin + 1, margin + 5]);
-        Assert.Equal(margin + 10, copy.SpawnX);
-        Assert.Equal(margin + 15, copy.SpawnY);
-        Assert.Equal(copy.TilesWide / 2, copy.DungeonX);
-        Assert.Equal(margin + 10, Assert.Single(copy.Chests).X);
-        Assert.Equal(margin + 8, Assert.Single(copy.Signs).Y);
-        Assert.Equal(margin + 20, Assert.Single(copy.PressurePlates).PosX);
-        Assert.Equal(margin + 5, Assert.Single(copy.PlayerRooms).Home.X);
-        Assert.Equal(margin + 2, Assert.Single(copy.TileEntities).PosX);
-        Assert.Equal(45, copy.TileEntities[0].Id);
-        Assert.Empty(copy.Mobs);
-        Assert.Equal(2, source.Chests.Count);
-        Assert.Single(source.Mobs);
-        Assert.Equal(40, source.Chests[0].X);
-        Assert.Equal(40, source.TeamSpawns[0].X);
-        Assert.Equal(12u, source.FileRevision);
+        await Assert.That(copy.Size).IsEqualTo(new Vector2Int32(100 + extra, 70 + extra));
+        await Assert.That(copy.Tiles[margin + 1, margin + 5]).IsEqualTo(source.Tiles[31, 15]);
+        await Assert.That(copy.SpawnX).IsEqualTo(margin + 10);
+        await Assert.That(copy.SpawnY).IsEqualTo(margin + 15);
+        await Assert.That(copy.DungeonX).IsEqualTo(copy.TilesWide / 2);
+        await Assert.That(copy.Chests.ShouldHaveSingleItem().X).IsEqualTo(margin + 10);
+        await Assert.That(copy.Signs.ShouldHaveSingleItem().Y).IsEqualTo(margin + 8);
+        await Assert.That(copy.PressurePlates.ShouldHaveSingleItem().PosX).IsEqualTo(margin + 20);
+        await Assert.That(copy.PlayerRooms.ShouldHaveSingleItem().Home.X).IsEqualTo(margin + 5);
+        await Assert.That(copy.TileEntities.ShouldHaveSingleItem().PosX).IsEqualTo(margin + 2);
+        await Assert.That(copy.TileEntities[0].Id).IsEqualTo(45);
+        await Assert.That(copy.Mobs).IsEmpty();
+        await Assert.That(source.Chests.Count).IsEqualTo(2);
+        await Assert.That(source.Mobs).HasSingleItem();
+        await Assert.That(source.Chests[0].X).IsEqualTo(40);
+        await Assert.That(source.TeamSpawns[0].X).IsEqualTo(40);
+        await Assert.That(source.FileRevision).IsEqualTo(12u);
     }
 
-    [Fact]
-    public void ExpandedWorldCanBeSerializedAndOpenedInMemory()
+    [Test]
+    public async Task ExpandedWorldCanBeSerializedAndOpenedInMemory()
     {
         var source = CreateWorld();
         var expanded = WorldTransform.Expand(source, 300, 200);
@@ -117,26 +116,26 @@ public class WorldTransformTests
         using var reader = new BinaryReader(memory);
         var loaded = new World { Version = expanded.Version };
         World.LoadV2(reader, loaded);
-        Assert.Equal(expanded.Size, loaded.Size);
-        Assert.Equal(expanded.WorldGUID, loaded.WorldGUID);
-        Assert.True(loaded.Tiles[81, 65].WireBlue);
-        Assert.Equal(2, source.Chests.Count);
-        Assert.Equal(12u, source.FileRevision);
+        await Assert.That(loaded.Size).IsEqualTo(expanded.Size);
+        await Assert.That(loaded.WorldGUID).IsEqualTo(expanded.WorldGUID);
+        await Assert.That(loaded.Tiles[81, 65].WireBlue).IsTrue();
+        await Assert.That(source.Chests.Count).IsEqualTo(2);
+        await Assert.That(source.FileRevision).IsEqualTo(12u);
     }
 
-    [Fact]
-    public void InvalidDimensionsAndUnsupportedFilesNeverAlterSource()
+    [Test]
+    public async Task InvalidDimensionsAndUnsupportedFilesNeverAlterSource()
     {
         var world = CreateWorld();
-        Assert.Throws<ArgumentOutOfRangeException>(() => WorldTransform.Expand(world, 199, 100));
-        Assert.Throws<ArgumentOutOfRangeException>(() => WorldTransform.Crop(world, new RectangleInt32(100, 0, 101, 80), false));
+        await Assert.That(() => WorldTransform.Expand(world, 199, 100)).ThrowsExactly<ArgumentOutOfRangeException>();
+        await Assert.That(() => WorldTransform.Crop(world, new RectangleInt32(100, 0, 101, 80), false)).ThrowsExactly<ArgumentOutOfRangeException>();
         world.IsTModLoader = true;
-        Assert.Throws<NotSupportedException>(() => WorldTransform.Expand(world, 250, 150));
-        Assert.Equal(12u, world.FileRevision);
-        Assert.Equal(new Vector2Int32(200, 100), world.Size);
+        await Assert.That(() => WorldTransform.Expand(world, 250, 150)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(world.FileRevision).IsEqualTo(12u);
+        await Assert.That(world.Size).IsEqualTo(new Vector2Int32(200, 100));
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task ConfirmedDialogsReturnDetachedWorldsAndLeaveSourceClean()
     {
         var tools = new ToolSelectionViewModel([]);
@@ -147,28 +146,28 @@ public class WorldTransformTests
         {
             document.Selection.SetRectangle(new Vector2Int32(30, 10), new Vector2Int32(129, 79));
             var crop = ExpandWorldDialog.CropAsync(owner, document);
-            Assert.Single(owner.OwnedWindows).Close(0);
+            owner.OwnedWindows.ShouldHaveSingleItem().Close(0);
             await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
-            Assert.Single(owner.OwnedWindows).Close(0);
-            var cropped = Assert.IsType<World>(await crop);
-            Assert.Equal(new Vector2Int32(183, 153), cropped.Size);
-            Assert.Null(document.Operation);
+            owner.OwnedWindows.ShouldHaveSingleItem().Close(0);
+            var cropped = (await crop).ShouldBeOfType<World>();
+            await Assert.That(cropped.Size).IsEqualTo(new Vector2Int32(183, 153));
+            await Assert.That(document.Operation).IsNull();
             var expand = ExpandWorldDialog.ShowAsync(owner, document);
-            var dialog = Assert.IsType<ExpandWorldDialog>(Assert.Single(owner.OwnedWindows));
-            var model = Assert.IsType<ExpandWorldViewModel>(dialog.DataContext);
+            var dialog = owner.OwnedWindows.ShouldHaveSingleItem().ShouldBeOfType<ExpandWorldDialog>();
+            var model = dialog.DataContext.ShouldBeOfType<ExpandWorldViewModel>();
             model.NewHeight = 150;
             dialog.Close(true);
-            var expanded = Assert.IsType<World>(await expand);
-            Assert.Equal(new Vector2Int32(200, 150), expanded.Size);
-            Assert.Equal(new Vector2Int32(200, 100), document.World.Size);
-            Assert.True(document.Selection.IsActive);
-            Assert.Null(document.Operation);
-            Assert.False(document.IsModified);
+            var expanded = (await expand).ShouldBeOfType<World>();
+            await Assert.That(expanded.Size).IsEqualTo(new Vector2Int32(200, 150));
+            await Assert.That(document.World.Size).IsEqualTo(new Vector2Int32(200, 100));
+            await Assert.That(document.Selection.IsActive).IsTrue();
+            await Assert.That(document.Operation).IsNull();
+            await Assert.That(document.IsModified).IsFalse();
         }
         finally { owner.Close(); }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task DialogCancellationReleasesOperationAndPreservesSelection()
     {
         var tools = new ToolSelectionViewModel([]);
@@ -177,28 +176,28 @@ public class WorldTransformTests
         owner.Show();
         try
         {
-            Assert.Null(await ExpandWorldDialog.CropAsync(owner, document));
+            await Assert.That(await ExpandWorldDialog.CropAsync(owner, document)).IsNull();
             document.Selection.SetRectangle(new Vector2Int32(30, 10), new Vector2Int32(129, 79));
             var crop = ExpandWorldDialog.CropAsync(owner, document);
-            Assert.NotNull(document.Operation);
-            Assert.Single(owner.OwnedWindows).Close(1);
-            Assert.Null(await crop);
-            Assert.Null(document.Operation);
+            await Assert.That(document.Operation).IsNotNull();
+            owner.OwnedWindows.ShouldHaveSingleItem().Close(1);
+            await Assert.That(await crop).IsNull();
+            await Assert.That(document.Operation).IsNull();
             var expand = ExpandWorldDialog.ShowAsync(owner, document);
-            var window = Assert.IsType<ExpandWorldDialog>(Assert.Single(owner.OwnedWindows));
+            var window = owner.OwnedWindows.ShouldHaveSingleItem().ShouldBeOfType<ExpandWorldDialog>();
             Dispatcher.UIThread.RunJobs();
-            var model = Assert.IsType<ExpandWorldViewModel>(window.DataContext);
-            Assert.Equal(200, model.NewWidth);
-            Assert.Equal(100, model.NewHeight);
-            Assert.Equal(8400, model.MaximumWidth);
-            Assert.Equal(2400, model.MaximumHeight);
+            var model = window.DataContext.ShouldBeOfType<ExpandWorldViewModel>();
+            await Assert.That(model.NewWidth).IsEqualTo(200);
+            await Assert.That(model.NewHeight).IsEqualTo(100);
+            await Assert.That(model.MaximumWidth).IsEqualTo(8400);
+            await Assert.That(model.MaximumHeight).IsEqualTo(2400);
             window.FindControl<Slider>("WidthSlider")!.Value = 250;
-            Assert.Equal(250, model.NewWidth);
+            await Assert.That(model.NewWidth).IsEqualTo(250);
             window.Close(false);
-            Assert.Null(await expand);
-            Assert.Null(document.Operation);
-            Assert.True(document.Selection.IsActive);
-            Assert.False(document.IsModified);
+            await Assert.That(await expand).IsNull();
+            await Assert.That(document.Operation).IsNull();
+            await Assert.That(document.Selection.IsActive).IsTrue();
+            await Assert.That(document.IsModified).IsFalse();
         }
         finally { owner.Close(); }
     }

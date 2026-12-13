@@ -29,8 +29,11 @@ public sealed class QueryPickerViewModel : ReactiveObject
     private readonly HashSet<QueryChoice> _selection = [];
     private readonly QueryCategory[] _categories;
 
-    public QueryPickerViewModel(bool filter)
+    private readonly DocumentViewModel? _document;
+
+    public QueryPickerViewModel(bool filter, DocumentViewModel? document = null)
     {
+        _document = document;
         _categories = filter
             ? [QueryCategory.Tiles, QueryCategory.Walls, QueryCategory.Liquids, QueryCategory.Wires, QueryCategory.Sprites]
             : [QueryCategory.Items, QueryCategory.Tiles, QueryCategory.Walls, QueryCategory.Sprites];
@@ -48,6 +51,13 @@ public sealed class QueryPickerViewModel : ReactiveObject
     public string[] Tabs { get; }
     public int Count => _selection.Count;
     public WorldQuery Snapshot() => new(_selection);
+
+    internal void RefreshSprites()
+    {
+        if (!_pages.Remove(QueryCategory.Sprites, out var rows)) return;
+        foreach (var row in rows) row.IsChecked = false;
+        if (_categories[Tab] == QueryCategory.Sprites) this.RaisePropertyChanged(nameof(Rows));
+    }
 
     internal void RefreshContentVersion()
     {
@@ -88,7 +98,7 @@ public sealed class QueryPickerViewModel : ReactiveObject
         {
             var category = _categories[Tab];
             if (!_pages.TryGetValue(category, out var rows))
-                _pages[category] = rows = QueryChoice.Choices(category).Select(c => new QueryRow(c, OnCheckChanged)).ToArray();
+                _pages[category] = rows = QueryChoice.Choices(category, _document).Select(c => new QueryRow(c, OnCheckChanged)).ToArray();
             var term = Search.Trim();
             return rows.Where(row => row.Choice.IsAllowed && (term.Length == 0 ||
                 row.Label.Contains(term, StringComparison.OrdinalIgnoreCase) ||

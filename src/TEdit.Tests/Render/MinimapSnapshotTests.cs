@@ -1,15 +1,15 @@
 using TEdit.Render;
 using TEdit.Tests.Scripting;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Render;
 
-[Collection("Production editor")]
+[NotInParallel]
 public class MinimapSnapshotTests
 {
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task BackgroundRenderUsesCapturedTilesAndMatchesFullRender(bool showBackground)
     {
         await ProductionExecutionTests.Ui.Value.InvokeAsync(async () =>
@@ -23,18 +23,18 @@ public class MinimapSnapshotTests
             var render = RenderMiniMap.CaptureMinimap(world, bitmap, showBackground);
             world.Tiles[1, 1].IsActive = true;
             world.Tiles[1, 1].Type = 1;
-            Assert.Equal(before, await Task.Run(render));
+            (await Task.Run(render)).ShouldBe(before);
 
             var pixels = await Task.Run(RenderMiniMap.CaptureMinimap(world, bitmap, showBackground));
             var fullRender = RenderMiniMap.Render(world, showBackground: showBackground);
             var expected = new int[pixels.Length];
             fullRender.CopyPixels(expected, stride, 0);
-            Assert.NotEqual(before, expected);
+            expected.ShouldNotBe(before);
 
-            Assert.True(RenderMiniMap.TryApplyMinimap(bitmap, pixels));
+            RenderMiniMap.TryApplyMinimap(bitmap, pixels).ShouldBeTrue();
             var updated = new int[pixels.Length];
             bitmap.CopyPixels(updated, stride, 0);
-            Assert.Equal(expected, updated);
+            updated.ShouldBe(expected);
         }).Task.Unwrap().WaitAsync(TimeSpan.FromSeconds(15));
     }
 }

@@ -1,28 +1,22 @@
 using System.IO;
-using Xunit;
-using Xunit.Abstractions;
+using Shouldly;
 
 namespace TEdit.Terraria.Tests;
 
 public sealed class WorldEdgeBrickStyleTests
 {
-    private readonly ITestOutputHelper _output;
 
-    public WorldEdgeBrickStyleTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.4.4.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.5.5.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.4.4.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.5.5.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
     public void Report_NonFullTileDistanceFromWorldEdges(string fileName)
     {
         var (world, error) = World.LoadWorld(fileName);
-        Assert.Null(error);
-        Assert.NotNull(world);
+        error.ShouldBeNull();
+        world.ShouldNotBeNull();
 
         var nearestByStyle = new Dictionary<BrickStyle, EdgeDistances>();
         long nonFullCount = 0;
@@ -47,20 +41,20 @@ public sealed class WorldEdgeBrickStyleTests
             }
         }
 
-        _output.WriteLine($"{Path.GetFileName(fileName)}: {world.TilesWide}x{world.TilesHigh}, non-full={nonFullCount:N0}");
+        TestContext.Current!.OutputWriter.WriteLine($"{Path.GetFileName(fileName)}: {world.TilesWide}x{world.TilesHigh}, non-full={nonFullCount:N0}");
         foreach (var (style, nearest) in nearestByStyle.OrderBy(pair => pair.Key))
         {
-            _output.WriteLine(
+            TestContext.Current!.OutputWriter.WriteLine(
                 $"  {style}: left={nearest.Left}, right={nearest.Right}, top={nearest.Top}, bottom={nearest.Bottom}");
 
-            Assert.True(nearest.Left >= World.SafeBorderTileCount);
-            Assert.True(nearest.Right >= World.SafeBorderTileCount);
-            Assert.True(nearest.Top >= World.SafeBorderTileCount);
-            Assert.True(nearest.Bottom >= World.SafeBorderTileCount);
+            (nearest.Left >= World.SafeBorderTileCount).ShouldBeTrue();
+            (nearest.Right >= World.SafeBorderTileCount).ShouldBeTrue();
+            (nearest.Top >= World.SafeBorderTileCount).ShouldBeTrue();
+            (nearest.Bottom >= World.SafeBorderTileCount).ShouldBeTrue();
         }
     }
 
-    [Fact]
+    [Test]
     public void Validate_RepairsOnlyOuterTwentyTiles()
     {
         var world = new World(50, 50, "Border test")
@@ -81,16 +75,16 @@ public sealed class WorldEdgeBrickStyleTests
 
         world.Validate();
 
-        Assert.Equal(BrickStyle.Full, world.Tiles[0, 25].BrickStyle);
-        Assert.Equal(BrickStyle.Full, world.Tiles[19, 25].BrickStyle);
-        Assert.Equal(BrickStyle.SlopeTopLeft, world.Tiles[20, 25].BrickStyle);
-        Assert.Equal(BrickStyle.SlopeBottomRight, world.Tiles[29, 25].BrickStyle);
-        Assert.Equal(BrickStyle.Full, world.Tiles[30, 25].BrickStyle);
-        Assert.Equal(BrickStyle.Full, world.Tiles[25, 0].BrickStyle);
-        Assert.Equal(BrickStyle.Full, world.Tiles[25, 19].BrickStyle);
-        Assert.Equal(BrickStyle.SlopeTopLeft, world.Tiles[25, 20].BrickStyle);
-        Assert.Equal(BrickStyle.SlopeBottomRight, world.Tiles[25, 29].BrickStyle);
-        Assert.Equal(BrickStyle.Full, world.Tiles[25, 30].BrickStyle);
+        world.Tiles[0, 25].BrickStyle.ShouldBe(BrickStyle.Full);
+        world.Tiles[19, 25].BrickStyle.ShouldBe(BrickStyle.Full);
+        world.Tiles[20, 25].BrickStyle.ShouldBe(BrickStyle.SlopeTopLeft);
+        world.Tiles[29, 25].BrickStyle.ShouldBe(BrickStyle.SlopeBottomRight);
+        world.Tiles[30, 25].BrickStyle.ShouldBe(BrickStyle.Full);
+        world.Tiles[25, 0].BrickStyle.ShouldBe(BrickStyle.Full);
+        world.Tiles[25, 19].BrickStyle.ShouldBe(BrickStyle.Full);
+        world.Tiles[25, 20].BrickStyle.ShouldBe(BrickStyle.SlopeTopLeft);
+        world.Tiles[25, 29].BrickStyle.ShouldBe(BrickStyle.SlopeBottomRight);
+        world.Tiles[25, 30].BrickStyle.ShouldBe(BrickStyle.Full);
     }
 
     private static void SetShape(World world, int x, int y, BrickStyle style)

@@ -8,7 +8,7 @@ namespace TEdit.Terraria.Tests.Loaders;
 
 public class JsonDataLoaderTests
 {
-    [Fact]
+    [Test]
     public void LoadList_DeserializesJsonArray()
     {
         var json = """[{"id": 1, "name": "Test"}, {"id": 2, "name": "Test2"}]""";
@@ -21,7 +21,7 @@ public class JsonDataLoaderTests
         result[0].Name.ShouldBe("Test");
     }
 
-    [Fact]
+    [Test]
     public void Load_DeserializesJsonObject()
     {
         var json = """{"id": 1, "name": "Test"}""";
@@ -33,7 +33,7 @@ public class JsonDataLoaderTests
         result.Name.ShouldBe("Test");
     }
 
-    [Fact]
+    [Test]
     public void GetDataStream_ReturnsEmbeddedResource()
     {
         // tiles.json should be embedded in TEdit.Terraria assembly
@@ -43,14 +43,14 @@ public class JsonDataLoaderTests
         stream.Length.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void GetDataStream_ThrowsForMissingResource()
     {
         Should.Throw<FileNotFoundException>(() =>
             JsonDataLoader.GetDataStream("nonexistent.json"));
     }
 
-    [Fact]
+    [Test]
     public void GetDataStream_PrefersFsOverride()
     {
         // Create a temp directory with a test file
@@ -73,7 +73,7 @@ public class JsonDataLoaderTests
         }
     }
 
-    [Fact]
+    [Test]
     public void LoadListFromResource_LoadsTilesJson()
     {
         var tiles = JsonDataLoader.LoadListFromResource<TileProperty>("tiles.json");
@@ -82,7 +82,7 @@ public class JsonDataLoaderTests
         tiles[0].Name.ShouldBe("Dirt Block");
     }
 
-    [Fact]
+    [Test]
     public void LoadListFromResource_LoadsWallsJson()
     {
         var walls = JsonDataLoader.LoadListFromResource<WallProperty>("walls.json");
@@ -90,7 +90,7 @@ public class JsonDataLoaderTests
         walls.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void LoadListFromResource_LoadsItemsJson()
     {
         var items = JsonDataLoader.LoadListFromResource<ItemProperty>("items.json");
@@ -98,7 +98,7 @@ public class JsonDataLoaderTests
         items.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void LoadListFromResource_LoadsNpcsJson()
     {
         var npcs = JsonDataLoader.LoadListFromResource<NpcData>("npcs.json");
@@ -106,7 +106,7 @@ public class JsonDataLoaderTests
         npcs.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void LoadListFromResource_LoadsPaintsJson()
     {
         var paints = JsonDataLoader.LoadListFromResource<PaintProperty>("paints.json");
@@ -114,7 +114,7 @@ public class JsonDataLoaderTests
         paints.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void LoadListFromResource_LoadsPrefixesJson()
     {
         var prefixes = JsonDataLoader.LoadListFromResource<PrefixData>("prefixes.json");
@@ -122,7 +122,7 @@ public class JsonDataLoaderTests
         prefixes.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void LoadListFromResource_LoadsGlobalColorsJson()
     {
         var colors = JsonDataLoader.LoadListFromResource<GlobalColorEntry>("globalColors.json");
@@ -130,7 +130,7 @@ public class JsonDataLoaderTests
         colors.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void SaveAndLoad_RoundTrip()
     {
         var original = new List<WallProperty>

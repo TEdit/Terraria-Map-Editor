@@ -1,16 +1,16 @@
 using System.IO;
 using System.Text;
 using TEdit.Terraria;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Terraria;
 
 public class WorldBackgroundPreservationTests
 {
-    [Theory]
-    [InlineData(211)]
-    [InlineData(279)]
-    [InlineData(326)]
+    [Test]
+    [Arguments(211)]
+    [Arguments(279)]
+    [Arguments(326)]
     public void ConsoleJungleBackgroundsAndTreeTopVariation_RemainIndependent(int version)
     {
         var source = NewWorld(version);
@@ -19,21 +19,21 @@ public class WorldBackgroundPreservationTests
         source.TreeTopVariations[5] = 4;
 
         byte[] bytes = SaveHeader(source);
-        Assert.Equal(4, source.TreeTopVariations[5]); // Saving must not overwrite tree-top edits.
+        source.TreeTopVariations[5].ShouldBe(4); // Saving must not overwrite tree-top edits.
         var loaded = LoadHeader(bytes, version);
-        Assert.Equal(1, loaded.JungleBackStyle);
-        Assert.Equal(2, loaded.BgJungle);
-        Assert.Equal(4, loaded.TreeTopVariations[5]);
-        Assert.Equal(bytes, SaveHeader(loaded));
+        loaded.JungleBackStyle.ShouldBe(1);
+        loaded.BgJungle.ShouldBe((byte)2);
+        loaded.TreeTopVariations[5].ShouldBe(4);
+        SaveHeader(loaded).ShouldBe(bytes);
 
         loaded.JungleBackStyle = 0;
         var edited = LoadHeader(SaveHeader(loaded), version);
-        Assert.Equal(0, edited.JungleBackStyle);
-        Assert.Equal(2, edited.BgJungle);
-        Assert.Equal(4, edited.TreeTopVariations[5]);
+        edited.JungleBackStyle.ShouldBe(0);
+        edited.BgJungle.ShouldBe((byte)2);
+        edited.TreeTopVariations[5].ShouldBe(4);
     }
 
-    [Fact]
+    [Test]
     public void Pre211TreeTops_RetainExistingInitialization()
     {
         var source = NewWorld(210);
@@ -41,11 +41,11 @@ public class WorldBackgroundPreservationTests
         source.BgJungle = 4;
         var loaded = LoadHeader(SaveHeader(source), 210);
         // Pre-211 migration is deliberately outside the console preservation fix.
-        Assert.Equal(1, loaded.TreeTopVariations[5]);
-        Assert.Equal(1, loaded.JungleBackStyle);
+        loaded.TreeTopVariations[5].ShouldBe(1);
+        loaded.JungleBackStyle.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void NonConsoleJungleBackground_RetainsExistingSynchronization()
     {
         var source = NewWorld(279);
@@ -56,19 +56,19 @@ public class WorldBackgroundPreservationTests
 
         source.IsConsole = false;
         SaveHeader(source);
-        Assert.Equal(1, source.TreeTopVariations[5]);
+        source.TreeTopVariations[5].ShouldBe(1);
 
         var loaded = LoadHeader(independentFields, 279, isConsole: false);
-        Assert.Equal(4, loaded.JungleBackStyle);
-        Assert.Equal(2, loaded.BgJungle);
-        Assert.Equal(4, loaded.TreeTopVariations[5]);
+        loaded.JungleBackStyle.ShouldBe(4);
+        loaded.BgJungle.ShouldBe((byte)2);
+        loaded.TreeTopVariations[5].ShouldBe(4);
     }
 
-    [Theory]
-    [InlineData(3236, 3074, 6400, 3074, 3074, 6400)]
-    [InlineData(300, 200, 100, 100, 100, 100)]
-    [InlineData(100, 200, 300, 100, 200, 300)]
-    [InlineData(200, 200, 200, 200, 200, 200)]
+    [Test]
+    [Arguments(3236, 3074, 6400, 3074, 3074, 6400)]
+    [Arguments(300, 200, 100, 100, 100, 100)]
+    [Arguments(100, 200, 300, 100, 200, 300)]
+    [Arguments(200, 200, 200, 200, 200, 200)]
     public void SerializedCaveBoundaries_ArePreservedOnlyForConsoleWorlds(int first, int second, int third,
         int regularFirst, int regularSecond, int regularThird)
     {
@@ -93,8 +93,8 @@ public class WorldBackgroundPreservationTests
             }
         }
         int offset = bytes.AsSpan().IndexOf(marker.ToArray());
-        Assert.True(offset >= 0);
-        Assert.Equal(-1, bytes.AsSpan(offset + 1).IndexOf(marker.ToArray()));
+        (offset >= 0).ShouldBeTrue();
+        bytes.AsSpan(offset + 1).IndexOf(marker.ToArray()).ShouldBe(-1);
         using (var writer = new BinaryWriter(new MemoryStream(bytes)))
         {
             writer.BaseStream.Position = offset;
@@ -104,16 +104,15 @@ public class WorldBackgroundPreservationTests
         }
 
         var loaded = LoadHeader(bytes, 279);
-        Assert.Equal(new[] { first, second, third }, new[] { loaded.CaveBackX0, loaded.CaveBackX1, loaded.CaveBackX2 });
-        Assert.Equal(new[] { first, second, third }, loaded.CaveBackX.Take(3));
-        Assert.Equal(bytes, SaveHeader(loaded));
+        (new[] { loaded.CaveBackX0, loaded.CaveBackX1, loaded.CaveBackX2 }).ShouldBe(new[] { first, second, third });
+        loaded.CaveBackX.Take(3).ShouldBe(new[] { first, second, third });
+        SaveHeader(loaded).ShouldBe(bytes);
 
         var regular = LoadHeader(bytes, 279, isConsole: false);
-        Assert.Equal(new[] { regularFirst, regularSecond, regularThird },
-            new[] { regular.CaveBackX0, regular.CaveBackX1, regular.CaveBackX2 });
+        (new[] { regular.CaveBackX0, regular.CaveBackX1, regular.CaveBackX2 }).ShouldBe(new[] { regularFirst, regularSecond, regularThird });
     }
 
-    [Fact]
+    [Test]
     public void CaveBoundaryEditorConstraints_RemainEnabled()
     {
         var world = NewWorld(279);
@@ -121,11 +120,11 @@ public class WorldBackgroundPreservationTests
         world.CaveBackX1 = 200;
         world.CaveBackX0 = 100;
         world.CaveBackX0 = 250;
-        Assert.Equal(200, world.CaveBackX0);
+        world.CaveBackX0.ShouldBe(200);
         world.CaveBackX1 = 400;
-        Assert.Equal(300, world.CaveBackX1);
+        world.CaveBackX1.ShouldBe(300);
         world.CaveBackX2 = 100;
-        Assert.Equal(300, world.CaveBackX2);
+        world.CaveBackX2.ShouldBe(300);
     }
 
     private static World NewWorld(int version) => new()
@@ -147,7 +146,7 @@ public class WorldBackgroundPreservationTests
         var world = NewWorld(version);
         world.IsConsole = isConsole;
         World.LoadHeaderFlags(reader, world, bytes.Length);
-        Assert.Equal(bytes.Length, reader.BaseStream.Position);
+        reader.BaseStream.Position.ShouldBe(bytes.Length);
         return world;
     }
 }

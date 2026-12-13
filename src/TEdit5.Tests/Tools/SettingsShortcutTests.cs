@@ -6,7 +6,6 @@ using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using TEdit.Properties;
 using TEdit.Terraria;
@@ -24,8 +23,8 @@ public class SettingsShortcutTests
     private static ShortcutDefinition Command(string id) =>
         ShortcutBindings.Definitions.Single(action => action.Id == id);
 
-    [AvaloniaFact]
-    public void AddRemoveResetAndExplicitUnbindingPersistOnlyAfterApply()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task AddRemoveResetAndExplicitUnbindingPersistOnlyAfterApply()
     {
         using var model = new MainWindowViewModel(new DocumentService(), new ToolSelectionViewModel([]));
         var preferences = model.Preferences;
@@ -35,44 +34,44 @@ public class SettingsShortcutTests
         var alternate = KeyGesture.Parse("Ctrl+Shift+F2");
         int changes = 0;
         preferences.ShortcutsChanged += () => changes++;
-        Assert.Equal(save, ShortcutBindings.GetGesture(preferences, action.Id));
-        Assert.Null(settings.Shortcuts.Add(action, alternate));
-        Assert.Null(settings.Shortcuts.Add(action, alternate));
-        Assert.Equal(2, settings.Shortcuts.Keys(action.Id).Count);
+        await Assert.That(ShortcutBindings.GetGesture(preferences, action.Id)).IsEqualTo(save);
+        await Assert.That(settings.Shortcuts.Add(action, alternate)).IsNull();
+        await Assert.That(settings.Shortcuts.Add(action, alternate)).IsNull();
+        await Assert.That(settings.Shortcuts.Keys(action.Id).Count).IsEqualTo(2);
         settings.Shortcuts.Remove(action, save);
-        Assert.Equal(save, ShortcutBindings.GetGesture(preferences, action.Id));
-        Assert.Equal(0, changes);
-        Assert.True(settings.Apply(model));
-        Assert.Equal(1, changes);
+        await Assert.That(ShortcutBindings.GetGesture(preferences, action.Id)).IsEqualTo(save);
+        await Assert.That(changes).IsEqualTo(0);
+        await Assert.That(settings.Apply(model)).IsTrue();
+        await Assert.That(changes).IsEqualTo(1);
         var roundTrip = JsonSerializer.Deserialize<EditorPreferences>(JsonSerializer.Serialize(preferences))!;
-        Assert.Equal(alternate, ShortcutBindings.GetGesture(roundTrip, action.Id));
+        await Assert.That(ShortcutBindings.GetGesture(roundTrip, action.Id)).IsEqualTo(alternate);
         settings.Shortcuts.Remove(action, alternate);
-        Assert.True(settings.Apply(model));
-        Assert.Null(ShortcutBindings.GetGesture(preferences, action.Id));
-        Assert.Empty(preferences.Shortcuts[action.Id]);
-        Assert.Null(settings.Shortcuts.Reset(action));
-        Assert.True(settings.Apply(model));
-        Assert.DoesNotContain(action.Id, preferences.Shortcuts.Keys);
-        Assert.Equal(save, ShortcutBindings.GetGesture(preferences, action.Id));
+        await Assert.That(settings.Apply(model)).IsTrue();
+        await Assert.That(ShortcutBindings.GetGesture(preferences, action.Id)).IsNull();
+        await Assert.That(preferences.Shortcuts[action.Id]).IsEmpty();
+        await Assert.That(settings.Shortcuts.Reset(action)).IsNull();
+        await Assert.That(settings.Apply(model)).IsTrue();
+        await Assert.That(preferences.Shortcuts.Keys).DoesNotContain(action.Id);
+        await Assert.That(ShortcutBindings.GetGesture(preferences, action.Id)).IsEqualTo(save);
     }
 
-    [Fact]
-    public void ConflictingKeysAreRejectedAndPasteActionsCanBeRebound()
+    [Test]
+    public async Task ConflictingKeysAreRejectedAndPasteActionsCanBeRebound()
     {
         var preferences = new EditorPreferences { Shortcuts = { ["edit.copy"] = ["bad-gesture"] } };
         var draft = new ShortcutDraft(preferences);
         var copy = Command("edit.copy");
         var paste = Command("paste.accept");
-        Assert.Equal(KeyGesture.Parse("Ctrl+C"), Assert.Single(draft.Keys(copy.Id)).Keyboard);
-        Assert.Contains(Language.input_edit_paste, draft.Add(copy, KeyGesture.Parse("Ctrl+V"))!);
-        Assert.Contains(Language.input_paste_accept, draft.Add(copy, KeyGesture.Parse("Enter"))!);
-        Assert.Single(draft.Keys(copy.Id));
+        await Assert.That(draft.Keys(copy.Id).ShouldHaveSingleItem().Keyboard).IsEqualTo(KeyGesture.Parse("Ctrl+C"));
+        await Assert.That(draft.Add(copy, KeyGesture.Parse("Ctrl+V"))!).Contains(Language.input_edit_paste);
+        await Assert.That(draft.Add(copy, KeyGesture.Parse("Enter"))!).Contains(Language.input_paste_accept);
+        await Assert.That(draft.Keys(copy.Id)).HasSingleItem();
         draft.Remove(paste, KeyGesture.Parse("Enter"));
         draft.Add(paste, KeyGesture.Parse("Ctrl+F8"));
-        Assert.Equal(KeyGesture.Parse("Ctrl+F8"), Assert.Single(draft.Keys(paste.Id)).Keyboard);
+        await Assert.That(draft.Keys(paste.Id).ShouldHaveSingleItem().Keyboard).IsEqualTo(KeyGesture.Parse("Ctrl+F8"));
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task CaptureIgnoresStandaloneModifiersAndEscapeCancels()
     {
         var owner = new Window();
@@ -82,18 +81,18 @@ public class SettingsShortcutTests
             var capture = new InputCaptureWindow();
             var result = capture.ShowDialog<ShortcutGesture?>(owner);
             Press(capture, Key.LeftCtrl, KeyModifiers.Control);
-            Assert.False(result.IsCompleted);
+            await Assert.That(result.IsCompleted).IsFalse();
             Press(capture, Key.K, KeyModifiers.Control | KeyModifiers.Shift);
-            Assert.Equal(KeyGesture.Parse("Ctrl+Shift+K"), (await result)?.Keyboard);
+            await Assert.That((await result)?.Keyboard).IsEqualTo(KeyGesture.Parse("Ctrl+Shift+K"));
             var cancelled = new InputCaptureWindow();
             var cancelResult = cancelled.ShowDialog<ShortcutGesture?>(owner);
             Press(cancelled, Key.Escape, KeyModifiers.None);
-            Assert.Null(await cancelResult);
+            await Assert.That(await cancelResult).IsNull();
         }
         finally { owner.Close(); }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task ShortcutRowCapturesAndResetsWithoutTouchingPreferences()
     {
         var owner = new Window();
@@ -109,21 +108,21 @@ public class SettingsShortcutTests
                 .Single(button => AutomationProperties.GetName(button) == tooltip)
                 .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Click(Language.settings_keybind_remove_tooltip);
-            Assert.Empty(draft.Keys(action.Id));
+            await Assert.That(draft.Keys(action.Id)).IsEmpty();
             Click(Language.settings_keybind_add_tooltip);
-            var capture = Assert.IsType<InputCaptureWindow>(Assert.Single(owner.OwnedWindows));
+            var capture = owner.OwnedWindows.ShouldHaveSingleItem().ShouldBeOfType<InputCaptureWindow>();
             Press(capture, Key.F8, KeyModifiers.Alt);
             await Task.Yield();
-            Assert.Equal(KeyGesture.Parse("Alt+F8"), Assert.Single(draft.Keys(action.Id)).Keyboard);
+            await Assert.That(draft.Keys(action.Id).ShouldHaveSingleItem().Keyboard).IsEqualTo(KeyGesture.Parse("Alt+F8"));
             Click(Language.settings_keybind_reset_tooltip);
-            Assert.Equal(Key.B, Assert.Single(draft.Keys(action.Id)).Keyboard!.Key);
-            Assert.Empty(preferences.Shortcuts);
+            await Assert.That(draft.Keys(action.Id).ShouldHaveSingleItem().Keyboard!.Key).IsEqualTo(Key.B);
+            await Assert.That(preferences.Shortcuts).IsEmpty();
         }
         finally { owner.Close(); }
     }
 
-    [AvaloniaFact]
-    public void MenuGestureChangesOnlyAfterSavingTheDraft()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task MenuGestureChangesOnlyAfterSavingTheDraft()
     {
         var model = new MainWindowViewModel(new DocumentService(), new ToolSelectionViewModel([]));
         var window = new MainWindow { DataContext = model };
@@ -136,18 +135,18 @@ public class SettingsShortcutTests
             var settings = new SettingsViewModel(model.Preferences, MainWindow.Languages());
             var action = Command("file.save");
             settings.Shortcuts.Remove(action, KeyGesture.Parse("Ctrl+S"));
-            Assert.Equal(KeyGesture.Parse("Ctrl+S"), save.InputGesture);
-            Assert.True(settings.Apply(model));
-            Assert.Null(save.InputGesture);
-            Assert.Null(settings.Shortcuts.Add(action, KeyGesture.Parse("Ctrl+Alt+S")));
-            Assert.True(settings.Apply(model));
-            Assert.Equal(KeyGesture.Parse("Ctrl+Alt+S"), save.InputGesture);
+            await Assert.That(save.InputGesture).IsEqualTo(KeyGesture.Parse("Ctrl+S"));
+            await Assert.That(settings.Apply(model)).IsTrue();
+            await Assert.That(save.InputGesture).IsNull();
+            await Assert.That(settings.Shortcuts.Add(action, KeyGesture.Parse("Ctrl+Alt+S"))).IsNull();
+            await Assert.That(settings.Apply(model)).IsTrue();
+            await Assert.That(save.InputGesture).IsEqualTo(KeyGesture.Parse("Ctrl+Alt+S"));
         }
         finally { window.Close(); }
     }
 
-    [Fact]
-    public void DefaultsRoundTripAndContextDependentShortcutsCanBeReset()
+    [Test]
+    public async Task DefaultsRoundTripAndContextDependentShortcutsCanBeReset()
     {
         var prefs = new EditorPreferences();
         var draft = new ShortcutDraft(prefs);
@@ -155,21 +154,21 @@ public class SettingsShortcutTests
         {
             foreach (var binding in draft.Keys(definition.Id).ToArray())
             {
-                Assert.Equal(binding, ShortcutGesture.Parse(binding.Serialize()));
+                await Assert.That(ShortcutGesture.Parse(binding.Serialize())).IsEqualTo(binding);
                 draft.Remove(definition, binding);
             }
-            Assert.Empty(draft.Keys(definition.Id));
-            Assert.Null(draft.Reset(definition));
-            Assert.Equal(definition.Defaults.Length, draft.Keys(definition.Id).Count);
+            await Assert.That(draft.Keys(definition.Id)).IsEmpty();
+            await Assert.That(draft.Reset(definition)).IsNull();
+            await Assert.That(draft.Keys(definition.Id).Count).IsEqualTo(definition.Defaults.Length);
         }
         draft.Apply(prefs);
-        Assert.Empty(prefs.Shortcuts);
-        Assert.Equal(Key.OemPlus, ShortcutBindings.GetGesture(prefs, "nav.zoom.in")!.Key);
-        Assert.Contains(Language.input_nav_zoom_in, draft.Add(Command("tool.brush"), ShortcutGesture.Parse("WheelUp"))!);
+        await Assert.That(prefs.Shortcuts).IsEmpty();
+        await Assert.That(ShortcutBindings.GetGesture(prefs, "nav.zoom.in")!.Key).IsEqualTo(Key.OemPlus);
+        await Assert.That(draft.Add(Command("tool.brush"), ShortcutGesture.Parse("WheelUp"))!).Contains(Language.input_nav_zoom_in);
     }
 
-    [Fact]
-    public void EditorButtonsRoundTripAndRemapByActiveTool()
+    [Test]
+    public async Task EditorButtonsRoundTripAndRemapByActiveTool()
     {
         var preferences = new EditorPreferences();
         var draft = new ShortcutDraft(preferences);
@@ -177,25 +176,25 @@ public class SettingsShortcutTests
         var corner = Command("selection.adjust.startpoint");
         draft.Remove(draw, ShortcutGesture.Parse("LeftClick"));
         draft.Remove(corner, ShortcutGesture.Parse("Ctrl+LeftClick"));
-        Assert.Null(draft.Add(draw, ShortcutGesture.Parse("Mouse4")));
-        Assert.Null(draft.Add(corner, ShortcutGesture.Parse("Alt+Mouse5")));
+        await Assert.That(draft.Add(draw, ShortcutGesture.Parse("Mouse4"))).IsNull();
+        await Assert.That(draft.Add(corner, ShortcutGesture.Parse("Alt+Mouse5"))).IsNull();
         draft.Apply(preferences);
         var restored = JsonSerializer.Deserialize<EditorPreferences>(JsonSerializer.Serialize(preferences))!;
         var bindings = new EditorPointerBindings();
         bindings.Reload(restored);
         static PointerPointProperties Buttons(RawInputModifiers flags) =>
             new(flags, PointerUpdateKind.Other, 0, 0, 0, 0, default);
-        Assert.True(bindings.Resolve(Buttons(RawInputModifiers.XButton1MouseButton), KeyModifiers.None, "Brush").Left);
-        Assert.False(bindings.Resolve(Buttons(RawInputModifiers.LeftMouseButton), KeyModifiers.None, "Brush").Left);
+        await Assert.That(bindings.Resolve(Buttons(RawInputModifiers.XButton1MouseButton), KeyModifiers.None, "Brush").Left).IsTrue();
+        await Assert.That(bindings.Resolve(Buttons(RawInputModifiers.LeftMouseButton), KeyModifiers.None, "Brush").Left).IsFalse();
         var start = bindings.Resolve(Buttons(RawInputModifiers.XButton2MouseButton), KeyModifiers.Alt, "Selection");
-        Assert.True(start.Left);
-        Assert.Equal(KeyModifiers.Control, start.Modifiers);
-        Assert.False(bindings.Resolve(Buttons(RawInputModifiers.XButton2MouseButton), KeyModifiers.Alt, "Brush").Left);
-        Assert.Equal(KeyModifiers.Control, bindings.Resolve(Buttons(RawInputModifiers.LeftMouseButton),
-            KeyModifiers.Control, "Brush").Modifiers);
+        await Assert.That(start.Left).IsTrue();
+        await Assert.That(start.Modifiers).IsEqualTo(KeyModifiers.Control);
+        await Assert.That(bindings.Resolve(Buttons(RawInputModifiers.XButton2MouseButton), KeyModifiers.Alt, "Brush").Left).IsFalse();
+        await Assert.That(bindings.Resolve(Buttons(RawInputModifiers.LeftMouseButton),
+            KeyModifiers.Control, "Brush").Modifiers).IsEqualTo(KeyModifiers.Control);
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task CapturePreservesPointerAndWheelModifiers()
     {
         var owner = new Window();
@@ -205,13 +204,13 @@ public class SettingsShortcutTests
             var wheel = new InputCaptureWindow();
             var result = wheel.ShowDialog<ShortcutGesture?>(owner);
             wheel.MouseWheel(new(20, 20), new(0, -1), RawInputModifiers.Shift);
-            Assert.True(result.IsCompleted);
-            Assert.Equal(ShortcutGesture.Parse("Shift+WheelDown"), await result);
+            await Assert.That(result.IsCompleted).IsTrue();
+            await Assert.That(await result).IsEqualTo(ShortcutGesture.Parse("Shift+WheelDown"));
             var click = new InputCaptureWindow();
             result = click.ShowDialog<ShortcutGesture?>(owner);
             click.MouseDown(new(20, 20), MouseButton.Right, RawInputModifiers.Control);
-            Assert.True(result.IsCompleted);
-            Assert.Equal(ShortcutGesture.Parse("Ctrl+RightClick"), await result);
+            await Assert.That(result.IsCompleted).IsTrue();
+            await Assert.That(await result).IsEqualTo(ShortcutGesture.Parse("Ctrl+RightClick"));
         }
         finally { owner.Close(); }
     }
@@ -230,8 +229,8 @@ public class SettingsShortcutTests
         return (window, doc, tools);
     }
 
-    [AvaloniaFact]
-    public void SelectionShortcutsTakePriorityOverPanAndAreUndoable()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task SelectionShortcutsTakePriorityOverPanAndAreUndoable()
     {
         var (window, doc, tools) = CreateWindow();
         try
@@ -240,24 +239,24 @@ public class SettingsShortcutTests
             doc.PanRequested = (_, _, _) => scrolls++;
             doc.Selection.SetRectangle(new(2, 2), new(5, 5));
             Press(window, Key.Right, KeyModifiers.Shift);
-            Assert.Equal(1, scrolls);
+            await Assert.That(scrolls).IsEqualTo(1);
             tools.SelectTool("Selection");
             Press(window, Key.Right, KeyModifiers.Shift);
-            Assert.Equal(7, doc.Selection.SelectionArea.X);
-            Assert.Equal(1, scrolls);
+            await Assert.That(doc.Selection.SelectionArea.X).IsEqualTo(7);
+            await Assert.That(scrolls).IsEqualTo(1);
             Press(window, Key.Left, KeyModifiers.Control | KeyModifiers.Shift);
-            Assert.Equal(1, doc.Selection.SelectionArea.Width);
+            await Assert.That(doc.Selection.SelectionArea.Width).IsEqualTo(1);
             doc.NavigateHistory(0);
-            Assert.Equal(4, doc.Selection.SelectionArea.Width);
-            Assert.Equal(2, doc.Selection.SelectionArea.X);
-            Assert.False(doc.IsModified);
+            await Assert.That(doc.Selection.SelectionArea.Width).IsEqualTo(4);
+            await Assert.That(doc.Selection.SelectionArea.X).IsEqualTo(2);
+            await Assert.That(doc.IsModified).IsFalse();
             Press(window, Key.Escape, KeyModifiers.None);
-            Assert.False(doc.Selection.IsActive);
+            await Assert.That(doc.Selection.IsActive).IsFalse();
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task PanAndPickerRestoreOnReleaseEvenWhenModifiersChange()
     {
         var (window, _, tools) = CreateWindow();
@@ -268,25 +267,25 @@ public class SettingsShortcutTests
         try
         {
             Press(window, Key.Space, KeyModifiers.None);
-            Assert.True(window.IsPanHeld);
+            await Assert.That(window.IsPanHeld).IsTrue();
             Release(Key.Space);
-            Assert.False(window.IsPanHeld);
+            await Assert.That(window.IsPanHeld).IsFalse();
             Press(window, Key.R, KeyModifiers.None);
-            Assert.Equal("Picker", tools.ActiveToolName);
+            await Assert.That(tools.ActiveToolName).IsEqualTo("Picker");
             Release(Key.R);
-            Assert.Equal("Picker", tools.ActiveToolName);
+            await Assert.That(tools.ActiveToolName).IsEqualTo("Picker");
             tools.SelectTool("Pencil");
             Press(window, Key.R, KeyModifiers.None);
             await Task.Delay(180);
             Press(window, Key.R, KeyModifiers.None);
             Release(Key.R);
-            Assert.Equal("Pencil", tools.ActiveToolName);
+            await Assert.That(tools.ActiveToolName).IsEqualTo("Pencil");
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void WheelCommandsOnlyRunOverTheWorldAndRefreshAfterApply()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task WheelCommandsOnlyRunOverTheWorldAndRefreshAfterApply()
     {
         var (window, _, tools) = CreateWindow();
         try
@@ -296,16 +295,16 @@ public class SettingsShortcutTests
             var zoom = Command("nav.zoom.in");
             var wheel = ShortcutGesture.Parse("WheelUp");
             draft.Remove(zoom, wheel);
-            Assert.Null(draft.Add(Command("tool.pencil"), wheel));
+            await Assert.That(draft.Add(Command("tool.pencil"), wheel)).IsNull();
             var host = window.FindControl<ContentControl>("GameHost")!;
             var point = host.TranslatePoint(new Point(20, 20), window)!.Value;
             window.MouseWheel(point, new(0, 1));
-            Assert.Equal("Arrow", tools.ActiveToolName);
+            await Assert.That(tools.ActiveToolName).IsEqualTo("Arrow");
             draft.Apply(model.Preferences);
             window.MouseWheel(new(5, 5), new(0, 1));
-            Assert.Equal("Arrow", tools.ActiveToolName);
+            await Assert.That(tools.ActiveToolName).IsEqualTo("Arrow");
             window.MouseWheel(point, new(0, 1));
-            Assert.Equal("Pencil", tools.ActiveToolName);
+            await Assert.That(tools.ActiveToolName).IsEqualTo("Pencil");
         }
         finally { window.Close(); }
     }

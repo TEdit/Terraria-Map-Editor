@@ -10,6 +10,6 @@ updates:
     schedule:
       interval: "daily"
     groups:
-      xunit:
+      tunit:
         patterns:
-          - "xunit*"
+          - "TUnit*"

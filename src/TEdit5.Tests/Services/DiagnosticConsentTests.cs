@@ -2,7 +2,6 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -25,7 +24,7 @@ public class DiagnosticConsentTests
         public void Dispose() => Disposed = true;
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task ReportingRequiresFreshConsentAndSettingsCanRevokeIt()
     {
         var preferences = new EditorPreferences { Telemetry = 1 };
@@ -38,57 +37,56 @@ public class DiagnosticConsentTests
             return transport;
         });
         Configure(null);
-        Assert.Null(preferences.Reporting);
+        await Assert.That(preferences.Reporting).IsNull();
         Configure("invalid");
-        Assert.Null(preferences.Reporting);
+        await Assert.That(preferences.Reporting).IsNull();
         Configure(deployment);
-        Assert.Null(DiagnosticConsent.Decision(preferences));
-        Assert.Empty(created);
+        await Assert.That(DiagnosticConsent.Decision(preferences)).IsNull();
+        await Assert.That(created).IsEmpty();
         using var model = new MainWindowViewModel(new DocumentService(), new ToolSelectionViewModel([]), preferences);
         var draft = new SettingsViewModel(preferences, MainWindow.Languages());
-        Assert.False(draft.EnableTelemetry);
-        Assert.True(draft.Apply(model));
-        Assert.Empty(created);
+        await Assert.That(draft.EnableTelemetry).IsFalse();
+        await Assert.That(draft.Apply(model)).IsTrue();
+        await Assert.That(created).IsEmpty();
         var owner = new Window();
         owner.Show();
         try
         {
             var pending = DiagnosticConsent.OfferAsync(owner, preferences);
-            var dialog = Assert.IsType<DiagnosticConsentDialog>(Assert.Single(owner.OwnedWindows));
-            Assert.Equal(Language.ResourceManager.GetString("telemetry_avalonia_question", Language.Culture),
-                dialog.FindControl<TextBlock>("LocalOnly")!.Text);
+            var dialog = owner.OwnedWindows.ShouldHaveSingleItem().ShouldBeOfType<DiagnosticConsentDialog>();
+            await Assert.That(dialog.FindControl<TextBlock>("LocalOnly")!.Text).IsEqualTo(Language.ResourceManager.GetString("telemetry_avalonia_question", Language.Culture));
             dialog.Close();
             await pending;
-            Assert.Empty(created);
-            Assert.Null(preferences.AllowErrorReports);
+            await Assert.That(created).IsEmpty();
+            await Assert.That(preferences.AllowErrorReports).IsNull();
             pending = DiagnosticConsent.OfferAsync(owner, preferences);
-            dialog = Assert.IsType<DiagnosticConsentDialog>(Assert.Single(owner.OwnedWindows));
+            dialog = owner.OwnedWindows.ShouldHaveSingleItem().ShouldBeOfType<DiagnosticConsentDialog>();
             dialog.FindControl<Button>("Accept")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await pending;
-            Assert.True(preferences.AllowErrorReports);
+            await Assert.That(preferences.AllowErrorReports).IsTrue();
             var saved = JsonSerializer.Serialize(preferences);
-            Assert.DoesNotContain(deployment, saved);
-            var first = Assert.Single(created);
+            await Assert.That(saved).DoesNotContain(deployment);
+            var first = created.ShouldHaveSingleItem();
             preferences.Reporting!.ReportUnhandled(new IOException());
-            Assert.Equal(1, first.Attempts);
+            await Assert.That(first.Attempts).IsEqualTo(1);
             draft = new SettingsViewModel(preferences, MainWindow.Languages());
-            Assert.True(draft.EnableTelemetry);
+            await Assert.That(draft.EnableTelemetry).IsTrue();
             draft.EnableTelemetry = false;
-            Assert.True(draft.Apply(model));
-            Assert.True(first.Disposed);
+            await Assert.That(draft.Apply(model)).IsTrue();
+            await Assert.That(first.Disposed).IsTrue();
             preferences.Reporting.ReportUnhandled(new IOException());
-            Assert.Equal(1, first.Attempts);
+            await Assert.That(first.Attempts).IsEqualTo(1);
             Configure(deployment);
-            Assert.False(DiagnosticConsent.Decision(preferences));
-            Assert.Single(created);
+            await Assert.That(DiagnosticConsent.Decision(preferences)).IsFalse();
+            await Assert.That(created).HasSingleItem();
             preferences.Reporting!.Dispose();
             preferences = JsonSerializer.Deserialize<EditorPreferences>(saved)!;
             Configure(deployment);
-            Assert.Equal(2, created.Count);
+            await Assert.That(created.Count).IsEqualTo(2);
             Configure(Guid.NewGuid().ToString());
-            Assert.True(created[1].Disposed);
-            Assert.Null(DiagnosticConsent.Decision(preferences));
-            Assert.Equal(2, created.Count);
+            await Assert.That(created[1].Disposed).IsTrue();
+            await Assert.That(DiagnosticConsent.Decision(preferences)).IsNull();
+            await Assert.That(created.Count).IsEqualTo(2);
         }
         finally
         {
@@ -97,10 +95,10 @@ public class DiagnosticConsentTests
         }
     }
 
-    [Theory]
-    [InlineData(true, 1)]
-    [InlineData(false, 0)]
-    [InlineData(null, -1)]
+    [Test]
+    [Arguments(true, 1)]
+    [Arguments(false, 0)]
+    [Arguments(null, -1)]
     public async Task OnlyExplicitAnswersPersistAndDismissalIsOfferedAgain(bool? answer, int expected)
     {
         // An in-memory stand-in for desktop.json. Do not load or change the real user's preferences.
@@ -114,20 +112,20 @@ public class DiagnosticConsentTests
         }
         void Save() => saved.Add(JsonSerializer.Serialize(preferences));
 
-        Assert.Equal(-1, preferences.Telemetry);
+        await Assert.That(preferences.Telemetry).IsEqualTo(-1);
         await DiagnosticConsent.OfferAsync(preferences, Ask, Save);
-        Assert.Equal(expected, preferences.Telemetry);
-        Assert.Equal(answer.HasValue ? 1 : 0, saved.Count);
-        Assert.False(preferences.ShowCrashReportPrompt);
+        await Assert.That(preferences.Telemetry).IsEqualTo(expected);
+        await Assert.That(saved.Count).IsEqualTo(answer.HasValue ? 1 : 0);
+        await Assert.That(preferences.ShowCrashReportPrompt).IsFalse();
 
-        preferences = answer.HasValue ? JsonSerializer.Deserialize<EditorPreferences>(Assert.Single(saved))! : new();
+        preferences = answer.HasValue ? JsonSerializer.Deserialize<EditorPreferences>(saved.ShouldHaveSingleItem())! : new();
         await DiagnosticConsent.OfferAsync(preferences, Ask, Save);
-        Assert.Equal(answer.HasValue ? 1 : 2, prompts);
-        Assert.Equal(answer.HasValue ? 1 : 0, saved.Count);
-        Assert.Equal(expected, preferences.Telemetry);
+        await Assert.That(prompts).IsEqualTo(answer.HasValue ? 1 : 2);
+        await Assert.That(saved.Count).IsEqualTo(answer.HasValue ? 1 : 0);
+        await Assert.That(preferences.Telemetry).IsEqualTo(expected);
     }
 
-    [Fact]
+    [Test]
     public async Task LatePromptCannotOverrideAnExplicitSettingsChoice()
     {
         var preferences = new EditorPreferences();
@@ -137,16 +135,16 @@ public class DiagnosticConsentTests
         DiagnosticConsent.SetPreference(preferences, false);
         pending.SetResult(true);
         await offer;
-        Assert.Equal(0, preferences.Telemetry);
-        Assert.Equal(0, writes);
-        Assert.True(preferences.ShowCrashReportPrompt);
+        await Assert.That(preferences.Telemetry).IsEqualTo(0);
+        await Assert.That(writes).IsEqualTo(0);
+        await Assert.That(preferences.ShowCrashReportPrompt).IsTrue();
     }
 
-    [AvaloniaTheory]
-    [InlineData(-1, null, true, -1)]
-    [InlineData(-1, true, false, -1)]
-    [InlineData(0, true, true, 1)]
-    [InlineData(1, false, true, 0)]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(-1, null, true, -1)]
+    [Arguments(-1, true, false, -1)]
+    [Arguments(0, true, true, 1)]
+    [Arguments(1, false, true, 0)]
     public async Task PrivacySettingsAreDraftedUntilSaveAndDoNotAffectLocalCrashReports(
         int initial, bool? requested, bool save, int expected)
     {
@@ -161,70 +159,68 @@ public class DiagnosticConsentTests
             var pending = dialog.ShowDialog<bool>(owner);
             draft.Search = Language.ResourceManager.GetString("telemetry_local_interest", Language.Culture)!;
             dialog.UpdateLayout();
-            var row = Assert.Single(draft.Categories[Language.settings_category_privacy]);
-            Assert.Equal(Language.ResourceManager.GetString("telemetry_local_only", Language.Culture), row.Description);
-            var toggle = Assert.Single(dialog.GetVisualDescendants().OfType<CheckBox>(),
-                box => AutomationProperties.GetName(box) == row.Label);
-            Assert.True(toggle.IsEffectivelyEnabled);
-            Assert.Equal(initial == 1, toggle.IsChecked);
+            var row = draft.Categories[Language.settings_category_privacy].ShouldHaveSingleItem();
+            await Assert.That(row.Description).IsEqualTo(Language.ResourceManager.GetString("telemetry_local_only", Language.Culture));
+            var toggle = dialog.GetVisualDescendants().OfType<CheckBox>().Where(box => AutomationProperties.GetName(box) == row.Label).ShouldHaveSingleItem();
+            await Assert.That(toggle.IsEffectivelyEnabled).IsTrue();
+            await Assert.That(toggle.IsChecked).IsEqualTo(initial == 1);
             if (requested.HasValue) toggle.IsChecked = requested.Value;
-            Assert.Equal(initial, preferences.Telemetry);
+            await Assert.That(preferences.Telemetry).IsEqualTo(initial);
             string action = save ? Language.settings_save : Language.settings_cancel;
             dialog.GetVisualDescendants().OfType<Button>().Single(button =>
                 (button.IsDefault || button.IsCancel) && Equals(button.Content, action))
                 .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var saved = await pending.WaitAsync(TimeSpan.FromSeconds(3));
-            Assert.Equal(save, saved);
-            if (saved) Assert.True(draft.Apply(model));
-            Assert.Equal(expected, preferences.Telemetry);
-            Assert.False(preferences.ShowCrashReportPrompt);
-            Assert.False(preferences.Persist);
+            await Assert.That(saved).IsEqualTo(save);
+            if (saved) await Assert.That(draft.Apply(model)).IsTrue();
+            await Assert.That(preferences.Telemetry).IsEqualTo(expected);
+            await Assert.That(preferences.ShowCrashReportPrompt).IsFalse();
+            await Assert.That(preferences.Persist).IsFalse();
         }
         finally { owner.Close(); }
     }
 
-    [AvaloniaTheory]
-    [InlineData("Accept", 1)]
-    [InlineData("Decline", 0)]
-    [InlineData("Escape", -1)]
-    [InlineData("Close", -1)]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments("Accept", 1)]
+    [Arguments("Decline", 0)]
+    [Arguments("Escape", -1)]
+    [Arguments("Close", -1)]
     public async Task LocalPromptShowsBundledPolicyAndNeverTreatsDismissalAsConsent(string action, int expected)
     {
         var preferences = new EditorPreferences();
-        Assert.False(preferences.Persist);
+        await Assert.That(preferences.Persist).IsFalse();
         var owner = new Window();
         owner.Show();
         try
         {
             var pending = DiagnosticConsent.OfferAsync(owner, preferences);
-            var dialog = Assert.IsType<DiagnosticConsentDialog>(Assert.Single(owner.OwnedWindows));
-            Assert.Equal(Language.telemetry_prompt_title, dialog.Title);
+            var dialog = owner.OwnedWindows.ShouldHaveSingleItem().ShouldBeOfType<DiagnosticConsentDialog>();
+            await Assert.That(dialog.Title).IsEqualTo(Language.telemetry_prompt_title);
             var notice = dialog.FindControl<TextBlock>("LocalOnly")!;
-            Assert.False(string.IsNullOrWhiteSpace(notice.Text));
-            Assert.Equal(Language.ResourceManager.GetString("telemetry_local_only", Language.Culture), notice.Text);
-            Assert.Equal(Language.ResourceManager.GetString("telemetry_local_question", Language.Culture),
-                dialog.FindControl<TextBlock>("Question")!.Text);
-            Assert.DoesNotContain(dialog.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == Language.telemetry_prompt_message);
+            await Assert.That(string.IsNullOrWhiteSpace(notice.Text)).IsFalse();
+            await Assert.That(notice.Text).IsEqualTo(Language.ResourceManager.GetString("telemetry_local_only", Language.Culture));
+            await Assert.That(dialog.FindControl<TextBlock>("Question")!.Text).IsEqualTo(Language.ResourceManager.GetString("telemetry_local_question", Language.Culture));
+            await Assert.That(dialog.GetVisualDescendants().OfType<TextBlock>()).DoesNotContain(t => t.Text == Language.telemetry_prompt_message);
             var policy = dialog.FindControl<Expander>("Policy")!;
-            Assert.Equal(Language.telemetry_prompt_link, policy.Header);
-            Assert.True(policy.IsVisible);
+            await Assert.That(policy.Header).IsEqualTo(Language.telemetry_prompt_link);
+            await Assert.That(policy.IsVisible).IsTrue();
             policy.IsExpanded = true;
             using var stream = typeof(App).Assembly.GetManifestResourceStream("TEdit5.PRIVACY.md")!;
             using var reader = new StreamReader(stream);
-            Assert.Equal(reader.ReadToEnd(), dialog.FindControl<SelectableTextBlock>("PolicyText")!.Text);
+            await Assert.That(dialog.FindControl<SelectableTextBlock>("PolicyText")!.Text).IsEqualTo(reader.ReadToEnd());
             dialog.Width = dialog.MinWidth;
             dialog.Height = dialog.MinHeight;
             dialog.UpdateLayout();
-            Assert.Equal(-1, preferences.Telemetry);
+            await Assert.That(preferences.Telemetry).IsEqualTo(-1);
             foreach (var (id, label) in new[] { ("Accept", Language.common_yes), ("Decline", Language.common_no) })
             {
                 var button = dialog.FindControl<Button>(id)!;
-                Assert.Equal(label, button.Content);
-                Assert.True(button.IsEffectivelyVisible);
-                Assert.False(button.IsDefault);
+                await Assert.That(button.Content).IsEqualTo(label);
+                await Assert.That(button.IsEffectivelyVisible).IsTrue();
+                await Assert.That(button.IsDefault).IsFalse();
                 var corner = button.TranslatePoint(new Point(button.Bounds.Width, button.Bounds.Height), dialog)!.Value;
-                Assert.InRange(corner.X, 1, dialog.ClientSize.Width);
-                Assert.InRange(corner.Y, 1, dialog.ClientSize.Height);
+                await Assert.That(corner.X).IsBetween(1, dialog.ClientSize.Width);
+                await Assert.That(corner.Y).IsBetween(1, dialog.ClientSize.Height);
             }
 
             if (action == "Close") dialog.Close();
@@ -233,9 +229,9 @@ public class DiagnosticConsentTests
             else dialog.FindControl<Button>(action)!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             await pending.WaitAsync(TimeSpan.FromSeconds(3));
-            Assert.Equal(expected, preferences.Telemetry);
-            Assert.True(preferences.ShowCrashReportPrompt);
-            Assert.Empty(owner.OwnedWindows);
+            await Assert.That(preferences.Telemetry).IsEqualTo(expected);
+            await Assert.That(preferences.ShowCrashReportPrompt).IsTrue();
+            await Assert.That(owner.OwnedWindows).IsEmpty();
         }
         finally { owner.Close(); }
     }

@@ -1,3 +1,4 @@
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -11,6 +12,7 @@ namespace TEdit5.Views.Inspect;
 public partial class NbtExplorer : UserControl
 {
     private NbtNodeViewModel[] _roots = [];
+    private string _displayedSearch = "";
     private NbtExplorerViewModel? _model;
     public DocumentViewModel? Document
     {
@@ -27,6 +29,12 @@ public partial class NbtExplorer : UserControl
     public NbtExplorer()
     {
         InitializeComponent();
+        Search.TextChanged += (_, _) =>
+        {
+            // TextChanged is queued. A pending jump may already have refreshed
+            // and selected a node after clearing the search.
+            if (_displayedSearch != (Search.Text ?? "")) Filter();
+        };
         AttachedToVisualTree += (_, _) =>
         {
             // The panel can be either newly constructed or cached with a previous search.
@@ -49,10 +57,18 @@ public partial class NbtExplorer : UserControl
 
     private void Reload()
     {
+        _roots = _model?.Load(null) ?? [];
+        Filter();
+    }
+
+    private void Filter()
+    {
         Tree.SelectedItem = null;
-        _roots = _model?.Load(Search.Text) ?? [];
-        Tree.ItemsSource = _roots;
-        Error.Text = _roots.Length == 0 ? Language.find_no_results : "";
+        _displayedSearch = Search.Text ?? "";
+        var rows = string.IsNullOrWhiteSpace(_displayedSearch) ? _roots :
+            _roots.Where(node => node.MatchesSearch(_displayedSearch)).ToArray();
+        Tree.ItemsSource = rows;
+        Error.Text = rows.Length == 0 ? Language.find_no_results : "";
     }
 
     private void SelectionChanged(object? sender, SelectionChangedEventArgs e)

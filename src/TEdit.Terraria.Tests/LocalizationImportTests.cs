@@ -1,3 +1,4 @@
+using Shouldly;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -36,7 +37,8 @@ public class LocalizationImportTests
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    [Fact(Skip = "Manual import - generates localization JSON files from Terraria source")]
+    [Test]
+    [Skip("Manual import - generates localization JSON files from Terraria source")]
     public void GenerateLocalizationFiles()
     {
         // Parse ID mappings from decompiled C# source
@@ -46,9 +48,9 @@ public class LocalizationImportTests
         var wallIds = ParseConstFields(Path.Combine(IdRoot, "WallID.cs"), @"public const ushort (\w+) = (\d+);");
         var tileIds = ParseConstFields(Path.Combine(IdRoot, "TileID.cs"), @"public const ushort (\w+) = (\d+);");
 
-        Assert.True(itemIds.Count > 5000, $"Expected >5000 ItemID entries, got {itemIds.Count}");
-        Assert.True(npcIds.Count > 500, $"Expected >500 NPCID entries, got {npcIds.Count}");
-        Assert.True(prefixIds.Count > 80, $"Expected >80 PrefixID entries, got {prefixIds.Count}");
+        (itemIds.Count > 5000).ShouldBeTrue($"Expected >5000 ItemID entries, got {itemIds.Count}");
+        (npcIds.Count > 500).ShouldBeTrue($"Expected >500 NPCID entries, got {npcIds.Count}");
+        (prefixIds.Count > 80).ShouldBeTrue($"Expected >80 PrefixID entries, got {prefixIds.Count}");
 
         // Build reverse lookups: id → const name
         var tileIdToKey = tileIds.ToDictionary(kv => kv.Value, kv => kv.Key);
@@ -81,7 +83,7 @@ public class LocalizationImportTests
         foreach (var locale in Locales)
         {
             var localePath = Path.Combine(LocalizationRoot, locale);
-            Assert.True(Directory.Exists(localePath), $"Locale directory not found: {localePath}");
+            Directory.Exists(localePath).ShouldBeTrue($"Locale directory not found: {localePath}");
 
             var data = new LocalizationData();
 
@@ -143,15 +145,16 @@ public class LocalizationImportTests
             JsonSerializer.Serialize(stream, sorted, WriteOptions);
 
             // Verify output
-            Assert.True(data.Items.Count > 0, $"{locale}: No items found");
-            Assert.True(data.Npcs.Count > 0, $"{locale}: No NPCs found");
-            Assert.True(data.Prefixes.Count > 0, $"{locale}: No prefixes found");
-            Assert.True(data.Tiles.Count > 0, $"{locale}: No tiles found");
-            Assert.True(data.Walls.Count > 0, $"{locale}: No walls found");
+            (data.Items.Count > 0).ShouldBeTrue($"{locale}: No items found");
+            (data.Npcs.Count > 0).ShouldBeTrue($"{locale}: No NPCs found");
+            (data.Prefixes.Count > 0).ShouldBeTrue($"{locale}: No prefixes found");
+            (data.Tiles.Count > 0).ShouldBeTrue($"{locale}: No tiles found");
+            (data.Walls.Count > 0).ShouldBeTrue($"{locale}: No walls found");
         }
     }
 
-    [Fact(Skip = "Manual import - populates key fields in data JSON files from Terraria ID source")]
+    [Test]
+    [Skip("Manual import - populates key fields in data JSON files from Terraria ID source")]
     public void PopulateKeysInDataFiles()
     {
         // Parse ID mappings: constName → id
@@ -233,7 +236,7 @@ public class LocalizationImportTests
                 withKeys++;
         }
 
-        Assert.True(withKeys > 0, $"{label}: No entries have keys");
+        (withKeys > 0).ShouldBeTrue($"{label}: No entries have keys");
     }
 
     private static Dictionary<int, string> BuildWallToItemMapping(
@@ -292,62 +295,62 @@ public class LocalizationImportTests
         return result;
     }
 
-    [Fact]
+    [Test]
     public void LoadJapaneseLocalization_ContainsKnownItemNames()
     {
         var data = TEdit.Terraria.Loaders.LocalizationLoader.LoadLocalization("ja-JP");
 
-        Assert.NotEmpty(data.Items);
-        Assert.NotEmpty(data.Npcs);
-        Assert.NotEmpty(data.Prefixes);
-        Assert.NotEmpty(data.Tiles);
-        Assert.NotEmpty(data.Walls);
+        data.Items.ShouldNotBeEmpty();
+        data.Npcs.ShouldNotBeEmpty();
+        data.Prefixes.ShouldNotBeEmpty();
+        data.Tiles.ShouldNotBeEmpty();
+        data.Walls.ShouldNotBeEmpty();
 
         // Iron Pickaxe = てつのツルハシ
-        Assert.True(data.Items.ContainsKey("IronPickaxe"), "Missing item key IronPickaxe");
-        Assert.Equal("てつのツルハシ", data.Items["IronPickaxe"]);
+        data.Items.ContainsKey("IronPickaxe").ShouldBeTrue("Missing item key IronPickaxe");
+        data.Items["IronPickaxe"].ShouldBe("てつのツルハシ");
 
         // Blue Slime = ブルースライム
-        Assert.True(data.Npcs.ContainsKey("BlueSlime"), "Missing NPC key BlueSlime");
-        Assert.Equal("ブルースライム", data.Npcs["BlueSlime"]);
+        data.Npcs.ContainsKey("BlueSlime").ShouldBeTrue("Missing NPC key BlueSlime");
+        data.Npcs["BlueSlime"].ShouldBe("ブルースライム");
 
         // Prefix "Large" (PrefixID Large = 1)
-        Assert.True(data.Prefixes.ContainsKey("Large"), "Missing prefix key Large");
-        Assert.Equal("大", data.Prefixes["Large"]);
+        data.Prefixes.ContainsKey("Large").ShouldBeTrue("Missing prefix key Large");
+        data.Prefixes["Large"].ShouldBe("大");
 
         // Tile "Dirt" = つちブロック
-        Assert.True(data.Tiles.ContainsKey("Dirt"), "Missing tile key Dirt");
-        Assert.Equal("つちブロック", data.Tiles["Dirt"]);
+        data.Tiles.ContainsKey("Dirt").ShouldBeTrue("Missing tile key Dirt");
+        data.Tiles["Dirt"].ShouldBe("つちブロック");
     }
 
-    [Fact]
+    [Test]
     public void LoadEnglishLocalization_ReturnsEmptyData()
     {
         // en-US is the base data, so the loader returns empty (no overrides needed)
         var data = TEdit.Terraria.Loaders.LocalizationLoader.LoadLocalization("en-US");
 
-        Assert.NotEmpty(data.Items);
+        data.Items.ShouldNotBeEmpty();
     }
 
-    [Fact]
+    [Test]
     public void LoadUnsupportedLocale_ReturnsEmptyData()
     {
         var data = TEdit.Terraria.Loaders.LocalizationLoader.LoadLocalization("xx-XX");
 
-        Assert.Empty(data.Items);
-        Assert.Empty(data.Npcs);
+        data.Items.ShouldBeEmpty();
+        data.Npcs.ShouldBeEmpty();
     }
 
-    [Theory]
-    [InlineData("ja-JP", "ja-JP")]
-    [InlineData("ja", "ja-JP")]
-    [InlineData("zh-Hans", "zh-Hans")]
-    [InlineData("zh-CN", "zh-Hans")]
-    [InlineData("zh-TW", "zh-Hant")]
-    [InlineData("de-DE", "de-DE")]
-    [InlineData("de", "de-DE")]
-    [InlineData("ar-BH", "en-US")]   // Arabic not in Terraria → English fallback
-    [InlineData("sv-SE", "en-US")]   // Swedish not supported → English fallback
+    [Test]
+    [Arguments("ja-JP", "ja-JP")]
+    [Arguments("ja", "ja-JP")]
+    [Arguments("zh-Hans", "zh-Hans")]
+    [Arguments("zh-CN", "zh-Hans")]
+    [Arguments("zh-TW", "zh-Hant")]
+    [Arguments("de-DE", "de-DE")]
+    [Arguments("de", "de-DE")]
+    [Arguments("ar-BH", "en-US")]   // Arabic not in Terraria → English fallback
+    [Arguments("sv-SE", "en-US")]   // Swedish not supported → English fallback
     public void GetLocaleFromCurrentCulture_MapsCorrectly(string cultureName, string expectedLocale)
     {
         var originalCulture = System.Threading.Thread.CurrentThread.CurrentUICulture;
@@ -357,7 +360,7 @@ public class LocalizationImportTests
                 new System.Globalization.CultureInfo(cultureName);
 
             var locale = TEdit.Terraria.Loaders.LocalizationLoader.GetLocaleFromCurrentCulture();
-            Assert.Equal(expectedLocale, locale);
+            locale.ShouldBe(expectedLocale);
         }
         finally
         {

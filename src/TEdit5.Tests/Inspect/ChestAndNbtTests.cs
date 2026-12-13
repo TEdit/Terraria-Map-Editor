@@ -1,6 +1,5 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -30,8 +29,8 @@ public class ChestAndNbtTests
         return doc;
     }
 
-    [AvaloniaFact]
-    public void ListSelectionFollowsVisibleChestWithoutResettingTheCachedDraft()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task ListSelectionFollowsVisibleChestWithoutResettingTheCachedDraft()
     {
         using var doc = Document();
         var second = new Chest(6, 4) { Name = "Second" };
@@ -48,29 +47,29 @@ public class ChestAndNbtTests
             var targets = editor.GetVisualDescendants().OfType<ListBox>().Single(l => l.ItemsSource is ObjectTarget[]);
             targets.SelectedIndex = 1;
             window.UpdateLayout();
-            Assert.Same(second, doc.Inspection.SelectedObject);
+            await Assert.That(doc.Inspection.SelectedObject).IsSameReferenceAs(second);
             var input = editor.GetVisualDescendants().OfType<TextBox>().Single(t => t.Text == "Second");
             input.Text = "Unsaved";
             sidebar.Click(SidebarTab.SpecialTiles);
             window.UpdateLayout();
-            Assert.True(sidebar.IsCollapsed);
-            Assert.Null(doc.Inspection.SelectedObject);
+            await Assert.That(sidebar.IsCollapsed).IsTrue();
+            await Assert.That(doc.Inspection.SelectedObject).IsNull();
             sidebar.Click(SidebarTab.SpecialTiles);
             window.UpdateLayout();
-            Assert.False(sidebar.IsCollapsed);
-            Assert.Same(second, doc.Inspection.SelectedObject);
-            Assert.Contains(input, editor.GetVisualDescendants());
-            Assert.Equal("Unsaved", input.Text);
+            await Assert.That(sidebar.IsCollapsed).IsFalse();
+            await Assert.That(doc.Inspection.SelectedObject).IsSameReferenceAs(second);
+            await Assert.That(editor.GetVisualDescendants()).Contains(input);
+            await Assert.That(input.Text).IsEqualTo("Unsaved");
             targets.SelectedIndex = -1;
-            Assert.Null(doc.Inspection.SelectedObject);
-            Assert.Equal("Second", second.Name);
-            Assert.False(doc.IsModified);
+            await Assert.That(doc.Inspection.SelectedObject).IsNull();
+            await Assert.That(second.Name).IsEqualTo("Second");
+            await Assert.That(doc.IsModified).IsFalse();
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void ClipboardShortcutsAndBulkActionsChangeOnlySelectedChestDraftSlots()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task ClipboardShortcutsAndBulkActionsChangeOnlySelectedChestDraftSlots()
     {
         using var doc = Document();
         var editor = InspectPanelFactory.Create(SidebarTab.SpecialTiles, doc);
@@ -80,51 +79,51 @@ public class ChestAndNbtTests
             window.Show();
             window.UpdateLayout();
             var buttons = editor.GetVisualDescendants().OfType<Button>();
-            Assert.DoesNotContain(buttons, b => AutomationProperties.GetName(b) == Language.nbt_explorer_title);
+            await Assert.That(buttons).DoesNotContain(b => AutomationProperties.GetName(b) == Language.nbt_explorer_title);
             var list = editor.GetVisualDescendants().OfType<ListBox>().Single(l => l.ItemsSource is List<SlotDraft>);
             var slots = (List<SlotDraft>)list.ItemsSource!;
             void KeyPress(Key key, KeyModifiers modifiers = KeyModifiers.Control)
             {
                 var args = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers };
                 list.RaiseEvent(args);
-                Assert.True(args.Handled);
+                args.Handled.ShouldBeTrue();
             }
             void Click(string name) => buttons.First(b => Equals(AutomationProperties.GetName(b), name) ||
                 Equals(b.Content, name)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-            Assert.Equal(SelectionMode.Multiple, list.SelectionMode);
+            await Assert.That(list.SelectionMode).IsEqualTo(SelectionMode.Multiple);
             KeyPress(Key.C);
             list.SelectedIndex = 1;
             list.SelectedItems!.Add(slots[3]);
             KeyPress(Key.V);
-            Assert.Equal(3, slots[1].Item.Prefix);
-            Assert.Equal(3, slots[3].Item.Prefix);
-            Assert.NotSame(slots[1].Item, slots[3].Item);
-            Assert.Equal(0, slots[2].Item.NetId);
+            await Assert.That(slots[1].Item.Prefix).IsEqualTo(3);
+            await Assert.That(slots[3].Item.Prefix).IsEqualTo(3);
+            await Assert.That(slots[3].Item).IsNotSameReferenceAs(slots[1].Item);
+            await Assert.That(slots[2].Item.NetId).IsEqualTo(0);
             KeyPress(Key.X, KeyModifiers.Meta);
-            Assert.Equal(0, slots[1].Item.NetId);
-            Assert.Equal(2, slots[3].Item.NetId);
+            await Assert.That(slots[1].Item.NetId).IsEqualTo(0);
+            await Assert.That(slots[3].Item.NetId).IsEqualTo(2);
             window.UpdateLayout();
             Click(Language.menu_edit_paste);
-            Assert.Equal(3, slots[1].Item.Prefix);
+            await Assert.That(slots[1].Item.Prefix).IsEqualTo(3);
             Click(Language.chest_max_stack);
-            Assert.Equal(WorldConfiguration.ItemLookupTable[2].MaxStackSize, slots[1].Item.StackSize);
-            Assert.Equal(slots[1].Item.StackSize, slots[3].Item.StackSize);
-            Assert.Equal(2, slots[0].Item.StackSize);
-            Assert.False(doc.IsModified);
-            Assert.Equal(0, doc.World.Chests[0].Items[1].NetId);
+            await Assert.That(slots[1].Item.StackSize).IsEqualTo(WorldConfiguration.ItemLookupTable[2].MaxStackSize);
+            await Assert.That(slots[3].Item.StackSize).IsEqualTo(slots[1].Item.StackSize);
+            await Assert.That(slots[0].Item.StackSize).IsEqualTo(2);
+            await Assert.That(doc.IsModified).IsFalse();
+            await Assert.That(doc.World.Chests[0].Items[1].NetId).IsEqualTo(0);
             KeyPress(Key.A);
-            Assert.Equal(slots.Count, list.SelectedItems.Count);
+            await Assert.That(list.SelectedItems.Count).IsEqualTo(slots.Count);
             Click(Language.specialtile_button_save);
-            Assert.Equal(3, doc.World.Chests[0].Items[1].Prefix);
-            Assert.Equal(0, doc.World.Chests[0].Items[2].NetId);
-            Assert.True(doc.IsModified);
+            await Assert.That(doc.World.Chests[0].Items[1].Prefix).IsEqualTo(3);
+            await Assert.That(doc.World.Chests[0].Items[2].NetId).IsEqualTo(0);
+            await Assert.That(doc.IsModified).IsTrue();
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void ViewNbtExpandsTheMatchingEntityInACachedPanel()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task ViewNbtExpandsTheMatchingEntityInACachedPanel()
     {
         using var doc = Document();
         var entries = Enumerable.Range(0, 350).Select(i => new TagCompound
@@ -147,17 +146,16 @@ public class ChestAndNbtTests
             window.UpdateLayout();
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
-            Assert.Same(explorer, window.Content);
+            await Assert.That(window.Content).IsSameReferenceAs(explorer);
             var tree = explorer.FindControl<TreeView>("Tree")!;
-            var node = Assert.IsType<NbtNodeViewModel>(tree.SelectedItem);
-            Assert.Equal(NbtEntityKind.Chest, node.EntityKind);
-            Assert.Equal((3, 4), (node.CoordX, node.CoordY));
-            Assert.Null(doc.Inspection.PendingNbtTarget);
-            Assert.Contains(tree.GetVisualDescendants().OfType<TreeViewItem>(),
-                item => item.IsSelected && item.DataContext == node && item.IsEffectivelyVisible);
+            var node = tree.SelectedItem.ShouldBeOfType<NbtNodeViewModel>();
+            await Assert.That(node.EntityKind).IsEqualTo(NbtEntityKind.Chest);
+            await Assert.That((node.CoordX, node.CoordY)).IsEqualTo((3, 4));
+            await Assert.That(doc.Inspection.PendingNbtTarget).IsNull();
+            await Assert.That(tree.GetVisualDescendants().OfType<TreeViewItem>()).Contains(item => item.IsSelected && item.DataContext == node && item.IsEffectivelyVisible);
             explorer.FindControl<Button>("Open")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert.Same(editor, window.Content);
-            Assert.False(doc.IsModified);
+            await Assert.That(window.Content).IsSameReferenceAs(editor);
+            await Assert.That(doc.IsModified).IsFalse();
         }
         finally { window.Close(); }
     }

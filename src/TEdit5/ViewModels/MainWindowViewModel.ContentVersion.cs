@@ -47,6 +47,7 @@ public partial class MainWindowViewModel
 
     private void DocumentSaved()
     {
+        Preferences.RememberWorld(SelectedDocument?.FilePath);
         // Only the final save version is authoritative. Converters can temporarily
         // change World.Version on a worker while writing the destination.
         if (LockToWorldVersion) RefreshContentVersion();

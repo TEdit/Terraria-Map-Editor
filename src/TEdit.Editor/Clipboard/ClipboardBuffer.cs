@@ -76,7 +76,8 @@ public partial class ClipboardBuffer : ITileData
         Func<int, bool> tileFilter   = null,
         Func<int, bool> wallFilter   = null,
         Func<int, bool> liquidFilter = null,
-        Func<int, bool> wireFilter   = null)
+        Func<int, bool> wireFilter   = null,
+        Func<World, int, int, bool> tilePositionFilter = null)
     {
         var buffer = new ClipboardBuffer(
             new Vector2Int32(area.Width, area.Height),
@@ -92,8 +93,10 @@ public partial class ClipboardBuffer : ITileData
                 // If the clipboard filter is enabled, remove all non-matching filter tiles.
                 if (onlyCopyFiltered)
                 {
-                    // Tiles.
-                    if (tileFilter != null && tileFilter(curTile.Type))
+                    // A frame-specific filter needs the sprite's anchor in the source world,
+                    // including when the anchor lies outside the copied rectangle.
+                    if ((tileFilter != null && tileFilter(curTile.Type)) ||
+                        (tilePositionFilter != null && tilePositionFilter(world, x + area.X, y + area.Y)))
                     {
                         curTile.ClearTile();
                     }

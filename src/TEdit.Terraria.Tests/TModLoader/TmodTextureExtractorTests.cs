@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using TEdit.Common.IO;
 using TEdit.Terraria.TModLoader;
-using Xunit;
 using Shouldly;
 
 namespace TEdit.Terraria.Tests.TModLoader;
@@ -13,7 +12,7 @@ public class TmodTextureExtractorTests
 {
     #region DecodeRawImg
 
-    [Fact]
+    [Test]
     public void DecodeRawImg_VersionedFormat_DecodesCorrectly()
     {
         // tModLoader rawimg: version(1), width, height, RGBA
@@ -48,7 +47,7 @@ public class TmodTextureExtractorTests
         result.Value.Rgba[1].ShouldBe((byte)0x80); // G of first pixel
     }
 
-    [Fact]
+    [Test]
     public void DecodeRawImg_LegacyFormat_DecodesCorrectly()
     {
         // Legacy format without version prefix: width, height, RGBA
@@ -67,7 +66,7 @@ public class TmodTextureExtractorTests
         result.Value.Height.ShouldBe(height);
     }
 
-    [Fact]
+    [Test]
     public void DecodeRawImg_TooShort_ReturnsNull()
     {
         var data = new byte[8]; // Less than 12 bytes minimum
@@ -75,7 +74,7 @@ public class TmodTextureExtractorTests
         result.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void DecodeRawImg_InvalidDimensions_ReturnsNull()
     {
         var data = new byte[12];
@@ -87,7 +86,7 @@ public class TmodTextureExtractorTests
         result.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void DecodeRawImg_DataTooSmallForDimensions_ReturnsNull()
     {
         var data = new byte[20]; // Way too small for 100x100
@@ -99,7 +98,7 @@ public class TmodTextureExtractorTests
         result.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void DecodeRawImg_PixelDataPreserved()
     {
         int width = 2;
@@ -145,7 +144,7 @@ public class TmodTextureExtractorTests
 
     #region Name-to-VirtualId Mapping
 
-    [Fact]
+    [Test]
     public void BuildTileNameToVirtualIdMap_ReturnsCorrectMappings()
     {
         var data = new TwldData();
@@ -166,7 +165,7 @@ public class TmodTextureExtractorTests
         map[("ThoriumMod", "ThoriumOre")].ShouldBe((ushort)754);
     }
 
-    [Fact]
+    [Test]
     public void BuildWallNameToVirtualIdMap_ReturnsCorrectMappings()
     {
         var data = new TwldData();
@@ -183,7 +182,7 @@ public class TmodTextureExtractorTests
         map[("ThoriumMod", "ThoriumWall")].ShouldBe((ushort)367);
     }
 
-    [Fact]
+    [Test]
     public void BuildTileNameToVirtualIdMap_CaseInsensitive()
     {
         var data = new TwldData();
@@ -197,7 +196,7 @@ public class TmodTextureExtractorTests
         id.ShouldBe((ushort)752);
     }
 
-    [Fact]
+    [Test]
     public void BuildTileNameToVirtualIdMap_EmptyData_ReturnsEmpty()
     {
         var data = new TwldData();
@@ -205,7 +204,7 @@ public class TmodTextureExtractorTests
         map.Count.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void BuildTileNameToVirtualIdMap_NullData_ReturnsEmpty()
     {
         var map = TwldFile.BuildTileNameToVirtualIdMap(null);
@@ -216,7 +215,7 @@ public class TmodTextureExtractorTests
 
     #region GetUsedModNames
 
-    [Fact]
+    [Test]
     public void GetUsedModNames_ReturnsModList()
     {
         var data = new TwldData();
@@ -231,14 +230,14 @@ public class TmodTextureExtractorTests
         mods.ShouldContain("CalamityModMusic");
     }
 
-    [Fact]
+    [Test]
     public void GetUsedModNames_NullData_ReturnsEmpty()
     {
         var mods = TwldFile.GetUsedModNames(null);
         mods.Count.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void GetUsedModNames_NoHeader_ReturnsEmpty()
     {
         var data = new TwldData { Header = null };
@@ -246,7 +245,7 @@ public class TmodTextureExtractorTests
         mods.Count.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void GetUsedModNames_EmptyHeader_ReturnsEmpty()
     {
         var data = new TwldData();
@@ -296,11 +295,11 @@ public class TmodTextureExtractorTests
         return candidates[0];
     }
 
-    [SkippableFact]
+    [Test]
     public void CalamityTmod_Opens_And_ExtractsTileTextures()
     {
         string tmodPath = FindCalamityTmod();
-        Skip.If(tmodPath == null, "CalamityMod.tmod not found in Steam workshop");
+        Skip.When(tmodPath == null, "CalamityMod.tmod not found in Steam workshop");
 
         var extractor = TmodTextureExtractor.Open(tmodPath);
 
@@ -322,11 +321,11 @@ public class TmodTextureExtractorTests
         }
     }
 
-    [SkippableFact]
+    [Test]
     public void CalamityTmod_ExtractsWallTextures()
     {
         string tmodPath = FindCalamityTmod();
-        Skip.If(tmodPath == null, "CalamityMod.tmod not found in Steam workshop");
+        Skip.When(tmodPath == null, "CalamityMod.tmod not found in Steam workshop");
 
         var extractor = TmodTextureExtractor.Open(tmodPath);
         var walls = extractor.ExtractWallTextures();
@@ -334,11 +333,11 @@ public class TmodTextureExtractorTests
         walls.Count.ShouldBeGreaterThan(10, "Calamity should have 10+ wall textures");
     }
 
-    [SkippableFact]
+    [Test]
     public void CalamityTmod_RawImgTextures_DecodeToValidDimensions()
     {
         string tmodPath = FindCalamityTmod();
-        Skip.If(tmodPath == null, "CalamityMod.tmod not found in Steam workshop");
+        Skip.When(tmodPath == null, "CalamityMod.tmod not found in Steam workshop");
 
         var extractor = TmodTextureExtractor.Open(tmodPath);
         var tiles = extractor.ExtractTileTextures();
@@ -379,15 +378,15 @@ public class TmodTextureExtractorTests
         (rawImgCount + pngCount).ShouldBe(tiles.Count);
     }
 
-    [SkippableFact]
+    [Test]
     public void CalamityTmod_TextureMapping_MatchesTwldEntries()
     {
         string tmodPath = FindCalamityTmod();
-        Skip.If(tmodPath == null, "CalamityMod.tmod not found in Steam workshop");
+        Skip.When(tmodPath == null, "CalamityMod.tmod not found in Steam workshop");
 
         string twldPath = @"D:\dev\ai\tedit\tModLoaderData\Worlds\Calamity2.twld";
         string wldPath = @"D:\dev\ai\tedit\tModLoaderData\Worlds\Calamity2.wld";
-        Skip.IfNot(File.Exists(twldPath), "Calamity2.twld test fixture not found");
+        Skip.Unless(File.Exists(twldPath), "Calamity2.twld test fixture not found");
 
         WorldConfiguration.Initialize();
 
@@ -420,8 +419,8 @@ public class TmodTextureExtractorTests
         matchRate.ShouldBeGreaterThan(0.5, $"Only {matched}/{matched + unmatched} ({matchRate:P0}) tiles matched textures");
     }
 
-    // Diagnostic test — uncomment [SkippableFact] to audit all installed mods' archive structures
-    // [SkippableFact]
+    // Diagnostic test — uncomment [Test] to audit all installed mods' archive structures
+    // [Test]
     internal void AuditAllModArchiveStructures()
     {
         string workshopBase = Path.Combine(
@@ -431,7 +430,7 @@ public class TmodTextureExtractorTests
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             "Documents", "My Games", "Terraria", "tModLoader", "Mods");
 
-        Skip.IfNot(Directory.Exists(workshopBase), "Steam workshop path not found");
+        Skip.Unless(Directory.Exists(workshopBase), "Steam workshop path not found");
 
         // Collect latest .tmod from each workshop item + any local mods
         var tmodFiles = new List<string>();
@@ -567,7 +566,7 @@ public class TmodTextureExtractorTests
         }
 
         string report = string.Join("\n", lines);
-        Assert.Fail($"Archive structure audit (not a real failure):\n{report}");
+        throw new ShouldAssertException($"Archive structure audit (not a real failure):\n{report}");
     }
 
     #endregion

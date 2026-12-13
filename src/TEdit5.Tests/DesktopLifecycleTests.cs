@@ -1,6 +1,6 @@
+using TUnit.Assertions.Enums;
 using System.IO.Compression;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using TEdit.Common.IO;
 using TEdit.Properties;
 using TEdit.Services;
@@ -14,7 +14,7 @@ namespace TEdit5.Tests;
 
 public class DesktopLifecycleTests
 {
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task DismissingEditorPromptsNeverAcceptsThem()
     {
         var owner = new Window();
@@ -22,26 +22,26 @@ public class DesktopLifecycleTests
         try
         {
             var pending = DialogService.ConfirmLoadAsync(owner, Language.dialog_mod_world_title, Language.dialog_mod_world_prompt);
-            var prompt = Assert.Single(DialogService.PendingEditorPrompts());
-            var id = Assert.IsType<Guid>(prompt.GetType().GetProperty("id")!.GetValue(prompt));
-            Assert.False(DialogService.DismissEditorPrompt(Guid.NewGuid()));
-            Assert.True(DialogService.DismissEditorPrompt(id));
-            Assert.False(await pending);
-            Assert.Empty(DialogService.PendingEditorPrompts());
-            Assert.False(DialogService.DismissEditorPrompt(id));
+            var prompt = DialogService.PendingEditorPrompts().ShouldHaveSingleItem();
+            var id = prompt.GetType().GetProperty("id")!.GetValue(prompt).ShouldBeOfType<Guid>();
+            await Assert.That(DialogService.DismissEditorPrompt(Guid.NewGuid())).IsFalse();
+            await Assert.That(DialogService.DismissEditorPrompt(id)).IsTrue();
+            await Assert.That(await pending).IsFalse();
+            await Assert.That(DialogService.PendingEditorPrompts()).IsEmpty();
+            await Assert.That(DialogService.DismissEditorPrompt(id)).IsFalse();
             var prefs = new EditorPreferences();
             var consent = DiagnosticConsent.OfferAsync(owner, prefs);
-            var report = Assert.Single(DialogService.PendingEditorPrompts());
-            var reportId = Assert.IsType<Guid>(report.GetType().GetProperty("id")!.GetValue(report));
-            Assert.True(DialogService.DismissEditorPrompt(reportId));
+            var report = DialogService.PendingEditorPrompts().ShouldHaveSingleItem();
+            var reportId = report.GetType().GetProperty("id")!.GetValue(report).ShouldBeOfType<Guid>();
+            await Assert.That(DialogService.DismissEditorPrompt(reportId)).IsTrue();
             await consent;
-            Assert.Equal(-1, prefs.Telemetry);
-            Assert.Empty(DialogService.PendingEditorPrompts());
+            await Assert.That(prefs.Telemetry).IsEqualTo(-1);
+            await Assert.That(DialogService.PendingEditorPrompts()).IsEmpty();
         }
         finally { owner.Close(); }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task LoadValidationAndAutosavesProtectManualSaveAndModSidecar()
     {
         var root = Directory.CreateTempSubdirectory(nameof(DesktopLifecycleTests));
@@ -66,65 +66,65 @@ public class DesktopLifecycleTests
             TwldFile.Save(path, new TwldData { RawTag = new TagCompound { ["test"] = 42 } });
             var sidecar = File.ReadAllBytes(DocumentService.SidecarPath(path));
             model.ConfirmLoad = (_, _) => throw new InvalidOperationException();
-            Assert.Equal(MainWindowViewModel.WorldLoadResult.ConfirmationRequired, await model.LoadWorldCoreAsync(path, true));
-            Assert.Same(first, model.SelectedDocument);
+            await Assert.That(await model.LoadWorldCoreAsync(path, true)).IsEqualTo(MainWindowViewModel.WorldLoadResult.ConfirmationRequired);
+            await Assert.That(model.SelectedDocument).IsSameReferenceAs(first);
             model.ConfirmLoad = (_, _) => Task.FromResult(false);
-            Assert.Equal(MainWindowViewModel.WorldLoadResult.ConfirmationRequired, await model.LoadWorldCoreAsync(path, false));
-            Assert.Same(first, model.SelectedDocument);
+            await Assert.That(await model.LoadWorldCoreAsync(path, false)).IsEqualTo(MainWindowViewModel.WorldLoadResult.ConfirmationRequired);
+            await Assert.That(model.SelectedDocument).IsSameReferenceAs(first);
             model.ConfirmLoad = (_, _) => Task.FromResult(true);
-            Assert.Equal(MainWindowViewModel.WorldLoadResult.Loaded, await model.LoadWorldCoreAsync(path, false));
+            await Assert.That(await model.LoadWorldCoreAsync(path, false)).IsEqualTo(MainWindowViewModel.WorldLoadResult.Loaded);
             var doc = model.SelectedDocument!;
-            Assert.NotSame(first, doc);
-            Assert.NotNull(doc.World.TwldData);
-            Assert.Equal(MainWindowViewModel.WorldLoadResult.Failed, await model.LoadWorldCoreAsync(path + ".missing", true));
-            Assert.Same(doc, model.SelectedDocument);
+            await Assert.That(doc).IsNotSameReferenceAs(first);
+            await Assert.That(doc.World.TwldData).IsNotNull();
+            await Assert.That(await model.LoadWorldCoreAsync(path + ".missing", true)).IsEqualTo(MainWindowViewModel.WorldLoadResult.Failed);
+            await Assert.That(model.SelectedDocument).IsSameReferenceAs(doc);
             doc.World.Title += "2";
-            Assert.True(doc.NeedsAutosave);
-            Assert.True(model.HasUnsavedUserChanges);
+            await Assert.That(doc.NeedsAutosave).IsTrue();
+            await Assert.That(model.HasUnsavedUserChanges).IsTrue();
             prefs.Autosave = false;
             await model.AutosaveAsync();
-            Assert.False(Directory.Exists(autosaves));
+            await Assert.That(Directory.Exists(autosaves)).IsFalse();
             prefs.Autosave = true;
             await model.AutosaveAsync();
-            Assert.True(doc.IsModified);
-            Assert.False(doc.NeedsAutosave);
-            Assert.Equal(path, doc.FilePath);
-            Assert.True(File.Exists(Path.Combine(autosaves, "example.autosave")));
-            Assert.True(File.Exists(Path.Combine(autosaves, "example.twld")));
-            Assert.Equal(original, File.ReadAllBytes(path));
-            Assert.Equal(sidecar, File.ReadAllBytes(DocumentService.SidecarPath(path)));
+            await Assert.That(doc.IsModified).IsTrue();
+            await Assert.That(doc.NeedsAutosave).IsFalse();
+            await Assert.That(doc.FilePath).IsEqualTo(path);
+            await Assert.That(File.Exists(Path.Combine(autosaves, "example.autosave"))).IsTrue();
+            await Assert.That(File.Exists(Path.Combine(autosaves, "example.twld"))).IsTrue();
+            await Assert.That(File.ReadAllBytes(path).AsSpan().SequenceEqual(original)).IsTrue();
+            await Assert.That(File.ReadAllBytes(DocumentService.SidecarPath(path)).AsSpan().SequenceEqual(sidecar)).IsTrue();
             var copy = Path.Combine(root.FullName, "copy.wld");
             await model.SaveAsync(copy);
-            Assert.False(doc.IsModified);
-            Assert.Equal(MainWindowViewModel.WorldLoadResult.Loaded, await model.LoadWorldCoreAsync(copy, false));
-            Assert.Equal(42, model.SelectedDocument!.World.TwldData!.RawTag["test"]);
+            await Assert.That(doc.IsModified).IsFalse();
+            await Assert.That(await model.LoadWorldCoreAsync(copy, false)).IsEqualTo(MainWindowViewModel.WorldLoadResult.Loaded);
+            await Assert.That(model.SelectedDocument!.World.TwldData!.RawTag["test"]).IsEqualTo(42);
         }
         finally { root.Delete(true); }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task MaterialPreviewsUseTheRequestedTextureSource()
     {
         if (Environment.GetEnvironmentVariable("TEDIT_TEST_CONTENT") is { Length: > 0 } root)
         {
-            Assert.Equal(root, AppTextures.ContentDirectory);
+            await Assert.That(AppTextures.ContentDirectory).IsEqualTo(root);
             // Revalidate on this test's dispatcher so the installed catalog has
             // actually replaced the startup sample before requesting a crop.
             int generation = AppTextures.Generation;
             await AppTextures.RefreshAsync();
-            Assert.True(AppTextures.Generation > generation);
-            Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "TestTextureCache", "Vanilla.tcache")));
+            await Assert.That(AppTextures.Generation > generation).IsTrue();
+            await Assert.That(File.Exists(Path.Combine(AppContext.BaseDirectory, "TestTextureCache", "Vanilla.tcache"))).IsTrue();
         }
-        else Assert.Null(AppTextures.ContentDirectory);
+        else await Assert.That(AppTextures.ContentDirectory).IsNull();
         using var tile = await SpritePreviews.PreviewAsync("Tile", 0, -1, -1, default);
         using var item = await SpritePreviews.PreviewAsync("Item", 1, -1, -1, default);
         using var wall = await SpritePreviews.PreviewAsync("Wall", 1, -1, -1, default);
-        Assert.NotNull(tile);
-        Assert.NotNull(item);
-        Assert.NotNull(wall);
+        await Assert.That(tile).IsNotNull();
+        await Assert.That(item).IsNotNull();
+        await Assert.That(wall).IsNotNull();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task PreviewGenerationDropsStaleCropsAndCancelledRequests()
     {
         AppTextures.Refresh();
@@ -132,22 +132,22 @@ public class DesktopLifecycleTests
         bool completedBeforeRefresh = pending.IsCompleted;
         AppTextures.Refresh();
         using var stale = await pending;
-        if (!completedBeforeRefresh) Assert.Null(stale);
-        Assert.Equal(0, SpritePreviews.CachedBytes);
+        if (!completedBeforeRefresh) await Assert.That(stale).IsNull();
+        await Assert.That(SpritePreviews.CachedBytes).IsEqualTo(0);
         using var current = await SpritePreviews.PreviewAsync("Tile", 1, -1, -1, CancellationToken.None);
         if (current != null)
         {
-            Assert.Equal(16, current.PixelSize.Width);
-            Assert.Equal(16 * 16 * 4, SpritePreviews.CachedBytes);
+            await Assert.That(current.PixelSize.Width).IsEqualTo(16);
+            await Assert.That(SpritePreviews.CachedBytes).IsEqualTo(16 * 16 * 4);
         }
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
-            await SpritePreviews.PreviewAsync("Tile", 1, -1, -1, new CancellationToken(true)));
+        await Assert.That(async () =>
+            await SpritePreviews.PreviewAsync("Tile", 1, -1, -1, new CancellationToken(true))).Throws<OperationCanceledException>();
         AppTextures.Refresh();
-        Assert.Equal(0, SpritePreviews.CachedBytes);
+        await Assert.That(SpritePreviews.CachedBytes).IsEqualTo(0);
     }
 
-    [Fact]
-    public void DiagnosticBundleContainsOnlyThisSessionsReportAndLogs()
+    [Test]
+    public async Task DiagnosticBundleContainsOnlyThisSessionsReportAndLogs()
     {
         var root = Directory.CreateTempSubdirectory(nameof(DesktopLifecycleTests));
         try
@@ -159,7 +159,7 @@ public class DesktopLifecycleTests
             string destination = Path.Combine(root.FullName, "output.zip");
             CrashReportSession.SaveCurrent(destination, root.FullName, "5");
             using var zip = ZipFile.OpenRead(destination);
-            Assert.Equal(new[] { "report.txt", log }, zip.Entries.Select(e => e.FullName));
+            await Assert.That(zip.Entries.Select(e => e.FullName)).IsEquivalentTo(new[] { "report.txt", log }, CollectionOrdering.Matching);
         }
         finally { root.Delete(true); }
     }

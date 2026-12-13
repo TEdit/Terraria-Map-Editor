@@ -67,7 +67,9 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         CancelGesture();
         if (_document is { } old)
         {
-            SaveCamera(old);
+            old.SaveCamera = null;
+            old.Saved -= SaveCamera;
+            SaveCamera();
             AppTextures.Changed -= RequestNextFrameRendering;
             WorldPalettes.Changed -= RequestNextFrameRendering;
             CancelExport();
@@ -103,6 +105,8 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         doc.GetMapView = GetMapView;
         doc.SetMapView = SetMapView;
         doc.CaptureMapRegionAsync = CaptureMapRegionAsync;
+        doc.SaveCamera = SaveCamera;
+        doc.Saved += SaveCamera;
         doc.TilesChanged += TilesChanged;
         doc.PropertyChanged += Changed;
         doc.World.PropertyChanged += Changed;
@@ -139,8 +143,9 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         RequestNextFrameRendering();
     }
 
-    private void SaveCamera(DocumentViewModel doc)
+    private void SaveCamera()
     {
+        if (_document is not { } doc) return;
         var previous = _cameraPath;
         _cameraPath = doc.FilePath;
         if (_pendingOrigin != null || Bounds.Width <= 0 || Bounds.Height <= 0) return;
@@ -188,16 +193,18 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
             _textures?.Paste.Invalidate();
         if (sender == doc)
         {
-            if (e.PropertyName == nameof(doc.FilePath)) SaveCamera(doc);
+            if (e.PropertyName == nameof(doc.FilePath)) SaveCamera();
             if (e.PropertyName == nameof(doc.Zoom)) _mapZoom = null;
             if (e.PropertyName is null or "" or nameof(doc.Paste)) ObservePaste(doc.Paste);
-            else if (e.PropertyName is not (nameof(doc.Zoom) or nameof(doc.CursorTileCoordinate))) return;
+            else if (e.PropertyName is not (nameof(doc.Zoom) or nameof(doc.CursorTileCoordinate) or nameof(doc.InstantPaste))) return;
         }
         if (sender == doc.Layers && e.PropertyName is (null or "" or nameof(LayerSettings.ShowWalls)
             or nameof(LayerSettings.ShowTiles) or nameof(LayerSettings.ShowLiquid) or nameof(LayerSettings.ShowCoatings)
             or nameof(LayerSettings.ShowRedWires) or nameof(LayerSettings.ShowBlueWires)
-            or nameof(LayerSettings.ShowGreenWires) or nameof(LayerSettings.ShowYellowWires)) || sender == doc.World ||
-            (sender == doc.Inspection && e.PropertyName is null or "" or nameof(doc.Inspection.Filter) or nameof(doc.Inspection.IsFilterEnabled)))
+            or nameof(LayerSettings.ShowGreenWires) or nameof(LayerSettings.ShowYellowWires)
+            or nameof(LayerSettings.FilterDarkenAmount)) || sender == doc.World ||
+            (sender == doc.Inspection && e.PropertyName is null or "" or nameof(doc.Inspection.Filter)
+                or nameof(doc.Inspection.IsFilterEnabled) or nameof(doc.Inspection.Results)))
             _settingsDirty = true;
         RequestNextFrameRendering();
     }
@@ -305,8 +312,8 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         if (_paste == null) _textures.ClearPaste();
         if (_exportChunk != null) RenderExportChunk(device, doc);
         bool textured = doc.Layers.ShowTextures && zoom > doc.Layers.TextureVisibilityZoomLevel && AppTextures.IsAvailable;
-        var filter = doc.Inspection.IsFilterEnabled ? doc.Inspection.Filter : null;
-        bool darken = textured && filter is { Hide: false };
+        var mask = ViewportMask.From(doc);
+        bool darken = textured && mask.IsDarken;
         if (!darken || _filterTarget?.Width != device.Viewport.Width || _filterTarget.Height != device.Viewport.Height)
         {
             _filterTarget?.Dispose();
@@ -335,16 +342,16 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
             parameters["MatrixTransform"].SetValue(Microsoft.Xna.Framework.Matrix.CreateOrthographicOffCenter(
                 0, vp.Width, vp.Height, 0, 0, -1));
             parameters["WorldTexture"].SetValue(_filterTarget);
-            parameters["DarkenAmount"].SetValue((float)filter!.Darken);
-            parameters["DesaturateAmount"].SetValue((float)filter.Desaturate);
+            parameters["DarkenAmount"].SetValue(mask.Darken);
+            parameters["DesaturateAmount"].SetValue(mask.Desaturate);
             _batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp,
                 DepthStencilState.None, RasterizerState.CullNone, _darken);
-            _chunks!.Draw(_batch, (float)origin.X, (float)origin.Y, zoom, true);
+            _chunks!.Draw(_batch, (float)origin.X, (float)origin.Y, zoom, true, mask);
             _batch.End();
         }
         _batch!.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp,
             DepthStencilState.None, RasterizerState.CullNone);
-        if (!darken) _chunks!.Draw(_batch, (float)origin.X, (float)origin.Y, zoom, textured);
+        if (!darken) _chunks!.Draw(_batch, (float)origin.X, (float)origin.Y, zoom, textured, mask);
         _layers!.DrawOverlays((float)origin.X, (float)origin.Y, zoom);
         WorldOverlays.Draw(doc, _batch, _textures, (float)origin.X, (float)origin.Y, zoom, _hover);
         _batch.End();
@@ -381,6 +388,11 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         _hover = new Rect(Bounds.Size).Contains(point.Position) && doc.World.ValidTileLocation(x, y);
         doc.CursorTileCoordinate = new Point(Math.Clamp(x, 0, doc.World.TilesWide - 1),
             Math.Clamp(y, 0, doc.World.TilesHigh - 1));
+        if (_hover && doc.InstantPaste && doc.Paste is { } stamp)
+        {
+            stamp.X = x;
+            stamp.Y = y;
+        }
         // CursorTileCoordinate already schedules a draw when the tile changes.
         if (_hover != wasHovering || _pan != null) RequestNextFrameRendering();
         return doc.CursorTileCoordinate;
@@ -423,19 +435,20 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
                 return;
             }
             if (!point.Properties.IsLeftButtonPressed) return;
+            if (doc.InstantPaste)
+            {
+                if (!_hover || doc.Operation != null) return;
+                try { await paste.StampAsync(); }
+                catch (Exception ex) { await DialogService.MessageAsync(this, Language.common_error, ex.Message); }
+                return;
+            }
             var edge = PasteDrag.HitTest(paste, point.Position, Origin, Zoom, Scale);
-            if (!_hover && (doc.InstantPaste || edge == default)) return;
-            if (doc.InstantPaste || edge == default && (tile.X < paste.X || tile.X >= paste.X + paste.Width ||
+            if (!_hover && edge == default) return;
+            if (edge == default && (tile.X < paste.X || tile.X >= paste.X + paste.Width ||
                 tile.Y < paste.Y || tile.Y >= paste.Y + paste.Height))
             {
                 paste.X = (int)tile.X;
                 paste.Y = (int)tile.Y;
-            }
-            if (doc.InstantPaste)
-            {
-                try { await paste.AcceptAsync(); }
-                catch (Exception ex) { await DialogService.MessageAsync(this, Language.common_error, ex.Message); }
-                return;
             }
             _drag = new PasteDrag(paste.X, paste.Y, paste.Width, paste.Height, (int)tile.X, (int)tile.Y, edge.X, edge.Y);
         }

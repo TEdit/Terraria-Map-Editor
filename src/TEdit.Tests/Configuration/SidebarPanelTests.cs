@@ -10,17 +10,16 @@ using TEdit.ViewModel;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 using Wpf.Ui.Markup;
-using Xunit;
 using WpfButton = System.Windows.Controls.Button;
 using WpfTabItem = System.Windows.Controls.TabItem;
 using WpfToggleButton = System.Windows.Controls.Primitives.ToggleButton;
 
 namespace TEdit.Tests.Configuration;
 
-[Collection("Production editor")]
+[NotInParallel]
 public class SidebarPanelTests
 {
-    [Fact]
+    [Test]
     public async Task SidebarPanelViewsShareVisibilityAndCanOpenHiddenShortcuts()
     {
         await ProductionExecutionTests.Ui.Value.InvokeAsync(() =>

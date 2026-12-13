@@ -6131,4 +6131,34 @@ Review the logs for file paths or other personal information before sharing. Ope
     <value>TEdit • MonoGame {0} reference</value>
     <comment>{0} is the graphics backend name, for example DesktopGL.</comment>
   </data>
+  <data name="plugin_replay_unsaved" xml:space="preserve">
+    <value>Save the current replay recording before closing?</value>
+  </data>
+  <data name="plugin_replay_pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="plugin_replay_play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="plugin_replay_back" xml:space="preserve">
+    <value>Step backward</value>
+  </data>
+  <data name="plugin_replay_forward" xml:space="preserve">
+    <value>Step forward</value>
+  </data>
+  <data name="plugin_replay_record" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="plugin_replay_saved" xml:space="preserve">
+    <value>Replay saved to {0}</value>
+  </data>
+  <data name="world_explorer_cloud" xml:space="preserve">
+    <value>Steam Cloud</value>
+  </data>
+  <data name="world_explorer_cloud_user" xml:space="preserve">
+    <value>Steam Cloud · {0}</value>
+  </data>
+  <data name="world_explorer_recent" xml:space="preserve">
+    <value>Recently opened</value>
+  </data>
 </root>

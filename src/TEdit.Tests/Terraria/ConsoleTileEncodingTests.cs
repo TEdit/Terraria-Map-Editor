@@ -2,17 +2,16 @@ using System.IO;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using TEdit.Terraria;
-using Xunit;
-using Xunit.Abstractions;
+using Shouldly;
 
 namespace TEdit.Tests.Terraria;
 
-public class ConsoleTileEncodingTests(ITestOutputHelper output)
+public class ConsoleTileEncodingTests
 {
-    [Theory]
-    [InlineData("console.wld", 32)]
-    [InlineData("Challenge.wld", 0)]
-    [InlineData("MAINWORLD.wld", 0)]
+    [Test]
+    [Arguments("console.wld", 32)]
+    [Arguments("Challenge.wld", 0)]
+    [Arguments("MAINWORLD.wld", 0)]
     public void Format279_RoundTrip_PreservesEveryTilePayloadAndNonTileSection(string name, int expectedIgnoredShapes)
     {
         string source = Path.Combine(AppContext.BaseDirectory, "WorldFiles", name);
@@ -22,25 +21,25 @@ public class ConsoleTileEncodingTests(ITestOutputHelper output)
         try
         {
             var (world, error) = World.LoadWorld(source);
-            Assert.Null(error);
-            Assert.True(world.IsConsole);
-            Assert.Equal(279u, world.Version);
+            error.ShouldBeNull();
+            world.IsConsole.ShouldBeTrue();
+            world.Version.ShouldBe(279u);
             World.Save(world, temporary, incrementRevision: false);
             byte[] saved = ReadConsole(temporary);
             var after = ReadHeader(saved);
-            Assert.Equal(before.Width, after.Width);
-            Assert.Equal(before.Height, after.Height);
-            Assert.Equal(before.Frames, after.Frames);
-            output.WriteLine($"{name}: version 279 -> 279; {before.Width}x{before.Height}; raw bytes {original.Length} -> {saved.Length}");
-            output.WriteLine($"Original SHA256: {Convert.ToHexString(SHA256.HashData(original))}");
-            output.WriteLine($"Saved SHA256: {Convert.ToHexString(SHA256.HashData(saved))}");
+            after.Width.ShouldBe(before.Width);
+            after.Height.ShouldBe(before.Height);
+            after.Frames.ShouldBe(before.Frames);
+            TestContext.Current!.OutputWriter.WriteLine($"{name}: version 279 -> 279; {before.Width}x{before.Height}; raw bytes {original.Length} -> {saved.Length}");
+            TestContext.Current!.OutputWriter.WriteLine($"Original SHA256: {Convert.ToHexString(SHA256.HashData(original))}");
+            TestContext.Current!.OutputWriter.WriteLine($"Saved SHA256: {Convert.ToHexString(SHA256.HashData(saved))}");
 
             // Section pointer values may move, but every other file-header byte must survive.
             var originalHeader = original[..before.Pointers[0]];
             var savedHeader = saved[..after.Pointers[0]];
             originalHeader.AsSpan(26, 44).Clear();
             savedHeader.AsSpan(26, 44).Clear();
-            Assert.Equal(originalHeader, savedHeader);
+            savedHeader.ShouldBe(originalHeader);
             var changedSections = new List<int>();
             for (int section = 0; section < before.Pointers.Length; section++)
             {
@@ -49,7 +48,7 @@ public class ConsoleTileEncodingTests(ITestOutputHelper output)
                 var originalBytes = original.AsSpan(before.Pointers[section], originalEnd - before.Pointers[section]);
                 var savedBytes = saved.AsSpan(after.Pointers[section], savedEnd - after.Pointers[section]);
                 bool identical = originalBytes.SequenceEqual(savedBytes);
-                output.WriteLine($"Section {section}: {originalBytes.Length} -> {savedBytes.Length} bytes; identical={identical}");
+                TestContext.Current!.OutputWriter.WriteLine($"Section {section}: {originalBytes.Length} -> {savedBytes.Length} bytes; identical={identical}");
                 if (section != 1 && !identical)
                 {
                     changedSections.Add(section);
@@ -58,7 +57,7 @@ public class ConsoleTileEncodingTests(ITestOutputHelper output)
                     {
                         if (originalBytes[i] != savedBytes[i])
                         {
-                            output.WriteLine($"  byte +0x{i:X} (original 0x{before.Pointers[section] + i:X}): {originalBytes[i]:X2} -> {savedBytes[i]:X2}");
+                            TestContext.Current!.OutputWriter.WriteLine($"  byte +0x{i:X} (original 0x{before.Pointers[section] + i:X}): {originalBytes[i]:X2} -> {savedBytes[i]:X2}");
                             shown++;
                         }
                     }
@@ -108,30 +107,30 @@ public class ConsoleTileEncodingTests(ITestOutputHelper output)
                     {
                         if (changedPayloads < 20)
                         {
-                            output.WriteLine($"PAYLOAD DIFFERENCE [{x},{y}] count={count}: original @{originalRecord.Offset:X} {originalReader.Hex(originalRecord)}; saved @{savedRecord.Offset:X} {savedReader.Hex(savedRecord)}");
+                            TestContext.Current!.OutputWriter.WriteLine($"PAYLOAD DIFFERENCE [{x},{y}] count={count}: original @{originalRecord.Offset:X} {originalReader.Hex(originalRecord)}; saved @{savedRecord.Offset:X} {savedReader.Hex(savedRecord)}");
                         }
                         changedPayloads += count;
                     }
                     else if (originalRecord.Count != savedRecord.Count && changedRunExamples < 8)
                     {
-                        output.WriteLine($"RLE difference [{x},{y}]: original @{originalRecord.Offset:X} {originalReader.Hex(originalRecord)} count={originalRecord.Count}; saved @{savedRecord.Offset:X} {savedReader.Hex(savedRecord)} count={savedRecord.Count}");
+                        TestContext.Current!.OutputWriter.WriteLine($"RLE difference [{x},{y}]: original @{originalRecord.Offset:X} {originalReader.Hex(originalRecord)} count={originalRecord.Count}; saved @{savedRecord.Offset:X} {savedReader.Hex(savedRecord)} count={savedRecord.Count}");
                         changedRunExamples++;
                     }
                     y += count;
                     originalRemaining -= count;
                     savedRemaining -= count;
                 }
-                Assert.Equal(0, originalRemaining);
-                Assert.Equal(0, savedRemaining);
+                originalRemaining.ShouldBe(0);
+                savedRemaining.ShouldBe(0);
             }
-            Assert.Equal(before.Pointers[2], originalReader.Position);
-            Assert.Equal(after.Pointers[2], savedReader.Position);
-            output.WriteLine($"Original records={originalReader.Count}; RLE modes={string.Join(",", originalReader.Modes)}; payload bytes={originalReader.PayloadBytes}; RLE bytes={originalReader.RleBytes}");
-            output.WriteLine($"Saved records={savedReader.Count}; RLE modes={string.Join(",", savedReader.Modes)}; payload bytes={savedReader.PayloadBytes}; RLE bytes={savedReader.RleBytes}");
-            output.WriteLine($"Compared {before.Width * before.Height} tile positions; changed non-RLE payloads={changedPayloads}");
-            Assert.Equal(0, changedPayloads);
-            Assert.Equal(expectedIgnoredShapes, ignoredShapes);
-            Assert.Empty(changedSections);
+            originalReader.Position.ShouldBe(before.Pointers[2]);
+            savedReader.Position.ShouldBe(after.Pointers[2]);
+            TestContext.Current!.OutputWriter.WriteLine($"Original records={originalReader.Count}; RLE modes={string.Join(",", originalReader.Modes)}; payload bytes={originalReader.PayloadBytes}; RLE bytes={originalReader.RleBytes}");
+            TestContext.Current!.OutputWriter.WriteLine($"Saved records={savedReader.Count}; RLE modes={string.Join(",", savedReader.Modes)}; payload bytes={savedReader.PayloadBytes}; RLE bytes={savedReader.RleBytes}");
+            TestContext.Current!.OutputWriter.WriteLine($"Compared {before.Width * before.Height} tile positions; changed non-RLE payloads={changedPayloads}");
+            changedPayloads.ShouldBe(0);
+            ignoredShapes.ShouldBe(expectedIgnoredShapes);
+            changedSections.ShouldBeEmpty();
         }
         finally
         {
@@ -140,21 +139,21 @@ public class ConsoleTileEncodingTests(ITestOutputHelper output)
         }
     }
 
-    [Theory]
-    [InlineData("031034", "0234", true)]
-    [InlineData("031234", "030234", true)]
-    [InlineData("23107E02", "227E02", true)]
-    [InlineData("031001", "0201", false)] // Solid tile slope.
-    [InlineData("031083", "0283", false)] // NonSolidSaveSlopes exception 131.
-    [InlineData("031034", "032034", false)] // Different, nonzero shape.
-    [InlineData("031234", "0234", false)] // Wire loss.
-    [InlineData("07103401", "063402", false)] // Wall changed.
-    [InlineData("0B10347F", "0A347E", false)] // Liquid amount changed.
-    [InlineData("0311083403", "0301083404", false)] // Paint changed.
-    [InlineData("03110234", "0234", false)] // Actuator removed.
-    [InlineData("0311010234", "0301010434", false)] // Coating changed.
-    [InlineData("0350A55A002400", "02A55B002400", false)] // Frame changed.
-    [InlineData("031034", "023E", false)] // Tile type changed.
+    [Test]
+    [Arguments("031034", "0234", true)]
+    [Arguments("031234", "030234", true)]
+    [Arguments("23107E02", "227E02", true)]
+    [Arguments("031001", "0201", false)] // Solid tile slope.
+    [Arguments("031083", "0283", false)] // NonSolidSaveSlopes exception 131.
+    [Arguments("031034", "032034", false)] // Different, nonzero shape.
+    [Arguments("031234", "0234", false)] // Wire loss.
+    [Arguments("07103401", "063402", false)] // Wall changed.
+    [Arguments("0B10347F", "0A347E", false)] // Liquid amount changed.
+    [Arguments("0311083403", "0301083404", false)] // Paint changed.
+    [Arguments("03110234", "0234", false)] // Actuator removed.
+    [Arguments("0311010234", "0301010434", false)] // Coating changed.
+    [Arguments("0350A55A002400", "02A55B002400", false)] // Frame changed.
+    [Arguments("031034", "023E", false)] // Tile type changed.
     public void ShapeException_AcceptsOnlyReferenceIgnoredShapeRemoval(string originalHex, string savedHex, bool expected)
     {
         byte[] original = Convert.FromHexString(originalHex);
@@ -163,7 +162,7 @@ public class ConsoleTileEncodingTests(ITestOutputHelper output)
         frames[165] = true;
         var before = new TileRecords(original, new Header([0, 0, original.Length], frames, 1, 1)).Read(1);
         var after = new TileRecords(saved, new Header([0, 0, saved.Length], frames, 1, 1)).Read(1);
-        Assert.Equal(expected, IsReferenceIgnoredShapeRemoval(original, before, saved, after));
+        IsReferenceIgnoredShapeRemoval(original, before, saved, after).ShouldBe(expected);
     }
 
     private static bool IsReferenceIgnoredShapeRemoval(byte[] original, Record before, byte[] saved, Record after)
@@ -184,12 +183,12 @@ public class ConsoleTileEncodingTests(ITestOutputHelper output)
     {
         using var file = File.OpenRead(path);
         using var reader = new BinaryReader(file);
-        Assert.Equal(0x1AA2227E, reader.ReadInt32());
+        reader.ReadInt32().ShouldBe(0x1AA2227E);
         int declaredSize = reader.ReadInt32();
         using var zlib = new ZLibStream(file, CompressionMode.Decompress);
         using var raw = new MemoryStream();
         zlib.CopyTo(raw);
-        Assert.Equal(declaredSize, raw.Length);
+        raw.Length.ShouldBe(declaredSize);
         return raw.ToArray();
     }
 
@@ -198,17 +197,17 @@ public class ConsoleTileEncodingTests(ITestOutputHelper output)
     private static Header ReadHeader(byte[] data)
     {
         using var reader = new BinaryReader(new MemoryStream(data));
-        Assert.Equal(279, reader.ReadInt32());
-        Assert.Equal("relogic", new string(reader.ReadChars(7)));
-        Assert.Equal(2, reader.ReadByte());
+        reader.ReadInt32().ShouldBe(279);
+        new string(reader.ReadChars(7)).ShouldBe("relogic");
+        reader.ReadByte().ShouldBe((byte)2);
         reader.BaseStream.Position = 24;
-        Assert.Equal(11, reader.ReadInt16());
+        reader.ReadInt16().ShouldBe((short)11);
         int[] pointers = Enumerable.Range(0, 11).Select(_ => reader.ReadInt32()).ToArray();
         int frameCount = reader.ReadInt16();
-        Assert.Equal(693, frameCount);
+        frameCount.ShouldBe(693);
         byte[] packedFrames = reader.ReadBytes((frameCount + 7) / 8);
         bool[] frames = Enumerable.Range(0, frameCount).Select(i => (packedFrames[i / 8] & (1 << (i % 8))) != 0).ToArray();
-        Assert.Equal(pointers[0], reader.BaseStream.Position);
+        reader.BaseStream.Position.ShouldBe(pointers[0]);
         reader.ReadString(); // title
         reader.ReadString(); // seed, version >= 180
         reader.ReadUInt64(); // world generator version
@@ -251,7 +250,7 @@ public class ConsoleTileEncodingTests(ITestOutputHelper output)
                 {
                     type |= data[Position++] << 8;
                 }
-                Assert.InRange(type, 0, header.Frames.Length - 1);
+                type.ShouldBeInRange(0, header.Frames.Length - 1);
                 if (header.Frames[type])
                 {
                     Position += 4;
@@ -285,8 +284,8 @@ public class ConsoleTileEncodingTests(ITestOutputHelper output)
                 1 => data[Position++],
                 _ => ReadRepeatInt16()
             };
-            Assert.InRange(repeats, 0, remainingInColumn - 1);
-            Assert.InRange(Position, header.Pointers[1], header.Pointers[2]);
+            repeats.ShouldBeInRange(0, remainingInColumn - 1);
+            Position.ShouldBeInRange(header.Pointers[1], header.Pointers[2]);
             Count++;
             Modes[mode]++;
             PayloadBytes += payloadLength;

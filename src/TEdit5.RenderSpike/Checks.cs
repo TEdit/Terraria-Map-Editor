@@ -142,6 +142,7 @@ internal static class Checks
             var first = Path.Combine(directory.FullName, "first.wld");
             var second = Path.Combine(directory.FullName, "second.wld");
             view.DataContext = null;
+            if (doc.SaveCamera != null) throw new InvalidOperationException("Stale camera callback.");
             doc.WorldViews = new WorldViewStateStore(file);
             doc.FilePath = first;
             doc.Zoom = 100;
@@ -162,8 +163,17 @@ internal static class Checks
                 saved.GetState(second) is not { Zoom: .125f, ContentVersion.SpecificVersion: "1.3.5.3" })
                 throw new InvalidOperationException("Save As lost a camera or picker version.");
 
+            doc.SetMapView!(x, y, 4.25f);
+            doc.MarkSaved(second);
+            if (new WorldViewStateStore(file).GetState(second) is not { Zoom: 4.25f, ContentVersion.SpecificVersion: "1.3.5.3" })
+                throw new InvalidOperationException("Same-path save lost the camera or picker version.");
+            doc.SetMapView!(x, y, 3.125f);
+            doc.SaveCamera!();
+            if (new WorldViewStateStore(file).GetState(second)?.Zoom != 3.125f)
+                throw new InvalidOperationException("Autosave camera callback did not persist the view.");
             doc.SetMapView!(x + 1, y + 2, 8.75f);
             view.DataContext = null;
+            if (doc.SaveCamera != null) throw new InvalidOperationException("Stale camera callback.");
             doc.WorldViews = new WorldViewStateStore(file);
             view.ClearValue(Avalonia.StyledElement.DataContextProperty);
             AssertCamera(x + 1, y + 2, 8.75);
@@ -268,6 +278,55 @@ internal static class Checks
             finally { view.FrameDrawn -= Read; }
         }
 
+        SearchResults FindTile(int tx)
+        {
+            var tile = doc.World.Tiles[tx, y];
+            var query = new WorldQuery([new QueryChoice(QueryCategory.Tiles, tile.IsActive ? tile.Type : -1, "test")]);
+            return query.Find(doc.World, false, new TEdit.Geometry.RectangleInt32(tx, y, 1, 1));
+        }
+
+        var inspection = doc.Inspection;
+        var first = FindTile(x);
+        var second = FindTile(x + 4);
+        if (!first.IsHighlighted(x, y) || !second.IsHighlighted(x + 4, y))
+            throw new InvalidOperationException("Search fixture did not produce distinct hit positions.");
+        var size = DesktopGlSurface.FramebufferSize(view.Bounds.Size, root.RenderScaling);
+        int hit = size.Height / 2 * size.Width + size.Width / 2;
+        foreach (bool textured in new[] { false, true })
+        {
+            doc.Layers.ShowTextures = textured;
+            await Snapshot();
+            var normal = await Snapshot();
+            inspection.Results = first;
+            var found = await Snapshot();
+            if (normal[hit] != found[hit] || normal.AsSpan().SequenceEqual(found))
+                throw new InvalidOperationException($"Find changed a hit or missed the background, textured={textured}.");
+            inspection.Results = second;
+            var moved = await Snapshot();
+            if (moved[hit] == found[hit])
+                throw new InvalidOperationException($"Find reused a stale hit mask, textured={textured}.");
+            inspection.Results = new([], 0);
+            var cleared = await Snapshot();
+            if (!normal.AsSpan().SequenceEqual(cleared))
+                throw new InvalidOperationException($"Find did not clear, textured={textured}.");
+
+            inspection.Filter = new FilterOptions(new WorldQuery([]), true, .6, .75,
+                FilterBackground.Custom, 0xffff00ff, false);
+            inspection.IsFilterEnabled = true;
+            var hidden = await Snapshot();
+            inspection.Results = first;
+            var overrideFrame = await Snapshot();
+            inspection.Results = new([], 0);
+            var restored = await Snapshot();
+            if (hidden[hit] == normal[hit] || overrideFrame[hit] != normal[hit] || !hidden.AsSpan().SequenceEqual(restored))
+                throw new InvalidOperationException($"Find failed to override and restore Hide, textured={textured}.");
+            inspection.IsFilterEnabled = false;
+            inspection.Filter = null;
+        }
+        doc.Layers.ShowTextures = false;
+        Console.WriteLine("Pixel and textured Find hit, replacement, clear and Hide precedence passed.");
+
+        await VerifySpritePreviews(doc, Snapshot);
         tools.SelectTool("Brush");
         tools.Brush.Width = tools.Brush.Height = 15;
         tools.Brush.Shape = BrushShape.Square;
@@ -360,6 +419,137 @@ internal static class Checks
         finally { (pasteOptions.PasteTiles, pasteOptions.PasteOverTiles) = savedOptions; }
         doc.Paste.Cancel();
         Console.WriteLine("Center pointer, square/round brush, 90/45 route and paste resize checks passed.");
+
+        // Exercise the real click path on this in-memory fixture and undo both stamps.
+        var stamp = new ClipboardBuffer(new(1, 1), true);
+        ushort type = new ushort[] { 1, 0, 38 }.First(id => id != doc.World.Tiles[x, y].Type && id != doc.World.Tiles[x + 4, y].Type);
+        stamp.Tiles[0, 0] = new TEdit.Terraria.Tile { Type = type, IsActive = true };
+        var index = doc.UndoManager.CurrentIndex;
+        doc.InstantPaste = true;
+        doc.Paste = new PasteViewModel(doc, stamp);
+        try
+        {
+            foreach (int stampOffset in new[] { 0, 4 })
+            {
+                var target = position + new Avalonia.Vector(stampOffset * 8, 0);
+                view.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, view, pointer, root, target,
+                    9, new PointerPointProperties(), KeyModifiers.None));
+                if (doc.Paste?.X != x + stampOffset || doc.Paste.Y != y)
+                    throw new InvalidOperationException("Instant paste preview did not follow the pointer.");
+                var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+                {
+                    if (args.PropertyName == nameof(doc.Operation) && doc.Operation == null) done.TrySetResult();
+                }
+                doc.PropertyChanged += Changed;
+                try
+                {
+                    view.RaiseEvent(new PointerPressedEventArgs(view, pointer, root, target, 10,
+                        new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed),
+                        KeyModifiers.None));
+                    await done.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                }
+                finally { doc.PropertyChanged -= Changed; }
+                if (doc.Paste == null || !doc.World.Tiles[x + stampOffset, y].IsActive || doc.World.Tiles[x + stampOffset, y].Type != type)
+                    throw new InvalidOperationException("Click failed to stamp and retain the paste tool.");
+            }
+            view.RaiseEvent(new PointerPressedEventArgs(view, pointer, root, position, 11,
+                new PointerPointProperties(RawInputModifiers.RightMouseButton, PointerUpdateKind.RightButtonPressed),
+                KeyModifiers.None));
+            if (doc.Paste != null || doc.UndoManager.CurrentIndex != index + 2)
+                throw new InvalidOperationException("Repeat paste cancellation or undo grouping failed.");
+        }
+        finally
+        {
+            doc.InstantPaste = false;
+            doc.Paste?.Cancel();
+            doc.NavigateHistory(index);
+        }
+        Console.WriteLine("Instant preview, two stamps, cancellation and undo passed.");
+    }
+
+    private static async Task VerifySpritePreviews(DocumentViewModel doc, Func<Task<int[]>> snapshot)
+    {
+        var browser = doc.Inspection.GetSprites(doc);
+        TEdit.Terraria.Objects.SpriteItem Style(int id, int u = -1, int v = -1) =>
+            browser.Sheets.First(s => s.Tile == id).Styles.First(item =>
+                (u < 0 || item.UV.X == u) && (v < 0 || item.UV.Y == v));
+
+        async Task Check(TEdit.Terraria.Objects.SpriteItem sprite, int width, int height, int biome = -1, short[]? heights = null)
+        {
+            using var bitmap = await SpritePreviews.ThumbnailAsync(sprite, default, browser.Tile(sprite.Tile), biome, doc.World, heights);
+            if (bitmap?.PixelSize != new Avalonia.PixelSize(width, height))
+                throw new InvalidOperationException($"Sprite {sprite.Tile} biome {biome} expected {width}x{height}, got {bitmap?.PixelSize}.");
+        }
+
+        var painting = Style(242);
+        await Check(painting, painting.SizeTiles.X * 16, painting.SizeTiles.Y * 16);
+        var rows = Enumerable.Repeat((short)16, painting.SizeTiles.Y).ToArray();
+        rows[0] -= 2;
+        await Check(painting, painting.SizeTiles.X * 16, painting.SizeTiles.Y * 16 - 2, heights: rows);
+        await Check(Style(751), 56, 46);
+        await Check(Style(752), 36, 36); // The bundled 38x36 sheet clips the 36x38 source.
+        await Check(Style(5, 22, 198), 80, 80);
+        await Check(Style(5, 22, 198), 114, 96, 2);
+        await Check(Style(5, 44, 198), 40, 40, 1);
+        await Check(Style(323, 88), 80, 80, 0);
+        await Check(Style(323, 88), 114, 98, 4);
+
+        foreach (int id in new[] { 373, 374, 375, 461, 709 }) await Check(Style(id), 16, 16);
+        foreach (int id in new[] { 597, 617 })
+        {
+            var a = Style(id, 0, 0);
+            var b = Style(id, 54, 0);
+            await Check(a, 48, 64);
+            await Check(b, 48, 64);
+            CheckLayers(id, 54);
+            browser.SelectedStyle = a;
+            var original = await snapshot();
+            browser.SelectedStyle = b;
+            var alternate = await snapshot();
+            if (original.AsSpan().SequenceEqual(alternate))
+                throw new InvalidOperationException($"Layered preview {id} ignored the selected style.");
+        }
+        Console.WriteLine("Pylon, relic and magic dropper crops and GPU style changes passed.");
+
+        browser.SelectedStyle = Style(5, 22, 198);
+        browser.AutoBiome = false;
+        browser.SelectedBiomeIndex = 0;
+        var forest = await snapshot();
+        browser.SelectedBiomeIndex = 2;
+        var jungle = await snapshot();
+        if (doc.ToolSelection.ActiveToolName != "Sprite2" || forest.AsSpan().SequenceEqual(jungle))
+            throw new InvalidOperationException("The tree placement preview ignored the selected biome.");
+        browser.Clear();
+        Console.WriteLine("Sprite cells, variable row heights, custom frames, canopy, branch, palm and GPU biome checks passed.");
+    }
+
+    private static void CheckLayers(int id, int u)
+    {
+        using var sheet = AppTextures.Open($"Tiles_{id}") ?? throw new InvalidOperationException("Missing base sheet.");
+        using var extra = AppTextures.Open(id == 617 ? "Extra_198" : "Extra_181")
+            ?? throw new InvalidOperationException("Missing preview overlay.");
+        var pixels = SpritePreviews.LayeredPixels(id, u, 0) ?? throw new InvalidOperationException("Missing composite.");
+        int changed = 0;
+        for (int y = 0; y < 64; y++)
+        for (int x = 0; x < 48; x++)
+        {
+            int sx = (id == 617 ? 0 : u) + x + x / 16 * 2;
+            int sy = y + y / 16 * 2;
+            var tile = sheet.Pixels.AsSpan((sy * sheet.Width + sx) * 4, 4);
+            var expected = tile;
+            if (id == 617 && y < 48)
+                expected = extra.Pixels.AsSpan(((u / 54 * 50 + y) * extra.Width + x) * 4, 4);
+            if (id == 597 && tile[3] == 0 && x >= 9 && x < 39 && y < 46)
+            {
+                var crystal = extra.Pixels.AsSpan((y * extra.Width + (u / 54 + 3) * 30 + x - 9) * 4, 4);
+                if (crystal[3] != 0) expected = crystal;
+            }
+            if (!expected.SequenceEqual(tile)) changed++;
+            if (!expected.SequenceEqual(pixels.AsSpan((y * 48 + x) * 4, 4)))
+                throw new InvalidOperationException($"Incorrect composite for {id} at {x},{y}.");
+        }
+        if (changed == 0) throw new InvalidOperationException($"Missing extra layer for {id}.");
     }
 
     private static async Task VerifyExports(DocumentViewModel doc)

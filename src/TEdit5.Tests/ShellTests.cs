@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using System.Globalization;
 using TEdit.Editor;
@@ -24,16 +23,16 @@ public class ShellTests
         return new(service, new ToolSelectionViewModel([new ArrowTool(), new SelectTool(), new PencilTool()]));
     }
 
-    [AvaloniaTheory]
-    [InlineData(800, 1)]
-    [InlineData(800, 1.5)]
-    [InlineData(1024, 1)]
-    [InlineData(1280, 1)]
-    [InlineData(1280, 1.25)]
-    [InlineData(1440, 1)]
-    [InlineData(1600, 1)]
-    [InlineData(1600, 1.5)]
-    public void TileHoverKeepsViewportSizeAndPositionStable(int width, double scale)
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(800, 1)]
+    [Arguments(800, 1.5)]
+    [Arguments(1024, 1)]
+    [Arguments(1280, 1)]
+    [Arguments(1280, 1.25)]
+    [Arguments(1440, 1)]
+    [Arguments(1600, 1)]
+    [Arguments(1600, 1.5)]
+    public async Task TileHoverKeepsViewportSizeAndPositionStable(int width, double scale)
     {
         var model = CreateModel();
         var world = new World(450, 200, nameof(ShellTests)) { Tiles = new Tile[200, 450] };
@@ -60,15 +59,15 @@ public class ShellTests
             var previousText = extras.Text;
             doc.CursorTileCoordinate = new(1, 1);
             window.UpdateLayout();
-            Assert.NotEqual(previousText, extras.Text);
-            Assert.Equal(before, host.Bounds);
-            Assert.Equal(origin, Avalonia.VisualExtensions.TranslatePoint(host, default, window));
+            await Assert.That(extras.Text).IsNotEqualTo(previousText);
+            await Assert.That(host.Bounds).IsEqualTo(before);
+            await Assert.That(Avalonia.VisualExtensions.TranslatePoint(host, default, window)).IsEqualTo(origin);
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void WindowShowsAllAvailablePanelsAndPreservesViewportInjection()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task WindowShowsAllAvailablePanelsAndPreservesViewportInjection()
     {
         var model = CreateModel();
         var window = new MainWindow { DataContext = model, Width = 1280, Height = 720 };
@@ -78,9 +77,9 @@ public class ShellTests
         try
         {
             window.Show();
-            Assert.False(model.HasWorld);
-            Assert.False(host.IsVisible);
-            Assert.False(model.Sidebar.Available(SidebarTab.PlayerEditor));
+            await Assert.That(model.HasWorld).IsFalse();
+            await Assert.That(host.IsVisible).IsFalse();
+            await Assert.That(model.Sidebar.Available(SidebarTab.PlayerEditor)).IsFalse();
             model.Preferences.EnablePlayerEditor = true;
             model.Sidebar.Open(SidebarTab.Scripting);
             window.UpdateLayout();
@@ -93,9 +92,9 @@ public class ShellTests
             model.DocumentService.Documents.Add(doc);
             model.SelectedDocument = doc;
             window.UpdateLayout();
-            Assert.True(host.IsVisible);
-            Assert.Same(doc, host.Content);
-            Assert.True(viewport.Bounds.Width > 300);
+            await Assert.That(host.IsVisible).IsTrue();
+            await Assert.That(host.Content).IsSameReferenceAs(doc);
+            await Assert.That(viewport.Bounds.Width > 300).IsTrue();
             model.ToolSelection.SelectTool("Pencil");
             model.Sidebar.Open(SidebarTab.Palette);
             window.UpdateLayout();
@@ -104,26 +103,26 @@ public class ShellTests
             var normal = host.Bounds.Width;
             model.Sidebar.Click(SidebarTab.WorldProperties);
             window.UpdateLayout();
-            Assert.True(model.Sidebar.IsCollapsed);
-            Assert.True(host.Bounds.Width > normal);
+            await Assert.That(model.Sidebar.IsCollapsed).IsTrue();
+            await Assert.That(host.Bounds.Width > normal).IsTrue();
             model.Sidebar.TogglePicker();
             window.UpdateLayout();
-            Assert.False(model.Sidebar.IsCollapsed);
-            Assert.True(model.Sidebar.Picking);
+            await Assert.That(model.Sidebar.IsCollapsed).IsFalse();
+            await Assert.That(model.Sidebar.Picking).IsTrue();
             foreach (var panel in model.Sidebar.Shortcuts)
             {
                 model.Sidebar.Open(panel.Id);
                 window.UpdateLayout();
-                Assert.Equal(normal, host.Bounds.Width);
-                Assert.False(model.Sidebar.Picking);
-                Assert.False(doc.IsModified, panel.Id + " " + string.Join(", ", changes));
-                Assert.Same(doc, host.Content);
+                await Assert.That(host.Bounds.Width).IsEqualTo(normal);
+                await Assert.That(model.Sidebar.Picking).IsFalse();
+                await Assert.That(doc.IsModified).IsFalse().Because(panel.Id + " " + string.Join(", ", changes));
+                await Assert.That(host.Content).IsSameReferenceAs(doc);
             }
-            Assert.False(doc.IsModified);
+            await Assert.That(doc.IsModified).IsFalse();
             model.Sidebar.Open(SidebarTab.Scripting);
             window.UpdateLayout();
-            Assert.Same(scripts, window.GetVisualDescendants().OfType<Views.Scripting.ScriptingPanel>().Single());
-            Assert.True(window.GetVisualDescendants().OfType<ActivityBar>().Single().Bounds.Height > 200);
+            await Assert.That(window.GetVisualDescendants().OfType<Views.Scripting.ScriptingPanel>().Single()).IsSameReferenceAs(scripts);
+            await Assert.That(window.GetVisualDescendants().OfType<ActivityBar>().Single().Bounds.Height > 200).IsTrue();
         }
         finally
         {
@@ -132,8 +131,8 @@ public class ShellTests
         }
     }
 
-    [AvaloniaFact]
-    public void FrameChangesStageRestoreAndCommitAsOneUndoableEdit()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task FrameChangesStageRestoreAndCommitAsOneUndoableEdit()
     {
         using var model = CreateModel();
         var world = new World(450, 200, nameof(ShellTests))
@@ -145,31 +144,31 @@ public class ShellTests
         world.Tiles[3, 4] = new Tile { IsActive = true, Type = 4, U = 18, V = 36 };
         doc.Selection.SetRectangle(new(3, 4), new(5, 5));
         var edit = new FrameEdit(doc);
-        int row = Assert.Single(edit.GetRows());
+        int row = edit.GetRows().ShouldHaveSingleItem();
         edit.Move(18, -18);
-        Assert.Equal(((short)36, (short)18), edit.Preview(row));
-        Assert.Equal(18, world.Tiles[3, 4].U);
+        await Assert.That(edit.Preview(row)).IsEqualTo(((short)36, (short)18));
+        await Assert.That(world.Tiles[3, 4].U).IsEqualTo(18);
         edit.Restore();
         edit.Apply();
-        Assert.Empty(doc.UndoManager.History);
+        await Assert.That(doc.UndoManager.History).IsEmpty();
         edit.Set(20, 40);
         edit.Move(-2, 14);
         (int, int, int, int) region = default;
         doc.TilesChanged += (x, y, h, w) => region = (x, y, h, w);
         edit.Apply();
-        Assert.Equal((3, 4, 2, 3), region);
-        Assert.Equal(54, world.Tiles[3, 4].V);
-        Assert.Equal(18, world.Tiles[5, 5].U);
-        Assert.Equal(0, world.Tiles[6, 5].U);
-        Assert.Single(doc.UndoManager.History);
-        Assert.True(doc.IsModified);
+        await Assert.That(region).IsEqualTo((3, 4, 2, 3));
+        await Assert.That(world.Tiles[3, 4].V).IsEqualTo(54);
+        await Assert.That(world.Tiles[5, 5].U).IsEqualTo(18);
+        await Assert.That(world.Tiles[6, 5].U).IsEqualTo(0);
+        await Assert.That(doc.UndoManager.History).HasSingleItem();
+        await Assert.That(doc.IsModified).IsTrue();
         doc.NavigateHistory(0);
-        Assert.Equal(36, world.Tiles[3, 4].V);
-        Assert.False(doc.IsModified);
+        await Assert.That(world.Tiles[3, 4].V).IsEqualTo(36);
+        await Assert.That(doc.IsModified).IsFalse();
     }
 
-    [Fact]
-    public void AllDesktopLanguagesResolveWpfResourceSets()
+    [Test]
+    public async Task AllDesktopLanguagesResolveWpfResourceSets()
     {
         string[] contentVersionKeys =
         [
@@ -181,39 +180,39 @@ public class ShellTests
         foreach (var (locale, name) in MainWindow.Languages())
         {
             var resources = Language.ResourceManager.GetResourceSet(CultureInfo.GetCultureInfo(locale), true, false);
-            Assert.NotNull(resources);
-            Assert.False(string.IsNullOrWhiteSpace(name));
-            Assert.False(string.IsNullOrWhiteSpace(resources.GetString(nameof(Language.menu_file_open))), locale);
+            await Assert.That(resources).IsNotNull();
+            await Assert.That(string.IsNullOrWhiteSpace(name)).IsFalse();
+            await Assert.That(string.IsNullOrWhiteSpace(resources.GetString(nameof(Language.menu_file_open)))).IsFalse().Because(locale);
             foreach (var key in contentVersionKeys)
-                Assert.False(string.IsNullOrWhiteSpace(resources.GetString(key)), $"{locale} {key}");
+                await Assert.That(string.IsNullOrWhiteSpace(resources.GetString(key))).IsFalse().Because($"{locale} {key}");
         }
         foreach (var panel in SidebarDefinition.DefaultOrder)
         {
-            Assert.NotNull(Language.ResourceManager.GetString(panel.NameKey));
-            Assert.NotNull(Language.ResourceManager.GetString(panel.GroupKey));
+            await Assert.That(Language.ResourceManager.GetString(panel.NameKey)).IsNotNull();
+            await Assert.That(Language.ResourceManager.GetString(panel.GroupKey)).IsNotNull();
         }
     }
 
-    [Fact]
-    public void DisplayOrderIsIndependentFromPanelIdsAndAvailability()
+    [Test]
+    public async Task DisplayOrderIsIndependentFromPanelIdsAndAvailability()
     {
         var preferences = new EditorPreferences { PanelOrder = [SidebarTab.History, SidebarTab.History, (SidebarTab)999] };
         var sidebar = new SidebarViewModel(preferences);
-        Assert.Equal(Enum.GetValues<SidebarTab>().Length, sidebar.Panels.Count());
-        Assert.Equal(SidebarTab.History, sidebar.Shortcuts.First().Id);
+        await Assert.That(sidebar.Panels.Count()).IsEqualTo(Enum.GetValues<SidebarTab>().Length);
+        await Assert.That(sidebar.Shortcuts.First().Id).IsEqualTo(SidebarTab.History);
         sidebar.Move(SidebarTab.Clipboard, 0);
         sidebar.Show(SidebarTab.Clipboard, false);
-        Assert.Equal(SidebarTab.Clipboard, sidebar.Shortcuts.First().Id);
+        await Assert.That(sidebar.Shortcuts.First().Id).IsEqualTo(SidebarTab.Clipboard);
         sidebar.Show(SidebarTab.Find, false);
-        Assert.DoesNotContain(sidebar.Shortcuts, d => d.Id == SidebarTab.Find);
+        await Assert.That(sidebar.Shortcuts).DoesNotContain(d => d.Id == SidebarTab.Find);
         sidebar.Open(SidebarTab.Find);
         sidebar.Open(SidebarTab.NbtExplorer);
-        Assert.Equal(SidebarTab.Find, sidebar.Selected);
+        await Assert.That(sidebar.Selected).IsEqualTo(SidebarTab.Find);
         sidebar.Reset();
-        Assert.Equal(SidebarTab.WorldProperties, sidebar.Panels.First().Id);
+        await Assert.That(sidebar.Panels.First().Id).IsEqualTo(SidebarTab.WorldProperties);
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task OpenPaintUndoRedoSaveCopyAndReopen()
     {
         using var model = CreateModel();
@@ -238,33 +237,33 @@ public class ShellTests
             tools.TilePicker.TileStyleActive = true;
             tools.TilePicker.WallStyleActive = false;
             tools.TilePicker.Tile = original.Type == 1 ? 2 : 1;
-            var pencil = Assert.IsType<PencilTool>(tools.ActiveTool);
+            var pencil = tools.ActiveTool.ShouldBeOfType<PencilTool>();
             pencil.Start(doc.WorldEditor, new(50, 40), true, false);
             pencil.Finish();
-            Assert.True(doc.World.Tiles[50, 40].IsActive);
-            Assert.Equal(tools.TilePicker.Tile, doc.World.Tiles[50, 40].Type);
-            Assert.Single(doc.UndoManager.History);
+            await Assert.That(doc.World.Tiles[50, 40].IsActive).IsTrue();
+            await Assert.That(doc.World.Tiles[50, 40].Type).IsEqualTo(tools.TilePicker.Tile);
+            await Assert.That(doc.UndoManager.History).HasSingleItem();
             doc.NavigateHistory(0);
-            Assert.Equal(original.IsActive, doc.World.Tiles[50, 40].IsActive);
-            Assert.Equal(original.Type, doc.World.Tiles[50, 40].Type);
-            Assert.False(doc.IsModified);
+            await Assert.That(doc.World.Tiles[50, 40].IsActive).IsEqualTo(original.IsActive);
+            await Assert.That(doc.World.Tiles[50, 40].Type).IsEqualTo(original.Type);
+            await Assert.That(doc.IsModified).IsFalse();
             doc.NavigateHistory(1);
-            Assert.True(doc.IsModified);
+            await Assert.That(doc.IsModified).IsTrue();
             await model.SaveAsync(copy);
             await model.OpenAsync(copy);
             var edited = model.SelectedDocument!.World.Tiles[50, 40];
-            Assert.True(edited.IsActive);
-            Assert.Equal(tools.TilePicker.Tile, edited.Type);
-            Assert.False(model.SelectedDocument.IsModified);
+            await Assert.That(edited.IsActive).IsTrue();
+            await Assert.That(edited.Type).IsEqualTo(tools.TilePicker.Tile);
+            await Assert.That(model.SelectedDocument.IsModified).IsFalse();
             await model.OpenAsync(source);
             var unchanged = model.SelectedDocument!.World.Tiles[50, 40];
-            Assert.Equal(original.IsActive, unchanged.IsActive);
-            Assert.Equal(original.Type, unchanged.Type);
+            await Assert.That(unchanged.IsActive).IsEqualTo(original.IsActive);
+            await Assert.That(unchanged.Type).IsEqualTo(original.Type);
         }
         finally { folder.Delete(recursive: true); }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task SaveReopenAndFailedOpenKeepSessionAndDirtyStateConsistent()
     {
         using var model = CreateModel();
@@ -281,29 +280,29 @@ public class ShellTests
         {
             using (var op = doc.TryBeginOperation(Language.progress_saving_world))
             {
-                Assert.False(model.IsIdle);
-                Assert.False(model.CanEdit);
-                Assert.Null(doc.TryBeginOperation(Language.progress_saving_world));
+                await Assert.That(model.IsIdle).IsFalse();
+                await Assert.That(model.CanEdit).IsFalse();
+                await Assert.That(doc.TryBeginOperation(Language.progress_saving_world)).IsNull();
             }
-            Assert.True(model.CanEdit);
+            await Assert.That(model.CanEdit).IsTrue();
             world.Title = nameof(ShellTests);
-            Assert.True(doc.IsModified);
+            await Assert.That(doc.IsModified).IsTrue();
             await model.SaveAsync(path);
-            Assert.False(doc.IsModified);
+            await Assert.That(doc.IsModified).IsFalse();
             world.Title += "2";
             await model.SaveAsync(path);
-            Assert.True(File.Exists(path + ".TEdit"));
+            await Assert.That(File.Exists(path + ".TEdit")).IsTrue();
             await model.OpenAsync(path);
-            Assert.NotSame(doc, model.SelectedDocument);
-            Assert.Equal(world.Title, model.SelectedDocument!.World.Title);
-            Assert.False(model.SelectedDocument.IsModified);
+            await Assert.That(model.SelectedDocument).IsNotSameReferenceAs(doc);
+            await Assert.That(model.SelectedDocument!.World.Title).IsEqualTo(world.Title);
+            await Assert.That(model.SelectedDocument.IsModified).IsFalse();
             var current = model.SelectedDocument;
             current.MarkModified();
-            await Assert.ThrowsAnyAsync<Exception>(() => model.OpenAsync(path + ".missing"));
-            Assert.Same(current, model.SelectedDocument);
-            Assert.True(current.IsModified);
-            Assert.True(model.CanEdit);
-            Assert.Single(model.DocumentService.Documents);
+            await Assert.That(() => model.OpenAsync(path + ".missing")).Throws<Exception>();
+            await Assert.That(model.SelectedDocument).IsSameReferenceAs(current);
+            await Assert.That(current.IsModified).IsTrue();
+            await Assert.That(model.CanEdit).IsTrue();
+            await Assert.That(model.DocumentService.Documents).HasSingleItem();
         }
         finally
         {

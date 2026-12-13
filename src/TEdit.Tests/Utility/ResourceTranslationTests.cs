@@ -4,26 +4,25 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Shouldly;
 using TEdit.Properties;
-using Xunit;
 
 namespace TEdit.Tests.Utility;
 
 public class ResourceTranslationTests
 {
-    [Theory]
-    [InlineData("en")]
-    [InlineData("ar-BH")]
-    [InlineData("de-DE")]
-    [InlineData("es-ES")]
-    [InlineData("fr-FR")]
-    [InlineData("it-IT")]
-    [InlineData("ja-JP")]
-    [InlineData("ko-KR")]
-    [InlineData("pl-PL")]
-    [InlineData("pt-BR")]
-    [InlineData("ru-RU")]
-    [InlineData("zh-Hans")]
-    [InlineData("zh-Hant")]
+    [Test]
+    [Arguments("en")]
+    [Arguments("ar-BH")]
+    [Arguments("de-DE")]
+    [Arguments("es-ES")]
+    [Arguments("fr-FR")]
+    [Arguments("it-IT")]
+    [Arguments("ja-JP")]
+    [Arguments("ko-KR")]
+    [Arguments("pl-PL")]
+    [Arguments("pt-BR")]
+    [Arguments("ru-RU")]
+    [Arguments("zh-Hans")]
+    [Arguments("zh-Hant")]
     public void Translations_PreserveCompositeFormatArguments(string locale)
     {
         var source = Language.ResourceManager.GetResourceSet(CultureInfo.InvariantCulture, true, true)!;

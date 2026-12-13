@@ -16,10 +16,12 @@ using TEdit.ViewModel;
 
 namespace TEdit5.ViewModels.Inspect;
 
-/// <summary>Edits a detached sheet. Export creates a standalone override without changing the active world or catalog.</summary>
+/// <summary>Edits a detached draft. Only Save or Reset can publish a sheet to the owning browser.</summary>
 public sealed partial class SpriteSheetEditorViewModel : ReactiveObject
 {
-    private readonly TileProperty _tile;
+    private TileProperty _tile;
+    private readonly Func<ModTileOverride?, int, TileProperty>? _publish;
+    public bool CanSave => _publish != null;
     private readonly int _initialStyle;
     private readonly Dictionary<EditableFrame, FrameProperty> _originals = [];
     private EditableFrame? _selectedFrame;
@@ -64,15 +66,35 @@ public sealed partial class SpriteSheetEditorViewModel : ReactiveObject
         }
     }
 
-    public SpriteSheetEditorViewModel(TileProperty tile, int initialStyle = 0)
+    public SpriteSheetEditorViewModel(TileProperty tile, int initialStyle = 0) : this(tile, initialStyle, null, null) { }
+
+    internal SpriteSheetEditorViewModel(TileProperty tile, int initialStyle, ModTileOverride? saved,
+        Func<ModTileOverride?, int, TileProperty>? publish)
     {
         _tile = tile;
         _initialStyle = initialStyle;
-        Reset();
-        Status = Language.spriteeditor_status_ready;
+        _publish = publish;
+        Load();
+        CoordinateHeightsText = saved?.CoordinateHeights is { } heights ? string.Join(", ", heights) : "";
+        Status = saved == null ? Language.spriteeditor_status_ready : Language.spriteeditor_status_override_loaded;
+    }
+
+    public void Save()
+    {
+        if (_publish == null) return;
+        var value = BuildCopy().Tiles[_tile.ShortName];
+        if (value.Frames is not { Count: > 0 }) throw new InvalidDataException(Language.spriteeditor_frames);
+        _tile = _publish(value, SelectedFrame == null ? 0 : Frames.IndexOf(SelectedFrame));
+        Status = string.Format(Language.scripting_saved, _tile.LocalizedName);
     }
 
     public void Reset()
+    {
+        if (_publish != null) _tile = _publish(null, _initialStyle);
+        Load();
+    }
+
+    private void Load()
     {
         var size = _tile.FrameSize is { Length: > 0 } ? _tile.FrameSize[0] : new Vector2Short(1, 1);
         TextureGridX = _tile.TextureGrid.X;
@@ -104,6 +126,24 @@ public sealed partial class SpriteSheetEditorViewModel : ReactiveObject
         Status = "";
     }
 
+    internal EditableFrame Selection(int x1, int y1, int x2, int y2, int width, int height)
+    {
+        int dx = TextureGridX + FrameGapX, dy = TextureGridY + FrameGapY;
+        if (dx <= 0 || dy <= 0 || width <= 0 || height <= 0)
+            throw new InvalidDataException(Language.spriteeditor_grid_settings);
+        int Col(int x) => Math.Clamp(x, 0, width - 1) / dx;
+        int Row(int y) => Math.Clamp(y, 0, height - 1) / dy;
+        int x = Col(Math.Min(x1, x2)) * dx, y = Row(Math.Min(y1, y2)) * dy;
+        int cols = Math.Abs(Col(x1) - Col(x2)) + 1, rows = Math.Abs(Row(y1) - Row(y2)) + 1;
+        var uv = TileProperty.GetWorldUV((ushort)TileId, (ushort)x, (ushort)y);
+        return new EditableFrame
+        {
+            Name = _tile.ShortName, UvX = uv.X, UvY = uv.Y,
+            SizeX = (short)cols, SizeY = (short)rows, PixelX = x, PixelY = y,
+            PixelWidth = cols * dx - FrameGapX, PixelHeight = rows * dy - FrameGapY
+        };
+    }
+
     public void Remove(EditableFrame frame)
     {
         int index = Frames.IndexOf(frame);
@@ -131,6 +171,20 @@ public sealed partial class SpriteSheetEditorViewModel : ReactiveObject
 
     internal Vector2Short TexturePosition(EditableFrame frame) =>
         TileProperty.GetRenderUV((ushort)TileId, frame.UvX, frame.UvY);
+
+    internal (int X, int Y, int Width, int Height) BoundsOf(EditableFrame frame)
+    {
+        if (_originals.TryGetValue(frame, out var original) &&
+            original.SourceRect is [>= 0, >= 0, > 0, > 0] rect)
+            return (rect[0], rect[1], rect[2], rect[3]);
+        var pos = TexturePosition(frame);
+        var width = frame.SizeX * (TextureGridX + FrameGapX) - FrameGapX;
+        var height = frame.SizeY * (TextureGridY + FrameGapY) - FrameGapY;
+        // Allow partially entered row heights while the field has focus.
+        if (frame.SizeY == FrameSizeY && ParsedHeights is { } heights && heights.Length == FrameSizeY)
+            height = TmodTextureExtractor.ComputeFrameHeightFromCoordinateHeights(heights, FrameGapY);
+        return (pos.X, pos.Y, Math.Max(1, width), Math.Max(1, height));
+    }
 
     public void Regenerate(int width, int height, byte[]? rgba = null, bool single = false)
     {
@@ -184,16 +238,31 @@ public sealed partial class SpriteSheetEditorViewModel : ReactiveObject
         return copy;
     }
 
+    // The editor can paint hundreds of outlines per pass. Parse heights once per text edit.
+    private string? _parsedText;
+    private short[]? _parsedHeights;
+    private short[]? ParsedHeights
+    {
+        get
+        {
+            if (_parsedText == CoordinateHeightsText) return _parsedHeights;
+            _parsedText = CoordinateHeightsText;
+            _parsedHeights = null;
+            if (string.IsNullOrWhiteSpace(_parsedText)) return null;
+            var parts = _parsedText.Split(',', StringSplitOptions.TrimEntries);
+            var heights = new short[parts.Length];
+            for (int i = 0; i < parts.Length; i++)
+                if (!short.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out heights[i]) || heights[i] < 1)
+                    return null;
+            return _parsedHeights = heights;
+        }
+    }
+
     private short[]? ParseHeights(short sizeY)
     {
         if (string.IsNullOrWhiteSpace(CoordinateHeightsText)) return null;
-        string[] parts = CoordinateHeightsText.Split(',', StringSplitOptions.TrimEntries);
-        if (parts.Length != sizeY)
+        if (ParsedHeights is not { } heights || heights.Length != sizeY)
             throw new InvalidDataException(Language.spriteeditor_row_heights_tooltip);
-        var heights = new short[parts.Length];
-        for (int i = 0; i < parts.Length; i++)
-            if (!short.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out heights[i]) || heights[i] < 1)
-                throw new InvalidDataException(Language.spriteeditor_row_heights_tooltip);
         return heights;
     }
 

@@ -65,9 +65,16 @@ namespace TEdit5.Services.Plugins
             _index = _undo.CurrentEditIndex;
         }
 
-        public async Task<ReplayFile> FinishAsync()
+        public Task<ReplayFile> FinishAsync()
         {
             Dispose();
+            return SnapshotAsync();
+        }
+
+        // The caller holds the world operation until Save succeeds. Keep listening
+        // on failure so the user can continue editing and retry the recording.
+        internal async Task<ReplayFile> SnapshotAsync()
+        {
             _file.TotalTime = _clock.ElapsedMilliseconds;
             await _undo.PendingReplayFrames;
             if (_failed != null) throw new IOException(_failed.Message, _failed);

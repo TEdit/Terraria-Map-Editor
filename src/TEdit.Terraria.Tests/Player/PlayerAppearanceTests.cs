@@ -5,20 +5,20 @@ namespace TEdit.Terraria.Tests.Player;
 
 public class PlayerAppearanceTests
 {
-    [Theory]
-    [InlineData(0, true)]
-    [InlineData(1, true)]
-    [InlineData(3, true)]
-    [InlineData(4, false)]
-    [InlineData(5, false)]
-    [InlineData(9, false)]
+    [Test]
+    [Arguments(0, true)]
+    [Arguments(1, true)]
+    [Arguments(3, true)]
+    [Arguments(4, false)]
+    [Arguments(5, false)]
+    [Arguments(9, false)]
     public void Male_DerivedFromSkinVariant(byte skinVariant, bool expectedMale)
     {
         var appearance = new PlayerAppearance { SkinVariant = skinVariant };
         appearance.Male.ShouldBe(expectedMale);
     }
 
-    [Fact]
+    [Test]
     public void DefaultColors_AreNotBlack()
     {
         var appearance = new PlayerAppearance();

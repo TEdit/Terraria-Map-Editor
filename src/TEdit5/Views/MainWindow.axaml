@@ -91,6 +91,20 @@
         </Grid>
       </Grid>
     </Grid>
+    <Border Grid.Row="1" x:Name="TextureNotice" IsVisible="False" Padding="14,10" Margin="12"
+            HorizontalAlignment="Left" VerticalAlignment="Bottom" MaxWidth="420" Background="#FA252525"
+            BorderBrush="#666" BorderThickness="1" CornerRadius="6">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{x:Static p:Language.texture_loading_title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        <TextBlock Text="{x:Static p:Language.texture_loading_message}" TextWrapping="Wrap"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+          <CheckBox x:Name="SkipTextureNotice">
+            <TextBlock Text="{x:Static p:Language.texture_loading_do_not_show}" TextWrapping="Wrap"/>
+          </CheckBox>
+          <Button Grid.Column="1" x:Name="CloseTextureNotice" Content="{x:Static p:Language.common_close}"/>
+        </Grid>
+      </StackPanel>
+    </Border>
     <Grid Grid.Row="2" x:Name="StatusLine" Height="24" ColumnDefinitions="*,Auto,100,Auto" Margin="5,2" ColumnSpacing="6">
       <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">
         <StackPanel x:Name="StatusGroups" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">

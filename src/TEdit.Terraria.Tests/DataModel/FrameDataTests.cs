@@ -10,7 +10,7 @@ public class FramePropertyTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void RoundTrip_PreservesAllProperties()
     {
         var original = new FrameProperty
@@ -33,7 +33,7 @@ public class FramePropertyTests
         restored.Anchor.ShouldBe(FrameAnchor.Left);
     }
 
-    [Fact]
+    [Test]
     public void Anchor_SerializesAsString()
     {
         var frame = new FrameProperty { Anchor = FrameAnchor.Bottom };
@@ -41,14 +41,14 @@ public class FramePropertyTests
         json.ShouldContain("\"Bottom\"");
     }
 
-    [Fact]
+    [Test]
     public void ToString_WithVarietyAndAnchor()
     {
         var frame = new FrameProperty { Name = "Torch", Variety = "Blue", Anchor = FrameAnchor.Left };
         frame.ToString().ShouldBe("Torch: Blue [Left]");
     }
 
-    [Fact]
+    [Test]
     public void ToString_NameOnly()
     {
         var frame = new FrameProperty { Name = "Default" };

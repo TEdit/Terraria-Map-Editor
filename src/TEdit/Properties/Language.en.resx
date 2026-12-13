@@ -5870,4 +5870,286 @@ Would you like to enable error reporting?</value>
   <data name="wp_fixbackground" xml:space="preserve">
     <value>Fix Background Gap</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>Rescan Terraria and mod textures when saving settings</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>Allow TEdit to send unhandled error reports to Microsoft Application Insights?</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>For unhandled errors, Microsoft Application Insights receives the error category, TEdit version, operating system family and time. Microsoft receives your IP address when connecting. Reports exclude error messages, stack traces, files and account details. Reporting is optional. You can change your choice in Settings under Privacy.</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>Interested in anonymous error reporting</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>Would you be interested in anonymous error reporting?&#xA;&#xA;Yes saves “interested” on this device. No saves “not interested”. Closing this window leaves the question unanswered.&#xA;&#xA;Neither choice authorizes TEdit to send reports now or in the future.</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>This build only saves your preference. It does not send any reports.</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>Local Mods Folder</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>Folder containing local tModLoader mods.</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>PNG image</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>Male (Default)</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>Male (Sticker)</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>Male (Gangster)</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>Male (Coat)</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>Female (Default)</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>Female (Sticker)</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>Female (Gangster)</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>Female (Coat)</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>Dress</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>Female (Dress)</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>Overwrite {0}? A backup will be kept beside the world file.</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Windows Phone v1.2.4.3 world</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>Exported {0} textures to {1}</value>
+  </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>Delete {0:N0} cached files ({1})? This removes TEdit backups and autosaves. Terraria world files and .bak files are not affected.</value>
+  </data>
+  <data name="sidebar_panels_title" xml:space="preserve">
+    <value>Panels</value>
+  </data>
+  <data name="sidebar_show_on_rail" xml:space="preserve">
+    <value>Show on rail</value>
+  </data>
+  <data name="sidebar_group_world" xml:space="preserve">
+    <value>World</value>
+  </data>
+  <data name="sidebar_group_edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="sidebar_group_inspect" xml:space="preserve">
+    <value>Inspect</value>
+  </data>
+  <data name="sidebar_group_characters" xml:space="preserve">
+    <value>Characters</value>
+  </data>
+  <data name="sidebar_group_scripts" xml:space="preserve">
+    <value>Scripts</value>
+  </data>
+  <data name="sidebar_short_powers" xml:space="preserve">
+    <value>Powers</value>
+  </data>
+  <data name="sidebar_short_tiles" xml:space="preserve">
+    <value>Tiles</value>
+  </data>
+  <data name="sidebar_short_history" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="sidebar_short_entities" xml:space="preserve">
+    <value>Entities</value>
+  </data>
+  <data name="sidebar_short_nbt" xml:space="preserve">
+    <value>NBT</value>
+  </data>
+  <data name="sidebar_short_npcs" xml:space="preserve">
+    <value>NPCs</value>
+  </data>
+  <data name="sidebar_short_player" xml:space="preserve">
+    <value>Player</value>
+  </data>
+  <data name="sidebar_group_creative" xml:space="preserve">
+    <value>Creative</value>
+  </data>
+  <data name="sidebar_move_panel_up" xml:space="preserve">
+    <value>Move panel up</value>
+  </data>
+  <data name="sidebar_move_panel_down" xml:space="preserve">
+    <value>Move panel down</value>
+  </data>
+  <data name="sidebar_reset_panel_order" xml:space="preserve">
+    <value>Reset order</value>
+  </data>
+  <data name="history_select" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="history_deselect" xml:space="preserve">
+    <value>Deselect</value>
+  </data>
+  <data name="graphics_failure_title" xml:space="preserve">
+    <value>Map rendering paused</value>
+  </data>
+  <data name="graphics_failure_message" xml:space="preserve">
+    <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
+  </data>
+  <data name="wind_speed_mph_format" xml:space="preserve">
+    <value>{0} mph</value>
+  </data>
+  <data name="scripting_javascript" xml:space="preserve">
+    <value>JavaScript</value>
+  </data>
+  <data name="scripting_lua" xml:space="preserve">
+    <value>Lua</value>
+  </data>
+  <data name="player_editor_discard_changes" xml:space="preserve">
+    <value>Discard unsaved changes to this player?</value>
+  </data>
+  <data name="player_editor_file_exists" xml:space="preserve">
+    <value>Choose a new file name to save a copy of the player.</value>
+  </data>
+  <data name="player_editor_confirm_save" xml:space="preserve">
+    <value>Overwrite {0}? A backup will be kept beside the player file.</value>
+  </data>
+  <data name="player_color_hue" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="player_color_saturation" xml:space="preserve">
+    <value>S</value>
+  </data>
+  <data name="player_color_lightness" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="player_slot_vanity" xml:space="preserve">
+    <value>V.{0}</value>
+  </data>
+  <data name="player_slot_accessory" xml:space="preserve">
+    <value>Acc {0}</value>
+  </data>
+  <data name="player_slot_pet" xml:space="preserve">
+    <value>Pet</value>
+  </data>
+  <data name="player_slot_light_pet" xml:space="preserve">
+    <value>Light Pet</value>
+  </data>
+  <data name="player_slot_minecart" xml:space="preserve">
+    <value>Minecart</value>
+  </data>
+  <data name="player_slot_hook" xml:space="preserve">
+    <value>Hook</value>
+  </data>
+  <data name="player_buff_format" xml:space="preserve">
+    <value>Buff #{0}</value>
+  </data>
+  <data name="dialog_resize_format_unsupported" xml:space="preserve">
+    <value>World resizing is unavailable for modded and Windows Phone worlds.</value>
+  </data>
+  <data name="frame_coordinate_u" xml:space="preserve">
+    <value>U</value>
+  </data>
+  <data name="frame_coordinate_v" xml:space="preserve">
+    <value>V</value>
+  </data>
+  <data name="keybind_capture_keyboard" xml:space="preserve">
+    <value>Press a key...</value>
+  </data>
+  <data name="keybind_conflict" xml:space="preserve">
+    <value>{0} is already assigned to {1}. Remove that binding first.</value>
+  </data>
+  <data name="about_os" xml:space="preserve">
+    <value>OS</value>
+  </data>
+  <data name="about_runtime" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="settings_mcp" xml:space="preserve">
+    <value>MCP</value>
+  </data>
+  <data name="tileentity_net_id" xml:space="preserve">
+    <value>Net ID</value>
+  </data>
+  <data name="tileentity_id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="tileentity_x" xml:space="preserve">
+    <value>X</value>
+  </data>
+  <data name="tileentity_y" xml:space="preserve">
+    <value>Y</value>
+  </data>
+  <data name="sidebar_npc_id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="sidebar_bestiary_id" xml:space="preserve">
+    <value>BID</value>
+  </data>
+  <data name="sponsor_patreon" xml:space="preserve">
+    <value>Patreon</value>
+  </data>
+  <data name="sponsor_github" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="sponsor_discord" xml:space="preserve">
+    <value>Discord</value>
+  </data>
+  <data name="renderer_skia_unavailable" xml:space="preserve">
+    <value>The current renderer does not support Skia.</value>
+  </data>
+  <data name="renderer_wayland_start_failed" xml:space="preserve">
+    <value>Wayland could not start. If X11 or XWayland is available, launch again without --wayland. Otherwise, check the compositor requirements below.</value>
+  </data>
+  <data name="renderer_benchmark_title" xml:space="preserve">
+    <value>TEdit • Avalonia benchmark</value>
+  </data>
+  <data name="renderer_preview_title" xml:space="preserve">
+    <value>TEdit • Read-only sprite preview • Drag to pan, scroll to zoom</value>
+  </data>
+  <data name="renderer_reference_title" xml:space="preserve">
+    <value>TEdit • MonoGame {0} reference</value>
+  </data>
+  <data name="plugin_replay_unsaved" xml:space="preserve">
+    <value>Save the current replay recording before closing?</value>
+  </data>
+  <data name="plugin_replay_pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="plugin_replay_play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="plugin_replay_back" xml:space="preserve">
+    <value>Step backward</value>
+  </data>
+  <data name="plugin_replay_forward" xml:space="preserve">
+    <value>Step forward</value>
+  </data>
+  <data name="plugin_replay_record" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="plugin_replay_saved" xml:space="preserve">
+    <value>Replay saved to {0}</value>
+  </data>
+  <data name="world_explorer_cloud" xml:space="preserve">
+    <value>Steam Cloud</value>
+  </data>
+  <data name="world_explorer_cloud_user" xml:space="preserve">
+    <value>Steam Cloud · {0}</value>
+  </data>
+  <data name="world_explorer_recent" xml:space="preserve">
+    <value>Recently opened</value>
+  </data>
 </root>

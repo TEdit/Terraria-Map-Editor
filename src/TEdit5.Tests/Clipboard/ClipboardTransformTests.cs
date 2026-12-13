@@ -1,4 +1,3 @@
-using Avalonia.Headless.XUnit;
 using TEdit.Common.IO;
 using TEdit.Editor.Clipboard;
 using TEdit.Terraria;
@@ -9,8 +8,8 @@ namespace TEdit5.Tests.Clipboard;
 
 public class ClipboardTransformTests
 {
-    [AvaloniaFact]
-    public void DeleteUndoRestoresDisplayDollAccessoriesDyesAndPrefixOnlyItems()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task DeleteUndoRestoresDisplayDollAccessoriesDyesAndPrefixOnlyItems()
     {
         using var doc = Create();
         var world = doc.World;
@@ -30,17 +29,17 @@ public class ClipboardTransformTests
         world.TileEntities.Add(doll);
         doc.Selection.SetRectangle(new(10, 10), new(11, 12));
         doc.DeleteSelection("Delete");
-        Assert.Empty(world.TileEntities);
+        await Assert.That(world.TileEntities).IsEmpty();
         doc.NavigateHistory(0);
-        var restored = Assert.Single(world.TileEntities);
-        Assert.Equal(77, restored.Id);
-        Assert.Equal("New", restored.Items[0].ModPrefixName);
-        Assert.Equal("Dye", restored.Dyes[1].ModItemName);
-        Assert.Equal(8, restored.Misc[0].ModItemData.GetInt("marker"));
+        var restored = world.TileEntities.ShouldHaveSingleItem();
+        await Assert.That(restored.Id).IsEqualTo(77);
+        await Assert.That(restored.Items[0].ModPrefixName).IsEqualTo("New");
+        await Assert.That(restored.Dyes[1].ModItemName).IsEqualTo("Dye");
+        await Assert.That(restored.Misc[0].ModItemData.GetInt("marker")).IsEqualTo(8);
     }
 
-    [Fact]
-    public void OriginalEntityPayloadWithoutDyesOrMiscRemainsReadable()
+    [Test]
+    public async Task OriginalEntityPayloadWithoutDyesOrMiscRemainsReadable()
     {
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
@@ -55,10 +54,10 @@ public class ClipboardTransformTests
         stream.Position = 0;
         using var reader = new BinaryReader(stream);
         var target = new TileEntity();
-        Assert.True(ModDataSerializer.LoadModPayload(reader, [], [target]));
-        Assert.Equal("Original", target.ModName);
-        Assert.Empty(target.Dyes);
-        Assert.Empty(target.Misc);
+        await Assert.That(ModDataSerializer.LoadModPayload(reader, [], [target])).IsTrue();
+        await Assert.That(target.ModName).IsEqualTo("Original");
+        await Assert.That(target.Dyes).IsEmpty();
+        await Assert.That(target.Misc).IsEmpty();
     }
 
     private static DocumentViewModel Create()
@@ -94,8 +93,8 @@ public class ClipboardTransformTests
         return new DocumentViewModel(world, tools, tools.TilePicker) { SelectedSchematic = buffer };
     }
 
-    [AvaloniaFact]
-    public void CancelledMirrorAndRotationLeaveOriginalObjectsAndContentsIntact()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task CancelledMirrorAndRotationLeaveOriginalObjectsAndContentsIntact()
     {
         using var doc = Create();
         var source = doc.SelectedSchematic!;
@@ -107,25 +106,25 @@ public class ClipboardTransformTests
         flip.GetChestAtTile(8, 5).Items[0].StackSize = 10;
         flip.GetSignAtTile(5, 5).Text = "changed";
         var entity = flip.GetTileEntityAtTile(2, 5);
-        Assert.Equal(22, entity.Id);
+        await Assert.That(entity.Id).IsEqualTo(22);
         entity.StackSize = 9;
         paste.Cancel();
         doc.StartPaste();
         doc.Paste!.RotateCW();
         var rotated = doc.Paste.Buffer;
-        Assert.Empty(rotated.Chests);
-        Assert.Empty(rotated.Signs);
-        Assert.Empty(rotated.TileEntities);
+        await Assert.That(rotated.Chests).IsEmpty();
+        await Assert.That(rotated.Signs).IsEmpty();
+        await Assert.That(rotated.TileEntities).IsEmpty();
         doc.Paste.Cancel();
 
-        Assert.Same(source, doc.SelectedSchematic);
-        Assert.Equal(3, source.GetChestAtTile(1, 1).Items[0].StackSize);
-        Assert.Equal("message", source.GetSignAtTile(5, 1).Text);
-        Assert.Equal(2, source.GetTileEntityAtTile(8, 1).StackSize);
-        Assert.False(doc.IsModified);
+        await Assert.That(doc.SelectedSchematic).IsSameReferenceAs(source);
+        await Assert.That(source.GetChestAtTile(1, 1).Items[0].StackSize).IsEqualTo(3);
+        await Assert.That(source.GetSignAtTile(5, 1).Text).IsEqualTo("message");
+        await Assert.That(source.GetTileEntityAtTile(8, 1).StackSize).IsEqualTo(2);
+        await Assert.That(doc.IsModified).IsFalse();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task MirroredAndOriginalPastesKeepDistinctObjectsThroughUndoAndRedo()
     {
         using var doc = Create();
@@ -142,38 +141,38 @@ public class ClipboardTransformTests
         await doc.Paste.AcceptAsync();
         VerifyBoth();
         doc.NavigateHistory(0);
-        Assert.Empty(world.Chests);
-        Assert.Empty(world.Signs);
-        Assert.Empty(world.TileEntities);
+        await Assert.That(world.Chests).IsEmpty();
+        await Assert.That(world.Signs).IsEmpty();
+        await Assert.That(world.TileEntities).IsEmpty();
         doc.NavigateHistory(2);
         VerifyBoth();
 
         void VerifyBoth()
         {
-            Assert.Equal(0, world.GetTileEntityAtTile(12, 11).Id);
-            Assert.Equal(1, world.GetTileEntityAtTile(33, 11).Id);
+            world.GetTileEntityAtTile(12, 11).Id.ShouldBe(0);
+            world.GetTileEntityAtTile(33, 11).Id.ShouldBe(1);
             foreach (var (dresser, sign, frame) in new[] { (18, 15, 12), (26, 30, 33) })
             {
-                Assert.Equal((ushort)TileType.Dresser, world.Tiles[dresser, 11].Type);
-                Assert.Equal(0, world.Tiles[dresser, 11].U);
-                Assert.Equal(3, world.GetChestAtTile(dresser, 11).Items[0].StackSize);
-                Assert.Equal("message", world.GetSignAtTile(sign, 11).Text);
-                Assert.Equal(2, world.GetTileEntityAtTile(frame, 11).StackSize);
+                world.Tiles[dresser, 11].Type.ShouldBe((ushort)TileType.Dresser);
+                world.Tiles[dresser, 11].U.ShouldBe((short)0);
+                world.GetChestAtTile(dresser, 11).Items[0].StackSize.ShouldBe(3);
+                world.GetSignAtTile(sign, 11).Text.ShouldBe("message");
+                world.GetTileEntityAtTile(frame, 11).StackSize.ShouldBe((short)2);
             }
         }
     }
 
-    [AvaloniaFact]
-    public void UnknownVirtualTileCanBeTransformedWithoutLosingFrameTable()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task UnknownVirtualTileCanBeTransformedWithoutLosingFrameTable()
     {
         using var doc = Create();
         var source = doc.SelectedSchematic!;
         source.TileFrameImportant = [true, false];
         source.Tiles[0, 0] = new Tile { IsActive = true, Type = ushort.MaxValue };
         var flipped = source.FlipX();
-        Assert.Equal(ushort.MaxValue, flipped.Tiles[11, 0].Type);
+        await Assert.That(flipped.Tiles[11, 0].Type).IsEqualTo(ushort.MaxValue);
         var rotated = flipped.Rotate();
-        Assert.Equal(ushort.MaxValue, rotated.Tiles[7, 11].Type);
-        Assert.Equal(source.TileFrameImportant, rotated.Resize(16, 24).TileFrameImportant);
+        await Assert.That(rotated.Tiles[7, 11].Type).IsEqualTo(ushort.MaxValue);
+        await Assert.That(rotated.Resize(16, 24).TileFrameImportant).IsEqualTo(source.TileFrameImportant);
     }
 }

@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -27,11 +26,11 @@ public class ScriptExecutionTests
         return new(world, tools, tools.TilePicker);
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task FirstLocalScriptCanBrowseAndPlaceSpritesWithoutOpeningBrowserOrMcp()
     {
         using var document = NewDocument();
-        Assert.Null(document.Inspection.Sprites);
+        await Assert.That(document.Inspection.Sprites).IsNull();
         var model = new ScriptingViewModel
         {
             Document = document,
@@ -50,19 +49,19 @@ public class ScriptExecutionTests
                 """
         };
         await model.RunAsync();
-        Assert.True(model.Output.Contains("ready"), model.Output);
-        Assert.NotNull(document.Inspection.Sprites);
-        Assert.Equal(3, document.World.Chests.Count);
-        foreach (int x in new[] { 1, 5, 10 }) Assert.Equal(21, document.World.Tiles[x, 2].Type);
-        Assert.Single(document.UndoManager.History);
-        Assert.True(document.IsModified);
+        await Assert.That(model.Output.Contains("ready")).IsTrue().Because(model.Output);
+        await Assert.That(document.Inspection.Sprites).IsNotNull();
+        await Assert.That(document.World.Chests.Count).IsEqualTo(3);
+        foreach (int x in new[] { 1, 5, 10 }) await Assert.That(document.World.Tiles[x, 2].Type).IsEqualTo(21);
+        await Assert.That(document.UndoManager.History).HasSingleItem();
+        await Assert.That(document.IsModified).IsTrue();
     }
 
-    [AvaloniaTheory]
-    [InlineData(".js", "log.print('complete')")]
-    [InlineData(".lua", "log.print('complete')")]
-    [InlineData(".js", "throw new Error('partial')")]
-    [InlineData(".lua", "error('partial')")]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(".js", "log.print('complete')")]
+    [Arguments(".lua", "log.print('complete')")]
+    [Arguments(".js", "throw new Error('partial')")]
+    [Arguments(".lua", "error('partial')")]
     public async Task ScriptEditsFinalizeOnUiThreadAndUndoAsOneStep(string extension, string ending)
     {
         using var document = NewDocument();
@@ -75,48 +74,48 @@ public class ScriptExecutionTests
 
         await model.RunAsync();
 
-        Assert.Contains(ending.Contains("partial") ? "partial" : "complete", model.Output);
-        Assert.Equal(3, document.World.Tiles[1, 2].Type);
-        Assert.Equal(4, document.World.Tiles[2, 3].Wall);
-        Assert.Equal((0, 0, 14, 23, true), Assert.Single(invalidations));
-        Assert.Equal(Language.history_script, Assert.Single(document.UndoManager.History).Label);
-        Assert.True(document.IsModified);
-        Assert.False(model.IsRunning);
-        Assert.True(model.CanRun);
-        Assert.Null(document.Operation);
+        await Assert.That(model.Output).Contains(ending.Contains("partial") ? "partial" : "complete");
+        await Assert.That(document.World.Tiles[1, 2].Type).IsEqualTo(3);
+        await Assert.That(document.World.Tiles[2, 3].Wall).IsEqualTo(4);
+        await Assert.That(invalidations.ShouldHaveSingleItem()).IsEqualTo((0, 0, 14, 23, true));
+        await Assert.That(document.UndoManager.History.ShouldHaveSingleItem().Label).IsEqualTo(Language.history_script);
+        await Assert.That(document.IsModified).IsTrue();
+        await Assert.That(model.IsRunning).IsFalse();
+        await Assert.That(model.CanRun).IsTrue();
+        await Assert.That(document.Operation).IsNull();
         document.NavigateHistory(0);
-        Assert.False(document.World.Tiles[1, 2].IsActive);
-        Assert.Equal(0, document.World.Tiles[2, 3].Wall);
-        Assert.False(document.IsModified);
+        await Assert.That(document.World.Tiles[1, 2].IsActive).IsFalse();
+        await Assert.That(document.World.Tiles[2, 3].Wall).IsEqualTo(0);
+        await Assert.That(document.IsModified).IsFalse();
         document.NavigateHistory(1);
-        Assert.Equal(3, document.World.Tiles[1, 2].Type);
-        Assert.Equal(4, document.World.Tiles[2, 3].Wall);
+        await Assert.That(document.World.Tiles[1, 2].Type).IsEqualTo(3);
+        await Assert.That(document.World.Tiles[2, 3].Wall).IsEqualTo(4);
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task OpeningLuaExampleDoesNotRunItAndExplicitRunUsesOnlyTheSelection()
     {
         using var document = NewDocument();
         document.Selection.SetRectangle(new(1, 1), new(3, 2));
         var model = new ScriptingViewModel { Document = document };
         await model.OpenAsync(model.Scripts.Single(file => !file.IsLocal && file.Name == "fill-selection.lua"));
-        Assert.False(document.World.Tiles[1, 1].IsActive);
+        await Assert.That(document.World.Tiles[1, 1].IsActive).IsFalse();
         using (document.TryBeginOperation("save"))
         {
-            Assert.False(model.CanRun);
+            await Assert.That(model.CanRun).IsFalse();
             await model.RunAsync();
-            Assert.Equal(Language.scripting_busy, model.Output);
-            Assert.False(document.World.Tiles[1, 1].IsActive);
+            await Assert.That(model.Output).IsEqualTo(Language.scripting_busy);
+            await Assert.That(document.World.Tiles[1, 1].IsActive).IsFalse();
         }
         await model.RunAsync();
-        Assert.Contains("Filled 6", model.Output);
-        Assert.Equal(1, document.World.Tiles[1, 1].Type);
-        Assert.Equal(1, document.World.Tiles[3, 2].Type);
-        Assert.False(document.World.Tiles[4, 2].IsActive);
-        Assert.Single(document.UndoManager.History);
+        await Assert.That(model.Output).Contains("Filled 6");
+        await Assert.That(document.World.Tiles[1, 1].Type).IsEqualTo(1);
+        await Assert.That(document.World.Tiles[3, 2].Type).IsEqualTo(1);
+        await Assert.That(document.World.Tiles[4, 2].IsActive).IsFalse();
+        await Assert.That(document.UndoManager.History).HasSingleItem();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task SearchAndClipboardUseCapturedDocumentAndReadOnlyScriptDoesNotDirtyIt()
     {
         using var document = NewDocument();
@@ -135,19 +134,19 @@ public class ScriptExecutionTests
                 """
         };
         await model.RunAsync();
-        Assert.Contains("ready", model.Output);
-        Assert.Equal((2, 3), focus);
-        Assert.Contains("target", Assert.Single(document.Inspection.Results.Rows).Name);
-        Assert.Same(document.SelectedSchematic, Assert.Single(document.Schematics));
-        Assert.False(document.IsModified);
-        Assert.Empty(document.UndoManager.History);
+        await Assert.That(model.Output).Contains("ready");
+        await Assert.That(focus).IsEqualTo((2, 3));
+        await Assert.That(document.Inspection.Results.Rows.ShouldHaveSingleItem().Name).Contains("target");
+        await Assert.That(document.Schematics.ShouldHaveSingleItem()).IsSameReferenceAs(document.SelectedSchematic);
+        await Assert.That(document.IsModified).IsFalse();
+        await Assert.That(document.UndoManager.History).IsEmpty();
         model.Code = "world.title = 'changed';";
         await model.RunAsync();
-        Assert.Equal("changed", document.World.Title);
-        Assert.True(document.IsModified);
+        await Assert.That(document.World.Title).IsEqualTo("changed");
+        await Assert.That(document.IsModified).IsTrue();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task ReturningToCachedFindPanelShowsScriptResultsAndNavigatedRow()
     {
         using var document = NewDocument();
@@ -171,14 +170,14 @@ public class ScriptExecutionTests
             window.Content = find;
             window.UpdateLayout();
             var results = find.GetVisualDescendants().OfType<ListBox>().Single(list => list.ItemsSource is IEnumerable<WorldMatch>);
-            Assert.Equal(2, results.ItemCount);
-            Assert.Equal(1, results.SelectedIndex);
-            Assert.Equal("second", document.Inspection.CurrentResult?.Name);
+            await Assert.That(results.ItemCount).IsEqualTo(2);
+            await Assert.That(results.SelectedIndex).IsEqualTo(1);
+            await Assert.That(document.Inspection.CurrentResult?.Name).IsEqualTo("second");
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task TimeoutReleasesDocumentAndStandaloneEditorCannotSave()
     {
         using var document = NewDocument();
@@ -187,17 +186,17 @@ public class ScriptExecutionTests
             Document = document, TimeoutSeconds = 1,
             Code = "if (tools.save()) throw new Error('unexpected'); while (true) {}"
         };
-        Assert.Contains(model.Api, group => group.Signatures.Contains("tools.save"));
+        await Assert.That(model.Api).Contains(group => group.Signatures.Contains("tools.save"));
         await model.RunAsync();
-        Assert.Contains(string.Format(Language.scripting_timeout, 1000), model.Output);
-        Assert.Null(document.Operation);
-        Assert.False(model.IsRunning);
-        Assert.False(document.IsModified);
+        await Assert.That(model.Output).Contains(string.Format(Language.scripting_timeout, 1000));
+        await Assert.That(document.Operation).IsNull();
+        await Assert.That(model.IsRunning).IsFalse();
+        await Assert.That(document.IsModified).IsFalse();
     }
 
-    [AvaloniaTheory]
-    [InlineData(".js", "while (true) {}")]
-    [InlineData(".lua", "while true do end")]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(".js", "while (true) {}")]
+    [Arguments(".lua", "while true do end")]
     public async Task StopButtonCancelsBusyRunWhileKeepingPartialEditsUndoable(string extension, string loop)
     {
         using var document = NewDocument();
@@ -206,7 +205,7 @@ public class ScriptExecutionTests
         window.Show();
         try
         {
-            var model = Assert.IsType<ScriptingViewModel>(panel.DataContext);
+            var model = panel.DataContext.ShouldBeOfType<ScriptingViewModel>();
             var run = panel.FindControl<Button>("RunButton")!;
             var stop = panel.FindControl<Button>("StopButton")!;
             var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -218,25 +217,25 @@ public class ScriptExecutionTests
             };
             model.Engine = model.Languages.Single(language => language.Extension == extension);
             model.Code = "tile.setType(0, 0, 2); log.progress(0.5); print('entered'); " + loop;
-            Assert.True(run.IsEffectivelyEnabled);
+            await Assert.That(run.IsEffectivelyEnabled).IsTrue();
             run.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            await started.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
-            Assert.True(panel.IsRunning);
-            Assert.Equal(.5, model.Progress);
-            Assert.False(run.IsEffectivelyEnabled);
-            Assert.True(stop.IsEffectivelyEnabled);
-            Assert.NotNull(document.Operation);
-            Assert.Null(document.TryBeginOperation("save"));
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current!.Execution.CancellationToken);
+            await Assert.That(panel.IsRunning).IsTrue();
+            await Assert.That(model.Progress).IsEqualTo(.5);
+            await Assert.That(run.IsEffectivelyEnabled).IsFalse();
+            await Assert.That(stop.IsEffectivelyEnabled).IsTrue();
+            await Assert.That(document.Operation).IsNotNull();
+            await Assert.That(document.TryBeginOperation("save")).IsNull();
             stop.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            await finished.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
-            Assert.Null(document.Operation);
-            Assert.Contains(Language.scripting_cancel, model.Output);
-            Assert.False(panel.IsRunning);
-            Assert.True(run.IsEffectivelyEnabled);
-            Assert.False(stop.IsEffectivelyEnabled);
-            Assert.Equal(2, document.World.Tiles[0, 0].Type);
+            await finished.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current!.Execution.CancellationToken);
+            await Assert.That(document.Operation).IsNull();
+            await Assert.That(model.Output).Contains(Language.scripting_cancel);
+            await Assert.That(panel.IsRunning).IsFalse();
+            await Assert.That(run.IsEffectivelyEnabled).IsTrue();
+            await Assert.That(stop.IsEffectivelyEnabled).IsFalse();
+            await Assert.That(document.World.Tiles[0, 0].Type).IsEqualTo(2);
             document.NavigateHistory(0);
-            Assert.False(document.World.Tiles[0, 0].IsActive);
+            await Assert.That(document.World.Tiles[0, 0].IsActive).IsFalse();
         }
         finally { panel.Stop(); window.Close(); }
     }

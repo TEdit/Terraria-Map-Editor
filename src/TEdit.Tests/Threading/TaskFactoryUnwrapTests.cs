@@ -1,5 +1,5 @@
 using System.IO;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Threading;
 
@@ -14,7 +14,7 @@ namespace TEdit.Tests.Threading;
 /// </summary>
 public class TaskFactoryUnwrapTests
 {
-    [Fact]
+    [Test]
     public async Task WithoutUnwrap_ContinuationRunsBeforeAsyncLambdaCompletes()
     {
         // Arrange: simulate the bug where ContinueWith fires too early
@@ -39,15 +39,13 @@ public class TaskFactoryUnwrapTests
 
         // Assert: continuation ran first because outer task completed at the await
         // The inner async lambda hasn't finished yet
-        Assert.True(
-            continuationStarted > 0 && (lambdaCompleted == 0 || continuationStarted < lambdaCompleted),
-            "BUG: Without Unwrap, continuation should fire before async lambda completes");
+        (continuationStarted > 0 && (lambdaCompleted == 0 || continuationStarted < lambdaCompleted)).ShouldBeTrue("BUG: Without Unwrap, continuation should fire before async lambda completes");
 
         // Wait for the inner task to actually finish
         await outerTask.Unwrap();
     }
 
-    [Fact]
+    [Test]
     public async Task WithUnwrap_ContinuationRunsAfterAsyncLambdaCompletes()
     {
         // Arrange: the fix — .Unwrap() ensures ContinueWith waits for the inner task
@@ -68,14 +66,12 @@ public class TaskFactoryUnwrapTests
         await task;
 
         // Assert: with Unwrap, continuation runs AFTER the async lambda completes
-        Assert.True(lambdaCompleted > 0, "Async lambda should have completed");
-        Assert.True(continuationStarted > 0, "Continuation should have run");
-        Assert.True(
-            lambdaCompleted < continuationStarted,
-            "FIX: With Unwrap, continuation must run after async lambda completes");
+        (lambdaCompleted > 0).ShouldBeTrue("Async lambda should have completed");
+        (continuationStarted > 0).ShouldBeTrue("Continuation should have run");
+        (lambdaCompleted < continuationStarted).ShouldBeTrue("FIX: With Unwrap, continuation must run after async lambda completes");
     }
 
-    [Fact]
+    [Test]
     public async Task WithUnwrap_FileWriteThenMove_SimulatesSavePattern()
     {
         // Arrange: simulate the SaveWorldThreaded pattern where a file is
@@ -115,10 +111,10 @@ public class TaskFactoryUnwrapTests
             await task;
 
             // Assert: file was written and moved successfully
-            Assert.True(continuationSucceeded, "Continuation should have succeeded");
-            Assert.False(File.Exists(savePath), "Temp file should have been moved");
-            Assert.True(File.Exists(finalPath), "Final autosave file should exist");
-            Assert.Equal("world data", File.ReadAllText(finalPath));
+            continuationSucceeded.ShouldBeTrue("Continuation should have succeeded");
+            File.Exists(savePath).ShouldBeFalse("Temp file should have been moved");
+            File.Exists(finalPath).ShouldBeTrue("Final autosave file should exist");
+            File.ReadAllText(finalPath).ShouldBe("world data");
         }
         finally
         {
@@ -126,7 +122,7 @@ public class TaskFactoryUnwrapTests
         }
     }
 
-    [Fact]
+    [Test]
     public async Task WithoutUnwrap_FileWriteThenMove_FailsWithFileNotFound()
     {
         // Arrange: demonstrate the exact bug — without Unwrap, the continuation
@@ -170,10 +166,8 @@ public class TaskFactoryUnwrapTests
             await continuation;
 
             // Assert: FileNotFoundException because the file hasn't been written yet
-            Assert.NotNull(caughtException);
-            Assert.True(
-                caughtException is FileNotFoundException or DirectoryNotFoundException,
-                $"Expected FileNotFoundException, got: {caughtException?.GetType().Name}: {caughtException?.Message}");
+            caughtException.ShouldNotBeNull();
+            (caughtException is FileNotFoundException or DirectoryNotFoundException).ShouldBeTrue($"Expected FileNotFoundException, got: {caughtException?.GetType().Name}: {caughtException?.Message}");
 
             // Cleanup: wait for the inner task
             await outerTask.Unwrap();

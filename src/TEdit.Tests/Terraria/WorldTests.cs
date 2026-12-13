@@ -1,8 +1,10 @@
-using Xunit;
+using Shouldly;
 using System.IO;
 
 namespace TEdit.Terraria.Tests;
 
+// Several round trips write to the same temporary file beside a fixture.
+[NotInParallel(nameof(WorldTests))]
 public class WorldTests
 {
     /// <summary>
@@ -23,184 +25,184 @@ public class WorldTests
         return !header.StartsWith("version ");
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.0.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.0.wld")]
     public void LoadWorldV0_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\android.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\android.wld")]
     public void LoadWorldAndroid_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\console.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\console.wld")]
     public void LoadWorldConsole_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.2.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.1.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.1.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.0.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.0.3.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.0.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.0.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.1.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.1.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.6.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.6.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.5.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.1.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.2.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.1.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.1.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.0.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.0.3.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.0.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.0.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.1.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.1.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.6.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.6.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.1.wld")]
     public void LoadWorldV1_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.3.0.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.5.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.6.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.7.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.8.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.1.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.2.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.3.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.3.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.3.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.4.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.4.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.4.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.4.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.5.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.5.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.5.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.5.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.0.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.0.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.0.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.0.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.0.5.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.1.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.1.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.2.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.2.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.2.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.5.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.6.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.4.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.3.1.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.3.0.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.6.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.7.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.8.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.1.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.2.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.3.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.3.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.3.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.4.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.4.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.4.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.4.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.5.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.5.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.5.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.0.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.0.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.0.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.0.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.0.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.1.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.1.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.2.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.2.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.2.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.6.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.4.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.3.1.wld")]
     public void LoadWorldV2_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.4.4.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.4.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.4.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.4.4.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.4.4.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.4.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.4.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.4.4.wld")]
     public void LoadWorldV2_144x_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.4.5.0.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.5.5.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
-    [InlineData(".\\WorldFiles\\test-chest-145.wld")]
-    [InlineData(".\\WorldFiles\\ConsoleCookie.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.4.5.0.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.5.5.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
+    [Arguments(".\\WorldFiles\\test-chest-145.wld")]
+    [Arguments(".\\WorldFiles\\ConsoleCookie.wld")]
     public void LoadWorldV2_145x_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
-    [InlineData(".\\WorldFiles\\console.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
+    [Arguments(".\\WorldFiles\\console.wld")]
     public void ValidateConsoleWorld_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var status = World.ValidateWorldFile(fileName);
-        Assert.True(status.IsValid, $"Validation failed: {status.Message}");
-        Assert.True(status.IsConsole, "Expected console world");
+        status.IsValid.ShouldBeTrue($"Validation failed: {status.Message}");
+        status.IsConsole.ShouldBeTrue("Expected console world");
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
-    [InlineData(".\\WorldFiles\\console.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
+    [Arguments(".\\WorldFiles\\console.wld")]
     public void LoadAndValidateConsoleWorld_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
 
         // Validate first (as WPF app does)
         var status = World.ValidateWorldFile(fileName);
-        Assert.True(status.IsValid, $"Validation failed: {status.Message}");
-        Assert.True(status.IsConsole);
+        status.IsValid.ShouldBeTrue($"Validation failed: {status.Message}");
+        status.IsConsole.ShouldBeTrue();
 
         // Then load (as WPF app does after validation)
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
-        Assert.True(w.IsConsole);
-        Assert.True(w.TilesWide > 0, "World should have tiles");
-        Assert.True(w.TilesHigh > 0, "World should have tiles");
+        er.ShouldBeNull();
+        w.IsConsole.ShouldBeTrue();
+        (w.TilesWide > 0).ShouldBeTrue("World should have tiles");
+        (w.TilesHigh > 0).ShouldBeTrue("World should have tiles");
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void SaveWorld_Console_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
 
         var saveTest = fileName + ".test";
         try
@@ -214,13 +216,13 @@ public class WorldTests
         }
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.0.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.0.wld")]
     public void SaveWorldV0_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
 
         var saveTest = fileName + ".test";
         try
@@ -234,21 +236,21 @@ public class WorldTests
         }
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.1.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.1.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.0.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.0.3.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.0.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.0.1.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.1.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.1.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.0.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.0.3.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.0.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.0.1.wld")]
     public void SaveWorldV1_Terraria1_2_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
 
         var saveTest = fileName + ".test";
         try
@@ -262,15 +264,15 @@ public class WorldTests
         }
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.1.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.1.1.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.1.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.1.1.wld")]
     public void SaveWorldV1_Terraria1_1_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
 
         var saveTest = fileName + ".test";
         try
@@ -284,19 +286,19 @@ public class WorldTests
         }
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.0.6.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.6.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.5.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.0.1.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.0.6.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.6.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.0.1.wld")]
     public void SaveWorldV1_Terraria1_0_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
 
         var saveTest = fileName + ".test";
         try
@@ -310,13 +312,13 @@ public class WorldTests
         }
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.0.5.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.0.5.wld")]
     public void SaveWorldV1_Terraria1_0_5_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
 
         var saveTest = fileName + ".test";
         try
@@ -330,60 +332,60 @@ public class WorldTests
         }
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.3.0.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.5.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.6.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.7.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.0.8.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.1.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.2.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.3.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.3.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.3.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.4.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.4.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.4.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.4.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.5.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.5.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.5.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.3.5.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.0.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.0.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.0.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.0.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.0.5.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.1.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.1.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.2.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.2.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.2.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.5.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.6.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.4.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.2.3.1.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.3.0.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.6.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.7.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.0.8.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.1.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.2.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.3.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.3.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.3.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.4.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.4.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.4.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.4.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.5.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.5.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.5.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.3.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.0.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.0.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.0.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.0.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.0.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.1.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.1.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.2.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.2.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.2.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.6.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.4.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.2.3.1.wld")]
     public void SaveWorldV2_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
 
         var saveTest = fileName + ".test";
         try
@@ -397,16 +399,16 @@ public class WorldTests
         }
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.4.4.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.4.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.4.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.4.4.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.4.4.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.4.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.4.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.4.4.wld")]
     public void SaveWorldV2_144x_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
 
         var saveTest = fileName + ".test";
         try
@@ -420,14 +422,14 @@ public class WorldTests
         }
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.4.5.0.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.5.5.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.4.5.0.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.5.5.wld")]
     public void SaveWorldV2_145x_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         var (w, er) = World.LoadWorld(fileName);
-        Assert.Null(er);
+        er.ShouldBeNull();
 
         var saveTest = fileName + ".test";
         try
@@ -441,13 +443,13 @@ public class WorldTests
         }
     }
 
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.4.4.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.4.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.4.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.4.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.5.0.wld")]
-    [InlineData(".\\WorldFiles\\console.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.4.4.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.4.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.4.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.4.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.5.0.wld")]
+    [Arguments(".\\WorldFiles\\console.wld")]
     public void SaveWorld_RLE_Compression_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
@@ -462,7 +464,7 @@ public class WorldTests
         var originalSize = fileInfo.Length;
 
         var (world, errors) = World.LoadWorld(fileName);
-        Assert.Null(errors);
+        errors.ShouldBeNull();
 
         var saveTest = fileName + ".rle.test";
         try
@@ -473,8 +475,7 @@ public class WorldTests
             double sizeRatio = (double)savedSize / originalSize;
 
             // Saved file should not be significantly larger (5% tolerance for metadata)
-            Assert.True(sizeRatio <= 1.05,
-                $"File grew from {originalSize:N0} to {savedSize:N0} bytes ({sizeRatio:P1}). " +
+            (sizeRatio <= 1.05).ShouldBeTrue($"File grew from {originalSize:N0} to {savedSize:N0} bytes ({sizeRatio:P1}). " +
                 $"RLE compression may not be working.");
         }
         finally
@@ -497,20 +498,20 @@ public class WorldTests
     /// Verifies that NPC shimmer status survives a save/load round-trip.
     /// Regression test for https://github.com/TEdit/Terraria-Map-Editor/issues/2199
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.4.4.1.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.4.2.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.4.3.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.4.4.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.5.0.wld")]
-    [InlineData(".\\WorldFiles\\v1.4.5.5.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.4.4.1.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.4.2.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.4.3.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.4.4.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.5.0.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.5.5.wld")]
     public void ShimmeredNPC_RoundTrip_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
 
         var (world, errors) = World.LoadWorld(fileName);
-        Assert.Null(errors);
-        Assert.True(world.Version >= 268, "World version must support shimmer (>= 268)");
+        errors.ShouldBeNull();
+        (world.Version >= 268).ShouldBeTrue("World version must support shimmer (>= 268)");
 
         // NPC sprite IDs to toggle (Merchant=17, Nurse=18, Guide=22)
         int[] testNpcIds = { 17, 18, 22 };
@@ -533,16 +534,15 @@ public class WorldTests
         {
             World.Save(world, saveTest, incrementRevision: false);
             var (reloaded, reloadErrors) = World.LoadWorld(saveTest);
-            Assert.Null(reloadErrors);
+            reloadErrors.ShouldBeNull();
 
             // Verify each toggled NPC has the expected shimmer state
             foreach (var npcId in testNpcIds)
             {
-                Assert.True(npcId < reloaded.ShimmeredTownNPCs.Count,
-                    $"NPC ID {npcId} missing after reload (count={reloaded.ShimmeredTownNPCs.Count})");
+                (npcId < reloaded.ShimmeredTownNPCs.Count).ShouldBeTrue($"NPC ID {npcId} missing after reload (count={reloaded.ShimmeredTownNPCs.Count})");
 
                 int expected = originalStates[npcId] == 0 ? 1 : 0;
-                Assert.Equal(expected, reloaded.ShimmeredTownNPCs[npcId]);
+                reloaded.ShimmeredTownNPCs[npcId].ShouldBe(expected);
             }
         }
         finally
@@ -555,15 +555,15 @@ public class WorldTests
     /// Verifies that shimmer state for all NPCs is preserved through save/load,
     /// not just the ones we explicitly toggle.
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\v1.4.4.4.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\v1.4.4.4.wld")]
     public void ShimmeredNPC_AllEntries_Preserved_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
 
         var (world, errors) = World.LoadWorld(fileName);
-        Assert.Null(errors);
-        Assert.True(world.Version >= 268);
+        errors.ShouldBeNull();
+        (world.Version >= 268).ShouldBeTrue();
 
         // Pad to a known size and set a shimmer value
         EnsureShimmerCollectionSize(world, 100);
@@ -578,13 +578,13 @@ public class WorldTests
         {
             World.Save(world, saveTest, incrementRevision: false);
             var (reloaded, reloadErrors) = World.LoadWorld(saveTest);
-            Assert.Null(reloadErrors);
+            reloadErrors.ShouldBeNull();
 
-            Assert.Equal(snapshot.Length, reloaded.ShimmeredTownNPCs.Count);
+            reloaded.ShimmeredTownNPCs.Count.ShouldBe(snapshot.Length);
 
             for (int i = 0; i < snapshot.Length; i++)
             {
-                Assert.Equal(snapshot[i], reloaded.ShimmeredTownNPCs[i]);
+                reloaded.ShimmeredTownNPCs[i].ShouldBe(snapshot[i]);
             }
         }
         finally
@@ -593,24 +593,24 @@ public class WorldTests
         }
     }
 
-    [Fact]
+    [Test]
     public void Tile_Equals_Test()
     {
         var tile1 = new Tile { IsActive = true, Type = 1, Wall = 5 };
         var tile2 = tile1;
 
         // Cloned tiles should be equal
-        Assert.True(tile1.Equals(tile2));
-        Assert.True(tile1 == tile2);
-        Assert.Equal(tile1.GetHashCode(), tile2.GetHashCode());
+        tile1.Equals(tile2).ShouldBeTrue();
+        (tile1 == tile2).ShouldBeTrue();
+        tile2.GetHashCode().ShouldBe(tile1.GetHashCode());
 
         // Different cache values should not affect comparison
         tile2.uvTileCache = 999;
-        Assert.True(tile1.Equals(tile2));
+        tile1.Equals(tile2).ShouldBeTrue();
 
         // Different serialized property should not be equal
         tile2.Type = 2;
-        Assert.False(tile1.Equals(tile2));
-        Assert.False(tile1 == tile2);
+        tile1.Equals(tile2).ShouldBeFalse();
+        (tile1 == tile2).ShouldBeFalse();
     }
 }

@@ -55,12 +55,13 @@ public abstract partial class DocumentTool(string name, string tooltip) : Reacti
     }
 
     public void Move(WorldEditor editor, PointerPoint buttons, Point point, KeyModifiers modifiers = KeyModifiers.None) =>
-        Drag(editor, point, buttons.Properties.IsLeftButtonPressed, buttons.Properties.IsRightButtonPressed);
+        Drag(editor, point, buttons.Properties.IsLeftButtonPressed, buttons.Properties.IsRightButtonPressed, modifiers);
 
-    internal void Drag(WorldEditor editor, Point point, bool left, bool right)
+    internal void Drag(WorldEditor editor, Point point, bool left, bool right, KeyModifiers? modifiers = null)
     {
         if (!_pressed || Document is not { Operation: null } doc || editor != doc.WorldEditor) return;
         if (!left && !right) { Finish(); return; }
+        if (modifiers.HasValue) Modifiers = modifiers.Value;
         if (point.X >= 0 && point.Y >= 0 && doc.World.ValidTileLocation((int)point.X, (int)point.Y))
             OnTile(doc, new((int)point.X, (int)point.Y), left, right, false);
     }
@@ -181,6 +182,19 @@ public abstract class StrokeTool(string name, string label) : DocumentTool(name,
             return;
         }
         if (!left) return;
+        if (!start && _line != Modifiers.HasFlag(KeyModifiers.Shift))
+        {
+            // A modifier can change during capture. Finish the previous segment
+            // before starting a straight line or resuming freehand drawing.
+            if (_line) Apply(doc.WorldEditor, _lineStart, _last);
+            _line = !_line;
+            _lineStart = _last;
+        }
+        if (!Modifiers.HasFlag(KeyModifiers.Control))
+        {
+            _direction = null;
+            doc.TilePicker.PlatformStairDirection = 0;
+        }
         if (Modifiers.HasFlag(KeyModifiers.Control))
         {
             int dx = Math.Abs(_anchor.X - tile.X), dy = Math.Abs(_anchor.Y - tile.Y);
@@ -257,7 +271,7 @@ public sealed class PickerTool() : DocumentTool("Picker", Language.tool_picker_t
         {
             var browser = doc.Inspection.GetSprites(doc);
             var sheet = browser.AllSheets.FirstOrDefault(s => s.Tile == sample.Type);
-            if (sheet != null) browser.SelectedStyle = sheet.GetStyleFromUV(new(sample.U, sample.V)) ?? sheet.Default;
+            if (sheet != null) browser.Pick(sheet.GetStyleFromUV(new(sample.U, sample.V)) ?? sheet.Default);
         }
     }
 }

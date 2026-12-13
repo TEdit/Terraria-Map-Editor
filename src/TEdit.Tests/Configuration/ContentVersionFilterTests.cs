@@ -6,11 +6,10 @@ using TEdit.Geometry;
 using TEdit.Terraria;
 using TEdit.Tests.Scripting;
 using TEdit.ViewModel;
-using Xunit;
 
 namespace TEdit.Tests.Configuration;
 
-[Collection("Production editor")]
+[NotInParallel]
 public class ContentVersionFilterTests : IDisposable
 {
     public ContentVersionFilterTests()
@@ -34,7 +33,7 @@ public class ContentVersionFilterTests : IDisposable
         return frame.UV;
     }
 
-    [Fact]
+    [Test]
     public void Latest_HidesNothing()
     {
         Select(ContentVersionFilter.Latest);
@@ -46,7 +45,7 @@ public class ContentVersionFilterTests : IDisposable
         ContentVersionFilter.IsSpriteStyleAllowed(10, StyleUV(10, "Aetherium Door")).ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void Version1449_UsesVersionsJsonLimits()
     {
         Select("1.4.4.9");
@@ -63,7 +62,7 @@ public class ContentVersionFilterTests : IDisposable
         ContentVersionFilter.IsItemAllowed(5456).ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void ModContentAboveLatestVanillaLimit_IsAlwaysShown()
     {
         Select("1.2.4.1");
@@ -75,7 +74,7 @@ public class ContentVersionFilterTests : IDisposable
         ContentVersionFilter.IsItemAllowed(latest.MaxItemId + 1).ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void NewStylesInOldTile_AreHidden_OldStylesKept()
     {
         Select("1.4.4.9");
@@ -85,9 +84,9 @@ public class ContentVersionFilterTests : IDisposable
         ContentVersionFilter.IsSpriteStyleAllowed(10, StyleUV(10, "Wooden Door")).ShouldBeTrue();
     }
 
-    [Theory]
-    [InlineData("1.4.4.9", true)]
-    [InlineData("1.3.5.3", false)]
+    [Test]
+    [Arguments("1.4.4.9", true)]
+    [Arguments("1.3.5.3", false)]
     public void ParentheticalStyleName_IsDatedByExactName(string version, bool expectedAllowed)
     {
         Select(version);
@@ -96,7 +95,7 @@ public class ContentVersionFilterTests : IDisposable
         ContentVersionFilter.IsSpriteStyleAllowed(139, StyleUV(139, "Music Box (Aether)")).ShouldBe(expectedAllowed);
     }
 
-    [Fact]
+    [Test]
     public void OldTileWhoseItemsAreAllNewer_KeepsEveryStyle()
     {
         Select("1.4.4.9");
@@ -106,7 +105,7 @@ public class ContentVersionFilterTests : IDisposable
         ContentVersionFilter.IsSpriteStyleAllowed(26, StyleUV(26, "Crimson Altar")).ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void MatchOpenWorld_FollowsTheOpenWorldsSaveVersion()
     {
         Apply(null, true);
@@ -123,7 +122,7 @@ public class ContentVersionFilterTests : IDisposable
         ContentVersionFilter.IsActive.ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void SameSaveVersion_UsesEachWorldsDefaultAndOverride()
     {
         var modded = new World { Version = 279, IsTModLoader = true };
@@ -145,7 +144,7 @@ public class ContentVersionFilterTests : IDisposable
         ContentVersionFilter.IsTileAllowed(693).ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void LockTakesPriorityOverManualSelection_AndUnlockedFallsBackToLatest()
     {
         var world = new World { Version = 279, IsTModLoader = true };
@@ -160,7 +159,7 @@ public class ContentVersionFilterTests : IDisposable
         ContentVersionFilter.IsActive.ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void ModdedWorld_DefaultTracksTheLoadedVersion()
     {
         var versions = WorldConfiguration.SaveConfiguration;
@@ -173,7 +172,7 @@ public class ContentVersionFilterTests : IDisposable
         ContentVersionFilter.IsActive.ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void PlatformPickerAndNamedVariants_RespectTheWorldVersion()
     {
         Select("1.4.4.9");
@@ -183,7 +182,7 @@ public class ContentVersionFilterTests : IDisposable
         ContentVersionFilter.IsSpriteStyleAllowed(91, banner.UV).ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task WorldSwitch_RestoresLockAndSpecificVersionAlongsideCameraState()
     {
         await ProductionExecutionTests.Ui.Value.InvokeAsync(() =>

@@ -1,8 +1,6 @@
 using System.IO;
 using Shouldly;
 using TEdit.Terraria;
-using Xunit;
-using Xunit.Abstractions;
 using System.Diagnostics;
 using TEdit.Editor;
 using TEdit.Scripting.Api;
@@ -11,13 +9,13 @@ using TEdit.Scripting.Execution;
 
 namespace TEdit.Tests.Scripting;
 
-public class ExecutionWorldFixtureTests(ITestOutputHelper output)
+public class ExecutionWorldFixtureTests
 {
-    [Theory]
-    [InlineData(false, 1000, 500)]
-    [InlineData(true, 1000, 500)]
-    [InlineData(false, 4200, 1200)]
-    [InlineData(true, 4200, 1200)]
+    [Test]
+    [Arguments(false, 1000, 500)]
+    [Arguments(true, 1000, 500)]
+    [Arguments(false, 4200, 1200)]
+    [Arguments(true, 4200, 1200)]
     public void SyntheticRegionsSupportBoundedDrawingAtWorldEdges(bool lua, int width, int height)
     {
         var elapsed = Stopwatch.StartNew();
@@ -31,13 +29,13 @@ public class ExecutionWorldFixtureTests(ITestOutputHelper output)
         world.Tiles[0, 0].Type.ShouldBe((ushort)2);
         world.Tiles[width - 1, height - 1].Type.ShouldBe((ushort)2);
         undo.SavedTiles.ShouldAllBe(p => p.X >= 0 && p.Y >= 0 && p.X < width && p.Y < height);
-        output.WriteLine($"{engine.Name}, {width}x{height}: fixture + clipped edge drawing {elapsed.ElapsedMilliseconds} ms");
+        TestContext.Current!.OutputWriter.WriteLine($"{engine.Name}, {width}x{height}: fixture + clipped edge drawing {elapsed.ElapsedMilliseconds} ms");
         elapsed.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(30));
     }
 
-    [Theory]
-    [InlineData(100, 100)]
-    [InlineData(1000, 500)]
+    [Test]
+    [Arguments(100, 100)]
+    [Arguments(1000, 500)]
     public void GeneratedFixturesAreDeterministicAndIndependent(int width, int height)
     {
         var first = ExecutionWorldFixture.Create(width, height);
@@ -51,7 +49,7 @@ public class ExecutionWorldFixtureTests(ITestOutputHelper output)
                 first.Tiles[x, y].ShouldBe(second.Tiles[x, y]);
     }
 
-    [Fact]
+    [Test]
     public async Task GeneratedWorldRoundTripsWithoutExternalFixtures()
     {
         var directory = Path.Combine(Path.GetTempPath(), "tedit-execution-tests", Guid.NewGuid().ToString("N"));

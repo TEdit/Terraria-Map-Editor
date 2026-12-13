@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using TEdit.Terraria;
 using TEdit.Terraria.Objects;
@@ -16,8 +15,8 @@ namespace TEdit5.Tests.Inspect;
 
 public class ModPreviewTests
 {
-    [Fact]
-    public void SharedVirtualIdsAreScopedToTheirWorldAndCategory()
+    [Test]
+    public async Task SharedVirtualIdsAreScopedToTheirWorldAndCategory()
     {
         const ushort id = 30001;
         var world = new TwldData
@@ -28,24 +27,22 @@ public class ModPreviewTests
             VirtualWallIdToMapIndex = { [id] = 0 }
         };
         var tile = ModPreviewKey.ForMaterial("Tile", id, -1, -1, world);
-        Assert.Equal(new ModPreviewKey("Test", "Tiles", "CoralTile", new PixelRect(18, 18, 16, 16), true), tile);
-        Assert.Equal(new ModPreviewKey("Test", "Walls", "Stone", new PixelRect(44, 44, 16, 16), true),
-            ModPreviewKey.ForMaterial("Wall", id, -1, -1, world));
+        await Assert.That(tile).IsEqualTo(new ModPreviewKey("Test", "Tiles", "CoralTile", new PixelRect(18, 18, 16, 16), true));
+        await Assert.That(ModPreviewKey.ForMaterial("Wall", id, -1, -1, world)).IsEqualTo(new ModPreviewKey("Test", "Walls", "Stone", new PixelRect(44, 44, 16, 16), true));
 
         world.TileMap[0].ModName = "Other";
         world.TileMap[0].FrameImportant = true;
-        Assert.Equal(new ModPreviewKey("Other", "Tiles", "CoralTile", new PixelRect(0, 0, 16, 16)),
-            ModPreviewKey.ForMaterial("Tile", id, -1, -1, world));
-        Assert.Equal("Test", tile!.Value.ModName);
+        await Assert.That(ModPreviewKey.ForMaterial("Tile", id, -1, -1, world)).IsEqualTo(new ModPreviewKey("Other", "Tiles", "CoralTile", new PixelRect(0, 0, 16, 16)));
+        await Assert.That(tile!.Value.ModName).IsEqualTo("Test");
         world.VirtualTileIdToMapIndex[id] = -1;
         world.VirtualWallIdToMapIndex[id] = 1;
-        Assert.Null(ModPreviewKey.ForMaterial("Tile", id, -1, -1, world));
-        Assert.Null(ModPreviewKey.ForMaterial("Wall", id, -1, -1, world));
-        Assert.Null(ModPreviewKey.ForMaterial("Tile", 65536 + id, -1, -1, world));
+        await Assert.That(ModPreviewKey.ForMaterial("Tile", id, -1, -1, world)).IsNull();
+        await Assert.That(ModPreviewKey.ForMaterial("Wall", id, -1, -1, world)).IsNull();
+        await Assert.That(ModPreviewKey.ForMaterial("Tile", 65536 + id, -1, -1, world)).IsNull();
     }
 
-    [Fact]
-    public void StylesUseOriginalFrameGeometryAndAssetNames()
+    [Test]
+    public async Task StylesUseOriginalFrameGeometryAndAssetNames()
     {
         var tile = new TileProperty
         {
@@ -55,48 +52,48 @@ public class ModPreviewTests
         };
         var expected = new ModPreviewKey("Test", "Tiles", "CoralTile", new PixelRect(36, 19, 34, 56));
         var browser = new SpriteBrowserViewModel([tile]) { Filter = "red" };
-        var style = Assert.Single(browser.Styles);
-        Assert.Equal(expected, ModPreviewKey.ForTile(browser.ModTile(style.Tile)!, style: style));
-        Assert.Equal(expected, ModPreviewKey.ForTile(tile));
-        Assert.Equal(expected, ModPreviewKey.ForTile(tile, 36, 19));
-        Assert.Equal(new ModPreviewKey("Test", "Tiles", "CoralTile"), ModPreviewKey.ForSheet(tile));
-        Assert.False(expected.AllowOriginFallback);
+        var style = browser.Styles.ShouldHaveSingleItem();
+        await Assert.That(ModPreviewKey.ForTile(browser.ModTile(style.Tile)!, style: style)).IsEqualTo(expected);
+        await Assert.That(ModPreviewKey.ForTile(tile)).IsEqualTo(expected);
+        await Assert.That(ModPreviewKey.ForTile(tile, 36, 19)).IsEqualTo(expected);
+        await Assert.That(ModPreviewKey.ForSheet(tile)).IsEqualTo(new ModPreviewKey("Test", "Tiles", "CoralTile"));
+        await Assert.That(expected.AllowOriginFallback).IsFalse();
     }
 
-    [Fact]
-    public void VanillaNamesAndBrokenIdentitiesNeverSelectAnArchive()
+    [Test]
+    public async Task VanillaNamesAndBrokenIdentitiesNeverSelectAnArchive()
     {
-        Assert.Null(ModPreviewKey.ForItem(new Item { ModName = "Terraria", ModItemName = "Coral" }));
-        Assert.Null(ModPreviewKey.ForItem(new Item { ModName = "Test" }));
-        Assert.Null(ModPreviewKey.ForTile(new TileProperty { Id = 1, Name = "Test:Tile" }));
-        Assert.Null(ModPreviewKey.ForTile(new TileProperty { Id = WorldConfiguration.TileCount, Name = ":Tile" }));
-        Assert.Null(ModPreviewKey.ForWall(new WallProperty { Id = WorldConfiguration.WallCount, Name = "Test:" }));
-        Assert.Null(ModPreviewKey.ForMaterial("Npc", 30001, -1, -1, null));
+        await Assert.That(ModPreviewKey.ForItem(new Item { ModName = "Terraria", ModItemName = "Coral" })).IsNull();
+        await Assert.That(ModPreviewKey.ForItem(new Item { ModName = "Test" })).IsNull();
+        await Assert.That(ModPreviewKey.ForTile(new TileProperty { Id = 1, Name = "Test:Tile" })).IsNull();
+        await Assert.That(ModPreviewKey.ForTile(new TileProperty { Id = WorldConfiguration.TileCount, Name = ":Tile" })).IsNull();
+        await Assert.That(ModPreviewKey.ForWall(new WallProperty { Id = WorldConfiguration.WallCount, Name = "Test:" })).IsNull();
+        await Assert.That(ModPreviewKey.ForMaterial("Npc", 30001, -1, -1, null)).IsNull();
     }
 
-    [AvaloniaFact]
-    public void RecycledItemSlotHandlesDifferentModsWithNetIdZeroAndClear()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task RecycledItemSlotHandlesDifferentModsWithNetIdZeroAndClear()
     {
         var slot = new TilePreview();
         var item = new Item { ModName = "Test", ModItemName = "Coral" };
         slot.SetItem(item);
-        Assert.Equal("Item", slot.Kind);
-        Assert.Equal(0, slot.Id);
-        Assert.Equal(new ModPreviewKey("Test", "Items", "Coral"), slot.ResolveModKey());
+        await Assert.That(slot.Kind).IsEqualTo("Item");
+        await Assert.That(slot.Id).IsEqualTo(0);
+        await Assert.That(slot.ResolveModKey()).IsEqualTo(new ModPreviewKey("Test", "Items", "Coral"));
         item.ModName = "Other";
         slot.SetItem(item);
-        Assert.Equal(new ModPreviewKey("Other", "Items", "Coral"), slot.ResolveModKey());
+        await Assert.That(slot.ResolveModKey()).IsEqualTo(new ModPreviewKey("Other", "Items", "Coral"));
         slot.SetItem(new Item());
-        Assert.Null(slot.ResolveModKey());
+        await Assert.That(slot.ResolveModKey()).IsNull();
         slot.SetItem(item);
         slot.SetItem(new Item { NetId = 1, ModName = "Unavailable", ModItemName = "Coral" });
-        Assert.Equal(0, slot.Id);
-        Assert.Equal("Unavailable", slot.ResolveModKey()!.Value.ModName);
+        await Assert.That(slot.Id).IsEqualTo(0);
+        await Assert.That(slot.ResolveModKey()!.Value.ModName).IsEqualTo("Unavailable");
         slot.Id = 1;
-        Assert.Null(slot.ResolveModKey());
+        await Assert.That(slot.ResolveModKey()).IsNull();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public void SameSelectionRebindsBothPickersWhenTheWorldChanges()
     {
         const ushort id = 30001;
@@ -127,14 +124,14 @@ public class ModPreviewTests
             void Check(string name)
             {
                 owner.UpdateLayout();
-                var next = Assert.Single(tile.GetVisualDescendants().OfType<TilePreview>());
-                Assert.Equal(name, next.ResolveModKey()!.Value.ModName);
-                Assert.Contains(tile.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == name + ":CoralTile");
-                var list = Assert.Single(wall.GetVisualDescendants().OfType<ListBox>());
-                Assert.Equal(name + ":Stone", Assert.IsType<MaterialChoice>(list.SelectedItem).Name);
-                Assert.Equal(id, wall.SelectedId);
-                Assert.Single(MaterialChoice.ActiveCatalog(MaterialKind.Tile, tile), c => c.Id >= id);
-                Assert.Equal(2, MaterialChoice.ActiveCatalog(MaterialKind.Exclusion, tile).Count(c => c.Id >= id));
+                var next = tile.GetVisualDescendants().OfType<TilePreview>().ShouldHaveSingleItem();
+                next.ResolveModKey()!.Value.ModName.ShouldBe(name);
+                tile.GetVisualDescendants().OfType<TextBlock>().ShouldContain(t => t.Text == name + ":CoralTile");
+                var list = wall.GetVisualDescendants().OfType<ListBox>().ShouldHaveSingleItem();
+                list.SelectedItem.ShouldBeOfType<MaterialChoice>().Name.ShouldBe(name + ":Stone");
+                wall.SelectedId.ShouldBe(id);
+                MaterialChoice.ActiveCatalog(MaterialKind.Tile, tile).Where(c => c.Id >= id).ShouldHaveSingleItem();
+                MaterialChoice.ActiveCatalog(MaterialKind.Exclusion, tile).Count(c => c.Id >= id).ShouldBe(2);
             }
             Check("First");
             shell.ReplaceDocument(Document("Second"));
@@ -143,12 +140,12 @@ public class ModPreviewTests
         finally { owner.Close(); }
     }
 
-    [AvaloniaFact]
-    public void BrowserAllowsModThumbnailsIndependentlyOfVanillaContent()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task BrowserAllowsModThumbnailsIndependentlyOfVanillaContent()
     {
         var tile = new TileProperty { Id = WorldConfiguration.TileCount, Name = "Test:CoralTile", IsFramed = true };
         var vm = new SpriteBrowserViewModel([tile]);
-        Assert.True(new SpriteBrowser { DataContext = vm }.HasThumbnails);
-        Assert.False(new SpriteBrowser(null) { DataContext = vm }.HasThumbnails);
+        await Assert.That(new SpriteBrowser { DataContext = vm }.HasThumbnails).IsTrue();
+        await Assert.That(new SpriteBrowser(null) { DataContext = vm }.HasThumbnails).IsFalse();
     }
 }

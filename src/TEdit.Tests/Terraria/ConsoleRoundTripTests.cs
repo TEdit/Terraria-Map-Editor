@@ -2,8 +2,7 @@ using System;
 using System.IO;
 using TEdit.Terraria;
 using TEdit.Terraria.IO;
-using Xunit;
-using Xunit.Abstractions;
+using Shouldly;
 
 namespace TEdit.Terraria.Tests;
 
@@ -13,15 +12,9 @@ namespace TEdit.Terraria.Tests;
 /// (feature for recovery), but the game cannot — so we verify binary output
 /// matches the original, not just that TEdit can re-load it.
 /// </summary>
+[NotInParallel(nameof(ConsoleRoundTripTests))]
 public class ConsoleRoundTripTests
 {
-    private readonly ITestOutputHelper _output;
-
-    public ConsoleRoundTripTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
-
     private static bool IsValidWorldFile(string path)
     {
         var info = new FileInfo(path);
@@ -76,10 +69,10 @@ public class ConsoleRoundTripTests
     /// Tests ConsoleCompressor in isolation: decompress → compress → decompress
     /// and verify the decompressed bytes are identical.
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void ConsoleCompressor_RoundTrip_ByteIdentical(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
@@ -87,7 +80,7 @@ public class ConsoleRoundTripTests
         using var fs = File.OpenRead(fileName);
         if (!ConsoleCompressor.IsCompressed(fs))
         {
-            _output.WriteLine("Skipped: not a compressed console world");
+            TestContext.Current!.OutputWriter.WriteLine("Skipped: not a compressed console world");
             return;
         }
 
@@ -97,7 +90,7 @@ public class ConsoleRoundTripTests
         {
             originalDecompressed = decompressed.ToArray();
         }
-        _output.WriteLine($"Original decompressed size: {originalDecompressed.Length:N0} bytes");
+        TestContext.Current!.OutputWriter.WriteLine($"Original decompressed size: {originalDecompressed.Length:N0} bytes");
 
         // Step 2: Write raw bytes to temp, compress, then decompress again
         var tempFile = fileName + ".compressor-test";
@@ -113,19 +106,19 @@ public class ConsoleRoundTripTests
             byte[] reDecompressed;
             using (var tempFs = File.OpenRead(tempFile))
             {
-                Assert.True(ConsoleCompressor.IsCompressed(tempFs), "Re-compressed file should have signature");
+                ConsoleCompressor.IsCompressed(tempFs).ShouldBeTrue("Re-compressed file should have signature");
                 using var decompressed = ConsoleCompressor.DecompressStream(tempFs);
                 reDecompressed = decompressed.ToArray();
             }
 
-            _output.WriteLine($"Re-decompressed size: {reDecompressed.Length:N0} bytes");
+            TestContext.Current!.OutputWriter.WriteLine($"Re-decompressed size: {reDecompressed.Length:N0} bytes");
 
-            Assert.Equal(originalDecompressed.Length, reDecompressed.Length);
+            reDecompressed.Length.ShouldBe(originalDecompressed.Length);
             int firstDiff = FindFirstDifference(originalDecompressed, reDecompressed);
             if (firstDiff >= 0)
             {
                 DumpDifference("Compressor round-trip", originalDecompressed, reDecompressed, firstDiff);
-                Assert.Fail($"Decompressed bytes differ at offset 0x{firstDiff:X8}");
+                throw new ShouldAssertException($"Decompressed bytes differ at offset 0x{firstDiff:X8}");
             }
         }
         finally
@@ -138,10 +131,10 @@ public class ConsoleRoundTripTests
     /// Verifies that the outputSize header written by CompressStream matches
     /// the actual decompressed data size.
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void ConsoleCompressor_OutputSize_Header_Matches(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
@@ -157,10 +150,10 @@ public class ConsoleRoundTripTests
         using var decompressed = ConsoleCompressor.DecompressStream(fs);
         int actualSize = (int)decompressed.Length;
 
-        _output.WriteLine($"Declared size in header: {declaredSize:N0}");
-        _output.WriteLine($"Actual decompressed size: {actualSize:N0}");
+        TestContext.Current!.OutputWriter.WriteLine($"Declared size in header: {declaredSize:N0}");
+        TestContext.Current!.OutputWriter.WriteLine($"Actual decompressed size: {actualSize:N0}");
 
-        Assert.Equal(declaredSize, actualSize);
+        actualSize.ShouldBe(declaredSize);
     }
 
     // ─── Full world round-trip with binary comparison ───────────────
@@ -172,25 +165,25 @@ public class ConsoleRoundTripTests
     /// which checks every expanded tile and non-tile section while allowing
     /// verified RLE and reference-ignored shape normalization.
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\ConsoleCookie.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\ConsoleCookie.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void Console_FullRoundTrip_RawBytesMatch(string fileName)
     {
-        Assert.True(IsValidWorldFile(fileName), $"Missing or invalid world fixture: {fileName}");
+        IsValidWorldFile(fileName).ShouldBeTrue($"Missing or invalid world fixture: {fileName}");
 
         bool isCompressed = IsCompressedWorld(fileName);
         byte[] originalRaw = GetRawWorldBytes(fileName);
 
-        _output.WriteLine($"Source: {fileName}");
-        _output.WriteLine($"Compressed: {isCompressed}");
-        _output.WriteLine($"Raw world size: {originalRaw.Length:N0} bytes");
+        TestContext.Current!.OutputWriter.WriteLine($"Source: {fileName}");
+        TestContext.Current!.OutputWriter.WriteLine($"Compressed: {isCompressed}");
+        TestContext.Current!.OutputWriter.WriteLine($"Raw world size: {originalRaw.Length:N0} bytes");
 
         // Load world
         var (world, error) = World.LoadWorld(fileName);
-        Assert.Null(error);
+        error.ShouldBeNull();
 
-        _output.WriteLine($"World: {world.Title}, Version: {world.Version}, " +
+        TestContext.Current!.OutputWriter.WriteLine($"World: {world.Title}, Version: {world.Version}, " +
                           $"Size: {world.TilesWide}x{world.TilesHigh}, IsConsole: {world.IsConsole}");
 
         // Save world
@@ -198,17 +191,17 @@ public class ConsoleRoundTripTests
         try
         {
             World.Save(world, saveTest, incrementRevision: false);
-            Assert.True(File.Exists(saveTest), "Saved file should exist");
+            File.Exists(saveTest).ShouldBeTrue("Saved file should exist");
 
             // Get raw bytes from saved file (decompress if needed)
             byte[] savedRaw = GetRawWorldBytesFromSaved(saveTest);
 
-            _output.WriteLine($"Original raw: {originalRaw.Length:N0} bytes");
-            _output.WriteLine($"Saved raw:    {savedRaw.Length:N0} bytes");
+            TestContext.Current!.OutputWriter.WriteLine($"Original raw: {originalRaw.Length:N0} bytes");
+            TestContext.Current!.OutputWriter.WriteLine($"Saved raw:    {savedRaw.Length:N0} bytes");
 
             if (originalRaw.Length != savedRaw.Length)
             {
-                _output.WriteLine($"SIZE MISMATCH: delta={savedRaw.Length - originalRaw.Length} bytes");
+                TestContext.Current!.OutputWriter.WriteLine($"SIZE MISMATCH: delta={savedRaw.Length - originalRaw.Length} bytes");
             }
 
             int firstDiff = FindFirstDifference(originalRaw, savedRaw);
@@ -216,10 +209,10 @@ public class ConsoleRoundTripTests
             {
                 DumpDifference("Full round-trip", originalRaw, savedRaw, firstDiff);
                 DumpDiffSummary(originalRaw, savedRaw);
-                Assert.Fail($"Raw world bytes differ at offset 0x{firstDiff:X8}. See test output.");
+                throw new ShouldAssertException($"Raw world bytes differ at offset 0x{firstDiff:X8}. See test output.");
             }
 
-            Assert.Equal(originalRaw.Length, savedRaw.Length);
+            savedRaw.Length.ShouldBe(originalRaw.Length);
         }
         finally
         {
@@ -232,17 +225,17 @@ public class ConsoleRoundTripTests
     /// This is a weaker (semantic) check — useful for understanding what
     /// survives even if binary comparison fails.
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\ConsoleCookie.wld")]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\ConsoleCookie.wld")]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void Console_RoundTrip_WorldProperties_Match(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
 
         var (w1, err1) = World.LoadWorld(fileName);
-        Assert.Null(err1);
+        err1.ShouldBeNull();
 
         var saveTest = fileName + ".props.test";
         try
@@ -250,32 +243,30 @@ public class ConsoleRoundTripTests
             World.Save(w1, saveTest, incrementRevision: false);
 
             var (w2, err2) = World.LoadWorld(saveTest);
-            Assert.Null(err2);
+            err2.ShouldBeNull();
 
-            _output.WriteLine($"Original: {w1.Title} v{w1.Version} {w1.TilesWide}x{w1.TilesHigh}");
-            _output.WriteLine($"Reloaded: {w2.Title} v{w2.Version} {w2.TilesWide}x{w2.TilesHigh}");
+            TestContext.Current!.OutputWriter.WriteLine($"Original: {w1.Title} v{w1.Version} {w1.TilesWide}x{w1.TilesHigh}");
+            TestContext.Current!.OutputWriter.WriteLine($"Reloaded: {w2.Title} v{w2.Version} {w2.TilesWide}x{w2.TilesHigh}");
 
-            Assert.Equal(w1.Title, w2.Title);
-            Assert.Equal(w1.Version, w2.Version);
-            Assert.Equal(w1.TilesWide, w2.TilesWide);
-            Assert.Equal(w1.TilesHigh, w2.TilesHigh);
-            Assert.Equal(w1.WorldId, w2.WorldId);
-            Assert.Equal(w1.IsConsole, w2.IsConsole);
-            Assert.Equal(w1.SpawnX, w2.SpawnX);
-            Assert.Equal(w1.SpawnY, w2.SpawnY);
+            w2.Title.ShouldBe(w1.Title);
+            w2.Version.ShouldBe(w1.Version);
+            w2.TilesWide.ShouldBe(w1.TilesWide);
+            w2.TilesHigh.ShouldBe(w1.TilesHigh);
+            w2.WorldId.ShouldBe(w1.WorldId);
+            w2.IsConsole.ShouldBe(w1.IsConsole);
+            w2.SpawnX.ShouldBe(w1.SpawnX);
+            w2.SpawnY.ShouldBe(w1.SpawnY);
 
             // Tile data spot checks
-            Assert.Equal(w1.Tiles[0, 0], w2.Tiles[0, 0]);
-            Assert.Equal(w1.Tiles[w1.TilesWide / 2, w1.TilesHigh / 2],
-                         w2.Tiles[w2.TilesWide / 2, w2.TilesHigh / 2]);
-            Assert.Equal(w1.Tiles[w1.TilesWide - 1, w1.TilesHigh - 1],
-                         w2.Tiles[w2.TilesWide - 1, w2.TilesHigh - 1]);
+            w2.Tiles[0, 0].ShouldBe(w1.Tiles[0, 0]);
+            w2.Tiles[w2.TilesWide / 2, w2.TilesHigh / 2].ShouldBe(w1.Tiles[w1.TilesWide / 2, w1.TilesHigh / 2]);
+            w2.Tiles[w2.TilesWide - 1, w2.TilesHigh - 1].ShouldBe(w1.Tiles[w1.TilesWide - 1, w1.TilesHigh - 1]);
 
-            Assert.Equal(w1.Chests.Count, w2.Chests.Count);
-            Assert.Equal(w1.Signs.Count, w2.Signs.Count);
-            Assert.Equal(w1.NPCs.Count, w2.NPCs.Count);
+            w2.Chests.Count.ShouldBe(w1.Chests.Count);
+            w2.Signs.Count.ShouldBe(w1.Signs.Count);
+            w2.NPCs.Count.ShouldBe(w1.NPCs.Count);
 
-            _output.WriteLine($"Chests: {w1.Chests.Count}, Signs: {w1.Signs.Count}, NPCs: {w1.NPCs.Count}");
+            TestContext.Current!.OutputWriter.WriteLine($"Chests: {w1.Chests.Count}, Signs: {w1.Signs.Count}, NPCs: {w1.NPCs.Count}");
         }
         finally
         {
@@ -288,17 +279,17 @@ public class ConsoleRoundTripTests
     /// of the two saved files. Even if the first save drifts from the original,
     /// the second save must be identical to the first (idempotent serialization).
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\ConsoleCookie.wld")]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\ConsoleCookie.wld")]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void Console_DoubleRoundTrip_Stable(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
 
         var (w1, err1) = World.LoadWorld(fileName);
-        Assert.Null(err1);
+        err1.ShouldBeNull();
 
         var save1 = fileName + ".rt1.test";
         var save2 = fileName + ".rt2.test";
@@ -307,22 +298,22 @@ public class ConsoleRoundTripTests
             World.Save(w1, save1, incrementRevision: false);
 
             var (w2, err2) = World.LoadWorld(save1);
-            Assert.Null(err2);
+            err2.ShouldBeNull();
             World.Save(w2, save2, incrementRevision: false);
 
             byte[] bytes1 = GetRawWorldBytes(save1);
             byte[] bytes2 = GetRawWorldBytes(save2);
 
-            _output.WriteLine($"Save 1 raw: {bytes1.Length:N0} bytes");
-            _output.WriteLine($"Save 2 raw: {bytes2.Length:N0} bytes");
+            TestContext.Current!.OutputWriter.WriteLine($"Save 1 raw: {bytes1.Length:N0} bytes");
+            TestContext.Current!.OutputWriter.WriteLine($"Save 2 raw: {bytes2.Length:N0} bytes");
 
-            Assert.Equal(bytes1.Length, bytes2.Length);
+            bytes2.Length.ShouldBe(bytes1.Length);
 
             int firstDiff = FindFirstDifference(bytes1, bytes2);
             if (firstDiff >= 0)
             {
                 DumpDifference("Double round-trip", bytes1, bytes2, firstDiff);
-                Assert.Fail($"Double round-trip not stable: saves differ at offset 0x{firstDiff:X8}");
+                throw new ShouldAssertException($"Double round-trip not stable: saves differ at offset 0x{firstDiff:X8}");
             }
         }
         finally
@@ -336,21 +327,21 @@ public class ConsoleRoundTripTests
     /// Verifies that an uncompressed console world (like ConsoleCookie.wld)
     /// is NOT wrapped in console compression after load/save when IsConsole is false.
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\ConsoleCookie.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\ConsoleCookie.wld")]
     public void UncompressedConsoleWorld_StaysUncompressed(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
         if (IsCompressedWorld(fileName))
         {
-            _output.WriteLine("Skipped: file is compressed");
+            TestContext.Current!.OutputWriter.WriteLine("Skipped: file is compressed");
             return;
         }
 
         var (world, error) = World.LoadWorld(fileName);
-        Assert.Null(error);
+        error.ShouldBeNull();
 
-        _output.WriteLine($"IsConsole: {world.IsConsole}, Version: {world.Version}");
+        TestContext.Current!.OutputWriter.WriteLine($"IsConsole: {world.IsConsole}, Version: {world.Version}");
 
         var saveTest = fileName + ".uncomp.test";
         try
@@ -360,9 +351,9 @@ public class ConsoleRoundTripTests
             // Verify the saved file is NOT compressed
             using var fs = File.OpenRead(saveTest);
             bool savedIsCompressed = ConsoleCompressor.IsCompressed(fs);
-            _output.WriteLine($"Saved file compressed: {savedIsCompressed}");
+            TestContext.Current!.OutputWriter.WriteLine($"Saved file compressed: {savedIsCompressed}");
 
-            Assert.Equal(world.IsConsole, savedIsCompressed);
+            savedIsCompressed.ShouldBe(world.IsConsole);
         }
         finally
         {
@@ -376,12 +367,12 @@ public class ConsoleRoundTripTests
     /// Parses section pointers from original and saved files, then compares
     /// section sizes to identify exactly which section is losing data.
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\ConsoleCookie.wld")]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
-    [InlineData(".\\WorldFiles\\ConsoleWorld6.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\ConsoleCookie.wld")]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
+    [Arguments(".\\WorldFiles\\ConsoleWorld6.wld")]
     public void Console_SectionPointer_Diagnostic(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
@@ -404,13 +395,13 @@ public class ConsoleRoundTripTests
         byte[] originalRaw = GetRawWorldBytes(fileName);
         var origPtrs = ParseSectionPointers(originalRaw);
 
-        _output.WriteLine($"=== {Path.GetFileName(fileName)} ===");
-        _output.WriteLine($"Original file raw size: {originalRaw.Length:N0} bytes");
-        _output.WriteLine($"Original section count: {origPtrs.Length}");
+        TestContext.Current!.OutputWriter.WriteLine($"=== {Path.GetFileName(fileName)} ===");
+        TestContext.Current!.OutputWriter.WriteLine($"Original file raw size: {originalRaw.Length:N0} bytes");
+        TestContext.Current!.OutputWriter.WriteLine($"Original section count: {origPtrs.Length}");
 
         // Load and save
         var (world, error) = World.LoadWorld(fileName);
-        Assert.Null(error);
+        error.ShouldBeNull();
 
         var saveTest = fileName + ".diag.test";
         try
@@ -419,12 +410,12 @@ public class ConsoleRoundTripTests
             byte[] savedRaw = GetRawWorldBytes(saveTest);
             var savedPtrs = ParseSectionPointers(savedRaw);
 
-            _output.WriteLine($"Saved file raw size:   {savedRaw.Length:N0} bytes");
-            _output.WriteLine($"Saved section count:   {savedPtrs.Length}");
-            _output.WriteLine($"Total delta:           {savedRaw.Length - originalRaw.Length:+#;-#;0} bytes");
-            _output.WriteLine("");
-            _output.WriteLine($"{"Section",-20} {"Orig Start",12} {"Orig Size",12} {"Save Start",12} {"Save Size",12} {"Delta",12}");
-            _output.WriteLine(new string('-', 82));
+            TestContext.Current!.OutputWriter.WriteLine($"Saved file raw size:   {savedRaw.Length:N0} bytes");
+            TestContext.Current!.OutputWriter.WriteLine($"Saved section count:   {savedPtrs.Length}");
+            TestContext.Current!.OutputWriter.WriteLine($"Total delta:           {savedRaw.Length - originalRaw.Length:+#;-#;0} bytes");
+            TestContext.Current!.OutputWriter.WriteLine("");
+            TestContext.Current!.OutputWriter.WriteLine($"{"Section",-20} {"Orig Start",12} {"Orig Size",12} {"Save Start",12} {"Save Size",12} {"Delta",12}");
+            TestContext.Current!.OutputWriter.WriteLine(new string('-', 82));
 
             int maxSections = Math.Max(origPtrs.Length, savedPtrs.Length);
             for (int i = 0; i < maxSections; i++)
@@ -444,7 +435,7 @@ public class ConsoleRoundTripTests
                 int delta = (origSize >= 0 && saveSize >= 0) ? saveSize - origSize : 0;
                 string deltaStr = delta == 0 ? "OK" : $"{delta:+#;-#;0}";
 
-                _output.WriteLine($"{name,-20} {origStart,12:N0} {origSize,12:N0} {saveStart,12:N0} {saveSize,12:N0} {deltaStr,12}");
+                TestContext.Current!.OutputWriter.WriteLine($"{name,-20} {origStart,12:N0} {origSize,12:N0} {saveStart,12:N0} {saveSize,12:N0} {deltaStr,12}");
             }
 
             // Also dump the header section (before first section pointer)
@@ -453,8 +444,8 @@ public class ConsoleRoundTripTests
                 int origHeaderSize = origPtrs[0];
                 int savedHeaderSize = savedPtrs[0];
                 int headerDelta = savedHeaderSize - origHeaderSize;
-                _output.WriteLine("");
-                _output.WriteLine($"File header size: original={origHeaderSize:N0}, saved={savedHeaderSize:N0}, delta={headerDelta:+#;-#;0}");
+                TestContext.Current!.OutputWriter.WriteLine("");
+                TestContext.Current!.OutputWriter.WriteLine($"File header size: original={origHeaderSize:N0}, saved={savedHeaderSize:N0}, delta={headerDelta:+#;-#;0}");
             }
         }
         finally
@@ -496,27 +487,27 @@ public class ConsoleRoundTripTests
     /// Compare tile data between original load and round-tripped load.
     /// This catches silent data loss that section size changes might indicate.
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\ConsoleCookie.wld")]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\ConsoleCookie.wld")]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void Console_TileByTile_Comparison(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
 
         var (w1, err1) = World.LoadWorld(fileName);
-        Assert.Null(err1);
+        err1.ShouldBeNull();
 
         var saveTest = fileName + ".tilediff.test";
         try
         {
             World.Save(w1, saveTest, incrementRevision: false);
             var (w2, err2) = World.LoadWorld(saveTest);
-            Assert.Null(err2);
+            err2.ShouldBeNull();
 
-            Assert.Equal(w1.TilesWide, w2.TilesWide);
-            Assert.Equal(w1.TilesHigh, w2.TilesHigh);
+            w2.TilesWide.ShouldBe(w1.TilesWide);
+            w2.TilesHigh.ShouldBe(w1.TilesHigh);
 
             int diffCount = 0;
             int firstDiffX = -1, firstDiffY = -1;
@@ -540,19 +531,18 @@ public class ConsoleRoundTripTests
                         diffCount++;
                         if (diffCount <= 10)
                         {
-                            _output.WriteLine($"  Tile diff at [{x},{y}]:");
-                            _output.WriteLine($"    Orig:  Active={t1.IsActive} Type={t1.Type} Wall={t1.Wall} U={t1.U} V={t1.V} Liquid={t1.LiquidAmount}/{t1.LiquidType} Color={t1.TileColor} WallColor={t1.WallColor} Brick={t1.BrickStyle}");
-                            _output.WriteLine($"    Saved: Active={t2.IsActive} Type={t2.Type} Wall={t2.Wall} U={t2.U} V={t2.V} Liquid={t2.LiquidAmount}/{t2.LiquidType} Color={t2.TileColor} WallColor={t2.WallColor} Brick={t2.BrickStyle}");
-                            _output.WriteLine($"    Flags: InActive={t1.InActive}→{t2.InActive} WireR={t1.WireRed}→{t2.WireRed} WireB={t1.WireBlue}→{t2.WireBlue} WireG={t1.WireGreen}→{t2.WireGreen} WireY={t1.WireYellow}→{t2.WireYellow} Actuator={t1.Actuator}→{t2.Actuator}");
-                            _output.WriteLine($"    V144:  InvisBlock={t1.InvisibleBlock}→{t2.InvisibleBlock} InvisWall={t1.InvisibleWall}→{t2.InvisibleWall} BrightBlock={t1.FullBrightBlock}→{t2.FullBrightBlock} BrightWall={t1.FullBrightWall}→{t2.FullBrightWall}");
+                            TestContext.Current!.OutputWriter.WriteLine($"  Tile diff at [{x},{y}]:");
+                            TestContext.Current!.OutputWriter.WriteLine($"    Orig:  Active={t1.IsActive} Type={t1.Type} Wall={t1.Wall} U={t1.U} V={t1.V} Liquid={t1.LiquidAmount}/{t1.LiquidType} Color={t1.TileColor} WallColor={t1.WallColor} Brick={t1.BrickStyle}");
+                            TestContext.Current!.OutputWriter.WriteLine($"    Saved: Active={t2.IsActive} Type={t2.Type} Wall={t2.Wall} U={t2.U} V={t2.V} Liquid={t2.LiquidAmount}/{t2.LiquidType} Color={t2.TileColor} WallColor={t2.WallColor} Brick={t2.BrickStyle}");
+                            TestContext.Current!.OutputWriter.WriteLine($"    Flags: InActive={t1.InActive}→{t2.InActive} WireR={t1.WireRed}→{t2.WireRed} WireB={t1.WireBlue}→{t2.WireBlue} WireG={t1.WireGreen}→{t2.WireGreen} WireY={t1.WireYellow}→{t2.WireYellow} Actuator={t1.Actuator}→{t2.Actuator}");
+                            TestContext.Current!.OutputWriter.WriteLine($"    V144:  InvisBlock={t1.InvisibleBlock}→{t2.InvisibleBlock} InvisWall={t1.InvisibleWall}→{t2.InvisibleWall} BrightBlock={t1.FullBrightBlock}→{t2.FullBrightBlock} BrightWall={t1.FullBrightWall}→{t2.FullBrightWall}");
                         }
                     }
                 }
             }
 
-            _output.WriteLine($"Total tile differences: {diffCount}");
-            Assert.True(diffCount == 0,
-                $"Found {diffCount} tile(s) that differ after round-trip. First at [{firstDiffX},{firstDiffY}]");
+            TestContext.Current!.OutputWriter.WriteLine($"Total tile differences: {diffCount}");
+            (diffCount == 0).ShouldBeTrue($"Found {diffCount} tile(s) that differ after round-trip. First at [{firstDiffX},{firstDiffY}]");
         }
         finally
         {
@@ -564,17 +554,17 @@ public class ConsoleRoundTripTests
     /// Diagnostic: count active tiles, walls, liquids, and wires after loading
     /// to verify the loader actually populated tile data.
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\ConsoleCookie.wld")]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\ConsoleCookie.wld")]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void Console_TileData_Diagnostic(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
 
         var (world, error) = World.LoadWorld(fileName);
-        Assert.Null(error);
+        error.ShouldBeNull();
 
         int totalTiles = world.TilesWide * world.TilesHigh;
         int activeTiles = 0;
@@ -604,27 +594,26 @@ public class ConsoleRoundTripTests
             }
         }
 
-        _output.WriteLine($"=== {Path.GetFileName(fileName)} ===");
-        _output.WriteLine($"World: {world.Title} v{world.Version} {world.TilesWide}x{world.TilesHigh}");
-        _output.WriteLine($"Total tile slots: {totalTiles:N0}");
-        _output.WriteLine($"Active tiles:     {activeTiles:N0} ({100.0 * activeTiles / totalTiles:F1}%)");
-        _output.WriteLine($"Walls:            {walls:N0} ({100.0 * walls / totalTiles:F1}%)");
-        _output.WriteLine($"Liquids:          {liquids:N0} ({100.0 * liquids / totalTiles:F1}%)");
-        _output.WriteLine($"Wires:            {wires:N0}");
-        _output.WriteLine($"Completely empty: {emptyTiles:N0} ({100.0 * emptyTiles / totalTiles:F1}%)");
-        _output.WriteLine($"Unique tile types: {tileTypeCounts.Count}");
+        TestContext.Current!.OutputWriter.WriteLine($"=== {Path.GetFileName(fileName)} ===");
+        TestContext.Current!.OutputWriter.WriteLine($"World: {world.Title} v{world.Version} {world.TilesWide}x{world.TilesHigh}");
+        TestContext.Current!.OutputWriter.WriteLine($"Total tile slots: {totalTiles:N0}");
+        TestContext.Current!.OutputWriter.WriteLine($"Active tiles:     {activeTiles:N0} ({100.0 * activeTiles / totalTiles:F1}%)");
+        TestContext.Current!.OutputWriter.WriteLine($"Walls:            {walls:N0} ({100.0 * walls / totalTiles:F1}%)");
+        TestContext.Current!.OutputWriter.WriteLine($"Liquids:          {liquids:N0} ({100.0 * liquids / totalTiles:F1}%)");
+        TestContext.Current!.OutputWriter.WriteLine($"Wires:            {wires:N0}");
+        TestContext.Current!.OutputWriter.WriteLine($"Completely empty: {emptyTiles:N0} ({100.0 * emptyTiles / totalTiles:F1}%)");
+        TestContext.Current!.OutputWriter.WriteLine($"Unique tile types: {tileTypeCounts.Count}");
 
         // Top 10 tile types by count
         var topTypes = tileTypeCounts.OrderByDescending(kv => kv.Value).Take(10);
-        _output.WriteLine("Top tile types:");
+        TestContext.Current!.OutputWriter.WriteLine("Top tile types:");
         foreach (var kv in topTypes)
         {
-            _output.WriteLine($"  Type {kv.Key}: {kv.Value:N0}");
+            TestContext.Current!.OutputWriter.WriteLine($"  Type {kv.Key}: {kv.Value:N0}");
         }
 
         // Fail if the world is suspiciously empty
-        Assert.True(activeTiles > 0 || walls > 0,
-            "World has no active tiles or walls — loader may have failed to read tile data");
+        (activeTiles > 0 || walls > 0).ShouldBeTrue("World has no active tiles or walls — loader may have failed to read tile data");
     }
 
     /// <summary>
@@ -632,10 +621,10 @@ public class ConsoleRoundTripTests
     /// load again, make a minimal edit, and save. Compare both outputs.
     /// This reproduces the reported failure: edited console saves fail on PlayStation.
     /// </summary>
-    [Theory]
-    [InlineData(".\\WorldFiles\\console.wld")]
-    [InlineData(".\\WorldFiles\\Challenge.wld")]
-    [InlineData(".\\WorldFiles\\MAINWORLD.wld")]
+    [Test]
+    [Arguments(".\\WorldFiles\\console.wld")]
+    [Arguments(".\\WorldFiles\\Challenge.wld")]
+    [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     public void Console_EditedVsUnedited_Save_Comparison(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
@@ -648,20 +637,20 @@ public class ConsoleRoundTripTests
         {
             // === CONTROL: load and save without editing ===
             var (w1, err1) = World.LoadWorld(fileName);
-            Assert.Null(err1);
-            Assert.True(w1.IsConsole);
+            err1.ShouldBeNull();
+            w1.IsConsole.ShouldBeTrue();
             World.Save(w1, uneditedSave, incrementRevision: false);
 
             // === TEST: load, edit one tile, save ===
             var (w2, err2) = World.LoadWorld(fileName);
-            Assert.Null(err2);
-            Assert.True(w2.IsConsole);
+            err2.ShouldBeNull();
+            w2.IsConsole.ShouldBeTrue();
 
             // Find a tile to edit (pick center of map)
             int editX = w2.TilesWide / 2;
             int editY = w2.TilesHigh / 2;
             var origTile = w2.Tiles[editX, editY];
-            _output.WriteLine($"Editing tile [{editX},{editY}]: IsActive={origTile.IsActive} Type={origTile.Type} Wall={origTile.Wall}");
+            TestContext.Current!.OutputWriter.WriteLine($"Editing tile [{editX},{editY}]: IsActive={origTile.IsActive} Type={origTile.Type} Wall={origTile.Wall}");
 
             // Make a minimal edit: toggle a dirt block
             w2.Tiles[editX, editY].IsActive = true;
@@ -671,12 +660,12 @@ public class ConsoleRoundTripTests
             // === ANALYSIS: compare compressed file structure ===
             var uneditedInfo = new FileInfo(uneditedSave);
             var editedInfo = new FileInfo(editedSave);
-            _output.WriteLine($"Unedited save size: {uneditedInfo.Length:N0} bytes");
-            _output.WriteLine($"Edited save size:   {editedInfo.Length:N0} bytes");
+            TestContext.Current!.OutputWriter.WriteLine($"Unedited save size: {uneditedInfo.Length:N0} bytes");
+            TestContext.Current!.OutputWriter.WriteLine($"Edited save size:   {editedInfo.Length:N0} bytes");
 
             // Both should be console-compressed
-            Assert.True(IsCompressedWorld(uneditedSave), "Unedited save should be compressed");
-            Assert.True(IsCompressedWorld(editedSave), "Edited save should be compressed");
+            IsCompressedWorld(uneditedSave).ShouldBeTrue("Unedited save should be compressed");
+            IsCompressedWorld(editedSave).ShouldBeTrue("Edited save should be compressed");
 
             // Check headers
             DumpCompressedHeader("Unedited", uneditedSave);
@@ -686,8 +675,8 @@ public class ConsoleRoundTripTests
             byte[] uneditedRaw = GetRawWorldBytes(uneditedSave);
             byte[] editedRaw = GetRawWorldBytes(editedSave);
 
-            _output.WriteLine($"Unedited decompressed: {uneditedRaw.Length:N0} bytes");
-            _output.WriteLine($"Edited decompressed:   {editedRaw.Length:N0} bytes");
+            TestContext.Current!.OutputWriter.WriteLine($"Unedited decompressed: {uneditedRaw.Length:N0} bytes");
+            TestContext.Current!.OutputWriter.WriteLine($"Edited decompressed:   {editedRaw.Length:N0} bytes");
 
             var uneditedPtrs = ParseSectionPointers(uneditedRaw);
             var editedPtrs = ParseSectionPointers(editedRaw);
@@ -695,8 +684,8 @@ public class ConsoleRoundTripTests
             string[] sectionNames = ["Header Flags", "Tiles", "Chests", "Signs", "NPCs",
                 "TileEntities", "PressurePlates", "TownManager", "Bestiary", "CreativePowers", "Footer"];
 
-            _output.WriteLine($"\n{"Section",-20} {"Unedited Start",14} {"Unedited Size",14} {"Edited Start",14} {"Edited Size",14} {"Delta",10}");
-            _output.WriteLine(new string('-', 86));
+            TestContext.Current!.OutputWriter.WriteLine($"\n{"Section",-20} {"Unedited Start",14} {"Unedited Size",14} {"Edited Start",14} {"Edited Size",14} {"Delta",10}");
+            TestContext.Current!.OutputWriter.WriteLine(new string('-', 86));
 
             for (int i = 0; i < Math.Max(uneditedPtrs.Length, editedPtrs.Length); i++)
             {
@@ -711,22 +700,22 @@ public class ConsoleRoundTripTests
 
                 int delta = (uSize >= 0 && eSize >= 0) ? eSize - uSize : 0;
                 string deltaStr = delta == 0 ? "OK" : $"{delta:+#;-#;0}";
-                _output.WriteLine($"{name,-20} {us,14:N0} {uSize,14:N0} {es,14:N0} {eSize,14:N0} {deltaStr,10}");
+                TestContext.Current!.OutputWriter.WriteLine($"{name,-20} {us,14:N0} {uSize,14:N0} {es,14:N0} {eSize,14:N0} {deltaStr,10}");
             }
 
             // Verify both can be re-loaded
             var (w3, err3) = World.LoadWorld(uneditedSave);
-            Assert.Null(err3);
-            _output.WriteLine($"\nUnedited reload: OK (v{w3.Version} {w3.TilesWide}x{w3.TilesHigh})");
+            err3.ShouldBeNull();
+            TestContext.Current!.OutputWriter.WriteLine($"\nUnedited reload: OK (v{w3.Version} {w3.TilesWide}x{w3.TilesHigh})");
 
             var (w4, err4) = World.LoadWorld(editedSave);
-            Assert.Null(err4);
-            _output.WriteLine($"Edited reload:   OK (v{w4.Version} {w4.TilesWide}x{w4.TilesHigh})");
+            err4.ShouldBeNull();
+            TestContext.Current!.OutputWriter.WriteLine($"Edited reload:   OK (v{w4.Version} {w4.TilesWide}x{w4.TilesHigh})");
 
             // Verify the edit actually persisted
-            Assert.True(w4.Tiles[editX, editY].IsActive);
-            Assert.Equal((ushort)0, w4.Tiles[editX, editY].Type);
-            _output.WriteLine($"Edit persisted at [{editX},{editY}]: IsActive={w4.Tiles[editX, editY].IsActive} Type={w4.Tiles[editX, editY].Type}");
+            w4.Tiles[editX, editY].IsActive.ShouldBeTrue();
+            w4.Tiles[editX, editY].Type.ShouldBe((ushort)0);
+            TestContext.Current!.OutputWriter.WriteLine($"Edit persisted at [{editX},{editY}]: IsActive={w4.Tiles[editX, editY].IsActive} Type={w4.Tiles[editX, editY].Type}");
 
             // Check V2 footer validation on both
             ValidateV2Footer(uneditedRaw, "Unedited");
@@ -747,7 +736,7 @@ public class ConsoleRoundTripTests
         int declaredSize = br.ReadInt32();
         long compressedSize = fs.Length - 8; // total file minus header
         double ratio = 100.0 * compressedSize / declaredSize;
-        _output.WriteLine($"  {label}: sig=0x{sig:X8} declared={declaredSize:N0} compressed={compressedSize:N0} ratio={ratio:F1}%");
+        TestContext.Current!.OutputWriter.WriteLine($"  {label}: sig=0x{sig:X8} declared={declaredSize:N0} compressed={compressedSize:N0} ratio={ratio:F1}%");
     }
 
     private void ValidateV2Footer(byte[] raw, string label)
@@ -757,7 +746,7 @@ public class ConsoleRoundTripTests
         int len = raw.Length;
         if (len < 10)
         {
-            _output.WriteLine($"  {label} footer: TOO SHORT");
+            TestContext.Current!.OutputWriter.WriteLine($"  {label} footer: TOO SHORT");
             return;
         }
 
@@ -766,7 +755,7 @@ public class ConsoleRoundTripTests
         var ptrs = ParseSectionPointers(raw);
         if (ptrs.Length == 0)
         {
-            _output.WriteLine($"  {label} footer: NO SECTION POINTERS");
+            TestContext.Current!.OutputWriter.WriteLine($"  {label} footer: NO SECTION POINTERS");
             return;
         }
 
@@ -781,11 +770,11 @@ public class ConsoleRoundTripTests
             string title = br.ReadString();
             int worldId = br.ReadInt32();
             long bytesRemaining = ms.Length - ms.Position;
-            _output.WriteLine($"  {label} footer: valid={valid} title=\"{title}\" worldId={worldId} bytesAfter={bytesRemaining}");
+            TestContext.Current!.OutputWriter.WriteLine($"  {label} footer: valid={valid} title=\"{title}\" worldId={worldId} bytesAfter={bytesRemaining}");
         }
         catch (Exception ex)
         {
-            _output.WriteLine($"  {label} footer: PARSE ERROR - {ex.Message}");
+            TestContext.Current!.OutputWriter.WriteLine($"  {label} footer: PARSE ERROR - {ex.Message}");
         }
     }
 
@@ -807,9 +796,9 @@ public class ConsoleRoundTripTests
         int start = Math.Max(0, firstDiff - 16);
         int end = Math.Min(minLen, firstDiff + 48);
 
-        _output.WriteLine($"[{label}] First difference at offset 0x{firstDiff:X8} ({firstDiff}):");
-        _output.WriteLine($"  Original [{start:X8}..{end:X8}]: {FormatHex(original, start, end)}");
-        _output.WriteLine($"  Saved    [{start:X8}..{end:X8}]: {FormatHex(saved, start, end)}");
+        TestContext.Current!.OutputWriter.WriteLine($"[{label}] First difference at offset 0x{firstDiff:X8} ({firstDiff}):");
+        TestContext.Current!.OutputWriter.WriteLine($"  Original [{start:X8}..{end:X8}]: {FormatHex(original, start, end)}");
+        TestContext.Current!.OutputWriter.WriteLine($"  Saved    [{start:X8}..{end:X8}]: {FormatHex(saved, start, end)}");
     }
 
     private void DumpDiffSummary(byte[] original, byte[] saved)
@@ -831,9 +820,9 @@ public class ConsoleRoundTripTests
         if (original.Length != saved.Length)
             diffCount += Math.Abs(original.Length - saved.Length);
 
-        _output.WriteLine($"  Total differing bytes: {diffCount:N0}");
-        _output.WriteLine($"  Diff range: 0x{firstDiff:X8} - 0x{lastDiff:X8}");
-        _output.WriteLine($"  Original size: {original.Length:N0}, Saved size: {saved.Length:N0}");
+        TestContext.Current!.OutputWriter.WriteLine($"  Total differing bytes: {diffCount:N0}");
+        TestContext.Current!.OutputWriter.WriteLine($"  Diff range: 0x{firstDiff:X8} - 0x{lastDiff:X8}");
+        TestContext.Current!.OutputWriter.WriteLine($"  Original size: {original.Length:N0}, Saved size: {saved.Length:N0}");
     }
 
     private static string FormatHex(byte[] data, int start, int end)

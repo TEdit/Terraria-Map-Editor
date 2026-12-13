@@ -1,20 +1,13 @@
+using Shouldly;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using Xunit.Abstractions;
 
 namespace TEdit.Terraria.Tests;
 
 public class SettingsXmlMigrationTests
 {
-    private readonly ITestOutputHelper _output;
-
-    public SettingsXmlMigrationTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
-
     private static string GetRepoRoot()
     {
         var dir = Directory.GetCurrentDirectory();
@@ -82,7 +75,8 @@ public class SettingsXmlMigrationTests
         return json;
     }
 
-    [Fact(Skip = "Run manually to sync data from settings.xml")]
+    [Test]
+    [Skip("Run manually to sync data from settings.xml")]
     public void MigrateAllDataFromSettingsXml()
     {
         var repoRoot = GetRepoRoot();
@@ -91,16 +85,16 @@ public class SettingsXmlMigrationTests
         var wallsJsonPath = Path.Combine(repoRoot, "src", "TEdit.Terraria", "Data", "walls.json");
         var itemsJsonPath = Path.Combine(repoRoot, "src", "TEdit.Terraria", "Data", "items.json");
 
-        Assert.True(File.Exists(settingsXmlPath), $"settings.xml not found at {settingsXmlPath}");
+        File.Exists(settingsXmlPath).ShouldBeTrue($"settings.xml not found at {settingsXmlPath}");
 
-        _output.WriteLine($"Reading {settingsXmlPath}...");
+        Console.WriteLine($"Reading {settingsXmlPath}...");
         var xml = XDocument.Load(settingsXmlPath);
         var root = xml.Root!;
 
         var jsonOptions = new JsonSerializerOptions { WriteIndented = true };
 
         // ========== TILES ==========
-        _output.WriteLine("Processing tiles...");
+        Console.WriteLine("Processing tiles...");
         var tilesArray = JsonNode.Parse(File.ReadAllText(tilesJsonPath))!.AsArray();
         var tileDict = new Dictionary<int, JsonObject>();
         foreach (var t in tilesArray)
@@ -186,10 +180,10 @@ public class SettingsXmlMigrationTests
         var tilesOutput = new JsonArray();
         foreach (var t in sortedTiles) tilesOutput.Add(JsonNode.Parse(t.ToJsonString()));
         File.WriteAllText(tilesJsonPath, CompactNumericArrays(tilesOutput.ToJsonString(jsonOptions)));
-        _output.WriteLine($"Updated {sortedTiles.Count} tiles");
+        Console.WriteLine($"Updated {sortedTiles.Count} tiles");
 
         // ========== WALLS ==========
-        _output.WriteLine("Processing walls...");
+        Console.WriteLine("Processing walls...");
         var wallsArray = JsonNode.Parse(File.ReadAllText(wallsJsonPath))!.AsArray();
         var wallDict = new Dictionary<int, JsonObject>();
         foreach (var w in wallsArray)
@@ -222,10 +216,10 @@ public class SettingsXmlMigrationTests
         var wallsOutput = new JsonArray();
         foreach (var w in sortedWalls) wallsOutput.Add(JsonNode.Parse(w.ToJsonString()));
         File.WriteAllText(wallsJsonPath, CompactNumericArrays(wallsOutput.ToJsonString(jsonOptions)));
-        _output.WriteLine($"Updated {sortedWalls.Count} walls");
+        Console.WriteLine($"Updated {sortedWalls.Count} walls");
 
         // ========== ITEMS ==========
-        _output.WriteLine("Processing items...");
+        Console.WriteLine("Processing items...");
         var itemsArray = JsonNode.Parse(File.ReadAllText(itemsJsonPath))!.AsArray();
         var itemDict = new Dictionary<int, JsonObject>();
         foreach (var i in itemsArray)
@@ -286,16 +280,17 @@ public class SettingsXmlMigrationTests
         var itemsOutput = new JsonArray();
         foreach (var i in sortedItems) itemsOutput.Add(JsonNode.Parse(i.ToJsonString()));
         File.WriteAllText(itemsJsonPath, CompactNumericArrays(itemsOutput.ToJsonString(jsonOptions)));
-        _output.WriteLine($"Updated {sortedItems.Count} items");
+        Console.WriteLine($"Updated {sortedItems.Count} items");
 
-        _output.WriteLine("Migration complete!");
+        Console.WriteLine("Migration complete!");
     }
 
     /// <summary>
     /// Reformats all JSON data files to use compact numeric array format.
     /// Run this test to normalize formatting across all data files.
     /// </summary>
-    [Fact(Skip = "Maintenance operation: rewrites repository data files. Run explicitly when reformatting data.")]
+    [Test]
+    [Skip("Maintenance operation: rewrites repository data files. Run explicitly when reformatting data.")]
     public void ReformatAllJsonFiles()
     {
         var repoRoot = GetRepoRoot();
@@ -303,7 +298,7 @@ public class SettingsXmlMigrationTests
         var jsonOptions = new JsonSerializerOptions { WriteIndented = true };
 
         var jsonFiles = Directory.GetFiles(dataDir, "*.json");
-        _output.WriteLine($"Found {jsonFiles.Length} JSON files in {dataDir}");
+        Console.WriteLine($"Found {jsonFiles.Length} JSON files in {dataDir}");
 
         foreach (var filePath in jsonFiles)
         {
@@ -321,14 +316,14 @@ public class SettingsXmlMigrationTests
             if (content != compacted)
             {
                 File.WriteAllText(filePath, compacted);
-                _output.WriteLine($"Reformatted: {fileName}");
+                Console.WriteLine($"Reformatted: {fileName}");
             }
             else
             {
-                _output.WriteLine($"Unchanged: {fileName}");
+                Console.WriteLine($"Unchanged: {fileName}");
             }
         }
 
-        _output.WriteLine("Reformat complete!");
+        Console.WriteLine("Reformat complete!");
     }
 }

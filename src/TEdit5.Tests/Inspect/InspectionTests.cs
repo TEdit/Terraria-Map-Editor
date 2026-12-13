@@ -1,6 +1,6 @@
+using TUnit.Assertions.Enums;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using TEdit.Common.IO;
 using TEdit.Geometry;
@@ -21,19 +21,19 @@ public class InspectionTests
     private static World CreateWorld(int width = 10, int height = 8) =>
         new(height, width, nameof(InspectionTests), 42) { Tiles = new Tile[width, height] };
 
-    [Fact]
-    public void FindCountsAllMatchesButCapsDisplayedRows()
+    [Test]
+    public async Task FindCountsAllMatchesButCapsDisplayedRows()
     {
         var world = CreateWorld(80, 80);
         var query = new WorldQuery([new(QueryCategory.Tiles, -1, Language.common_air)]);
         var result = query.Find(world, false);
-        Assert.Equal(6400, result.Total);
-        Assert.Equal(1000, result.Rows.Count);
-        Assert.Equal(6, query.Find(world, false, new RectangleInt32(2, 1, 3, 2)).Total);
+        await Assert.That(result.Total).IsEqualTo(6400);
+        await Assert.That(result.Rows.Count).IsEqualTo(1000);
+        await Assert.That(query.Find(world, false, new RectangleInt32(2, 1, 3, 2)).Total).IsEqualTo(6);
     }
 
-    [Fact]
-    public void FindIncludesChestsFramesAndEquipmentAndSortsDisplayedRows()
+    [Test]
+    public async Task FindIncludesChestsFramesAndEquipmentAndSortsDisplayedRows()
     {
         var world = CreateWorld();
         world.SpawnX = 0;
@@ -48,15 +48,15 @@ public class InspectionTests
         world.TileEntities.Add(doll);
         var query = new WorldQuery([new(QueryCategory.Items, 1, "1")]);
         var result = query.Find(world, true);
-        Assert.Equal([1, 3, 6], result.Rows.Select(row => row.X));
-        Assert.All(result.Rows, row => Assert.True(row.Choice is { PreviewKind: "Item", PreviewId: 1 }));
-        Assert.Same(frame, result.Rows[0].Source);
-        Assert.Same(chest, result.Rows[2].Source);
-        Assert.Single(query.Find(world, false, new RectangleInt32(5, 0, 3, 3)).Rows);
+        await Assert.That(result.Rows.Select(row => row.X)).IsEquivalentTo([1, 3, 6], CollectionOrdering.Matching);
+        foreach (var row in result.Rows) (row.Choice is { PreviewKind: "Item", PreviewId: 1 }).ShouldBeTrue();
+        await Assert.That(result.Rows[0].Source).IsSameReferenceAs(frame);
+        await Assert.That(result.Rows[2].Source).IsSameReferenceAs(chest);
+        await Assert.That(query.Find(world, false, new RectangleInt32(5, 0, 3, 3)).Rows).HasSingleItem();
     }
 
-    [Fact]
-    public void SpriteMatchesUseOneResultPerAnchorIncludingPartialSelections()
+    [Test]
+    public async Task SpriteMatchesUseOneResultPerAnchorIncludingPartialSelections()
     {
         var world = CreateWorld();
         const ushort chest = 21;
@@ -64,15 +64,15 @@ public class InspectionTests
         for (int y = 0; y < 2; y++)
             world.Tiles[2 + x, 2 + y] = new Tile { IsActive = true, Type = chest, U = (short)(x * 18), V = (short)(y * 18) };
         var query = new WorldQuery([new(QueryCategory.Sprites, chest, "21", new Vector2Short(0, 0))]);
-        Assert.Equal(4, query.CountMatches(world));
-        Assert.Single(query.Find(world, false).Rows);
-        var fragment = Assert.Single(query.Find(world, false, new RectangleInt32(3, 2, 1, 2)).Rows);
-        Assert.Equal((2, 2), (fragment.X, fragment.Y));
-        Assert.True(fragment.Choice is { PreviewKind: "Tile", PreviewId: 21, U: 0, V: 0 });
+        await Assert.That(query.CountMatches(world)).IsEqualTo(4);
+        await Assert.That(query.Find(world, false).Rows).HasSingleItem();
+        var fragment = query.Find(world, false, new RectangleInt32(3, 2, 1, 2)).Rows.ShouldHaveSingleItem();
+        await Assert.That((fragment.X, fragment.Y)).IsEqualTo((2, 2));
+        await Assert.That(fragment.Choice is { PreviewKind: "Tile", PreviewId: 21, U: 0, V: 0 }).IsTrue();
     }
 
-    [Fact]
-    public void FilterChecksLayerUnionAndRequiresNonemptyLiquid()
+    [Test]
+    public async Task FilterChecksLayerUnionAndRequiresNonemptyLiquid()
     {
         var world = CreateWorld();
         world.Tiles[1, 1] = new Tile { Wall = 3, WireRed = true };
@@ -84,31 +84,31 @@ public class InspectionTests
             new(QueryCategory.Tiles, 1, "1"), new(QueryCategory.Wires, 1, "1"),
             new(QueryCategory.Walls, 3, "3"), new(QueryCategory.Liquids, (int)LiquidType.Honey, "3")
         ]);
-        Assert.Equal(4, query.CountMatches(world));
-        Assert.False(query.Matches(world, 2, 2));
-        Assert.Equal(2, query.Find(world, false).Total);
+        await Assert.That(query.CountMatches(world)).IsEqualTo(4);
+        await Assert.That(query.Matches(world, 2, 2)).IsFalse();
+        await Assert.That(query.Find(world, false).Total).IsEqualTo(2);
     }
 
-    [Fact]
-    public void PickerKeepsHiddenChecksAndSnapshotsUntilCleared()
+    [Test]
+    public async Task PickerKeepsHiddenChecksAndSnapshotsUntilCleared()
     {
         var picker = new QueryPickerViewModel(filter: true) { Tab = 3 };
         picker.Rows[0].IsChecked = true;
         var snapshot = picker.Snapshot();
         picker.Search = Guid.NewGuid().ToString();
-        Assert.Empty(picker.Rows);
+        await Assert.That(picker.Rows).IsEmpty();
         picker.Tab = 2;
-        Assert.Equal(1, picker.Count);
+        await Assert.That(picker.Count).IsEqualTo(1);
         picker.Clear();
-        Assert.Equal(0, picker.Count);
+        await Assert.That(picker.Count).IsEqualTo(0);
         var world = CreateWorld();
         world.Tiles[0, 0].WireRed = true;
-        Assert.True(snapshot.Matches(world, 0, 0));
-        Assert.False(picker.Snapshot().Matches(world, 0, 0));
+        await Assert.That(snapshot.Matches(world, 0, 0)).IsTrue();
+        await Assert.That(picker.Snapshot().Matches(world, 0, 0)).IsFalse();
     }
 
-    [Fact]
-    public void NbtEditTargetsTheSelectedCompoundWithDuplicateKeys()
+    [Test]
+    public async Task NbtEditTargetsTheSelectedCompoundWithDuplicateKeys()
     {
         var world = CreateWorld();
         var first = new TagCompound { ["value"] = (short)5 };
@@ -120,15 +120,15 @@ public class InspectionTests
         roots[0].Children[1].IsExpanded = true;
         var node = roots[0].Children[1].Children[0];
         var parent = vm.EditableParent(roots, node);
-        Assert.Same(second, parent);
-        Assert.False(NbtExplorerViewModel.Apply(parent!, node, "100000"));
-        Assert.True(NbtExplorerViewModel.Apply(parent!, node, "11"));
-        Assert.Equal((short)5, first["value"]);
-        Assert.Equal((short)11, second["value"]);
+        await Assert.That(parent).IsSameReferenceAs(second);
+        await Assert.That(NbtExplorerViewModel.Apply(parent!, node, "100000")).IsFalse();
+        await Assert.That(NbtExplorerViewModel.Apply(parent!, node, "11")).IsTrue();
+        await Assert.That(first["value"]).IsEqualTo((short)5);
+        await Assert.That(second["value"]).IsEqualTo((short)11);
     }
 
-    [Fact]
-    public void SpriteBrowserUsesSharedFramesAndIsolatesAutomaticAndManualVariantSelection()
+    [Test]
+    public async Task SpriteBrowserUsesSharedFramesAndIsolatesAutomaticAndManualVariantSelection()
     {
         var tile = new TileProperty
         {
@@ -138,31 +138,31 @@ public class InspectionTests
         };
         var mod = new TileProperty { Id = WorldConfiguration.TileCount + 1, Name = "Example:Mod", IsFramed = true };
         var vm = new SpriteBrowserViewModel([tile, mod]);
-        Assert.Equal(2, vm.Sheets.Length);
-        Assert.Empty(vm.Styles);
+        await Assert.That(vm.Sheets.Length).IsEqualTo(2);
+        await Assert.That(vm.Styles).IsEmpty();
         vm.Filter = "red";
-        vm.SelectedStyle = Assert.Single(vm.Styles);
-        Assert.Equal(21, vm.SelectedSheet!.Tile);
-        Assert.Equal(new Vector2Short(18, 36), vm.SelectedStyle.UV);
+        vm.SelectedStyle = vm.Styles.ShouldHaveSingleItem();
+        await Assert.That(vm.SelectedSheet!.Tile).IsEqualTo(21);
+        await Assert.That(vm.SelectedStyle.UV).IsEqualTo(new Vector2Short(18, 36));
         vm.SetAutoBiome(1);
-        Assert.Equal(1, vm.SelectedBiomeIndex);
+        await Assert.That(vm.SelectedBiomeIndex).IsEqualTo(1);
         vm.AutoBiome = false;
         vm.SelectedBiomeIndex = 0;
-        Assert.Equal(0, vm.SelectedBiomeIndex);
+        await Assert.That(vm.SelectedBiomeIndex).IsEqualTo(0);
         vm.AutoBiome = true;
-        Assert.Equal(1, vm.SelectedBiomeIndex);
+        await Assert.That(vm.SelectedBiomeIndex).IsEqualTo(1);
         vm.Clear();
-        Assert.Null(vm.SelectedSheet);
-        Assert.Null(vm.SelectedStyle);
+        await Assert.That(vm.SelectedSheet).IsNull();
+        await Assert.That(vm.SelectedStyle).IsNull();
         vm.Vanilla = true;
-        Assert.Equal(21, Assert.Single(vm.Sheets).Tile);
+        await Assert.That(vm.Sheets.ShouldHaveSingleItem().Tile).IsEqualTo(21);
         vm.Mods = true;
-        Assert.False(vm.Vanilla);
-        Assert.Equal(mod.Id, Assert.Single(vm.Sheets).Tile);
+        await Assert.That(vm.Vanilla).IsFalse();
+        await Assert.That(vm.Sheets.ShouldHaveSingleItem().Tile).IsEqualTo(mod.Id);
     }
 
-    [Fact]
-    public void ObjectDraftIsIsolatedUntilSaveAndRejectsRemovedObjects()
+    [Test]
+    public async Task ObjectDraftIsIsolatedUntilSaveAndRejectsRemovedObjects()
     {
         var world = CreateWorld();
         var chest = new Chest(1, 1, "a");
@@ -171,20 +171,20 @@ public class InspectionTests
         chest.Items[1] = modded;
         var draft = new ObjectDraft(world, ObjectTarget.From(chest)) { Text = "b" };
         draft.Slots[0].Change(item => item.NetId = 1);
-        Assert.Equal("a", chest.Name);
-        Assert.Equal(0, chest.Items[0].NetId);
-        Assert.True(draft.Save(world));
-        Assert.Equal("b", chest.Name);
-        Assert.Equal(1, chest.Items[0].NetId);
-        Assert.Same(modded, chest.Items[1]);
+        await Assert.That(chest.Name).IsEqualTo("a");
+        await Assert.That(chest.Items[0].NetId).IsEqualTo(0);
+        await Assert.That(draft.Save(world)).IsTrue();
+        await Assert.That(chest.Name).IsEqualTo("b");
+        await Assert.That(chest.Items[0].NetId).IsEqualTo(1);
+        await Assert.That(chest.Items[1]).IsSameReferenceAs(modded);
         world.Chests.Clear();
         draft.Text = "c";
-        Assert.False(draft.Save(world));
-        Assert.Equal("b", chest.Name);
+        await Assert.That(draft.Save(world)).IsFalse();
+        await Assert.That(chest.Name).IsEqualTo("b");
     }
 
-    [AvaloniaFact]
-    public void SpriteSelectionInTheViewUsesTheDocumentStyleAndClearResetsBothLists()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task SpriteSelectionInTheViewUsesTheDocumentStyleAndClearResetsBothLists()
     {
         var tools = new ToolSelectionViewModel([]);
         using var document = new DocumentViewModel(CreateWorld(), tools, tools.TilePicker);
@@ -199,25 +199,25 @@ public class InspectionTests
             var styles = lists.Single(list => list.ItemsSource is SpriteItem[]);
             sheets.SelectedItem = vm.Sheets.First(sheet => sheet.Styles.Count > 1);
             window.UpdateLayout();
-            Assert.NotNull(vm.SelectedSheet);
-            Assert.NotNull(vm.SelectedStyle);
-            Assert.True(styles.ItemCount > 1);
+            await Assert.That(vm.SelectedSheet).IsNotNull();
+            await Assert.That(vm.SelectedStyle).IsNotNull();
+            await Assert.That(styles.ItemCount > 1).IsTrue();
             styles.SelectedIndex = 1;
-            Assert.Same(vm.Styles[1], vm.SelectedStyle);
+            await Assert.That(vm.SelectedStyle).IsSameReferenceAs(vm.Styles[1]);
             var clear = window.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, Language.common_clear));
             clear.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-            Assert.Null(vm.SelectedStyle);
-            Assert.Null(vm.SelectedSheet);
-            Assert.Equal(0, styles.ItemCount);
+            await Assert.That(vm.SelectedStyle).IsNull();
+            await Assert.That(vm.SelectedSheet).IsNull();
+            await Assert.That(styles.ItemCount).IsEqualTo(0);
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaTheory]
-    [InlineData(200)]
-    [InlineData(360)]
-    [InlineData(380)]
-    public void QueryPanelsKeepPreviewsAndSearchActionsWithinSidebar(int width)
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(200)]
+    [Arguments(360)]
+    [Arguments(380)]
+    public async Task QueryPanelsKeepPreviewsAndSearchActionsWithinSidebar(int width)
     {
         var world = CreateWorld();
         world.Tiles[1, 1] = new Tile { IsActive = true, Type = 1 };
@@ -236,26 +236,25 @@ public class InspectionTests
                 window.UpdateLayout();
                 var picker = panel.GetVisualDescendants().OfType<QueryPicker>().Single();
                 var first = picker.GetVisualDescendants().OfType<TilePreview>().First(p => p.IsVisible);
-                var row = Assert.IsType<QueryRow>(first.DataContext);
-                Assert.Equal(row.Choice.Id, first.Id);
-                Assert.Equal(id == SidebarTab.Find ? "Item" : "Tile", first.Kind);
-                Assert.True(picker.FindControl<TextBox>("SearchBox")!.Bounds.Width > 70);
+                var row = first.DataContext.ShouldBeOfType<QueryRow>();
+                await Assert.That(first.Id).IsEqualTo(row.Choice.Id);
+                await Assert.That(first.Kind).IsEqualTo(id == SidebarTab.Find ? "Item" : "Tile");
+                await Assert.That(picker.FindControl<TextBox>("SearchBox")!.Bounds.Width > 70).IsTrue();
                 foreach (var name in new[] { "SelectAll", "DeselectAll" })
                 {
                     var button = picker.FindControl<Button>(name)!;
                     var left = button.TranslatePoint(default, window)!.Value.X;
-                    Assert.InRange(left, 0, width - button.Bounds.Width);
+                    await Assert.That(left).IsBetween(0, width - button.Bounds.Width);
                 }
                 if (id == SidebarTab.Find)
-                    Assert.Contains(panel.GetVisualDescendants().OfType<TilePreview>(),
-                        preview => preview.DataContext is WorldMatch && preview.Kind == "Tile" && preview.Id == 1);
+                    await Assert.That(panel.GetVisualDescendants().OfType<TilePreview>()).Contains(preview => preview.DataContext is WorldMatch && preview.Kind == "Tile" && preview.Id == 1);
             }
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void FilterPickerShowsVisibleRowsAtShortWindowHeightAndKeepsChecksWhenTabsChange()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task FilterPickerShowsVisibleRowsAtShortWindowHeightAndKeepsChecksWhenTabsChange()
     {
         var tools = new ToolSelectionViewModel([]);
         using var document = new DocumentViewModel(CreateWorld(), tools, tools.TilePicker);
@@ -266,26 +265,26 @@ public class InspectionTests
             window.Show();
             window.UpdateLayout();
             var picker = editor.GetVisualDescendants().OfType<QueryPicker>().Single();
-            var vm = Assert.IsType<QueryPickerViewModel>(picker.DataContext);
+            var vm = picker.DataContext.ShouldBeOfType<QueryPickerViewModel>();
             var lists = picker.GetVisualDescendants().OfType<ListBox>().ToArray();
             var tabs = lists.Single(list => list.ItemsSource is string[]);
             var rows = lists.Single(list => list.ItemsSource is QueryRow[]);
-            Assert.True(rows.Bounds.Height > 22);
+            await Assert.That(rows.Bounds.Height > 22).IsTrue();
             var first = rows.GetVisualDescendants().OfType<CheckBox>().First();
             first.IsChecked = true;
-            Assert.Equal(1, vm.Count);
+            await Assert.That(vm.Count).IsEqualTo(1);
             tabs.SelectedIndex = 3;
-            Assert.Equal(4, rows.ItemCount);
-            Assert.Equal(1, vm.Count);
+            await Assert.That(rows.ItemCount).IsEqualTo(4);
+            await Assert.That(vm.Count).IsEqualTo(1);
             var all = picker.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, Language.menu_filter_tab_check_all));
             all.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-            Assert.Equal(5, vm.Count);
+            await Assert.That(vm.Count).IsEqualTo(5);
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void NbtEditorAppliesOnlyAValidPrimitive()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task NbtEditorAppliesOnlyAValidPrimitive()
     {
         var world = CreateWorld();
         world.TwldData = new TwldData { RawTag = new TagCompound { ["counter"] = (byte)1 } };
@@ -302,18 +301,18 @@ public class InspectionTests
             var apply = window.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, Language.common_apply));
             value.Text = "256";
             apply.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-            Assert.False(document.IsModified);
-            Assert.Equal((byte)1, world.TwldData.RawTag["counter"]);
+            await Assert.That(document.IsModified).IsFalse();
+            await Assert.That(world.TwldData.RawTag["counter"]).IsEqualTo((byte)1);
             value.Text = "12";
             apply.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-            Assert.True(document.IsModified);
-            Assert.Equal((byte)12, world.TwldData.RawTag["counter"]);
+            await Assert.That(document.IsModified).IsTrue();
+            await Assert.That(world.TwldData.RawTag["counter"]).IsEqualTo((byte)12);
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void AllInspectorPanelsAttachAndObjectEditorCommitsToTheActiveDocument()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task AllInspectorPanelsAttachAndObjectEditorCommitsToTheActiveDocument()
     {
         var world = CreateWorld();
         world.TwldData = new TwldData { RawTag = new TagCompound { ["counter"] = 1 } };
@@ -331,18 +330,18 @@ public class InspectionTests
             {
                 window.Content = InspectPanelFactory.Create(id, document);
                 window.UpdateLayout();
-                Assert.NotEmpty(window.GetVisualDescendants().OfType<Button>());
+                await Assert.That(window.GetVisualDescendants().OfType<Button>()).IsNotEmpty();
             }
-            Assert.True(document.Inspection.TrySelectAt(world, 1, 2));
+            await Assert.That(document.Inspection.TrySelectAt(world, 1, 2)).IsTrue();
             window.UpdateLayout();
             var text = window.GetVisualDescendants().OfType<TextBox>().Single(box => box.AcceptsReturn);
             text.Text = "b";
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-            Assert.Equal("a", sign.Text);
+            await Assert.That(sign.Text).IsEqualTo("a");
             var save = window.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, Language.specialtile_button_save));
             save.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-            Assert.Equal("b", sign.Text);
-            Assert.True(document.IsModified);
+            await Assert.That(sign.Text).IsEqualTo("b");
+            await Assert.That(document.IsModified).IsTrue();
         }
         finally { window.Close(); }
     }

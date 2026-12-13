@@ -5,7 +5,6 @@ using TEdit.Configuration;
 using TEdit.Editor;
 using TEdit.Geometry;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Tests.Configuration;
 
@@ -16,7 +15,7 @@ public class PaintToolPreferencesTests
         Converters = { new JsonStringEnumConverter() }
     };
 
-    [Fact]
+    [Test]
     public void ExistingSettingsHaveNoPaintToolOverrides()
     {
         var settings = JsonSerializer.Deserialize<UserSettings>("{}", JsonOptions);
@@ -25,7 +24,7 @@ public class PaintToolPreferencesTests
         settings.PaintTools.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void PaintAndBrushSettingsRestoreIntoNewTools()
     {
         var brush = new BrushSettings
@@ -113,7 +112,7 @@ public class PaintToolPreferencesTests
         restoredPicker.PlatformStairDirection.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void InvalidSavedValuesKeepUsableDefaults()
     {
         var brush = new BrushSettings();
@@ -162,7 +161,7 @@ public class PaintToolPreferencesTests
         masks.MaskPreset.ShouldBe(MaskPreset.Custom);
     }
 
-    [Fact]
+    [Test]
     public void InvalidTypeFiltersKeepMaskPresetOff()
     {
         var masks = new TileMaskSettings();
@@ -177,9 +176,9 @@ public class PaintToolPreferencesTests
         masks.MaskPreset.ShouldBe(MaskPreset.Off);
     }
 
-    [Theory]
-    [InlineData(MaskPreset.Off)]
-    [InlineData(MaskPreset.Custom)]
+    [Test]
+    [Arguments(MaskPreset.Off)]
+    [Arguments(MaskPreset.Custom)]
     public void AdvancedCriteriaDoNotLeaveBehindPartialMasks(MaskPreset preset)
     {
         var masks = new TileMaskSettings
@@ -198,7 +197,7 @@ public class PaintToolPreferencesTests
         preferences.WallMask.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void ExactMatchSampleDoesNotLeaveBehindPartialMasks()
     {
         var masks = new TileMaskSettings();

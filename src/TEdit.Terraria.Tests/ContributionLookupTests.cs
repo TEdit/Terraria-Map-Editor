@@ -1,3 +1,4 @@
+using Shouldly;
 using System.Globalization;
 using System.Text.Json;
 using TEdit.Common.Serialization;
@@ -5,10 +6,10 @@ using TEdit.Geometry;
 
 namespace TEdit.Terraria.Tests;
 
-[Collection("SharedState")]
+[NotInParallel]
 public class ContributionLookupTests
 {
-    [Fact]
+    [Test]
     public void JsonVectors_UseJsonMinusEvenWithNonAsciiCultureSign()
     {
         var previous = CultureInfo.CurrentCulture;
@@ -20,48 +21,48 @@ public class ContributionLookupTests
             var options = new JsonSerializerOptions();
             options.Converters.Add(new Vector2Int32JsonConverter());
             var json = JsonSerializer.Serialize(new Vector2Int32(-5, 3), options);
-            Assert.Equal("[-5,3]", json);
-            Assert.Equal(-5, JsonSerializer.Deserialize<Vector2Int32>(json, options).X);
+            json.ShouldBe("[-5,3]");
+            JsonSerializer.Deserialize<Vector2Int32>(json, options).X.ShouldBe(-5);
         }
         finally { CultureInfo.CurrentCulture = previous; }
     }
 
-    [Theory]
-    [InlineData("en-US")]
-    [InlineData("de-DE")]
+    [Test]
+    [Arguments("en-US")]
+    [Arguments("de-DE")]
     public void DyeChoices_ContainExactlyDyeItemIds(string locale)
     {
         try
         {
             var store = TerrariaDataStore.Initialize(locale: locale);
             var expected = store.DyeColorById.Keys.Where(store.ItemById.ContainsKey).Order().ToArray();
-            Assert.NotEmpty(expected);
-            Assert.Equal(expected, store.DyeItems.Keys.Order().ToArray());
-            Assert.Contains(1007, store.DyeItems.Keys); // Red Dye
-            Assert.Contains(1050, store.DyeItems.Keys); // Black Dye
-            Assert.DoesNotContain(1120, store.DyeItems.Keys); // Dye Vat is not wearable dye.
+            expected.ShouldNotBeEmpty();
+            store.DyeItems.Keys.Order().ToArray().ShouldBe(expected);
+            store.DyeItems.Keys.ShouldContain(1007); // Red Dye
+            store.DyeItems.Keys.ShouldContain(1050); // Black Dye
+            store.DyeItems.Keys.ShouldNotContain(1120); // Dye Vat is not wearable dye.
         }
         finally
         {
             WorldConfiguration.Reset();
             WorldConfiguration.Initialize();
         }
-        Assert.Same(TerrariaDataStore.Instance.ItemById[1007], WorldConfiguration.ItemLookupTable[1007]);
+        WorldConfiguration.ItemLookupTable[1007].ShouldBeSameAs(TerrariaDataStore.Instance.ItemById[1007]);
     }
 
-    [Fact]
+    [Test]
     public void ItemLookup_CoversAllLoadedItemsAndPreservesUnknownIds()
     {
         WorldConfiguration.Initialize();
         var items = WorldConfiguration.ItemProperties;
-        Assert.NotEmpty(items);
-        Assert.Equal(items.Count, items.Select(item => item.Id).Distinct().Count());
+        items.ShouldNotBeEmpty();
+        items.Select(item => item.Id).Distinct().Count().ShouldBe(items.Count);
         foreach (var property in items)
         {
-            Assert.Same(property, WorldConfiguration.ItemLookupTable[property.Id]);
+            WorldConfiguration.ItemLookupTable[property.Id].ShouldBeSameAs(property);
             var item = new Item { NetId = property.Id };
-            Assert.Equal(property.Id, item.NetId);
+            item.NetId.ShouldBe(property.Id);
         }
-        Assert.Equal(int.MaxValue, new Item { NetId = int.MaxValue }.NetId);
+        new Item { NetId = int.MaxValue }.NetId.ShouldBe(int.MaxValue);
     }
 }

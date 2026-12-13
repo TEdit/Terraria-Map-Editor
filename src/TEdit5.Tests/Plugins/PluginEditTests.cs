@@ -1,7 +1,6 @@
 using System.IO.Compression;
 using System.Numerics;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using TEdit.Editor.Plugins;
 using TEdit.Properties;
 using TEdit.Terraria;
@@ -15,8 +14,8 @@ namespace TEdit5.Tests.Plugins;
 
 public class PluginEditTests
 {
-    [AvaloniaFact]
-    public void MenuRegistersAllPluginsAndHonorsBusyState()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task MenuRegistersAllPluginsAndHonorsBusyState()
     {
         using var model = new MainWindowViewModel(new DocumentService(), new ToolSelectionViewModel([new ArrowTool()]));
         var window = new MainWindow { DataContext = model };
@@ -25,15 +24,15 @@ public class PluginEditTests
 #if DEBUG
         Assert.Equal(16, plugins.Length);
 #else
-        Assert.Equal(15, plugins.Length);
+        await Assert.That(plugins.Length).IsEqualTo(15);
 #endif
-        Assert.Equal(Language.plugin_pixelart_menu, Assert.Single(plugins, item => item.IsEnabled).Header);
+        await Assert.That(plugins.Where(item => item.IsEnabled).ShouldHaveSingleItem().Header).IsEqualTo(Language.plugin_pixelart_menu);
         var doc = Document();
         model.ReplaceDocument(doc);
-        Assert.All(plugins, item => Assert.True(item.IsEnabled, item.Header?.ToString()));
+        foreach (var item in plugins) item.IsEnabled.ShouldBeTrue(item.Header?.ToString());
         using (doc.TryBeginOperation(Language.progress_saving_world))
-            Assert.All(plugins, item => Assert.False(item.IsEnabled));
-        Assert.All(plugins, item => Assert.True(item.IsEnabled));
+            foreach (var item in plugins) item.IsEnabled.ShouldBeFalse();
+        foreach (var item in plugins) item.IsEnabled.ShouldBeTrue();
     }
 
     private static DocumentViewModel Document()
@@ -47,7 +46,7 @@ public class PluginEditTests
         return new DocumentViewModel(world, tools, tools.TilePicker);
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task SandAndSiltSettleInOrderAndUndoAsOneOperation()
     {
         using var doc = Document();
@@ -61,20 +60,20 @@ public class PluginEditTests
         int notified = 0;
         doc.TilesChanged += (_, _, _, _) => notified++;
         await PluginEdits.ApplyAsync(doc, Language.plugin_sandsettle_menu, PluginEdits.SettleAsync, default);
-        Assert.Single(doc.UndoManager.History);
-        Assert.True(doc.IsModified);
-        Assert.Equal(1, notified);
-        Assert.Equal(53, tiles[4, 8].Type);
-        Assert.Equal(123, tiles[4, 9].Type);
-        Assert.Equal(3, tiles[4, 9].Wall);
-        Assert.Equal(224, tiles[6, 39].Type);
-        Assert.False(tiles[7, 39].IsActive);
+        await Assert.That(doc.UndoManager.History).HasSingleItem();
+        await Assert.That(doc.IsModified).IsTrue();
+        await Assert.That(notified).IsEqualTo(1);
+        await Assert.That(tiles[4, 8].Type).IsEqualTo(53);
+        await Assert.That(tiles[4, 9].Type).IsEqualTo(123);
+        await Assert.That(tiles[4, 9].Wall).IsEqualTo(3);
+        await Assert.That(tiles[6, 39].Type).IsEqualTo(224);
+        await Assert.That(tiles[7, 39].IsActive).IsFalse();
         doc.NavigateHistory(0);
-        Assert.False(doc.IsModified);
-        Assert.True(tiles[4, 3].IsActive);
-        Assert.False(tiles[4, 8].IsActive);
+        await Assert.That(doc.IsModified).IsFalse();
+        await Assert.That(tiles[4, 3].IsActive).IsTrue();
+        await Assert.That(tiles[4, 8].IsActive).IsFalse();
         doc.NavigateHistory(1);
-        Assert.Equal(53, tiles[4, 8].Type);
+        await Assert.That(tiles[4, 8].Type).IsEqualTo(53);
     }
 
     private static void AddChest(World world, int x, int u)
@@ -88,9 +87,9 @@ public class PluginEditTests
             };
     }
 
-    [AvaloniaTheory]
-    [InlineData(true)]
-    [InlineData(false)]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(true)]
+    [Arguments(false)]
     public async Task ChestRemovalHonorsLocksAndRestoresMetadata(bool unlockedOnly)
     {
         using var doc = Document();
@@ -98,38 +97,38 @@ public class PluginEditTests
         AddChest(doc.World, 8, 72);
         await PluginEdits.ApplyAsync(doc, Language.plugin_removeallchests_menu,
             (d, token) => PluginEdits.RemoveChestsAsync(d, unlockedOnly, token), default);
-        Assert.False(doc.World.Tiles[4, 5].IsActive);
-        Assert.Equal(unlockedOnly, doc.World.Tiles[9, 6].IsActive);
-        Assert.Equal(unlockedOnly ? 1 : 0, doc.World.Chests.Count);
+        await Assert.That(doc.World.Tiles[4, 5].IsActive).IsFalse();
+        await Assert.That(doc.World.Tiles[9, 6].IsActive).IsEqualTo(unlockedOnly);
+        await Assert.That(doc.World.Chests.Count).IsEqualTo(unlockedOnly ? 1 : 0);
         doc.NavigateHistory(0);
-        Assert.Equal(2, doc.World.Chests.Count);
-        Assert.Equal("4", doc.World.GetChestAtTile(4, 5)?.Name);
-        Assert.Equal("8", doc.World.GetChestAtTile(8, 5)?.Name);
-        Assert.True(doc.World.Tiles[4, 5].IsActive);
+        await Assert.That(doc.World.Chests.Count).IsEqualTo(2);
+        await Assert.That(doc.World.GetChestAtTile(4, 5)?.Name).IsEqualTo("4");
+        await Assert.That(doc.World.GetChestAtTile(8, 5)?.Name).IsEqualTo("8");
+        await Assert.That(doc.World.Tiles[4, 5].IsActive).IsTrue();
     }
 
-    [AvaloniaTheory]
-    [InlineData(72, 36)]
-    [InlineData(144, 108)]
-    [InlineData(828, 648)]
-    [InlineData(864, 684)]
-    [InlineData(900, 720)]
-    [InlineData(936, 756)]
-    [InlineData(972, 792)]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(72, 36)]
+    [Arguments(144, 108)]
+    [Arguments(828, 648)]
+    [Arguments(864, 684)]
+    [Arguments(900, 720)]
+    [Arguments(936, 756)]
+    [Arguments(972, 792)]
     public async Task UnlockPreservesBothFrameColumnsAndChestData(int locked, int open)
     {
         using var doc = Document();
         AddChest(doc.World, 5, locked);
         await PluginEdits.ApplyAsync(doc, Language.plugin_unlockallchests_menu, PluginEdits.UnlockAsync, default);
-        Assert.Equal(open, doc.World.Tiles[5, 5].U);
-        Assert.Equal(open + 18, doc.World.Tiles[6, 6].U);
-        Assert.Equal("5", Assert.Single(doc.World.Chests).Name);
+        await Assert.That(doc.World.Tiles[5, 5].U).IsEqualTo(open);
+        await Assert.That(doc.World.Tiles[6, 6].U).IsEqualTo(open + 18);
+        await Assert.That(doc.World.Chests.ShouldHaveSingleItem().Name).IsEqualTo("5");
         doc.NavigateHistory(0);
-        Assert.Equal(locked, doc.World.Tiles[5, 5].U);
-        Assert.Equal("5", Assert.Single(doc.World.Chests).Name);
+        await Assert.That(doc.World.Tiles[5, 5].U).IsEqualTo(locked);
+        await Assert.That(doc.World.Chests.ShouldHaveSingleItem().Name).IsEqualTo("5");
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task CleanseRecordsMossGrowthBeforeChangingNeighborTiles()
     {
         using var doc = Document();
@@ -137,36 +136,36 @@ public class PluginEditTests
         tiles[8, 5] = new Tile { Type = 179, IsActive = true };
         tiles[10, 7] = new Tile { Type = 25, IsActive = true };
         await PluginEdits.ApplyAsync(doc, Language.plugin_cleanseworld_menu, PluginEdits.CleanseAsync, default);
-        Assert.NotEqual(25, tiles[10, 7].Type);
-        Assert.Equal(184, tiles[8, 6].Type);
+        await Assert.That(tiles[10, 7].Type).IsNotEqualTo(25);
+        await Assert.That(tiles[8, 6].Type).IsEqualTo(184);
         doc.NavigateHistory(0);
-        Assert.Equal(25, tiles[10, 7].Type);
-        Assert.False(tiles[8, 6].IsActive);
-        Assert.False(tiles[7, 5].IsActive);
+        await Assert.That(tiles[10, 7].Type).IsEqualTo(25);
+        await Assert.That(tiles[8, 6].IsActive).IsFalse();
+        await Assert.That(tiles[7, 5].IsActive).IsFalse();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task CancellationRestoresThePreviouslySavedState()
     {
         using var doc = Document();
         using var cancel = new CancellationTokenSource();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PluginEdits.ApplyAsync(doc, Language.plugin_sandsettle_menu,
+        await Assert.That(() => PluginEdits.ApplyAsync(doc, Language.plugin_sandsettle_menu,
             (d, _) =>
             {
                 d.UndoManager.SaveTile(1, 2);
                 d.World.Tiles[1, 2].IsActive = true;
                 cancel.Cancel();
                 return Task.CompletedTask;
-            }, cancel.Token));
-        Assert.False(doc.IsModified);
-        Assert.False(doc.World.Tiles[1, 2].IsActive);
-        Assert.Empty(doc.UndoManager.History);
-        Assert.Equal(0, doc.UndoManager.RedoCount);
+            }, cancel.Token)).Throws<OperationCanceledException>();
+        await Assert.That(doc.IsModified).IsFalse();
+        await Assert.That(doc.World.Tiles[1, 2].IsActive).IsFalse();
+        await Assert.That(doc.UndoManager.History).IsEmpty();
+        await Assert.That(doc.UndoManager.RedoCount).IsEqualTo(0);
     }
 
-    [AvaloniaTheory]
-    [InlineData(true)]
-    [InlineData(false)]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(true)]
+    [Arguments(false)]
     public async Task CancelledPluginPreservesRedoAndSavedCheckpoint(bool savedAfterEdit)
     {
         using var doc = Document();
@@ -175,38 +174,38 @@ public class PluginEditTests
         doc.World.Tiles[1, 3].Wall = 3;
         doc.UndoManager.SaveUndo(Language.history_edit);
         if (savedAfterEdit) doc.MarkSaved("saved.wld");
-        var entry = Assert.Single(doc.UndoManager.History);
+        var entry = doc.UndoManager.History.ShouldHaveSingleItem();
         doc.NavigateHistory(0);
         using var cancel = new CancellationTokenSource();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PluginEdits.ApplyAsync(doc,
+        await Assert.That(() => PluginEdits.ApplyAsync(doc,
             Language.plugin_removeallchests_menu, async (d, token) =>
             {
                 await PluginEdits.RemoveChestsAsync(d, false, token);
                 cancel.Cancel();
-            }, cancel.Token));
-        Assert.Same(entry, Assert.Single(doc.UndoManager.History));
-        Assert.Equal(1, doc.UndoManager.RedoCount);
-        Assert.Equal(savedAfterEdit, doc.IsModified);
-        Assert.Equal("4", Assert.Single(doc.World.Chests).Name);
-        Assert.True(doc.World.Tiles[5, 6].IsActive);
+            }, cancel.Token)).Throws<OperationCanceledException>();
+        await Assert.That(doc.UndoManager.History.ShouldHaveSingleItem()).IsSameReferenceAs(entry);
+        await Assert.That(doc.UndoManager.RedoCount).IsEqualTo(1);
+        await Assert.That(doc.IsModified).IsEqualTo(savedAfterEdit);
+        await Assert.That(doc.World.Chests.ShouldHaveSingleItem().Name).IsEqualTo("4");
+        await Assert.That(doc.World.Tiles[5, 6].IsActive).IsTrue();
         doc.NavigateHistory(1);
-        Assert.Equal(3, doc.World.Tiles[1, 3].Wall);
-        Assert.Equal(!savedAfterEdit, doc.IsModified);
+        await Assert.That(doc.World.Tiles[1, 3].Wall).IsEqualTo(3);
+        await Assert.That(doc.IsModified).IsEqualTo(!savedAfterEdit);
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task SpriteDebuggerClipsWholeStylesToWorldBounds()
     {
         using var doc = Document();
         await PluginEdits.ApplyAsync(doc, Language.plugin_spritedebugger_menu, PluginEdits.GenerateSpritesAsync, default);
-        Assert.Contains(doc.World.Tiles.Cast<Tile>(), t => t.IsActive);
+        await Assert.That(doc.World.Tiles.Cast<Tile>()).Contains(t => t.IsActive);
         doc.NavigateHistory(0);
-        Assert.DoesNotContain(doc.World.Tiles.Cast<Tile>(), t => t.IsActive);
+        await Assert.That(doc.World.Tiles.Cast<Tile>()).DoesNotContain(t => t.IsActive);
     }
 
-    [AvaloniaTheory]
-    [InlineData(0UL, 38u)]
-    [InlineData(777389080577UL, 0u)]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(0UL, 38u)]
+    [Arguments(777389080577UL, 0u)]
     public async Task PlayerMapUsesTerrariaNameAndHeaderAndDoesNotModifyWorld(ulong generator, uint version)
     {
         using var doc = Document();
@@ -222,21 +221,21 @@ public class PluginEditTests
         try
         {
             await PlayerMapFile.BuildMapAsync(world, dir.FullName);
-            var file = Assert.Single(dir.GetFiles());
-            Assert.Equal(generator == 0 ? $"{world.WorldId}.map" : $"{world.WorldGUID}.map", file.Name);
+            var file = dir.GetFiles().ShouldHaveSingleItem();
+            await Assert.That(file.Name).IsEqualTo(generator == 0 ? $"{world.WorldId}.map" : $"{world.WorldGUID}.map");
             using var reader = new BinaryReader(file.OpenRead());
-            Assert.Equal(world.Version, reader.ReadUInt32());
-            Assert.Equal((byte)FileType.Map, (byte)(reader.ReadUInt64() >> 56));
-            Assert.Equal(11u, reader.ReadUInt32());
-            Assert.Equal(10u, world.FileRevision);
+            await Assert.That(reader.ReadUInt32()).IsEqualTo(world.Version);
+            await Assert.That((byte)(reader.ReadUInt64() >> 56)).IsEqualTo((byte)FileType.Map);
+            await Assert.That(reader.ReadUInt32()).IsEqualTo(11u);
+            await Assert.That(world.FileRevision).IsEqualTo(10u);
             reader.ReadUInt64();
-            Assert.Equal(world.Title, reader.ReadString());
-            Assert.Equal(world.WorldId, reader.ReadInt32());
-            Assert.Equal(world.TilesHigh, reader.ReadInt32());
-            Assert.Equal(world.TilesWide, reader.ReadInt32());
+            await Assert.That(reader.ReadString()).IsEqualTo(world.Title);
+            await Assert.That(reader.ReadInt32()).IsEqualTo(world.WorldId);
+            await Assert.That(reader.ReadInt32()).IsEqualTo(world.TilesHigh);
+            await Assert.That(reader.ReadInt32()).IsEqualTo(world.TilesWide);
             var data = WorldConfiguration.SaveConfiguration.GetData(world.Version);
-            Assert.Equal(data.MaxTileId + 1, reader.ReadInt16());
-            Assert.Equal(data.MaxWallId + 1, reader.ReadInt16());
+            await Assert.That(reader.ReadInt16()).IsEqualTo(data.MaxTileId + 1);
+            await Assert.That(reader.ReadInt16()).IsEqualTo(data.MaxWallId + 1);
             reader.ReadBytes(8);
             var masks = reader.ReadBytes((data.MaxTileId + 8) / 8 + (data.MaxWallId + 8) / 8);
             reader.ReadBytes(masks.Sum(b => BitOperations.PopCount(b)));
@@ -247,17 +246,17 @@ public class PluginEditTests
             {
                 int flags = map.ReadByte();
                 int type = i < 2 || (i == 3 && data.MaxTileId >= 326) ? 1 : 6;
-                Assert.Equal(type, flags >> 1 & 7);
-                if (i < 2) Assert.Equal((i + 3) << 1, map.ReadByte());
+                await Assert.That(flags >> 1 & 7).IsEqualTo(type);
+                if (i < 2) await Assert.That(map.ReadByte()).IsEqualTo((i + 3) << 1);
                 if (type == 1)
                 {
-                    Assert.NotEqual(-1, map.ReadByte());
-                    if ((flags & 16) != 0) Assert.NotEqual(-1, map.ReadByte());
+                    await Assert.That(map.ReadByte()).IsNotEqualTo(-1);
+                    if ((flags & 16) != 0) await Assert.That(map.ReadByte()).IsNotEqualTo(-1);
                 }
-                Assert.Equal(255, map.ReadByte());
+                await Assert.That(map.ReadByte()).IsEqualTo(255);
             }
-            Assert.Equal(-1, map.ReadByte());
-            Assert.Equal(ushort.MaxValue, world.Tiles[1, 0].Type);
+            await Assert.That(map.ReadByte()).IsEqualTo(-1);
+            await Assert.That(world.Tiles[1, 0].Type).IsEqualTo(ushort.MaxValue);
         }
         finally { dir.Delete(true); }
     }

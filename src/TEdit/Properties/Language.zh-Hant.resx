@@ -5939,4 +5939,224 @@ TEdit 最大世界尺寸：{1}
   <data name="settings_filter_world_desc" xml:space="preserve">
     <value>若未為此世界個別設定版本，則自動將選取清單與搜尋結果鎖定為已載入的世界版本。</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>儲存設定時重新掃描 Terraria 和模組材質</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>允許 TEdit 將未處理的錯誤報告傳送至 Microsoft Application Insights 嗎？</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>發生未處理的錯誤時，Microsoft Application Insights 會收到錯誤類別、TEdit 版本、作業系統類型及發生時間。建立連線時，Microsoft 會收到你的 IP 位址。報告不含錯誤訊息、堆疊追蹤、檔案或帳戶詳細資料。你可以自行決定是否傳送報告，並可隨時在設定的「隱私權」中變更此選項。</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>有興趣匿名回報錯誤</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>你對匿名回報錯誤感興趣嗎？
+
+選擇「是」會在此裝置上儲存「感興趣」，選擇「否」則會儲存「不感興趣」。關閉此視窗會保留未回答的狀態。
+
+無論做出哪種選擇，都不會授權 TEdit 現在或日後傳送報告。</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>此版本僅會儲存你的偏好設定，不會傳送任何報告。</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>本機模組資料夾</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>包含本機 tModLoader 模組的資料夾。</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>PNG 圖片</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>男性（預設）</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>男性（貼紙）</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>男性（幫派）</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>男性（外套）</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>女性（預設）</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>女性（貼紙）</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>女性（幫派）</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>女性（外套）</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>洋裝</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>女性（洋裝）</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>要覆寫 {0} 嗎？將在世界檔案所在的資料夾保留備份。</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Windows Phone v1.2.4.3 世界</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>已將 {0} 張材質匯出至 {1}</value>
+  </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>要刪除 {0:N0} 個快取檔案（{1}）嗎？這會刪除 TEdit 的備份和自動儲存檔案，不會影響 Terraria 世界檔案或 .bak 檔案。</value>
+  </data>
+  <data name="wind_speed_mph_format" xml:space="preserve">
+    <value>{0} 英里/小時</value>
+  </data>
+  <data name="scripting_javascript" xml:space="preserve">
+    <value>JavaScript</value>
+  </data>
+  <data name="scripting_lua" xml:space="preserve">
+    <value>Lua</value>
+  </data>
+  <data name="player_editor_discard_changes" xml:space="preserve">
+    <value>要捨棄此角色尚未儲存的變更嗎？</value>
+  </data>
+  <data name="player_editor_file_exists" xml:space="preserve">
+    <value>請使用新檔名儲存角色副本。</value>
+  </data>
+  <data name="player_editor_confirm_save" xml:space="preserve">
+    <value>要覆寫 {0} 嗎？將在角色檔案所在的資料夾保留備份。</value>
+  </data>
+  <data name="player_color_hue" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="player_color_saturation" xml:space="preserve">
+    <value>S</value>
+  </data>
+  <data name="player_color_lightness" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="player_slot_vanity" xml:space="preserve">
+    <value>時裝{0}</value>
+  </data>
+  <data name="player_slot_accessory" xml:space="preserve">
+    <value>飾品 {0}</value>
+  </data>
+  <data name="player_slot_pet" xml:space="preserve">
+    <value>寵物</value>
+  </data>
+  <data name="player_slot_light_pet" xml:space="preserve">
+    <value>照明寵物</value>
+  </data>
+  <data name="player_slot_minecart" xml:space="preserve">
+    <value>礦車</value>
+  </data>
+  <data name="player_slot_hook" xml:space="preserve">
+    <value>抓鉤</value>
+  </data>
+  <data name="player_buff_format" xml:space="preserve">
+    <value>增益效果 #{0}</value>
+  </data>
+  <data name="dialog_resize_format_unsupported" xml:space="preserve">
+    <value>無法調整模組世界和 Windows Phone 世界的大小。</value>
+  </data>
+  <data name="frame_coordinate_u" xml:space="preserve">
+    <value>U</value>
+  </data>
+  <data name="frame_coordinate_v" xml:space="preserve">
+    <value>V</value>
+  </data>
+  <data name="keybind_capture_keyboard" xml:space="preserve">
+    <value>請按任意鍵…</value>
+  </data>
+  <data name="keybind_conflict" xml:space="preserve">
+    <value>{0} 已指派給 {1}。請先解除該綁定。</value>
+  </data>
+  <data name="about_os" xml:space="preserve">
+    <value>作業系統</value>
+  </data>
+  <data name="about_runtime" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="settings_mcp" xml:space="preserve">
+    <value>MCP</value>
+  </data>
+  <data name="tileentity_net_id" xml:space="preserve">
+    <value>網路 ID</value>
+  </data>
+  <data name="tileentity_id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="tileentity_x" xml:space="preserve">
+    <value>X</value>
+  </data>
+  <data name="tileentity_y" xml:space="preserve">
+    <value>Y</value>
+  </data>
+  <data name="sidebar_npc_id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="sidebar_bestiary_id" xml:space="preserve">
+    <value>BID</value>
+  </data>
+  <data name="sponsor_patreon" xml:space="preserve">
+    <value>Patreon</value>
+  </data>
+  <data name="sponsor_github" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="sponsor_discord" xml:space="preserve">
+    <value>Discord</value>
+  </data>
+  <data name="renderer_skia_unavailable" xml:space="preserve">
+    <value>目前的算繪器不支援 Skia。</value>
+  </data>
+  <data name="renderer_wayland_start_failed" xml:space="preserve">
+    <value>無法啟動 Wayland。若可使用 X11 或 XWayland，請移除 --wayland 參數後重新啟動。否則請查看下方的合成器需求。</value>
+  </data>
+  <data name="renderer_benchmark_title" xml:space="preserve">
+    <value>TEdit • Avalonia 效能測試</value>
+  </data>
+  <data name="renderer_preview_title" xml:space="preserve">
+    <value>TEdit • 唯讀精靈預覽 • 拖曳以平移，捲動以縮放</value>
+  </data>
+  <data name="renderer_reference_title" xml:space="preserve">
+    <value>TEdit • MonoGame {0} 參考</value>
+  </data>
+  <data name="plugin_replay_unsaved" xml:space="preserve">
+    <value>關閉前要儲存目前錄製的重播嗎？</value>
+  </data>
+  <data name="plugin_replay_pause" xml:space="preserve">
+    <value>暫停</value>
+  </data>
+  <data name="plugin_replay_play" xml:space="preserve">
+    <value>播放</value>
+  </data>
+  <data name="plugin_replay_back" xml:space="preserve">
+    <value>往後退一步</value>
+  </data>
+  <data name="plugin_replay_forward" xml:space="preserve">
+    <value>往前進一步</value>
+  </data>
+  <data name="plugin_replay_record" xml:space="preserve">
+    <value>錄製</value>
+  </data>
+  <data name="plugin_replay_saved" xml:space="preserve">
+    <value>重播已儲存至 {0}</value>
+  </data>
+  <data name="world_explorer_cloud" xml:space="preserve">
+    <value>Steam 雲端</value>
+  </data>
+  <data name="world_explorer_cloud_user" xml:space="preserve">
+    <value>Steam 雲端 · {0}</value>
+  </data>
+  <data name="world_explorer_recent" xml:space="preserve">
+    <value>最近開啟</value>
+  </data>
 </root>

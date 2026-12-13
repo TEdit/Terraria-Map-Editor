@@ -2,10 +2,11 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <Product>TEdit</Product>
-    <VersionSuffix Condition="'$(Version)' == '' and '$(VersionPrefix)' == '' and '$(VersionSuffix)' == ''">beta.0</VersionSuffix>
+    <VersionSuffix Condition="'$(Version)' == '' and '$(VersionPrefix)' == '' and '$(VersionSuffix)' == ''">beta.1</VersionSuffix>
     <VersionPrefix Condition="'$(VersionPrefix)' == ''">5.3.0</VersionPrefix>
     <TargetFramework>net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>
+    <DefineConstants>$(DefineConstants);TEDIT_AVALONIA</DefineConstants>
     <Nullable>enable</Nullable>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -79,6 +80,7 @@
     <EmbeddedResource Include="..\TEdit\Resources\JavaScript.xshd;..\TEdit\Resources\Lua.xshd" LogicalName="TEdit.Resources.%(Filename)%(Extension)" />
     <Compile Include="../TEdit/ViewModel/UpdateOptions.cs" Link="ViewModels/Shared/UpdateOptions.cs" />
     <Compile Include="../TEdit/Configuration/WindowBounds.cs" Link="Services/WindowBounds.cs" />
+    <Compile Include="../TEdit/Configuration/PaintToolPreferences.cs" Link="Services/PaintToolPreferences.cs" />
     <Compile Include="../TEdit/Configuration/ContentVersionFilter.cs" Link="Services/ContentVersionFilter.cs" />
     <Compile Include="../TEdit/Render/WorldGrid.cs" Link="Controls/WorldRenderEngine/Shared/WorldGrid.cs" />
     <Compile Include="../TEdit/Editor/Plugins/PerlinNoise.cs" Link="Services/Plugins/PerlinNoise.cs" />

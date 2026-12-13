@@ -1,7 +1,6 @@
 using Shouldly;
 using TEdit.Scripting.Api;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
@@ -16,13 +15,13 @@ public class SignApiTests
         _api = new SignApi(_world);
     }
 
-    [Fact]
+    [Test]
     public void Count_ReturnsSignCount()
     {
         _api.Count.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void GetAll_ReturnsAllSigns()
     {
         var signs = _api.GetAll();
@@ -30,7 +29,7 @@ public class SignApiTests
         signs[0]["text"].ShouldBe("Hello from TEdit!");
     }
 
-    [Fact]
+    [Test]
     public void GetAt_ReturnsSignAtPosition()
     {
         var sign = _api.GetAt(15, 40);
@@ -38,14 +37,14 @@ public class SignApiTests
         sign!["text"].ShouldBe("Hello from TEdit!");
     }
 
-    [Fact]
+    [Test]
     public void GetAt_ReturnsNullForNoSign()
     {
         var sign = _api.GetAt(0, 0);
         sign.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void SetText_UpdatesSignText()
     {
         _api.SetText(15, 40, "New text!");

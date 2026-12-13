@@ -7,7 +7,7 @@ namespace TEdit.Terraria.Tests;
 /// Frame display names in a non-English UI: game items resolve from locale data, TEdit-made labels
 /// come from the application's UI resources, and identities (Name/Variety) never change.
 /// </summary>
-[Collection("SharedState")]
+[NotInParallel]
 public class FrameNameLocalizationTests : IDisposable
 {
     public FrameNameLocalizationTests() => TerrariaDataStore.Reset();
@@ -33,7 +33,7 @@ public class FrameNameLocalizationTests : IDisposable
         throw new InvalidOperationException("frame not found");
     }
 
-    [Fact]
+    [Test]
     public void AliasedPlatformName_UsesGameItemTranslation()
     {
         var store = InitJapanese();
@@ -46,7 +46,7 @@ public class FrameNameLocalizationTests : IDisposable
         frame.Name.ShouldBe("Spooky Platform");
     }
 
-    [Fact]
+    [Test]
     public void NumericFrameName_FallsBackToTileName()
     {
         var store = InitJapanese();
@@ -56,7 +56,7 @@ public class FrameNameLocalizationTests : IDisposable
         store.GetLocalizedFrameName(trashCan, frame).ShouldStartWith(trashCan.LocalizedName);
     }
 
-    [Fact]
+    [Test]
     public void NumericFrameName_EnglishShowsTileName()
     {
         var store = TerrariaDataStore.Initialize();
@@ -66,7 +66,7 @@ public class FrameNameLocalizationTests : IDisposable
         store.GetLocalizedFrameName(trashCan, frame).ShouldStartWith("Trash Can");
     }
 
-    [Fact]
+    [Test]
     public void EnglishFrameDisplay_ExpandsDirectionsWithoutChangingIdentity()
     {
         LocalizationUiLabels.Resolver = key => key switch
@@ -84,7 +84,7 @@ public class FrameNameLocalizationTests : IDisposable
         store.GetLocalizedSpriteStyle("Stair Top Landing L-R").ShouldBe("Stair Top Landing Left–Right");
     }
 
-    [Fact]
+    [Test]
     public void FrameText_TranslatesDescriptorsAndLetteredStates()
     {
         var store = InitJapanese(key => key switch
@@ -102,7 +102,7 @@ public class FrameNameLocalizationTests : IDisposable
         onFrame.Variety.ShouldBe("B On");
     }
 
-    [Fact]
+    [Test]
     public void FrameText_UntranslatedResourceKeepsComposedEnglishName()
     {
         // Neutral resources return the English text for untranslated keys.
@@ -114,7 +114,7 @@ public class FrameNameLocalizationTests : IDisposable
         store.GetLocalizedFrameName(lanternTile, onFrame).ShouldContain(": B On");
     }
 
-    [Fact]
+    [Test]
     public void FrameText_MissingTranslationStaysEnglish()
     {
         var store = InitJapanese(_ => null);
@@ -123,7 +123,7 @@ public class FrameNameLocalizationTests : IDisposable
         store.GetLocalizedFrameName(platformTile, stairFrame).ShouldContain("Stair Top Landing R");
     }
 
-    [Fact]
+    [Test]
     public void BossTrophies_ShowOnlyTheTrophyItemName()
     {
         var store = InitJapanese(key => key == "FrameText.Boss Trophy" ? "BT-LABEL" : null);
@@ -145,7 +145,7 @@ public class FrameNameLocalizationTests : IDisposable
         }
     }
 
-    [Fact]
+    [Test]
     public void DirectItemNames_KeepTheAnchorSuffix()
     {
         var store = InitJapanese(key => key == "Anchor.Left" ? "L!" : null);
