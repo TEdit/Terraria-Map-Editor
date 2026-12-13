@@ -160,6 +160,14 @@
     <EmbeddedResource Include="Resources\Lua.xshd" />
     <EmbeddedResource Include="Resources\JavaScript.xshd" />
   </ItemGroup>
+  <!-- .NET 11 WPF uses mixed-mode assemblies that must load from disk (dotnet/wpf#11842). -->
+  <Target Name="KeepWpfMixedModeAssembliesExternal" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Condition="'%(ResolvedFileToPublish.RelativePath)' == 'DirectWriteForwarder.dll' or '%(ResolvedFileToPublish.RelativePath)' == 'System.Printing.dll'">
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
   <Target Name="Sign" AfterTargets="Publish" Condition=" $(signcert) != '' ">
     <Exec Command="signtool.exe sign /v /fd sha256 /n &quot;$(signcert)&quot; /t http://timestamp.digicert.com &quot;$(PublishDir)$(TargetFileName)&quot; " Condition="$(TargetFileName) != ''" ContinueOnError="WarnAndContinue" />
   </Target>
