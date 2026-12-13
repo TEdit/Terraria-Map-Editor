@@ -1,107 +1,147 @@
-name: .NET Core Desktop
+name: Desktop release
 
 on:
   push:
-    tags:
-      - "*"
+    tags: ["*"]
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-    strategy:
-      matrix:
-        configuration: [Release]
-
-    runs-on: windows-latest
-
+  wpf:
+    if: github.ref_type == 'tag' && !github.event.deleted
+    runs-on: windows-2025
+    outputs:
+      channel: ${{ steps.tag.outputs.channel }}
+      avalonia: ${{ steps.tag.outputs.avalonia }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - name: Select desktop packages
+        id: tag
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $short = $tag -cmatch '^[0-9]+\.[0-9]+-beta[0-9]+$'
+          if (!$short -and $tag -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z.-]+)?$') {
+            throw "Expected a desktop release tag, received $tag."
+          }
+          $channel = if ($tag -match '-alpha') { 'alpha' } elseif ($tag -match '-(beta|rc)') { 'beta' } else { 'stable' }
+          "channel=$channel" >> $env:GITHUB_OUTPUT
+          "avalonia=$short" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          lfs: false
-
-      # Install the .NET Core workload
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.x"
-
+          dotnet-version: '11.0.x'
       - name: Install Velopack CLI
-        run: dotnet tool install -g vpk
-
-      - name: Detect channel
-        id: channel
+        run: dotnet tool install -g vpk --version 1.2.161 --allow-roll-forward
+      - name: Package WPF
         shell: pwsh
-        run: |
-          $tag = "${{ github.ref_name }}"
-          if ($tag -match '-alpha') {
-            "name=alpha" >> $env:GITHUB_OUTPUT
-          } elseif ($tag -match '-(beta|rc)') {
-            "name=beta" >> $env:GITHUB_OUTPUT
-          } else {
-            "name=stable" >> $env:GITHUB_OUTPUT
-          }
-          Write-Host "Channel: $($tag)"
-
-      # Create the app package by building and packaging
-      - name: Create the app package
-        shell: pwsh
-        run: ./build.ps1 -Version ${{ github.ref_name }} -Channel ${{ steps.channel.outputs.name }}
-
-      - name: Download previous release (for delta packages)
-        shell: pwsh
-        run: |
-          vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} --channel ${{ steps.channel.outputs.name }} -o release
-        continue-on-error: true
-
-      - name: Get Terraria version info
-        id: terraria
-        shell: pwsh
-        run: |
-          $data = Get-Content src/TEdit.Terraria/Data/versions.json | ConvertFrom-Json
-          $map = $data.gameVersionToSaveVersion
-          $last = ($map.PSObject.Properties | Select-Object -Last 1)
-          "gameVersion=$($last.Name)" >> $env:GITHUB_OUTPUT
-          "saveVersion=$($last.Value)" >> $env:GITHUB_OUTPUT
-
+        env:
+          CHANNEL: ${{ steps.tag.outputs.channel }}
+        run: ./build.ps1 -Version $env:GITHUB_REF_NAME -Channel $env:CHANNEL
+      - name: Generate API reference
+        run: dotnet run --project tools/DocExport -- release/API_REFERENCE.md
       - name: Generate release notes
         id: git-cliff
-        uses: orhun/git-cliff-action@v4
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
           config: cliff.toml
           args: --latest --strip header
-          version: v2.12.0
+          version: v2.14.2
           github_token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Upload Velopack to GitHub Releases
-        shell: pwsh
-        run: |
-          vpk upload github --repoUrl https://github.com/${{ github.repository }} --publish --releaseName "TEdit ${{ github.ref_name }}" --tag ${{ github.ref_name }} --token ${{ secrets.GITHUB_TOKEN }} --channel ${{ steps.channel.outputs.name }} -o release
-
-      - name: Generate API reference
-        run: dotnet run --project tools/DocExport -- API_REFERENCE.md
-
-      - name: Update release notes and attach portable zip
+      - name: Include Terraria version
         shell: pwsh
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_NOTES: ${{ steps.git-cliff.outputs.content }}
         run: |
-          $body = @"
+          $data = Get-Content src/TEdit.Terraria/Data/versions.json -Raw | ConvertFrom-Json
+          $last = $data.gameVersionToSaveVersion.PSObject.Properties | Select-Object -Last 1
+          @"
           > [!IMPORTANT]
-          > Supports Terraria **${{ steps.terraria.outputs.gameVersion }}** (world file version ${{ steps.terraria.outputs.saveVersion }})
+          > Supports Terraria **$($last.Name)** (world file version $($last.Value))
 
           $env:RELEASE_NOTES
-          "@
+          "@ | Set-Content release/release-notes.md -Encoding utf8
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wpf
+          path: release/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
 
-          $body | Out-File -FilePath release-notes.md -Encoding utf8
-          gh release edit ${{ github.ref_name }} --notes-file release-notes.md ${{ contains(github.ref_name, '-') && '--prerelease' || '' }}
-          gh release upload ${{ github.ref_name }} release/TEdit*.zip API_REFERENCE.md --clobber
+  avalonia:
+    needs: wpf
+    if: needs.wpf.outputs.avalonia == 'true'
+    uses: ./.github/workflows/avalonia.yml
+    with:
+      version: ${{ github.ref_name }}
+
+  publish:
+    needs: [wpf, avalonia]
+    if: >-
+      !cancelled() && github.ref_type == 'tag' && !github.event.deleted &&
+      needs.wpf.result == 'success' &&
+      (needs.avalonia.result == 'success' ||
+      (needs.wpf.outputs.avalonia == 'false' && needs.avalonia.result == 'skipped'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+      - name: Check packages and publish one release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHANNEL: ${{ needs.wpf.outputs.channel }}
+          AVALONIA: ${{ needs.wpf.outputs.avalonia }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag -creplace '^([0-9]+\.[0-9]+)-beta([0-9]+)$', '$1.0-beta.$2'
+          $assets = @{}
+          function Add-Asset([string] $Path) {
+            $file = Get-Item -LiteralPath "artifacts/$Path" -ErrorAction Stop
+            if (!$file.Length -or $assets.ContainsKey($file.Name)) { throw "Empty or duplicate asset $Path" }
+            $assets.Add($file.Name, $file.FullName)
+          }
+          function Add-Installer([string] $Folder, [string] $Id, [string] $Feed) {
+            $index = "$Folder/releases.$Feed.json"
+            $package = "$Id-$version-$Feed-full.nupkg"
+            $data = Get-Content -Raw -LiteralPath "artifacts/$index" | ConvertFrom-Json
+            $full = @($data.Assets | Where-Object Type -eq Full)
+            if ($full.Count -ne 1 -or $full[0].PackageId -cne $Id -or $full[0].Version -cne $version -or
+                $full[0].FileName -cne $package -or $full[0].SHA256 -ne (Get-FileHash -LiteralPath "artifacts/$Folder/$package").Hash) {
+              throw "Incorrect $Feed update feed or package"
+            }
+            Add-Asset "$Folder/$Id-$Feed-Setup.exe"
+            Add-Asset "$Folder/$package"
+            Add-Asset $index
+          }
+          Add-Asset 'wpf/API_REFERENCE.md'
+          Add-Asset "wpf/TEdit-$tag.zip"
+          Add-Asset "wpf/TEdit-$env:CHANNEL-Portable.zip"
+          Add-Installer wpf TEdit $env:CHANNEL
+          if ($env:AVALONIA -eq 'true') {
+            foreach ($rid in 'linux-x64','win-x64','osx-x64','osx-arm64') {
+              Add-Asset "portable-$rid/TEditAvalonia-$tag-$rid.zip"
+            }
+            Add-Asset "flatpak-linux-x64/TEditAvalonia-$tag-linux-x64.flatpak"
+            Add-Installer installer-win-x64-beta TEditAvalonia.win-x64 avalonia-win-x64-beta
+          }
+          $options = @('--repo', $env:GITHUB_REPOSITORY, '--verify-tag', '--title', "TEdit $tag",
+                       '--notes-file', 'artifacts/wpf/release-notes.md')
+          if ($tag.Contains('-')) { $options += '--prerelease','--latest=false' }
+          $files = @($assets.Values)
+          gh release create $tag @options @files
 
       - name: Notify docs site
         if: vars.DOCS_DISPATCH_TOKEN != ''
         env:
           GITHUB_TOKEN: ${{ secrets.DOCS_DISPATCH_TOKEN }}
-        run: |
-          gh api repos/TEdit/tedit-docs/dispatches -f event_type=api-reference-updated --silent
+        run: gh api repos/TEdit/tedit-docs/dispatches -f event_type=api-reference-updated --silent
         continue-on-error: true

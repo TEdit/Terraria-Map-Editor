@@ -28,6 +28,13 @@ $fullVersion = $VersionPrefix
 if (![String]::IsNullOrWhitespace($VersionSuffix)) {
     $fullVersion = "$VersionPrefix-$VersionSuffix"
 }
+$archiveVersion = $fullVersion
+# Normalize the short beta tag and git-describe builds to numeric SemVer for Velopack.
+if ($fullVersion -cmatch '^([0-9]+\.[0-9]+)-beta(0|[1-9][0-9]*)(\.ci\.[0-9]+)?$') {
+    $VersionPrefix = "$($Matches[1]).0"
+    $VersionSuffix = "beta.$($Matches[2])$($Matches[3])"
+    $fullVersion = "$VersionPrefix-$VersionSuffix"
+}
 
 $platforms | ForEach-Object {
     # 1. Velopack publish (non-single-file, needed for delta packages)
@@ -49,6 +56,7 @@ $platforms | ForEach-Object {
 
     Write-Host "Publishing for Velopack ($_ )..."
     & dotnet $velopackArgs
+    if ($LASTEXITCODE) { throw "WPF publish failed with exit code $LASTEXITCODE." }
 
     if (Test-Path -Path ".\schematics") { Copy-Item -Path ".\schematics" -Destination ".\$velopackPublishPath\$_\" -Recurse }
 
@@ -72,19 +80,17 @@ $platforms | ForEach-Object {
 
     Write-Host "Publishing for portable zip ($_ )..."
     & dotnet $zipArgs
+    if ($LASTEXITCODE) { throw "WPF portable publish failed with exit code $LASTEXITCODE." }
 
     if (Test-Path -Path ".\schematics") { Copy-Item -Path ".\schematics" -Destination ".\$zipPublishPath\$_\" -Recurse }
 
     # 3. Create ZIP release (portable)
-    $filename = ".\$ReleasePath\TEdit-$VersionPrefix.zip"
-
-    if (![String]::IsNullOrWhitespace($VersionSuffix)) {
-        $filename = ".\$ReleasePath\TEdit-$VersionPrefix-$VersionSuffix.zip"
-    }
+    $filename = ".\$ReleasePath\TEdit-$archiveVersion.zip"
 
     Compress-Archive -Path ".\$zipPublishPath\$_\*" -DestinationPath $filename
 
     # 4. Pack with Velopack
     Write-Host "Packing with Velopack (channel: $Channel)..."
     vpk pack -u TEdit -v $fullVersion -p ".\$velopackPublishPath\$_" --channel $Channel --icon ".\src\TEdit\Images\tedit.ico" --packAuthors "BinaryConstruct" -o ".\$ReleasePath"
+    if ($LASTEXITCODE) { throw "WPF packaging failed with exit code $LASTEXITCODE." }
 }

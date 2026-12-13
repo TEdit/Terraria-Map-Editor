@@ -144,7 +144,7 @@ Use world tile coordinates across the boundary. Attach once per active world, re
 
 ## Desktop packaging
 
-Use PowerShell 7.3 or later and the .NET 10 SDK for local self-contained Release ZIPs. The WPF build remains in `build.ps1`.
+Use PowerShell 7.3 or later and the latest stable .NET 11 SDK for local self-contained Release ZIPs. The Windows WPF build uses `build.ps1` and the same Velopack CLI as the Avalonia installer.
 
 ```powershell
 ./build-avalonia.ps1 -RuntimeIdentifier win-x64,linux-x64,osx-x64,osx-arm64
@@ -164,16 +164,18 @@ Before packaging, the Windows job also runs `WpfDesktopParityTests` and `WpfTool
 
 The workflow keeps artifacts for seven days. Each `portable-<rid>` artifact contains `TEditAvalonia-<version>-<rid>.zip`. The Windows and Linux packaging jobs consume their corresponding ZIPs and produce `installer-win-x64-beta` and `flatpak-linux-x64`. The workflow has read-only repository permissions and creates no tags, releases or public feeds.
 
+The [desktop release workflow](../../.github/workflows/cut-release.yml) runs on a pushed tag. Short beta tags such as `5.3-beta0` call the same Avalonia workflow and include all four ZIPs, the Flatpak, the Windows installer and its full update package and feed alongside WPF in one GitHub prerelease. Existing three-part WPF tags such as `5.2.6-beta10` and `5.2.5` keep the WPF-only path. Only the final publication job has repository write access. It checks for missing or duplicate filenames, verifies each feed against its package and marks beta releases as prereleases before publication.
+
 ### Windows installer and updates
 
 On Windows, use a fresh output directory for each installer build.
 
 ```powershell
-dotnet tool install --global vpk --version 1.2.161
+dotnet tool install --global vpk --version 1.2.161 --allow-roll-forward
 ./build-avalonia-installer.ps1 -ArchivePath release/TEditAvalonia-5.3-beta0-win-x64.zip -ReleasePath release/installer -Channel beta
 ```
 
-The result contains an unsigned Setup executable for new installations, a full `.nupkg` and Velopack indexes. An installed client defaults to its manifest channel unless the user has saved a preference. To offer a Windows beta update, a release maintainer must place `releases.avalonia-win-x64-beta.json` and its exact referenced `.nupkg` together on a public GitHub prerelease in `TEdit/Terraria-Map-Editor`. The client uses the dedicated package ID `TEditAvalonia.win-x64`. Portable builds skip automatic update checks and open the releases page from File → Update.
+The result contains an unsigned Setup executable for new installations, a full `.nupkg` and Velopack indexes. An installed client defaults to its manifest channel unless the user has saved a preference. Windows beta updates use `releases.avalonia-win-x64-beta.json` and its exact referenced `.nupkg` on a public GitHub prerelease in `TEdit/Terraria-Map-Editor`. Avalonia uses package ID `TEditAvalonia.win-x64`. WPF keeps `TEdit` and `releases.beta.json`. Portable builds skip automatic update checks and open the releases page from File → Update.
 
 ### Linux Flatpak
 
