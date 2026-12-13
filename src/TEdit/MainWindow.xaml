@@ -311,15 +311,29 @@
                             <ProgressBar Height="20" Width="100" Value="{Binding Path=Progress.ProgressPercentage, Mode=OneWay}" />
                         </StackPanel>
                         <Viewbox DockPanel.Dock="Left" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
+                          <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Orientation" Value="Horizontal"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=StatusBar}, Converter={StaticResource GreaterThanConverter}, ConverterParameter=1279}" Value="False">
+                                            <Setter Property="Orientation" Value="Vertical"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{x:Static p:Language.statusbar_position_label}" VerticalAlignment="Center" Margin="5,0"/>
                                 <TextBox Text="{Binding MouseOverTile.MouseState.Location, StringFormat={}{0}, Mode=OneWay}" Width="75" IsReadOnly="True" />
                                 <TextBlock Text="{x:Static p:Language.statusbar_depth_label}" VerticalAlignment="Center" Margin="5,0" />
-                                <TextBox Text="{Binding MouseOverTile.DepthText, Mode=OneWay}" Width="140" IsReadOnly="True" />
+                                <TextBox Text="{Binding MouseOverTile.DepthText, Mode=OneWay}" Width="240" IsReadOnly="True"
+                                         ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                                 <TextBlock Text="{x:Static p:Language.statusbar_tile_label}" VerticalAlignment="Center" Margin="5,0"  />
                                 <TextBox Text="{Binding MouseOverTile.TileName, Mode=OneWay}" Width="140" IsReadOnly="True" />
                                 <TextBlock Text="{x:Static p:Language.statusbar_wall_label}" VerticalAlignment="Center" Margin="5,0"/>
                                 <TextBox Text="{Binding MouseOverTile.WallName, Mode=OneWay}" Width="140" IsReadOnly="True" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{x:Static p:Language.statusbar_extra_label}" VerticalAlignment="Center" Margin="5,0"/>
                                 <TextBox Text="{Binding MouseOverTile.TileExtras, Mode=OneWay}" Width="100" IsReadOnly="True" />
                                 <TextBlock Text="{x:Static p:Language.statusbar_frame_label}" VerticalAlignment="Center" Margin="5,0"/>
@@ -330,6 +344,7 @@
                                 <TextBox Text="{Binding Selection.SelectionArea.Size, Mode=OneWay}" Width="100" IsReadOnly="True"  />
                                 <TextBox Text="{Binding DrawingModeText, Mode=OneWay}" Width="80" IsReadOnly="True" Margin="5,0" />
                             </StackPanel>
+                          </StackPanel>
                         </Viewbox>
                     </DockPanel>
                 </StatusBarItem>

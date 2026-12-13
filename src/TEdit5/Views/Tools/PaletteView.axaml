@@ -25,7 +25,11 @@
         </Style>
     </UserControl.Styles>
     <DockPanel Margin="6">
-        <TextBlock x:Name="Heading" DockPanel.Dock="Top" Margin="2,0,0,4" FontWeight="SemiBold" FontSize="14" Text="{x:Static p:Language.palette_title}" />
+        <Grid x:Name="Heading" DockPanel.Dock="Top" Margin="2,0,0,4" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <TextBlock FontWeight="SemiBold" FontSize="14" Text="{x:Static p:Language.palette_title}" />
+            <TextBlock x:Name="Targets" Grid.Column="1" Text="{Binding ReplacementTargets}" VerticalAlignment="Center"
+                       TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ReplacementTargets}" />
+        </Grid>
         <WrapPanel x:Name="ReplaceActions" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6">
             <Button Classes="accent" Click="ReplaceAll" Margin="3" Padding="10,4" Content="{x:Static p:Language.palette_replace_all}"
                     ToolTip.Tip="{x:Static p:Language.palette_replace_all_tooltip}" />
@@ -47,7 +51,8 @@
                         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="5">
                             <ToggleSwitch Grid.Column="0" OnContent="{x:Static p:Language.tool_paint_tile_title}" OffContent="{x:Static p:Language.tool_paint_tile_title}" IsChecked="{Binding TilePicker.TileStyleActive, Mode=TwoWay}" />
                             <tools:TabbedMaterialPicker Grid.Column="0" Grid.Row="1" Kind="Tile" SelectedId="{Binding TilePicker.Tile, Mode=TwoWay}" />
-                            <ToggleSwitch Grid.Column="1" OnContent="{x:Static p:Language.tool_paint_wall_title}" OffContent="{x:Static p:Language.tool_paint_wall_title}" IsChecked="{Binding TilePicker.WallStyleActive, Mode=TwoWay}" />
+                            <ToggleSwitch Grid.Column="1" OnContent="{x:Static p:Language.tool_paint_wall_title}" OffContent="{x:Static p:Language.tool_paint_wall_title}" IsChecked="{Binding TilePicker.WallStyleActive, Mode=TwoWay}"
+                                          ToolTip.Tip="{x:Static p:Language.palette_wall_hint}" />
                             <tools:TabbedMaterialPicker Grid.Column="1" Grid.Row="1" Kind="Wall" SelectedId="{Binding TilePicker.Wall, Mode=TwoWay}" />
                         </Grid>
                         <TextBlock Classes="section" Text="{x:Static p:Language.tool_paint_brickstyle}" />
@@ -100,15 +105,10 @@
                     <DockPanel x:Name="MaskActions" DockPanel.Dock="Top" Margin="0,3,4,6">
                         <Button DockPanel.Dock="Right" Command="{Binding ClearMasks}" Margin="4,0,0,0"
                                 Content="{x:Static p:Language.mask_clear_all}" />
-                        <ListBox ItemsSource="{x:Static tools:PaletteView.Presets}" SelectedItem="{Binding MaskSettings.MaskPreset, Mode=TwoWay}"
-                                 AutomationProperties.Name="{x:Static p:Language.mask_preset}" Background="Transparent" BorderThickness="0">
-                            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="editor:MaskPreset">
-                                    <TextBlock FontSize="11" Text="{Binding Converter={x:Static tools:PaletteView.PresetLabel}}" />
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+                        <TextBlock DockPanel.Dock="Left" Text="{x:Static p:Language.palette_eyedropper}" Margin="0,0,6,0"
+                                   VerticalAlignment="Center" ToolTip.Tip="{x:Static p:Language.palette_eyedropper_hint}" />
+                        <tools:ToolOptions ItemsSource="{x:Static tools:PaletteView.Presets}" SelectedItem="{Binding MaskSettings.MaskPreset, Mode=TwoWay}"
+                                           AutomationProperties.Name="{x:Static p:Language.palette_eyedropper}" ToolTip.Tip="{x:Static p:Language.palette_eyedropper_hint}" />
                     </DockPanel>
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False" SizeChanged="FitLists">
                         <StackPanel Spacing="5" Margin="0,5,6,6" MinWidth="0">
@@ -127,9 +127,10 @@
                                             ToolTip.Tip="{x:Static p:Language.palette_swap_wall_target_mask}" AutomationProperties.Name="{x:Static p:Language.palette_swap_wall_target_mask}">
                                         <PathIcon Width="16" Height="16" Data="{StaticResource ArrowSwap20}" />
                                     </Button>
-                                    <TextBlock Classes="section" Text="{x:Static p:Language.mask_section_wall}" />
+                                    <TextBlock Classes="section" Text="{x:Static p:Language.mask_section_wall}" ToolTip.Tip="{x:Static p:Language.palette_wall_hint}" />
                                 </DockPanel>
-                                <tools:ToolOptions Grid.Column="1" Grid.Row="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WallMaskMode, Mode=TwoWay}" />
+                                <tools:ToolOptions Grid.Column="1" Grid.Row="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WallMaskMode, Mode=TwoWay}"
+                                                   ToolTip.Tip="{x:Static p:Language.palette_wall_hint}" />
                                 <tools:TabbedMaterialPicker Grid.Column="1" Grid.Row="2" Kind="WallMask" SelectedId="{Binding MaskSettings.WallMaskValue, Mode=TwoWay}" />
                             </Grid>
                             <TextBlock Classes="section" Text="{x:Static p:Language.mask_section_brickstyle}" />

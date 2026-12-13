@@ -14,7 +14,15 @@
                 <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
             </ListBox.ItemsPanel>
         </ListBox>
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" RowDefinitions="Auto,Auto"
+        <ContentControl x:Name="CompactHeader" IsVisible="False" HorizontalContentAlignment="Stretch">
+            <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:QueryPickerViewModel">
+                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Tabs}" SelectedIndex="{Binding Tab, Mode=TwoWay}"
+                              AutomationProperties.Name="{x:Static p:Language.sidebar_find_title}"/>
+                </DataTemplate>
+            </ContentControl.ContentTemplate>
+        </ContentControl>
+        <Grid x:Name="SearchActions" Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" RowDefinitions="Auto,Auto"
               SizeChanged="FitSearch">
             <TextBox x:Name="SearchBox" Text="{Binding Search, Mode=TwoWay}" PlaceholderText="{x:Static p:Language.picker_search_placeholder}"/>
             <Grid.Resources>
@@ -23,11 +31,13 @@
                 </DataTemplate>
             </Grid.Resources>
             <Button x:Name="SelectAll" Grid.Column="1" Click="SelectVisible" Content="{x:Static p:Language.menu_filter_tab_check_all}"
+                    AutomationProperties.Name="{x:Static p:Language.menu_filter_tab_check_all}"
                     ContentTemplate="{StaticResource ActionLabel}" ToolTip.Tip="{x:Static p:Language.picker_check_all_tooltip}"/>
             <Button x:Name="DeselectAll" Grid.Column="2" Click="DeselectVisible" Content="{x:Static p:Language.menu_filter_tab_uncheck_all}"
+                    AutomationProperties.Name="{x:Static p:Language.menu_filter_tab_uncheck_all}"
                     ContentTemplate="{StaticResource ActionLabel}" ToolTip.Tip="{x:Static p:Language.picker_uncheck_all_tooltip}"/>
         </Grid>
-        <ListBox Grid.Row="2" ItemsSource="{Binding Rows}" Padding="0"
+        <ListBox x:Name="Choices" Grid.Row="2" ItemsSource="{Binding Rows}" Padding="0"
                  ScrollViewer.AllowAutoHide="False" ScrollViewer.IsScrollChainingEnabled="False">
             <ListBox.Styles>
                 <Style Selector="ListBoxItem">

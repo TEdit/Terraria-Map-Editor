@@ -2724,6 +2724,18 @@ Please check that this folder exists and TEdit has read access.
   <data name="palette_tile_section" xml:space="preserve">
     <value>Tile Picker</value>
   </data>
+  <data name="palette_changes" xml:space="preserve">
+    <value>Changes {0}</value>
+  </data>
+  <data name="palette_eyedropper" xml:space="preserve">
+    <value>Eyedropper</value>
+  </data>
+  <data name="palette_eyedropper_hint" xml:space="preserve">
+    <value>Off keeps current masks. Right-clicking with the eyedropper switches Off to Match Custom. Use Clear All to remove masks.</value>
+  </data>
+  <data name="palette_wall_hint" xml:space="preserve">
+    <value>Disable Mask ignores wall type when matching. To preserve walls, turn off Wall in Tile Picker. Wall paint and coatings have separate switches.</value>
+  </data>
   <data name="palette_title" xml:space="preserve">
     <value>Palette</value>
   </data>

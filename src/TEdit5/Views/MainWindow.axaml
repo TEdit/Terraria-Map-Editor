@@ -124,7 +124,7 @@
             <TextBlock Text="{x:Static p:Language.statusbar_position_label}"/>
             <TextBox x:Name="PositionText" Width="75"/>
             <TextBlock Text="{x:Static p:Language.statusbar_depth_label}"/>
-            <TextBox x:Name="DepthText" Width="145"/>
+            <TextBox x:Name="DepthText" Width="240"/>
             <TextBlock Text="{x:Static p:Language.statusbar_tile_label}"/>
             <TextBox x:Name="TileText" Width="140"/>
             <TextBlock Text="{x:Static p:Language.statusbar_wall_label}"/>

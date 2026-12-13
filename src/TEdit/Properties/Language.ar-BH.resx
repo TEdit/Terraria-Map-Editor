@@ -642,13 +642,13 @@
     <value>تعطيل القناع</value>
   </data>
   <data name="MaskPreset_Custom" xml:space="preserve">
-    <value>Match Custom</value>
+    <value>مطابقة مخصصة</value>
   </data>
   <data name="MaskPreset_ExactMatch" xml:space="preserve">
-    <value>Match All</value>
+    <value>مطابقة الكل</value>
   </data>
   <data name="MaskPreset_Off" xml:space="preserve">
-    <value>انطلق</value>
+    <value>إيقاف</value>
   </data>
   <data name="mask_clear_all" xml:space="preserve">
     <value>مسح الكل</value>
@@ -1268,6 +1268,18 @@
   </data>
   <data name="palette_tile_section" xml:space="preserve">
     <value>منتقي البلاطات</value>
+  </data>
+  <data name="palette_changes" xml:space="preserve">
+    <value>يغيّر {0}</value>
+  </data>
+  <data name="palette_eyedropper" xml:space="preserve">
+    <value>القطّارة</value>
+  </data>
+  <data name="palette_eyedropper_hint" xml:space="preserve">
+    <value>إيقاف الإعداد المسبق يُبقي الأقنعة الحالية. النقر بالزر الأيمن بالقطّارة يفعّل المطابقة المخصصة. استخدم «مسح الكل» لإزالة الأقنعة.</value>
+  </data>
+  <data name="palette_wall_hint" xml:space="preserve">
+    <value>يتجاهل «تعطيل القناع» نوع الجدار عند المطابقة. للحفاظ على الجدران عطّل «جدار» في منتقي البلاطات. للون الجدار وطلاءاته مفاتيح مستقلة.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>لوحة الألوان</value>

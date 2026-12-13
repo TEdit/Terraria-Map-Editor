@@ -7709,6 +7709,42 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Changes {0}.
+        /// </summary>
+        public static string palette_changes {
+            get {
+                return ResourceManager.GetString("palette_changes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Eyedropper.
+        /// </summary>
+        public static string palette_eyedropper {
+            get {
+                return ResourceManager.GetString("palette_eyedropper", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Off keeps current masks. Right-clicking with the eyedropper switches Off to Match Custom. Use Clear All to remove masks.
+        /// </summary>
+        public static string palette_eyedropper_hint {
+            get {
+                return ResourceManager.GetString("palette_eyedropper_hint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Disable Mask ignores wall type when matching. To preserve walls, turn off Wall in Tile Picker. Wall paint and coatings have separate switches.
+        /// </summary>
+        public static string palette_wall_hint {
+            get {
+                return ResourceManager.GetString("palette_wall_hint", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Palette.
         /// </summary>
         public static string palette_title {

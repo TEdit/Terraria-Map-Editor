@@ -642,10 +642,10 @@
     <value>Выключить маску</value>
   </data>
   <data name="MaskPreset_Custom" xml:space="preserve">
-    <value>Match Custom</value>
+    <value>Выборочно</value>
   </data>
   <data name="MaskPreset_ExactMatch" xml:space="preserve">
-    <value>Match All</value>
+    <value>Сравнить всё</value>
   </data>
   <data name="MaskPreset_Off" xml:space="preserve">
     <value>Выключение</value>
@@ -1268,6 +1268,18 @@
   </data>
   <data name="palette_tile_section" xml:space="preserve">
     <value>Выбор плитки</value>
+  </data>
+  <data name="palette_changes" xml:space="preserve">
+    <value>Изменения {0}</value>
+  </data>
+  <data name="palette_eyedropper" xml:space="preserve">
+    <value>Пипетка</value>
+  </data>
+  <data name="palette_eyedropper_hint" xml:space="preserve">
+    <value>При выключении маски сохраняются. Щелчок правой кнопкой мыши с пипеткой в этом режиме включает настраиваемое совпадение. Чтобы снять маски, нажмите «Очистить всё».</value>
+  </data>
+  <data name="palette_wall_hint" xml:space="preserve">
+    <value>«Выключить маску» исключает тип стены из условий поиска. Чтобы сохранить стены, отключите «Стена» на панели «Выбор плитки». Краска и покрытия стен включаются отдельно.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>Палитра</value>

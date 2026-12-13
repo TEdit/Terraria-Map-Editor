@@ -29,6 +29,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
     public IReadOnlyList<ToolSlot> Slots { get; private set; }
 
     public TilePicker TilePicker { get; }
+    public string ReplacementTargets => PaletteTargets.Describe(TilePicker);
     public LayerSettings Layers { get; internal set; } = new();
     public TileMaskSettings MaskSettings { get; } = new();
     public BrushSettings Brush { get; } = new();
@@ -246,6 +247,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
 
         TilePicker.PropertyChanged += (_, args) =>
         {
+            this.RaisePropertyChanged(nameof(ReplacementTargets));
             if (args.PropertyName == nameof(TilePicker.PaintMode))
             {
                 CancelRoute();

@@ -1269,6 +1269,18 @@ Presione reintentar para elegir una nueva carpeta o cancelar para usar {0} como 
   <data name="palette_tile_section" xml:space="preserve">
     <value>Selector de bloques</value>
   </data>
+  <data name="palette_changes" xml:space="preserve">
+    <value>Cambia {0}</value>
+  </data>
+  <data name="palette_eyedropper" xml:space="preserve">
+    <value>Cuentagotas</value>
+  </data>
+  <data name="palette_eyedropper_hint" xml:space="preserve">
+    <value>Al desactivarlo se mantienen las máscaras. El clic derecho con el cuentagotas activa la coincidencia personalizada si estaba desactivada. Usa Limpiar todo para quitar las máscaras.</value>
+  </data>
+  <data name="palette_wall_hint" xml:space="preserve">
+    <value>Desactivar máscara ignora el tipo de pared al buscar coincidencias. Para conservar las paredes, desactiva Pared en el Selector de bloques. La pintura y los revestimientos se controlan por separado.</value>
+  </data>
   <data name="palette_title" xml:space="preserve">
     <value>Paleta</value>
   </data>

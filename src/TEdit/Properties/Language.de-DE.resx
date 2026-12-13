@@ -642,10 +642,10 @@ Klicke auf „Wiederholen“, um einen neuen Ordner auszuwählen, oder auf „Ab
     <value>Ohne Maske</value>
   </data>
   <data name="MaskPreset_Custom" xml:space="preserve">
-    <value>Match Custom</value>
+    <value>Benutzerdefiniert</value>
   </data>
   <data name="MaskPreset_ExactMatch" xml:space="preserve">
-    <value>Match All</value>
+    <value>Alle abgleichen</value>
   </data>
   <data name="MaskPreset_Off" xml:space="preserve">
     <value>Aus</value>
@@ -1268,6 +1268,18 @@ Klicke auf „Wiederholen“, um einen neuen Ordner auszuwählen, oder auf „Ab
   </data>
   <data name="palette_tile_section" xml:space="preserve">
     <value>Blockauswahl</value>
+  </data>
+  <data name="palette_changes" xml:space="preserve">
+    <value>Ändert {0}</value>
+  </data>
+  <data name="palette_eyedropper" xml:space="preserve">
+    <value>Pipette</value>
+  </data>
+  <data name="palette_eyedropper_hint" xml:space="preserve">
+    <value>„Aus“ behält die Masken bei. Ein Rechtsklick mit der Pipette wechselt von „Aus“ zu „Benutzerdefiniert“. „Alles löschen“ entfernt die Masken.</value>
+  </data>
+  <data name="palette_wall_hint" xml:space="preserve">
+    <value>Ohne Maske ignoriert den Wandtyp beim Vergleich. Zum Beibehalten der Wände in der Blockauswahl Wand ausschalten. Wandfarbe und Beschichtungen werden separat geschaltet.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>Palette</value>

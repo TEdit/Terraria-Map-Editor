@@ -642,10 +642,10 @@ Clique em tentar novamente para escolher uma nova pasta ou cancelar para usar {0
     <value>Desabilitar máscara</value>
   </data>
   <data name="MaskPreset_Custom" xml:space="preserve">
-    <value>Match Custom</value>
+    <value>Personalizado</value>
   </data>
   <data name="MaskPreset_ExactMatch" xml:space="preserve">
-    <value>Match All</value>
+    <value>Comparar tudo</value>
   </data>
   <data name="MaskPreset_Off" xml:space="preserve">
     <value>Desliga</value>
@@ -1268,6 +1268,18 @@ Clique em tentar novamente para escolher uma nova pasta ou cancelar para usar {0
   </data>
   <data name="palette_tile_section" xml:space="preserve">
     <value>Seletor de blocos</value>
+  </data>
+  <data name="palette_changes" xml:space="preserve">
+    <value>Altera {0}</value>
+  </data>
+  <data name="palette_eyedropper" xml:space="preserve">
+    <value>Conta-gotas</value>
+  </data>
+  <data name="palette_eyedropper_hint" xml:space="preserve">
+    <value>Desligar mantém as máscaras atuais. Um clique com o botão direito do conta-gotas ativa a correspondência personalizada se estiver desligada. Use Limpar tudo para remover as máscaras.</value>
+  </data>
+  <data name="palette_wall_hint" xml:space="preserve">
+    <value>Desabilitar máscara ignora o tipo de parede na comparação. Para preservar as paredes, desligue Parede no Seletor de blocos. A pintura e os revestimentos têm controles separados.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>Paleta</value>

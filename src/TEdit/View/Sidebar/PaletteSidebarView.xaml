@@ -4,23 +4,21 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-             xmlns:editor="clr-namespace:TEdit.Editor;assembly=TEdit.Editor"
              xmlns:p="clr-namespace:TEdit.Properties"
              xmlns:viewModel="clr-namespace:TEdit.ViewModel"
              xmlns:controls="clr-namespace:TEdit.View.Sidebar.Controls"
-             xmlns:cv="clr-namespace:TEdit.Converters"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="400"
              d:DataContext="{d:DesignInstance Type=viewModel:WorldViewModel}">
 
-    <UserControl.Resources>
-        <cv:EnumToBoolConverter x:Key="boolEnumConverter" />
-    </UserControl.Resources>
-
     <DockPanel Background="{DynamicResource SidebarBackgroundBrush}">
 
         <!-- Title -->
-        <TextBlock DockPanel.Dock="Top" Text="{x:Static p:Language.palette_title}" Style="{DynamicResource SidebarPanelTitle}" />
+        <DockPanel DockPanel.Dock="Top">
+            <TextBlock DockPanel.Dock="Left" Text="{x:Static p:Language.palette_title}" Style="{DynamicResource SidebarPanelTitle}" />
+            <TextBlock Text="{Binding ReplacementTargets}" ToolTip="{Binding ReplacementTargets}"
+                       TextAlignment="Right" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="8,0" />
+        </DockPanel>
 
         <!-- Action Buttons -->
         <Border DockPanel.Dock="Bottom" Margin="4,0,4,4" Padding="6,4" CornerRadius="4"
@@ -61,37 +59,17 @@
                             Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                             BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                             BorderThickness="1">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <!-- 3-way mask mode toggle -->
-                            <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                <RadioButton Content="{x:Static p:Language.MaskPreset_Off}"
-                                             GroupName="MaskPreset"
-                                             Style="{StaticResource {x:Type ToggleButton}}"
-                                             IsChecked="{Binding MaskSettings.MaskPreset, Converter={StaticResource boolEnumConverter}, ConverterParameter={x:Static editor:MaskPreset.Off}}"
-                                             Padding="8,3" Margin="0,0,2,0" FontSize="11" />
-                                <RadioButton Content="{x:Static p:Language.MaskPreset_ExactMatch}"
-                                             GroupName="MaskPreset"
-                                             Style="{StaticResource {x:Type ToggleButton}}"
-                                             IsChecked="{Binding MaskSettings.MaskPreset, Converter={StaticResource boolEnumConverter}, ConverterParameter={x:Static editor:MaskPreset.ExactMatch}}"
-                                             Padding="8,3" Margin="0,0,2,0" FontSize="11" />
-                                <RadioButton Content="{x:Static p:Language.MaskPreset_Custom}"
-                                             GroupName="MaskPreset"
-                                             Style="{StaticResource {x:Type ToggleButton}}"
-                                             IsChecked="{Binding MaskSettings.MaskPreset, Converter={StaticResource boolEnumConverter}, ConverterParameter={x:Static editor:MaskPreset.Custom}}"
-                                             Padding="8,3" FontSize="11" />
-                            </StackPanel>
-
-                            <!-- Clear All button -->
-                            <ui:Button Grid.Column="2" Content="{x:Static p:Language.mask_clear_all}"
-                                       Padding="8,3" FontSize="11"
-                                       Click="ClearAll_Click" />
-                        </Grid>
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="{x:Static p:Language.mask_clear_all}"
+                                       Padding="8,3" Margin="6,0,0,0" FontSize="11" Click="ClearAll_Click" />
+                            <TextBlock DockPanel.Dock="Left" Text="{x:Static p:Language.palette_eyedropper}"
+                                       ToolTip="{x:Static p:Language.palette_eyedropper_hint}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox ItemsSource="{StaticResource MaskPresetEnum}" SelectedValuePath="Value"
+                                      SelectedValue="{Binding MaskSettings.MaskPreset, Mode=TwoWay}"
+                                      ItemTemplate="{StaticResource EnumTemplate}"
+                                      AutomationProperties.Name="{x:Static p:Language.palette_eyedropper}"
+                                      ToolTip="{x:Static p:Language.palette_eyedropper_hint}" />
+                        </DockPanel>
                     </Border>
 
                     <!-- Scrollable mask options -->

@@ -98,7 +98,7 @@
                       SelectedValue="{Binding MaskSettings.WallMaskMode}"
                       SelectedValuePath="Value"
                       ItemTemplate="{StaticResource MaskModeIconTemplate}"
-                      ToolTip="{x:Static p:Language.mask_section_wall}"
+                      ToolTip="{x:Static p:Language.palette_wall_hint}"
                       Margin="0,0,0,4" />
             <controls:TabbedPickerControl
                       ItemsSource="{Binding Source={x:Static Terraria:WorldConfiguration.WallPropertiesMask}, Mode=OneTime}"

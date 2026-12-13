@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
@@ -144,6 +145,22 @@ public class SidebarLayoutTests
                     (origin.X + item.Bounds.Width).ShouldBeLessThanOrEqualTo(categories.Bounds.Width + 1);
                     (origin.Y + item.Bounds.Height).ShouldBeLessThanOrEqualTo(categories.Bounds.Height + 1);
                 }
+                if (tab == SidebarTab.Find)
+                {
+                    var outer = picker.FindAncestorOfType<ScrollViewer>()!;
+                    CheckList(rows, outer);
+                    var search = sidebar.GetVisualDescendants().OfType<Button>().Single(b =>
+                        AutomationProperties.GetName(b) == Language.find_search_world);
+                    var top = search.TranslatePoint(default, sidebar)!.Value.Y;
+                    document.Inspection.Results = new(Enumerable.Range(0, 100)
+                        .Select(i => new WorldMatch("Stone", "Tile", i, 0, null)).ToList(), 100);
+                    window.UpdateLayout();
+                    var results = sidebar.GetVisualDescendants().OfType<ListBox>().Single(l => l.ItemsSource == document.Inspection.Results.Rows);
+                    results.TranslatePoint(default, sidebar)!.Value.Y.ShouldBeGreaterThan(top);
+                    CheckList(results, outer);
+                    search.TranslatePoint(default, sidebar)!.Value.Y.ShouldBe(top);
+                    continue;
+                }
                 var actions = sidebar.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Content is StackPanel);
                 CheckList(rows, actions);
                 var row = ((DockPanel)actions.Parent!).Children.OfType<Grid>().Single();
@@ -153,20 +170,6 @@ public class SidebarLayoutTests
                 window.UpdateLayout();
                 row.TranslatePoint(default, sidebar)!.Value.Y.ShouldBe(y);
                 await Assert.That(Math.Abs(actions.Offset.Y + actions.Viewport.Height - actions.Extent.Height)).IsLessThan(1.1);
-                if (tab == SidebarTab.Find)
-                {
-                    document.Inspection.Results = new(Enumerable.Range(0, 100)
-                        .Select(i => new WorldMatch("Stone", "Tile", i, 0, null)).ToList(), 100);
-                    window.UpdateLayout();
-                    var results = sidebar.GetVisualDescendants().OfType<ListBox>().Single(l => l.ItemsSource == document.Inspection.Results.Rows);
-                    if (height >= 800) results.TranslatePoint(default, sidebar)!.Value.Y.ShouldBeGreaterThan(y);
-                    else
-                    {
-                        actions.Offset += new Vector(0, results.TranslatePoint(default, actions)!.Value.Y);
-                        window.UpdateLayout();
-                    }
-                    CheckList(results, actions);
-                }
             }
 
             Open(SidebarTab.Scripting, 408);

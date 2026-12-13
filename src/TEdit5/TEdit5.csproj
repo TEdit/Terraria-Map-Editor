@@ -104,6 +104,7 @@
     <Compile Include="..\TEdit\ViewModel\WorldEntryViewModel.cs;..\TEdit\ViewModel\BackupEntryViewModel.cs" Link="ViewModels\Shared\%(Filename)%(Extension)" />
     <Compile Include="..\TEdit\UI\MouseTile.cs" Link="ViewModels\Shared\MouseTile.cs" />
     <Compile Include="..\TEdit\ViewModel\PointItem.cs" Link="ViewModels\Shared\PointItem.cs" />
+    <Compile Include="..\TEdit\ViewModel\PaletteTargets.cs" Link="ViewModels\Shared\PaletteTargets.cs" />
     <Compile Include="..\TEdit\Helper\BackgroundNameLocalizer.cs" Link="Localization\BackgroundNameLocalizer.cs" />
   </ItemGroup>
   <Import Project="Scripting/Scripting.props" Condition="Exists('Scripting/Scripting.props')" />

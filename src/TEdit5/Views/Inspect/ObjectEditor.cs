@@ -11,6 +11,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using TEdit.Configuration;
 using TEdit.Properties;
 using TEdit.Terraria;
@@ -24,6 +25,7 @@ namespace TEdit5.Views.Inspect;
 
 internal sealed class ObjectEditor : UserControl
 {
+    private const double TargetRowHeight = 28;
     // Like the WPF item clipboard this survives changing chests and tabs. It never holds
     // a live Item belonging to an open world.
     private static Item? _itemClipboard;
@@ -47,6 +49,11 @@ internal sealed class ObjectEditor : UserControl
         _document = document;
         _entitiesOnly = entitiesOnly;
         ScrollViewer.SetIsScrollChainingEnabled(_targets, false);
+        _targets.Styles.Add(new Style(s => s.OfType<ListBoxItem>())
+        {
+            Setters = { new Setter(HeightProperty, TargetRowHeight), new Setter(PaddingProperty, new Thickness(7, 2)) }
+        });
+        CompactListScroll.Attach(_targets, TargetRowHeight);
         _targets.ItemTemplate = new FuncDataTemplate<ObjectTarget>((target, _) =>
         {
             if (target == null) return null;
@@ -134,7 +141,7 @@ internal sealed class ObjectEditor : UserControl
     }
 
     private void SizeTargets() => _targets.MaxHeight = _draft?.Target.Source is Chest && Bounds.Height < 340
-        ? 28 : Math.Clamp(Bounds.Height / 5, 50, 160);
+        ? TargetRowHeight : Math.Clamp(Bounds.Height / 5, 50, 160);
 
     // The inventory takes the remaining height. Even a tall mannequin editor on
     // a short sidebar leaves room to reach a slot without scrolling its parent.

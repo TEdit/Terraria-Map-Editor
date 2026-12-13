@@ -1269,6 +1269,18 @@ Naciśnij spróbuj ponownie aby wybrać nowy folder lub anuluj aby użyć {0} ja
   <data name="palette_tile_section" xml:space="preserve">
     <value>Wybór płytek</value>
   </data>
+  <data name="palette_changes" xml:space="preserve">
+    <value>Zmienia {0}</value>
+  </data>
+  <data name="palette_eyedropper" xml:space="preserve">
+    <value>Pipeta</value>
+  </data>
+  <data name="palette_eyedropper_hint" xml:space="preserve">
+    <value>Wyłączenie nie usuwa masek. Kliknięcie prawym przyciskiem pipety włącza wtedy dopasowanie niestandardowe. Aby usunąć maski, wybierz Wyczyść wszystko.</value>
+  </data>
+  <data name="palette_wall_hint" xml:space="preserve">
+    <value>Wyłącz maskę pomija typ ściany przy dopasowaniu. Aby zachować ściany, wyłącz opcję Ściana w panelu Wybór płytek. Farba i powłoki ścian mają osobne przełączniki.</value>
+  </data>
   <data name="palette_title" xml:space="preserve">
     <value>Paleta kolorów</value>
   </data>

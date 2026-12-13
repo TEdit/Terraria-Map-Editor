@@ -1269,6 +1269,18 @@
   <data name="palette_tile_section" xml:space="preserve">
     <value>方塊選擇器</value>
   </data>
+  <data name="palette_changes" xml:space="preserve">
+    <value>變更 {0}</value>
+  </data>
+  <data name="palette_eyedropper" xml:space="preserve">
+    <value>滴管</value>
+  </data>
+  <data name="palette_eyedropper_hint" xml:space="preserve">
+    <value>關閉預設會保留目前的遮罩。關閉時用滴管按右鍵取樣會切換到自訂比對。使用「全部清除」移除遮罩。</value>
+  </data>
+  <data name="palette_wall_hint" xml:space="preserve">
+    <value>停用遮罩會在比對時忽略牆壁類型。若要保留牆壁，請在圖格選擇器中關閉牆壁。牆壁油漆與塗層分別控制。</value>
+  </data>
   <data name="palette_title" xml:space="preserve">
     <value>調色板</value>
   </data>

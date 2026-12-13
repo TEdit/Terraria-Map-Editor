@@ -642,10 +642,10 @@ Premi riprova per scegliere una nuova cartella o annulla per usare {0} come perc
     <value>Disabilita la Maschera</value>
   </data>
   <data name="MaskPreset_Custom" xml:space="preserve">
-    <value>Match Custom</value>
+    <value>Personalizzato</value>
   </data>
   <data name="MaskPreset_ExactMatch" xml:space="preserve">
-    <value>Match All</value>
+    <value>Confronta tutto</value>
   </data>
   <data name="MaskPreset_Off" xml:space="preserve">
     <value>Spento</value>
@@ -1268,6 +1268,18 @@ Premi riprova per scegliere una nuova cartella o annulla per usare {0} come perc
   </data>
   <data name="palette_tile_section" xml:space="preserve">
     <value>Selettore blocchi</value>
+  </data>
+  <data name="palette_changes" xml:space="preserve">
+    <value>Modifica {0}</value>
+  </data>
+  <data name="palette_eyedropper" xml:space="preserve">
+    <value>Contagocce</value>
+  </data>
+  <data name="palette_eyedropper_hint" xml:space="preserve">
+    <value>Spento mantiene le maschere. Un clic destro con il contagocce passa da Spento alla corrispondenza personalizzata. Usa Cancella tutto per rimuovere le maschere.</value>
+  </data>
+  <data name="palette_wall_hint" xml:space="preserve">
+    <value>Disabilita la Maschera ignora il tipo di muro nella ricerca. Per conservare i muri, disattiva Muro in Selettore blocchi. Vernice e rivestimenti hanno interruttori separati.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>Tavolozza</value>

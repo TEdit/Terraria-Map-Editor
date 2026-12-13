@@ -6,91 +6,72 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:viewModel="clr-namespace:TEdit.ViewModel"
              xmlns:controls="clr-namespace:TEdit.View.Sidebar.Controls"
-             xmlns:cv="clr-namespace:TEdit.Converters"
              xmlns:p="clr-namespace:TEdit.Properties"
              mc:Ignorable="d"
              d:DesignHeight="700" d:DesignWidth="400"
              d:DataContext="{d:DesignInstance Type=viewModel:FindSidebarViewModel}">
 
     <UserControl.Resources>
-        <cv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <!-- A second row of translated tabs would consume the last visible picker row. -->
+        <ControlTemplate x:Key="CompactFindTabs" TargetType="TabControl">
+            <DockPanel>
+                <ComboBox DockPanel.Dock="Top" Margin="5,0" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{x:Static p:Language.sidebar_find_title}"
+                          SelectedIndex="{Binding SelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                    <ComboBoxItem Content="{x:Static p:Language.find_tab_chests}" />
+                    <ComboBoxItem Content="{x:Static p:Language.menu_filter_header_tiles}" />
+                    <ComboBoxItem Content="{x:Static p:Language.menu_filter_header_walls}" />
+                    <ComboBoxItem Content="{x:Static p:Language.menu_filter_header_sprites}" />
+                </ComboBox>
+                <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+            </DockPanel>
+        </ControlTemplate>
     </UserControl.Resources>
 
-    <DockPanel Background="{DynamicResource SidebarBackgroundBrush}">
+    <Grid Background="{DynamicResource SidebarBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="2*" MinHeight="112" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="34" MaxHeight="150" />
+        </Grid.RowDefinitions>
 
-        <!-- Title -->
-        <TextBlock DockPanel.Dock="Top" Text="{x:Static p:Language.sidebar_find_title}" Style="{DynamicResource SidebarPanelTitle}" />
-
-        <!-- Results section at bottom -->
-        <DockPanel DockPanel.Dock="Bottom" Margin="8">
-
-            <!-- Navigation bar -->
-            <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <ui:Button Grid.Column="0"
-                           Content="{x:Static p:Language.find_prev}"
-                           Icon="{ui:SymbolIcon ChevronLeft20}"
-                           Command="{Binding NavigatePreviousCommand}"
-                           Padding="8,4" />
-
-                <TextBlock Grid.Column="1"
-                           Text="{Binding ResultSummary}"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-
-                <ui:Button Grid.Column="2"
-                           Content="{x:Static p:Language.find_next}"
-                           Icon="{ui:SymbolIcon ChevronRight20}"
-                           Command="{Binding NavigateNextCommand}"
-                           Padding="8,4" />
-            </Grid>
-
-            <!-- Results list -->
-            <ListBox ItemsSource="{Binding Results}"
-                     SelectedItem="{Binding SelectedResult}"
-                     Height="150"
-                     VirtualizingPanel.IsVirtualizing="True"
-                     VirtualizingPanel.VirtualizationMode="Recycling"
-                     BorderThickness="1"
-                     BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate DataType="{x:Type viewModel:FindResultItem}">
-                        <TextBlock Text="{Binding DisplayText}"
-                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                                   Margin="4,2" />
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
-                        <Setter Property="Padding" Value="2" />
-                    </Style>
-                </ListBox.ItemContainerStyle>
-            </ListBox>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding SelectionSummary}" Margin="0,0,8,0"
+                       VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="{x:Static p:Language.sidebar_find_title}" Style="{DynamicResource SidebarPanelTitle}" />
         </DockPanel>
 
-        <!-- Search controls section -->
-        <StackPanel DockPanel.Dock="Bottom" Margin="8">
+        <!-- Main content: Tab control with pickers -->
+        <TabControl x:Name="Categories" Grid.Row="1" SelectedIndex="{Binding SelectedTabIndex}"
+                    Margin="0">
+            <TabItem Header="{x:Static p:Language.find_tab_chests}">
+                <controls:TileWallPickerControl DataContext="{Binding ItemPicker}" />
+            </TabItem>
+            <TabItem Header="{x:Static p:Language.menu_filter_header_tiles}">
+                <controls:TileWallPickerControl DataContext="{Binding TilePicker}" />
+            </TabItem>
+            <TabItem Header="{x:Static p:Language.menu_filter_header_walls}">
+                <controls:TileWallPickerControl DataContext="{Binding WallPicker}" />
+            </TabItem>
+            <TabItem Header="{x:Static p:Language.menu_filter_header_sprites}">
+                <controls:SpriteTreePickerControl DataContext="{Binding SpritePicker}" />
+            </TabItem>
+        </TabControl>
 
-            <!-- Selection summary -->
-            <TextBlock Text="{Binding SelectionSummary}"
-                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                       Margin="0,0,0,8" />
+        <!-- Search controls section -->
+        <StackPanel Grid.Row="2" Margin="8,0">
 
             <!-- Options -->
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <WrapPanel Margin="0,0,0,4">
                 <CheckBox Content="{x:Static p:Language.find_calculate_distance}"
                           IsChecked="{Binding CalculateDistance}"
                           Margin="0,0,15,0" />
                 <CheckBox Content="{x:Static p:Language.find_auto_zoom}"
                           IsChecked="{Binding AutoZoomOnNavigate}"
                           ToolTip="{x:Static p:Language.find_auto_zoom_tooltip}" />
-            </StackPanel>
+            </WrapPanel>
 
             <!-- Action buttons -->
             <Grid>
@@ -116,22 +97,53 @@
             </Grid>
         </StackPanel>
 
-        <!-- Main content: Tab control with pickers -->
-        <TabControl SelectedIndex="{Binding SelectedTabIndex}"
-                    Margin="0">
-            <TabItem Header="{x:Static p:Language.find_tab_chests}">
-                <controls:TileWallPickerControl DataContext="{Binding ItemPicker}" />
-            </TabItem>
-            <TabItem Header="{x:Static p:Language.menu_filter_header_tiles}">
-                <controls:TileWallPickerControl DataContext="{Binding TilePicker}" />
-            </TabItem>
-            <TabItem Header="{x:Static p:Language.menu_filter_header_walls}">
-                <controls:TileWallPickerControl DataContext="{Binding WallPicker}" />
-            </TabItem>
-            <TabItem Header="{x:Static p:Language.menu_filter_header_sprites}">
-                <controls:SpriteTreePickerControl DataContext="{Binding SpritePicker}" />
-            </TabItem>
-        </TabControl>
+        <!-- Keep both lists usable when the editor toolbar leaves little height. -->
+        <Grid Grid.Row="3" Margin="8,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
 
-    </DockPanel>
+            <ui:Button Grid.Column="0"
+                       Content="{x:Static p:Language.find_prev}"
+                       Icon="{ui:SymbolIcon ChevronLeft20}"
+                       Command="{Binding NavigatePreviousCommand}"
+                       Padding="8,4" />
+
+            <TextBlock Grid.Column="1"
+                       Text="{Binding ResultSummary}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+
+            <ui:Button Grid.Column="2"
+                       Content="{x:Static p:Language.find_next}"
+                       Icon="{ui:SymbolIcon ChevronRight20}"
+                       Command="{Binding NavigateNextCommand}"
+                       Padding="8,4" />
+        </Grid>
+
+        <!-- Results list -->
+        <ListBox Grid.Row="4" Margin="8,0,8,2" ItemsSource="{Binding Results}"
+                 SelectedItem="{Binding SelectedResult}"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling"
+                 BorderThickness="1"
+                 BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type viewModel:FindResultItem}">
+                    <TextBlock Text="{Binding DisplayText}"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                               Margin="4,2" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                    <Setter Property="Padding" Value="2" />
+                </Style>
+            </ListBox.ItemContainerStyle>
+        </ListBox>
+
+    </Grid>
 </UserControl>

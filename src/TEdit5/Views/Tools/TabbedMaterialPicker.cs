@@ -7,6 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Layout;
+using Avalonia.VisualTree;
 using TEdit.Properties;
 using TEdit.Terraria;
 
@@ -21,6 +22,7 @@ public sealed class TabbedMaterialPicker : Border
     private readonly TextBox _search = MaterialPicker.CreateSearchBox();
     private readonly ListBox _list = new() { Height = 130, BorderThickness = new Thickness(0) };
     internal double ListHeight { get => _list.Height; set => _list.Height = value; }
+    internal double ListTop(ScrollViewer pane) => (_list.TranslatePoint(default, pane)?.Y ?? 0) + pane.Offset.Y;
     private readonly ToggleButton _vanilla = new() { Content = Language.sprite_vanilla_label };
     private readonly ToggleButton _mods = new() { Content = Language.picker_tab_mods };
     private bool _synchronizing;
@@ -61,6 +63,7 @@ public sealed class TabbedMaterialPicker : Border
         ScrollViewer.SetAllowAutoHide(_list, false);
         // The picker owns the wheel, even when clipped or already at either end.
         ScrollViewer.SetIsScrollChainingEnabled(_list, false);
+        CompactListScroll.Attach(_list, 25);
         _list.ItemTemplate = new FuncDataTemplate<MaterialChoice>((choice, _) =>
         {
             if (choice == null || choice.Id < ModThreshold) return MaterialPicker.Row(choice, Kind);

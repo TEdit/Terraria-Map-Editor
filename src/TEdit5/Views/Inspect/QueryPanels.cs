@@ -26,8 +26,7 @@ internal static class QueryPanels
         return button;
     }
 
-    private static Control WithPicker(string title, QueryPickerViewModel picker, StackPanel options, Grid buttons,
-        ListBox? results = null, StackPanel? resultsPanel = null)
+    private static Control WithPicker(string title, QueryPickerViewModel picker, StackPanel options, Grid buttons)
     {
         foreach (var button in buttons.Children) button.VerticalAlignment = VerticalAlignment.Stretch;
         var actions = new ScrollViewer { Content = options, AllowAutoHide = false, IsScrollChainingEnabled = false };
@@ -40,23 +39,7 @@ internal static class QueryPanels
         // Reserve space for wrapped category tabs, selection actions and at least one result row.
         panel.MinHeight = 264;
         panel.SizeChanged += (_, e) =>
-        {
             footer.MaxHeight = Math.Max(92, e.NewSize.Height - (e.NewSize.Width < 300 ? 178 : 148));
-            if (results == null || resultsPanel == null) return;
-
-            // WPF places results below Search and Clear. In compact layouts keep the
-            // buttons pinned and let navigation share the options' overflow instead.
-            bool compact = footer.MaxHeight < 228;
-            results.Height = compact ? Math.Clamp(footer.MaxHeight - 48, 40, 150)
-                                     : Math.Clamp(footer.MaxHeight - 228, 48, 150);
-            Panel target = compact ? options : footer;
-            if (resultsPanel.Parent == target) return;
-            (resultsPanel.Parent as Panel)?.Children.Remove(resultsPanel);
-            DockPanel.SetDock(resultsPanel, Dock.Bottom);
-            if (compact) options.Children.Add(resultsPanel);
-            else footer.Children.Insert(0, resultsPanel);
-            actions.ScrollToHome();
-        };
         return panel;
     }
 
@@ -91,7 +74,7 @@ internal static class QueryPanels
         summary.TextAlignment = TextAlignment.Center;
         var results = new ListBox
         {
-            Height = 150, Padding = new Thickness(0),
+            Padding = new Thickness(0),
             ItemTemplate = new FuncDataTemplate<WorldMatch>((match, _) =>
             {
                 if (match == null) return null;
@@ -102,6 +85,7 @@ internal static class QueryPanels
             })
         };
         ScrollViewer.SetIsScrollChainingEnabled(results, false);
+        CompactListScroll.Attach(results, 28);
         var prev = Button(Language.find_prev);
         var next = Button(Language.find_next);
         prev.MinWidth = next.MinWidth = 52;
@@ -200,21 +184,47 @@ internal static class QueryPanels
                 results.SelectedItem = state.CurrentResult;
         };
         results.DetachedFromVisualTree += (_, _) => state.PropertyChanged -= OnResultsChanged;
-        var controls = new StackPanel
+        // Keep both lists in separate bounded rows. Scrolling to the first hit
+        // must never move the options, navigation or search buttons offscreen.
+        var title = Label(Language.sidebar_find_title);
+        title.Classes.Add("heading");
+        var choices = new QueryPicker { DataContext = picker };
+        var commands = Row("*,Auto,Auto,Auto", search, clear, focus, edit);
+        var panel = new Grid
         {
-            Spacing = 6,
+            RowDefinitions = new RowDefinitions("Auto,2*,Auto,Auto,Auto,*"),
+            RowSpacing = 3, Margin = new Thickness(6), MinHeight = 264,
             Children =
             {
-                Summary(picker), new WrapPanel { ItemSpacing = 5, Children = { distance, autoZoom, selection } }
+                Row("*,Auto", title, Summary(picker)),
+                choices,
+                new WrapPanel { ItemSpacing = 5, Children = { distance, autoZoom, selection } },
+                commands,
+                Row("Auto,*,Auto", prev, summary, next),
+                results
             }
         };
-        var resultSection = new StackPanel
+        panel.RowDefinitions[1].MinHeight = 94;
+        panel.RowDefinitions[5].MinHeight = 32;
+        panel.RowDefinitions[5].MaxHeight = 150;
+        for (int i = 0; i < panel.Children.Count; i++) Grid.SetRow(panel.Children[i], i);
+        var clearLabel = clear.Content;
+        ToolTip.SetTip(clear, Language.common_clear);
+        ToolTip.SetTip(edit, Language.common_edit);
+        AutomationProperties.SetName(edit, Language.common_edit);
+        bool? compactButtons = null;
+        panel.SizeChanged += (_, args) =>
         {
-            Spacing = 6,
-            Margin = new Thickness(0, 6, 0, 0),
-            Children = { Row("Auto,*,Auto", prev, summary, next), results, Row("Auto,*", focus, edit) }
+            bool narrow = args.NewSize.Width < 320;
+            choices.UseCompactHeader(narrow && args.NewSize.Height < 360);
+            if (compactButtons == narrow) return;
+            compactButtons = narrow;
+            commands.ColumnSpacing = narrow ? 3 : 6;
+            search.Padding = new Thickness(narrow ? 4 : 8, 3);
+            clear.Content = narrow ? EditorIcons.Create("Dismiss20", 14) : clearLabel;
+            edit.Content = narrow ? EditorIcons.Create("Edit24", 14) : Language.common_edit;
         };
-        return WithPicker(Language.sidebar_find_title, picker, controls, Row("*,Auto", search, clear), results, resultSection);
+        return panel;
     }
 
     internal static Grid ColorChooser(TextBox hex)

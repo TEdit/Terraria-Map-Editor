@@ -209,6 +209,7 @@ public partial class WorldViewModel : ReactiveObject
         IsAutoSaveEnabled = UserSettingsService.Current.Autosave;
 
         // Load tool option settings
+        TilePicker.PropertyChanged += (_, _) => this.RaisePropertyChanged(nameof(ReplacementTargets));
         TilePicker.TrackTunnelEnabled = UserSettingsService.Current.TrackTunnelEnabled;
         TilePicker.WhenAnyValue(x => x.TrackTunnelEnabled)
             .Subscribe(v => UserSettingsService.Current.TrackTunnelEnabled = v);
@@ -2408,6 +2409,7 @@ public partial class WorldViewModel : ReactiveObject
     public MorphToolOptions MorphToolOptions => _MorphToolOptions;
 
     public TilePicker TilePicker { get; } = new TilePicker();
+    public string ReplacementTargets => PaletteTargets.Describe(TilePicker);
     public TileMaskSettings MaskSettings { get; } = new TileMaskSettings();
 
     internal void SavePaintToolPreferences()

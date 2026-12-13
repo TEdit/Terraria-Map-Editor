@@ -1269,6 +1269,18 @@
   <data name="palette_tile_section" xml:space="preserve">
     <value>物块选择器</value>
   </data>
+  <data name="palette_changes" xml:space="preserve">
+    <value>更改 {0}</value>
+  </data>
+  <data name="palette_eyedropper" xml:space="preserve">
+    <value>吸管</value>
+  </data>
+  <data name="palette_eyedropper_hint" xml:space="preserve">
+    <value>关闭预设会保留当前蒙版。关闭时用吸管右键取样会切换到自定义匹配。使用“全部清除”移除蒙版。</value>
+  </data>
+  <data name="palette_wall_hint" xml:space="preserve">
+    <value>禁用蒙版会在匹配时忽略墙壁类型。要保留墙壁，请在图格选择器中关闭墙壁。墙壁油漆与涂层分别控制。</value>
+  </data>
   <data name="palette_title" xml:space="preserve">
     <value>调色板</value>
   </data>

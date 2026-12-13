@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Data.Converters;
 using TEdit.Editor;
 using TEdit.Properties;
 using TEdit5.Services;
@@ -16,7 +15,6 @@ namespace TEdit5.Views.Tools;
 public partial class PaletteView : UserControl
 {
     public static readonly MaskPreset[] Presets = [MaskPreset.Off, MaskPreset.ExactMatch, MaskPreset.Custom];
-    public static readonly FuncValueConverter<MaskPreset, string> PresetLabel = new(preset => ToolOptions.Label(preset));
 
     public PaletteView()
     {
@@ -33,13 +31,15 @@ public partial class PaletteView : UserControl
 
     private void FitLists(object? sender, SizeChangedEventArgs e)
     {
-        if (sender is not ScrollViewer { Content: StackPanel content }) return;
-        // Keep the two pickers aligned and allocate spare height to their virtualized lists.
+        if (sender is not ScrollViewer { Content: StackPanel content } pane) return;
+        // A clipped inner list can reach its own end while its last rows are still
+        // outside the outer viewport. Give both pickers the space actually visible.
         var pickers = content.GetVisualDescendants().OfType<TabbedMaterialPicker>().ToArray();
         if (pickers.Length == 0) return;
         double otherControls = content.DesiredSize.Height - pickers[0].ListHeight;
         double minimum = Math.Clamp(Math.Floor(e.NewSize.Height * 0.65), 64, 130);
-        double height = Math.Max(minimum, Math.Floor(e.NewSize.Height - otherControls));
+        double available = Math.Max(28, Math.Floor(e.NewSize.Height - pickers[0].ListTop(pane) - 4));
+        double height = Math.Min(available, Math.Max(minimum, Math.Floor(e.NewSize.Height - otherControls)));
         foreach (var picker in pickers) picker.ListHeight = height;
     }
 
