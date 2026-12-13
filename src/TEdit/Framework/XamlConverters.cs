@@ -195,8 +195,9 @@ public class WindSpeedToMphConverter : IValueConverter
 
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value is float f) return $"{(int)(f * Factor)} mph";
-        if (value is double d) return $"{(int)(d * Factor)} mph";
+        var format = Properties.Language.ResourceManager.GetString("wind_speed_mph_format", Properties.Language.Culture);
+        if (value is float f) return string.Format(culture, format, (int)(f * Factor));
+        if (value is double d) return string.Format(culture, format, (int)(d * Factor));
         return DependencyProperty.UnsetValue;
     }
 
@@ -204,7 +205,8 @@ public class WindSpeedToMphConverter : IValueConverter
     {
         if (value is string s)
         {
-            s = s.Replace("mph", "", StringComparison.OrdinalIgnoreCase).Trim();
+            var unit = string.Format(Properties.Language.ResourceManager.GetString("wind_speed_mph_format", Properties.Language.Culture), "").Trim();
+            if (unit.Length > 0) s = s.Replace(unit, "", StringComparison.OrdinalIgnoreCase).Trim();
             if (int.TryParse(s, out int mph))
                 return (float)(mph / Factor);
         }

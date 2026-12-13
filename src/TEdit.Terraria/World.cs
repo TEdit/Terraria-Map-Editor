@@ -1045,8 +1045,8 @@ public partial class World
         {
             if (IsAnchor(x, y) && GetTileEntityAtTile(x, y, true) == null)
             {
-                var TE = TileEntity.CreateForTile(curTile, x, y, TileEntities.Count);
-                TileEntities.Add(TE);
+                var entity = TileEntity.CreateForTile(curTile, x, y, 0);
+                TileEntity.PlaceEntity(entity, this);
             }
         }
     }

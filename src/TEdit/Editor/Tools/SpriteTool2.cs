@@ -64,39 +64,7 @@ public sealed class SpriteTool2 : BaseTool
             PlaceSelectedSprite(e.Location.X, e.Location.Y);
     }
 
-    private void PlaceSelectedSprite(int x, int y)
-    {
-        ushort tileId = _wvm.SelectedSpriteItem.Tile;
-
-        _wvm.SelectedSpriteItem.Place(x, y, _wvm);
-
-        if (TileTypes.IsTileEntity(tileId))
-        {
-            // if the tile entity is not the same as it was, create a new TE.
-            var existingTe = _wvm.CurrentWorld.GetTileEntityAtTile(x, y);
-            if (existingTe == null || (ushort)existingTe.TileType != tileId)
-            {
-                var te = TileEntity.CreateForTile(_wvm.CurrentWorld.Tiles[x, y], x, y, 0);
-                TileEntity.PlaceEntity(te, _wvm.CurrentWorld); // this will also remove the existing if there is one
-            }
-        }
-        else if (TileTypes.IsChest(tileId))
-        {
-            var existingChest = _wvm.CurrentWorld.GetChestAtTile(x, y);
-            if (existingChest == null)
-            {
-                _wvm.CurrentWorld.Chests.Add(new Chest(x, y));
-            }
-        }
-        else if (TileTypes.IsSign(tileId))
-        {
-            var existingSign = _wvm.CurrentWorld.GetSignAtTile(x, y);
-            if (existingSign == null)
-            {
-                _wvm.CurrentWorld.Signs.Add(new Sign(x, y, string.Empty));
-            }
-        }
-    }
+    private void PlaceSelectedSprite(int x, int y) => _wvm.SelectedSpriteItem.Place(x, y, _wvm);
 
     public override void MouseMove(TileMouseState e)
     {

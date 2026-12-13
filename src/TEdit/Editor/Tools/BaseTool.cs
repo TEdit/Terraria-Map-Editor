@@ -185,59 +185,8 @@ public abstract partial class BaseTool : ReactiveObject, ITool
     /// </summary>
     protected void PerformWireTrace(Vector2Int32 location)
     {
-        var world = _wvm.CurrentWorld;
-        if (world == null) { _wvm.ClearWireTrace(); return; }
-
-        if (location.X < 0 || location.Y < 0 ||
-            location.X >= world.TilesWide || location.Y >= world.TilesHigh)
-        {
-            _wvm.ClearWireTrace();
-            return;
-        }
-
-        var tile = world.Tiles[location.X, location.Y];
-        if (!tile.HasWire) { _wvm.ClearWireTrace(); return; }
-
-        // Determine which wire color to trace
-        int color = 0;
-        var picker = _wvm.TilePicker;
-
-        // Prefer active TilePicker color if it exists on this tile
-        if (picker.RedWireActive && tile.WireRed) color = 1;
-        else if (picker.BlueWireActive && tile.WireBlue) color = 2;
-        else if (picker.GreenWireActive && tile.WireGreen) color = 3;
-        else if (picker.YellowWireActive && tile.WireYellow) color = 4;
-        // Fallback: first wire found on tile
-        else if (tile.WireRed) color = 1;
-        else if (tile.WireBlue) color = 2;
-        else if (tile.WireGreen) color = 3;
-        else if (tile.WireYellow) color = 4;
-
-        if (color == 0) { _wvm.ClearWireTrace(); return; }
-
-        Func<int, int, bool> hasWireAt = color switch
-        {
-            1 => (x, y) => world.Tiles[x, y].WireRed,
-            2 => (x, y) => world.Tiles[x, y].WireBlue,
-            3 => (x, y) => world.Tiles[x, y].WireGreen,
-            4 => (x, y) => world.Tiles[x, y].WireYellow,
-            _ => (_, _) => false
-        };
-
-        // Junction box detector: returns junction type (0=Normal, 1=Left, 2=Right)
-        // or -1 if the tile is not a junction box.
-        WireTracer.JunctionDetector getJunction = (x, y) =>
-        {
-            var t = world.Tiles[x, y];
-            if (t.Type != (int)TileType.JunctionBox) return -1;
-            return t.U / 18; // frameX 0→Normal(0), 18→Left(1), 36→Right(2)
-        };
-
-        var network = WireTracer.Trace(hasWireAt, world.TilesWide, world.TilesHigh,
-            location.X, location.Y, getJunction);
-
-        _wvm.WireTraceHighlight = network;
-        _wvm.WireTraceColor = color;
+        (_wvm.WireTraceHighlight, _wvm.WireTraceColor) =
+            WorldEditor.TraceWire(_wvm.CurrentWorld, _wvm.TilePicker, location);
     }
 
     #endregion

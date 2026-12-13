@@ -1,14 +1,17 @@
 ﻿namespace TEdit.Editor.Clipboard;
 
-public class PasteOptions
+using ReactiveUI;
+using ReactiveUI.SourceGenerators;
+
+public partial class PasteOptions : ReactiveObject
 {
-    public bool PasteEmpty { get; set; } = true;
-    public bool PasteTiles { get; set; } = true;
-    public bool PasteWalls { get; set; } = true;
-    public bool PasteLiquids { get; set; } = true;
-    public bool PasteWires { get; set; } = true;
-    public bool PasteSprites { get; set; } = true;
-    public bool PasteOverTiles { get; set; } = true;
+    [Reactive] private bool _pasteEmpty = true;
+    [Reactive] private bool _pasteTiles = true;
+    [Reactive] private bool _pasteWalls = true;
+    [Reactive] private bool _pasteLiquids = true;
+    [Reactive] private bool _pasteWires = true;
+    [Reactive] private bool _pasteSprites = true;
+    [Reactive] private bool _pasteOverTiles = true;
 
     public bool HasAction => PasteTiles || PasteWalls || PasteLiquids || PasteWires || PasteSprites || PasteEmpty;
 }

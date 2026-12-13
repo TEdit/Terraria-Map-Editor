@@ -4,7 +4,7 @@ using TEdit.Geometry;
 namespace TEdit.Editor.Tools;
 
 /// <summary>
-/// Shared constraint logic for snapping drawing to horizontal, vertical, or 45° diagonal lines.
+/// Snap a stroke to a horizontal, vertical or 45° diagonal line.
 /// </summary>
 public static class ConstrainHelper
 {

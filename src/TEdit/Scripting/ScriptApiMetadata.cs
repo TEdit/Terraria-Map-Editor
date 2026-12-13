@@ -423,8 +423,8 @@ public static class ScriptApiMetadata
             new("setFilePath",       "setFilePath(path)",          "Set the current world file path (does not save)"),
             new("getWorldsFolder",   "getWorldsFolder() → string","Get the default Terraria worlds folder path"),
             new("getCloudWorldsFolders", "getCloudWorldsFolders() → [{userId, path}]", "Get all Steam Cloud world folder paths"),
-            new("save",              "save() → bool",              "Save world to current file path (no UI dialog)"),
-            new("saveAs",            "saveAs(filename, version?) → bool", "Save world to file (just a name = default worlds folder, no UI dialog)"),
+            new("save",              "save() → bool",              "Save world to current file path"),
+            new("saveAs",            "saveAs(filename, version?) → bool", "Save world to file (just a name = default worlds folder)"),
             new("load",              "load(filename) → bool",     "Load world file (just a name = default worlds folder, blocks until complete)"),
         ]),
 

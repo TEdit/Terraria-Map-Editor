@@ -39,7 +39,7 @@ internal static class AgentBridge
                 using var unused = File.Open(Path.Combine(directory, "host.lock"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
                 throw MissingHost();
             }
-            catch (IOException ex) when ((ex.HResult & 0xffff) is 32 or 33) { }
+            catch (IOException ex) when (McpServerService.IsLockConflict(ex)) { }
             catch (FileNotFoundException) { throw MissingHost(); }
             catch (DirectoryNotFoundException) { throw MissingHost(); }
 

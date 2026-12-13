@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -64,32 +65,19 @@ public sealed class SidebarPanel : INotifyPropertyChanged
 
     private static string Text(string key) => Language.ResourceManager.GetString(key);
 
-    private static readonly SidebarPanel[] DefaultOrder =
-    [
-        .. Group("sidebar_group_world", 0xAA, 0xCD, 0xFA,
-            new SidebarPanel(SidebarTab.WorldProperties, "editor_tabs_worldproperties", SymbolRegular.Globe20, "sidebar_group_world")),
-        .. Group("sidebar_group_edit", 0xFF, 0xCB, 0x91,
-            new(SidebarTab.Palette, "sidebar_palette_tooltip", SymbolRegular.PaintBrush20),
-            new(SidebarTab.SpecialTiles, "editor_tabs_special", shortNameKey: "sidebar_short_tiles", geometryKey: "ChestIconGeometry"),
-            new(SidebarTab.Sprites, "editor_tabs_sprites", SymbolRegular.Couch20),
-            new(SidebarTab.Clipboard, "editor_tabs_clipboard", SymbolRegular.Clipboard20),
-            new(SidebarTab.History, "history_title", SymbolRegular.History20, "sidebar_short_history")),
-        .. Group("sidebar_group_inspect", 0xF5, 0xAF, 0xC5,
-            new(SidebarTab.Find, "sidebar_find_tooltip", SymbolRegular.Search20),
-            new(SidebarTab.Filter, "sidebar_filter_tooltip", SymbolRegular.Filter20),
-            new(SidebarTab.Analysis, "editor_tabs_analysis", SymbolRegular.ChartMultiple20),
-            new(SidebarTab.TileEntities, "editor_tabs_tileentities", shortNameKey: "sidebar_short_entities", geometryKey: "TileEntityIconGeometry"),
-            new(SidebarTab.NbtExplorer, "nbt_explorer_title", SymbolRegular.Database20, "sidebar_short_nbt")),
-        .. Group("sidebar_group_characters", 0x9D, 0xDD, 0xC0,
-            new(SidebarTab.Npc, "editor_tabs_npc", SymbolRegular.People20, "sidebar_short_npcs"),
-            new(SidebarTab.Bestiary, "tool_bestiary_title", SymbolRegular.Trophy20),
-            new(SidebarTab.Banners, "editor_tabs_banners", geometryKey: "BannerIconGeometry")),
-        .. Group("sidebar_group_creative", 0xE9, 0xE2, 0x94,
-            new(SidebarTab.Creative, "editor_tabs_creative", SymbolRegular.Sparkle20, "sidebar_short_powers"),
-            new(SidebarTab.PlayerEditor, "player_editor_tooltip", shortNameKey: "sidebar_short_player", geometryKey: "PlayerIconGeometry")),
-        .. Group("sidebar_group_scripts", 0xCD, 0xB6, 0xF7,
-            new SidebarPanel(SidebarTab.Scripting, "sidebar_scripting_tooltip", SymbolRegular.Code20, "sidebar_group_scripts"))
-    ];
+    private static readonly SidebarPanel[] DefaultOrder = SidebarDefinition.DefaultOrder.GroupBy(panel => panel.GroupKey).SelectMany(group =>
+    {
+        var (r, g, b) = group.First().Color;
+        var brush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(r, g, b));
+        brush.Freeze();
+        return group.Select(definition => new SidebarPanel(definition.Id, definition.NameKey,
+            definition.Symbol == null ? SymbolRegular.Empty : Enum.Parse<SymbolRegular>(definition.Symbol),
+            definition.ShortNameKey, definition.GeometryKey)
+        {
+            _groupNameKey = definition.GroupKey,
+            Color = brush
+        });
+    }).ToArray();
 
     public static SidebarPanel[] ByIndex { get; } = DefaultOrder.OrderBy(panel => panel.Id).ToArray();
     private static readonly ObservableCollection<SidebarPanel> MutableOrder = new(DefaultOrder);
@@ -132,9 +120,8 @@ public sealed class SidebarPanel : INotifyPropertyChanged
 
     private static void UpdateOrder()
     {
-        var order = UserSettingsService.Current.SidebarPanelOrder
-            .Concat(DefaultOrder.Select(panel => panel.Id)).Distinct()
-            .Select(id => ByIndex[(int)id]).ToArray();
+        var order = SidebarDefinition.Ordered(UserSettingsService.Current.SidebarPanelOrder)
+            .Select(panel => ByIndex[(int)panel.Id]).ToArray();
         for (var index = 0; index < order.Length; index++)
         {
             int current = MutableOrder.IndexOf(order[index]);
@@ -149,17 +136,5 @@ public sealed class SidebarPanel : INotifyPropertyChanged
             panel.PropertyChanged?.Invoke(panel, new PropertyChangedEventArgs(nameof(CanMoveDown)));
             panel.PropertyChanged?.Invoke(panel, new PropertyChangedEventArgs(nameof(GroupHeading)));
         }
-    }
-
-    private static SidebarPanel[] Group(string name, byte red, byte green, byte blue, params SidebarPanel[] panels)
-    {
-        var brush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(red, green, blue));
-        brush.Freeze();
-        foreach (var panel in panels)
-        {
-            panel._groupNameKey = name;
-            panel.Color = brush;
-        }
-        return panels;
     }
 }

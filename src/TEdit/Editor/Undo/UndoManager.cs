@@ -4,126 +4,17 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using TEdit.Terraria;
 using TEdit.Geometry;
-using TEdit.ViewModel;
-using TEdit.Utility;
 
 namespace TEdit.Editor.Undo;
 
 
 public partial class UndoManager : ReactiveObject, IUndoManager
 {
-    private static Timer undoAliveTimer;
-    private static string UndoAliveFile;
-
-    static UndoManager()
-    {
-        Dir = Path.Combine(WorldViewModel.TempPath, "undo", $"undo_{Guid.NewGuid():N}");
-        UndoFile = Path.Combine(Dir, "undo_temp_{0}");
-        RedoFile = Path.Combine(Dir, "redo_temp_{0}");
-        UndoAliveFile = Path.Combine(Dir, "alive.txt");
-
-        try
-        {
-            if (!Directory.Exists(Dir))
-            {
-                ErrorLogging.LogInfo($"Creating Undo cache: {Dir}");
-
-                Directory.CreateDirectory(Dir);
-                File.Create(UndoAliveFile).Close();
-            }
-        }
-        catch (Exception ex)
-        {
-            ErrorLogging.LogWarn("Unable to create undo temp folder.");
-            ErrorLogging.LogException(ex);
-            System.Windows.Forms.MessageBox.Show(string.Format(Properties.Language.error_undo_folder_exit, Dir, ex.Message),
-                Properties.Language.error_undo_folder_title, System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
-            App.Current.Shutdown();
-            return;
-        }
-
-        CleanupOldUndoFiles(TimeSpan.FromDays(7), removeLooseFiles: false);
-
-        undoAliveTimer = new Timer(UndoAlive, null, TimeSpan.FromSeconds(10), TimeSpan.FromMinutes(5));
-    }
-
-    private static void UndoAlive(object state)
-    {
-        try
-        {
-            Directory.CreateDirectory(Dir);
-            if (!File.Exists(UndoAliveFile))
-                File.Create(UndoAliveFile).Close();
-            File.SetLastWriteTimeUtc(UndoAliveFile, DateTime.UtcNow);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            ErrorLogging.LogDebug($"Could not refresh the undo cache: {ex.Message}");
-        }
-    }
-
-    private static bool IsUndoDirAlive(string directory, TimeSpan maxAge)
-    {
-        string aliveFile = Path.Combine(directory, "alive.txt");
-
-        // A newly created cache can exist before its first heartbeat is written.
-        var lastWrite = File.Exists(aliveFile)
-            ? File.GetLastWriteTimeUtc(aliveFile)
-            : Directory.GetLastWriteTimeUtc(directory);
-        return lastWrite >= DateTime.UtcNow.Subtract(maxAge);
-    }
-
-    private static void CleanupOldUndoFiles(TimeSpan maxAge, bool removeLooseFiles = true)
-    {
-        var undoPath = Path.GetDirectoryName(Dir)!;
-        try
-        {
-            var looseFiles = removeLooseFiles ? Directory.GetFiles(undoPath) : Array.Empty<string>();
-            foreach (var file in looseFiles)
-            {
-                ErrorLogging.LogDebug($"Removing old undo file: {file}");
-                try
-                {
-                    File.Delete(file);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    // Undo temp files may be locked by concurrent operations, swallow the exception
-                }
-            }
-
-            foreach (var dir in Directory.GetDirectories(undoPath, "undo_*"))
-            {
-                if (!string.Equals(dir, Dir, StringComparison.OrdinalIgnoreCase) && !IsUndoDirAlive(dir, maxAge))
-                {
-                    ErrorLogging.LogDebug($"Removing old undo cache: {dir}");
-                    try
-                    {
-                        Directory.Delete(dir, true);
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                    {
-                        // Directory may be locked by concurrent undo operations; skip and retry next cycle
-                    }
-                }
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            ErrorLogging.LogDebug($"Could not clean up old undo caches: {ex.Message}");
-        }
-    }
-
-    private static readonly string Dir;
-    private static readonly string UndoFile;
-    private static readonly string RedoFile;
-
     private readonly World _world;
     private readonly NotifyTileChanged _notifyTileChanged;
     private readonly Action _undoApplied;
@@ -274,25 +165,6 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         Buffer = new UndoBuffer(GetUndoFileName(), _world);
     }
 
-    public CacheCleanupResult ClearHistory()
-    {
-        TakePendingClose().GetAwaiter().GetResult();
-        _buffer?.Dispose();
-        _buffer = null;
-
-        var result = FileMaintenance.ClearDirectoryContents(
-            Dir,
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { UndoAliveFile });
-
-        _currentIndex = 0;
-        _currentEditIndex = 0;
-        _history.Clear();
-        CreateBuffer();
-        NotifyHistoryPosition();
-        _undoApplied?.Invoke();
-        return result;
-    }
-
     public void SaveTile(Vector2Int32 p)
     {
         SaveTile(p.X, p.Y);
@@ -307,7 +179,8 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         SaveTileToBuffer(Buffer, x, y, removeEntities);
     }
 
-    private void SaveTileToBuffer(UndoBuffer buffer, int x, int y, bool removeEntities = false)
+    // A cancelled operation restores its current buffer without recording a redo.
+    private void SaveTileToBuffer(UndoBuffer? buffer, int x, int y, bool removeEntities = false)
     {
         if (x < 0 || x >= _world.TilesWide || y < 0 || y >= _world.TilesHigh)
             return;
@@ -315,9 +188,8 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         var curTile = _world.Tiles[x, y];
 
         bool isModTile = curTile.IsActive && curTile.Type >= WorldConfiguration.TileCount;
-        bool isVanillaFramed = curTile.IsActive &&
-            curTile.Type < buffer.TileImportance.Length &&
-            buffer.TileImportance[curTile.Type];
+        var importance = _world.TileFrameImportant ?? WorldConfiguration.SettingsTileFrameImportant;
+        bool isVanillaFramed = curTile.IsActive && curTile.Type < importance.Length && importance[curTile.Type];
 
         if (isVanillaFramed || isModTile)
         {
@@ -334,31 +206,33 @@ public partial class UndoManager : ReactiveObject, IUndoManager
                 // sprites have unknown dimensions, so capture them at their registered
                 // entity position when that tile is visited.
                 var curchest = _world.GetChestAtTile(anchor.X, anchor.Y);
-                if (curchest != null && buffer.Chests.All(c => c.X != curchest.X || c.Y != curchest.Y))
+                if (curchest != null && (buffer == null || buffer.Chests.All(c => c.X != curchest.X || c.Y != curchest.Y)))
                 {
                     if (removeEntities) { _world.Chests.Remove(curchest); }
-                    var chest = curchest.Copy();
-                    buffer.Chests.Add(chest);
+                    buffer?.Chests.Add(curchest.Copy());
                 }
 
                 var cursign = _world.GetSignAtTile(anchor.X, anchor.Y);
-                if (cursign != null && buffer.Signs.All(s => s.X != cursign.X || s.Y != cursign.Y))
+                if (cursign != null && (buffer == null || buffer.Signs.All(s => s.X != cursign.X || s.Y != cursign.Y)))
                 {
                     if (removeEntities) { _world.Signs.Remove(cursign); }
-                    var sign = cursign.Copy();
-                    buffer.Signs.Add(sign);
+                    buffer?.Signs.Add(cursign.Copy());
                 }
 
                 var curTe = _world.GetTileEntityAtTile(anchor.X, anchor.Y);
-                if (curTe != null && buffer.TileEntities.All(te => te.PosX != curTe.PosX || te.PosY != curTe.PosY))
+                if (curTe != null && (buffer == null || buffer.TileEntities.All(te => te.PosX != curTe.PosX || te.PosY != curTe.PosY)))
                 {
                     if (removeEntities) { _world.TileEntities.Remove(curTe); }
-                    var te = curTe.Copy();
-                    buffer.TileEntities.Add(te);
+                    if (buffer != null)
+                    {
+                        var copy = curTe.Copy();
+                        copy.Id = curTe.Id;
+                        buffer.TileEntities.Add(copy);
+                    }
                 }
             }
         }
-        buffer.Add(new Vector2Int32(x, y), curTile);
+        buffer?.Add(new Vector2Int32(x, y), curTile);
     }
 
     private void ValidateAndRemoveChests()
@@ -408,7 +282,8 @@ public partial class UndoManager : ReactiveObject, IUndoManager
                 var curTe = _world.GetTileEntityAtTile(lastTile.Location.X, lastTile.Location.Y);
                 if (curTe == null)
                 {
-                    _world.TileEntities.Add(TileEntity.CreateForTile(existingLastTile, lastTile.Location.X, lastTile.Location.Y, _world.TileEntities.Count));
+                    var entity = TileEntity.CreateForTile(existingLastTile, lastTile.Location.X, lastTile.Location.Y, 0);
+                    TileEntity.PlaceEntity(entity, _world);
                 }
             }
         }
@@ -433,8 +308,6 @@ public partial class UndoManager : ReactiveObject, IUndoManager
             return Array.Empty<Vector2Int32>();
         }
 
-        var version = _world?.Version ?? WorldConfiguration.CompatibleVersion;
-
         string undoFileName = string.Format(UndoFile, _currentEditIndex - 1);
         string redoFileName = string.Format(RedoFile, _currentEditIndex);
         Debug.WriteLine($"Opening undo file for undo: {Path.GetFileNameWithoutExtension(undoFileName)}");
@@ -453,32 +326,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         var redo = new UndoBuffer(redoFileName, _world);
         try
         {
-            using (var stream = new FileStream(undoFileName, FileMode.Open))
-            using (BinaryReader br = new BinaryReader(stream, System.Text.Encoding.UTF8, false))
-            {
-                foreach (var undoTile in UndoBuffer.ReadUndoTilesFromStream(br, _world.TileFrameImportant))
-                {
-                    Vector2Int32 pixel = undoTile.Location;
-                    SaveTileToBuffer(redo, pixel.X, pixel.Y, true);
-                    _world.Tiles[pixel.X, pixel.Y] = (Tile)undoTile.Tile;
-                    changedTiles.Add(pixel);
-                }
-
-                var loadedChests = World.LoadChestData(br, version).ToList();
-                foreach (var chest in loadedChests) { _world.Chests.Add(chest); }
-                foreach (var sign in World.LoadSignData(br))
-                {
-                    _world.Signs.Add(sign);
-                }
-                var loadedEntities = World.LoadTileEntityData(br, version).ToList();
-                foreach (var te in loadedEntities) { _world.TileEntities.Add(te); }
-                ModDataSerializer.LoadModPayload(br, loadedChests, loadedEntities,
-                    out var modTiles, out var modWalls, _world.TwldData);
-
-                // Apply mod tile/wall overlay from NBT (restores mod identity stripped by vanilla serializer)
-                ModDataSerializer.ApplyOverlays(_world.Tiles, _world.TilesWide, _world.TilesHigh,
-                    modTiles, modWalls);
-            }
+            ReplayBuffer(undoFileName, redo, changedTiles);
         }
         catch
         {
@@ -517,8 +365,6 @@ public partial class UndoManager : ReactiveObject, IUndoManager
             return Array.Empty<Vector2Int32>();
         }
 
-        var version = _world?.Version ?? WorldConfiguration.CompatibleVersion;
-
         string redoFileName = string.Format(RedoFile, _currentEditIndex + 1);
 
         if (!File.Exists(redoFileName))
@@ -529,16 +375,39 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         Debug.WriteLine($"Opening redo file for redo: {Path.GetFileNameWithoutExtension(redoFileName)}");
         var changedTiles = new List<Vector2Int32>();
 
-        using (var stream = new FileStream(redoFileName, FileMode.Open))
+        ReplayBuffer(redoFileName, Buffer, changedTiles);
+        CommitBuffer(label: null, replaying: true);
+
+        return changedTiles;
+    }
+
+    /// <summary>
+    /// Restore only uncommitted tiles. Do not append a history row or overwrite
+    /// the redo file at the current position. The caller invalidates the view.
+    /// </summary>
+    internal async Task RollbackPendingAsync()
+    {
+        if (_buffer == null || _buffer.IsEmpty) return;
+        await TakePendingClose();
+        ValidateAndRemoveChests();
+        await CloseBufferAsync(_buffer);
+        ReplayBuffer(GetUndoFileName(), inverse: null, changedTiles: null);
+        CreateBuffer();
+    }
+
+    private void ReplayBuffer(string path, UndoBuffer? inverse, List<Vector2Int32>? changedTiles)
+    {
+        var version = _world.Version;
+        using (var stream = File.OpenRead(path))
         using (BinaryReader br = new BinaryReader(stream))
         {
             foreach (var undoTile in UndoBuffer.ReadUndoTilesFromStream(br, _world.TileFrameImportant))
             {
                 // Capture and remove entities together, even when tile grouping
                 // replays a non-anchor tile before its anchor.
-                SaveTileToBuffer(Buffer, undoTile.Location.X, undoTile.Location.Y, true);
+                SaveTileToBuffer(inverse, undoTile.Location.X, undoTile.Location.Y, true);
                 _world.Tiles[undoTile.Location.X, undoTile.Location.Y] = (Tile)undoTile.Tile;
-                changedTiles.Add(undoTile.Location);
+                changedTiles?.Add(undoTile.Location);
             }
             var loadedChests = World.LoadChestData(br, version).ToList();
             foreach (var chest in loadedChests) { _world.Chests.Add(chest); }
@@ -555,10 +424,6 @@ public partial class UndoManager : ReactiveObject, IUndoManager
             ModDataSerializer.ApplyOverlays(_world.Tiles, _world.TilesWide, _world.TilesHigh,
                 modTiles, modWalls);
         }
-
-        CommitBuffer(label: null, replaying: true);
-
-        return changedTiles;
     }
 
     #region IUndoManager
@@ -593,51 +458,4 @@ public partial class UndoManager : ReactiveObject, IUndoManager
 
     #endregion
 
-    #region Destructor to cleanup files
-    private bool disposed = false;
-    //Implement IDisposable.
-    public void Dispose()
-    {
-        Dispose(true);
-        GC.SuppressFinalize(this);
-    }
-
-    protected virtual void Dispose(bool disposing)
-    {
-        if (!disposed)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    // The next world can reuse this process's undo paths.
-                    TakePendingClose().GetAwaiter().GetResult();
-                }
-                catch (Exception ex)
-                {
-                    ErrorLogging.LogException(ex);
-                }
-                finally
-                {
-                    _buffer?.Dispose();
-                    _buffer = null;
-                }
-            }
-            // Free your own state (unmanaged objects).
-            // Set large fields to null.
-
-
-
-
-            CleanupOldUndoFiles(TimeSpan.FromMinutes(20));
-            disposed = true;
-        }
-    }
-
-    ~UndoManager()
-    {
-        Dispose(false);
-    }
-
-    #endregion
 }

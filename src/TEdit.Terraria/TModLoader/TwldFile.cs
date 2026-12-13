@@ -506,32 +506,21 @@ public static class TwldFile
         string mod = itemTag.GetString("mod");
         int stack = itemTag.ContainsKey("stack") ? itemTag.GetInt("stack") : 1;
 
-        if (mod == "Terraria")
-        {
-            int id = itemTag.GetInt("id");
-            // Use backing field approach via FromItem to avoid clearing mod fields
-            te.FromItem(new Item(stack, id, itemTag.GetByte("prefix")));
-        }
-        else
-        {
-            // Set mod fields first, then vanilla fields via FromItem
-            var item = new Item();
-            item.ModName = mod;
-            item.ModItemName = itemTag.GetString("name");
-            item.StackSize = stack;
-            item.Prefix = itemTag.GetByte("prefix");
-
-            if (itemTag.ContainsKey("modPrefixMod"))
-                item.ModPrefixMod = itemTag.GetString("modPrefixMod");
-            if (itemTag.ContainsKey("modPrefixName"))
-                item.ModPrefixName = itemTag.GetString("modPrefixName");
-            if (itemTag.ContainsKey("data"))
-                item.ModItemData = itemTag.GetCompound("data");
-            if (itemTag.ContainsKey("globalData"))
-                item.ModGlobalData = itemTag.GetList<TagCompound>("globalData");
-
-            te.FromItem(item);
-        }
+        // Assign the base item before its extensions. Setting NetId clears
+        // extensions, which can also be present on vanilla items.
+        var item = mod == "Terraria"
+            ? new Item(stack, itemTag.GetInt("id"), itemTag.GetByte("prefix"))
+            : new Item { ModName = mod, ModItemName = itemTag.GetString("name"),
+                StackSize = stack, Prefix = itemTag.GetByte("prefix") };
+        if (itemTag.ContainsKey("modPrefixMod"))
+            item.ModPrefixMod = itemTag.GetString("modPrefixMod");
+        if (itemTag.ContainsKey("modPrefixName"))
+            item.ModPrefixName = itemTag.GetString("modPrefixName");
+        if (itemTag.ContainsKey("data"))
+            item.ModItemData = itemTag.GetCompound("data");
+        if (itemTag.ContainsKey("globalData"))
+            item.ModGlobalData = itemTag.GetList<TagCompound>("globalData");
+        te.FromItem(item);
     }
 
     private static void ApplySlottedItemTags(System.Collections.ObjectModel.ObservableCollection<TileEntityItem> collection, List<TagCompound> itemTags)
@@ -631,7 +620,7 @@ public static class TwldFile
     private static TagCompound BuildSingleItemEntityTag(TileEntity te, string entityName)
     {
         // Only write if the entity has mod item data
-        if (!te.IsModItem && te.ModGlobalData == null)
+        if (!te.IsModItem && te.ModGlobalData == null && te.ModItemData == null && string.IsNullOrEmpty(te.ModPrefixMod))
             return null;
 
         var itemTag = BuildItemTag(te.NetId, te.Prefix, te.StackSize,
@@ -747,8 +736,8 @@ public static class TwldFile
         }
         else
         {
-            // Vanilla item with globalData
-            if (modGlobalData == null) return null;
+            // Vanilla item with mod extensions
+            if (modGlobalData == null && modItemData == null && string.IsNullOrEmpty(modPrefixMod)) return null;
             tag.Set("mod", "Terraria");
             tag.Set("id", netId);
         }
@@ -1509,22 +1498,26 @@ public static class TwldFile
 
     #region Helpers
 
+    /// <summary>Match the backup generation as well as the world name.</summary>
+    public static string PairedSidecarPath(string wldPath)
+    {
+        var suffix = System.Text.RegularExpressions.Regex.Match(wldPath,
+            @"(?<=\.(?:wld|world))(?:\.TEdit(?:\.\d+)?|\.bak\d*|\.autosave)$",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        return suffix.Success
+            ? Path.ChangeExtension(wldPath[..suffix.Index], ".twld") + suffix.Value
+            : Path.ChangeExtension(wldPath, ".twld");
+    }
+
     internal static string GetTwldPath(string wldPath)
     {
-        // Strip backup suffixes (.bak, .bak2, etc.) to find the base .wld name
-        string dir = Path.GetDirectoryName(wldPath);
-        string name = Path.GetFileName(wldPath);
-
-        // Remove trailing .bak/.bak2/etc. to get the base filename
-        while (name.EndsWith(".bak", System.StringComparison.OrdinalIgnoreCase) ||
-               System.Text.RegularExpressions.Regex.IsMatch(name, @"\.bak\d+$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-        {
-            name = Path.GetFileNameWithoutExtension(name);
-        }
-
-        // Now name should be e.g. "world.wld" — swap .wld for .twld
-        string baseName = Path.GetFileNameWithoutExtension(name);
-        return Path.Combine(dir, baseName + ".twld");
+        string paired = PairedSidecarPath(wldPath);
+        if (File.Exists(paired)) return paired;
+        // Terraria may write a .bak world without backing up its sidecar.
+        // Never silently pair a standalone TEdit recovery file with a live mod.
+        var original = System.Text.RegularExpressions.Regex.Replace(wldPath, @"(?:\.bak\d*)+$", "",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        return original == wldPath ? paired : Path.ChangeExtension(original, ".twld");
     }
 
     /// <summary>

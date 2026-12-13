@@ -299,16 +299,19 @@ public partial class ClipboardBuffer : ITileData
         // Add new tile entity data — remove existing then add (matches chest behavior)
         if (pasteTile.IsTileEntity() || isModTile)
         {
-            var existingEntity = world.GetTileEntityAtTile(worldX, worldY);
-            if (existingEntity != null) { world.TileEntities.Remove(existingEntity); }
-
             var data = GetTileEntityAtTile(x, y);
             if (data != null)
             {
                 var newEntity = data.Copy();
                 newEntity.PosX = (short)(worldX);
                 newEntity.PosY = (short)(worldY);
-                world.TileEntities.Add(newEntity);
+                // Reuse the destination ID on replacement and allocate a fresh
+                // world-local ID when pasting a new entity.
+                TileEntity.PlaceEntity(newEntity, world);
+            }
+            else if (world.GetTileEntityAtTile(worldX, worldY) is { } existingEntity)
+            {
+                world.TileEntities.Remove(existingEntity);
             }
         }
     }
@@ -384,7 +387,7 @@ public partial class ClipboardBuffer : ITileData
         if (newWidth <= 0 || newHeight <= 0) return this;
         if (newWidth == Size.X && newHeight == Size.Y) return Clone();
 
-        var resized = new ClipboardBuffer(new Vector2Int32(newWidth, newHeight));
+        var resized = new ClipboardBuffer(new Vector2Int32(newWidth, newHeight), tileFrameImportant: TileFrameImportant);
         var claimed = new bool[Size.X, Size.Y];
         for (int x = 0; x < newWidth; x++)
         {
@@ -397,7 +400,7 @@ public partial class ClipboardBuffer : ITileData
                 var tile = Tiles[srcX, srcY];
 
                 // Kill sprites (same as Rotate)
-                var tileProperties = WorldConfiguration.TileProperties[tile.Type];
+                var tileProperties = WorldConfiguration.GetTileProperties(tile.Type);
                 if (tileProperties.IsFramed)
                     tile.ClearTile();
 
@@ -420,7 +423,7 @@ public partial class ClipboardBuffer : ITileData
 
     public static ClipboardBuffer Flip(ClipboardBuffer buffer, bool flipX, bool rotate)
     {
-        ClipboardBuffer flippedBuffer = new ClipboardBuffer(buffer.Size);
+        ClipboardBuffer flippedBuffer = new ClipboardBuffer(buffer.Size, tileFrameImportant: buffer.TileFrameImportant);
         var tileFrameProps = new Dictionary<Vector2Int32, (TileProperty Tile, FrameProperty Frame)>();
         // var spriteSizes = new Dictionary<Vector2Int32, Vector2Short>();
         int maxX = buffer.Size.X - 1;
@@ -444,10 +447,10 @@ public partial class ClipboardBuffer : ITileData
                 }
 
                 Tile tile = buffer.Tiles[x, y];
-                var tileProperties = WorldConfiguration.TileProperties[tile.Type];
+                var tileProperties = WorldConfiguration.GetTileProperties(tile.Type);
 
                 // locate all the sprites and make a list
-                if (tileProperties.IsFramed)
+                if (!rotate && tile.IsActive && tileProperties.IsFramed)
                 {
                     var loc = new Vector2Int32(x, y);
                     if (tileProperties.IsOrigin(tile.GetUV(), out var frameProp))
@@ -554,10 +557,10 @@ public partial class ClipboardBuffer : ITileData
             }
 
             // Flip the Sprite based on the name, Variety, and Anchor.
-            if (flipFrame != null)
+            var sprite = flipFrame == null ? null :
+                WorldConfiguration.FindSprite(tileProp.Id)?.Styles.FirstOrDefault(s => s.UV == flipFrame.UV);
+            if (sprite != null)
             {
-                var sprites = WorldConfiguration.Sprites2.FirstOrDefault(s => s.Tile == tileProp.Id);
-                var sprite = sprites.Styles.FirstOrDefault(s => s.UV == flipFrame.UV);
                 Vector2Short[,] tiles = sprite.GetTiles();
 
                 for (int x = 0; x < sprite.SizeTiles.X; x++)
@@ -623,36 +626,10 @@ public partial class ClipboardBuffer : ITileData
             }
         }
 
-        foreach (var chest in buffer.Chests)
-        {
-            var flipOrigin = FlipFramed(buffer.Size, new Vector2Int32(chest.X, chest.Y), new Vector2Short(2, 2), flipX);
-            chest.X = flipOrigin.X;
-            chest.Y = flipOrigin.Y;
-            flippedBuffer.Chests.Add(chest);
-        }
-
-        foreach (var sign in buffer.Signs)
-        {
-            var flipOrigin = FlipFramed(buffer.Size, new Vector2Int32(sign.X, sign.Y), new Vector2Short(2, 2), flipX);
-            sign.X = flipOrigin.X;
-            sign.Y = flipOrigin.Y;
-            flippedBuffer.Signs.Add(sign);
-        }
-
-        foreach (var te in buffer.TileEntities)
-        {
-            var tileProperties = WorldConfiguration.TileProperties[(int)te.TileType];
-            Vector2Short tileSize = tileProperties.FrameSize[0];
-
-            var flipOrigin = FlipFramed(buffer.Size, new Vector2Int32(te.PosX, te.PosY), tileSize, flipX);
-            te.PosX = (short)flipOrigin.X;
-            te.PosY = (short)flipOrigin.Y;
-            flippedBuffer.TileEntities.Add(te);
-        }
-
         if (rotate)
         {
-            ClipboardBuffer rotatedBuffer = new ClipboardBuffer(new Vector2Int32(flippedBuffer.Size.Y, flippedBuffer.Size.X));
+            ClipboardBuffer rotatedBuffer = new ClipboardBuffer(new Vector2Int32(flippedBuffer.Size.Y, flippedBuffer.Size.X),
+                tileFrameImportant: buffer.TileFrameImportant);
             // Attempt to make a new buffer
             int FlipmaxX = flippedBuffer.Size.X - 1;
             int FlipmaxY = flippedBuffer.Size.Y - 1;
@@ -665,7 +642,7 @@ public partial class ClipboardBuffer : ITileData
                 {
                     // Offet tiles 90
                     Tile tile = flippedBuffer.Tiles[x, y];
-                    var tileProperties = WorldConfiguration.TileProperties[tile.Type];
+                    var tileProperties = WorldConfiguration.GetTileProperties(tile.Type);
 
                     // kill sprites
                     if (tileProperties.IsFramed)
@@ -679,10 +656,46 @@ public partial class ClipboardBuffer : ITileData
             // Replace Buffers
             return rotatedBuffer;
         }
-        else
+
+        // A staged paste shares its source schematic. Mirror detached copies at
+        // the same origin as the sprite, including 3-wide dressers.
+        Vector2Int32 Mirror(int x, int y, Vector2Short fallback)
         {
-            return flippedBuffer;
+            var origin = new Vector2Int32(x, y);
+            var size = tileFrameProps.TryGetValue(origin, out var sprite)
+                ? sprite.Tile.GetFrameSize(sprite.Frame.UV.Y) : fallback;
+            return FlipFramed(buffer.Size, origin, size, flipX);
         }
+
+        foreach (var chest in buffer.Chests)
+        {
+            var origin = Mirror(chest.X, chest.Y, new Vector2Short(2, 2));
+            var copy = chest.Copy();
+            copy.X = origin.X;
+            copy.Y = origin.Y;
+            flippedBuffer.Chests.Add(copy);
+        }
+
+        foreach (var sign in buffer.Signs)
+        {
+            var origin = Mirror(sign.X, sign.Y, new Vector2Short(2, 2));
+            var copy = sign.Copy();
+            copy.X = origin.X;
+            copy.Y = origin.Y;
+            flippedBuffer.Signs.Add(copy);
+        }
+
+        foreach (var entity in buffer.TileEntities)
+        {
+            var size = WorldConfiguration.GetTileProperties((int)entity.TileType).GetFrameSize(0);
+            var origin = Mirror(entity.PosX, entity.PosY, size);
+            var copy = entity.Copy();
+            copy.Id = entity.Id;
+            copy.PosX = (short)origin.X;
+            copy.PosY = (short)origin.Y;
+            flippedBuffer.TileEntities.Add(copy);
+        }
+        return flippedBuffer;
     }
 
     private static bool IsFlipName(string name, bool flipX)

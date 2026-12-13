@@ -4,12 +4,18 @@ using System.IO;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+#if TEDIT_AVALONIA
+using Avalonia.Threading;
+using WorldViewModel = TEdit.Mcp.McpEditor;
+#else
 using System.Windows.Threading;
+#endif
 using TEdit.Editor.Undo;
 using TEdit.Geometry;
 using TEdit.Scripting.Api;
 using TEdit.Scripting.Execution;
 using TEdit.Terraria;
+using TEdit.Terraria.Objects;
 using TEdit.ViewModel;
 
 namespace TEdit.Mcp.Scripting;
@@ -18,7 +24,7 @@ internal sealed class ScriptHost(WorldViewModel vm, Dispatcher dispatcher, strin
 {
     internal async Task<EditOutcome?> Run(ScriptInput input, WorldRevision expected, CancellationToken token)
     {
-        try { return await dispatcher.InvokeAsync(() => RunOnUi(input, expected, token), DispatcherPriority.Normal, token).Task.Unwrap(); }
+        try { return await await dispatcher.InvokeAsync(() => RunOnUi(input, expected, token), DispatcherPriority.Normal, token); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return new("canceled", null, 0); }
     }
 
@@ -37,8 +43,12 @@ internal sealed class ScriptHost(WorldViewModel vm, Dispatcher dispatcher, strin
         {
             bool ready = false;
             deadline.CancelAfter(ScriptProtocol.StartupMs);
+            IReadOnlyList<SpriteSheet>? sheets = null;
+#if TEDIT_AVALONIA
+            sheets = vm.SpriteSheets;
+#endif
             var session = new ScriptSession(vm.CurrentWorld, vm.UndoManager,
-                vm.Selection.IsActive ? vm.Selection.SelectionArea : null);
+                vm.Selection.IsActive ? vm.Selection.SelectionArea : null, sheets);
             string status = "succeeded";
             ScriptDiagnostic? error = null;
             try
@@ -48,8 +58,8 @@ internal sealed class ScriptHost(WorldViewModel vm, Dispatcher dispatcher, strin
                 {
                     try
                     {
-                        return await dispatcher.InvokeAsync(() => session.Call(message, deadline.Token),
-                            DispatcherPriority.Background, deadline.Token).Task.Unwrap();
+                        return await await dispatcher.InvokeAsync(() => session.Call(message, deadline.Token),
+                            DispatcherPriority.Background, deadline.Token);
                     }
                     catch (Exception e) when (e is not (OperationCanceledException or ScriptLimitException))
                     {
@@ -81,7 +91,8 @@ internal sealed class ScriptHost(WorldViewModel vm, Dispatcher dispatcher, strin
     }
 }
 
-internal sealed class ScriptSession(World world, IUndoManager undo, RectangleInt32? selection)
+internal sealed class ScriptSession(World world, IUndoManager undo, RectangleInt32? selection,
+    IReadOnlyList<SpriteSheet>? sheets = null)
 {
     private readonly HashSet<Vector2Int32> _changed = [];
     private readonly WorldInfoApi _info = new(world);
@@ -160,7 +171,7 @@ internal sealed class ScriptSession(World world, IUndoManager undo, RectangleInt
 
     private async Task<JsonElement> Draw(DrawingSpec spec, CancellationToken token)
     {
-        if (spec.Validate(world, selection, out var sprite) is string error) throw new ScriptLimitException(error);
+        if (spec.Validate(world, selection, out var sprite, sheets) is string error) throw new ScriptLimitException(error);
         int area = checked((int)spec.CandidateCells(sprite));
         if (area > ScriptProtocol.WorkLimit - _work) throw new ScriptLimitException("work_limit");
         _work += area;

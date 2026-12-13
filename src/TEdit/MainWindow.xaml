@@ -14,6 +14,7 @@
         UseLayoutRounding="True" Icon="/TEdit;component/Images/te.ico"
         xmlns:p="clr-namespace:TEdit.Properties"
         xmlns:vm="clr-namespace:TEdit.ViewModel"
+        xmlns:shared="clr-namespace:TEdit.ViewModel;assembly=TEdit.Editor"
         xmlns:cv="clr-namespace:TEdit.Converters"
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
         xmlns:config="clr-namespace:TEdit.Configuration"
@@ -199,11 +200,11 @@
                     <MenuItem Header="{x:Static p:Language.menu_layers_textures}" IsCheckable="True" IsChecked="{Binding ShowTextures}" />
                     <MenuItem Header="{x:Static p:Language.menu_layers_color_mode}">
                         <MenuItem Header="{x:Static p:Language.menu_layers_color_default}" IsCheckable="True"
-                                  IsChecked="{Binding ColorMode, Converter={StaticResource boolEnumConverter}, ConverterParameter={x:Static vm:PixelMapColorMode.Default}}" />
+                                  IsChecked="{Binding ColorMode, Converter={StaticResource boolEnumConverter}, ConverterParameter={x:Static shared:PixelMapColorMode.Default}}" />
                         <MenuItem Header="{x:Static p:Language.menu_layers_color_realistic}" IsCheckable="True"
-                                  IsChecked="{Binding ColorMode, Converter={StaticResource boolEnumConverter}, ConverterParameter={x:Static vm:PixelMapColorMode.Realistic}}" />
+                                  IsChecked="{Binding ColorMode, Converter={StaticResource boolEnumConverter}, ConverterParameter={x:Static shared:PixelMapColorMode.Realistic}}" />
                         <MenuItem Header="{x:Static p:Language.menu_layers_color_minimap}" IsCheckable="True"
-                                  IsChecked="{Binding ColorMode, Converter={StaticResource boolEnumConverter}, ConverterParameter={x:Static vm:PixelMapColorMode.Minimap}}" />
+                                  IsChecked="{Binding ColorMode, Converter={StaticResource boolEnumConverter}, ConverterParameter={x:Static shared:PixelMapColorMode.Minimap}}" />
                     </MenuItem>
                     <MenuItem Header="{x:Static p:Language.menu_layers_grid}" IsCheckable="True" IsChecked="{Binding ShowGrid}" />
                     <Separator Margin="1" />

@@ -4,7 +4,12 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
+#if TEDIT_AVALONIA
+using Avalonia.Threading;
+using WorldViewModel = TEdit.Mcp.McpEditor;
+#else
 using System.Windows.Threading;
+#endif
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -19,7 +24,7 @@ namespace TEdit.Mcp;
 public sealed record McpPreferences(bool Enabled = false, int Port = 48190, bool AllowEdits = false, bool AllowScripts = false);
 internal enum HostState { Disabled, Running, OtherEditor, PortBusy, Fault }
 
-internal sealed class McpServerService(WorldViewModel world, Dispatcher dispatcher, string directory)
+internal sealed partial class McpServerService(WorldViewModel world, Dispatcher dispatcher, string directory)
 {
     internal static string UserDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TEdit", "Mcp");
     private readonly SemaphoreSlim _lifecycle = new(1);
@@ -47,7 +52,7 @@ internal sealed class McpServerService(WorldViewModel world, Dispatcher dispatch
             if (preferences.Port is < 1024 or > 65535) { State = HostState.Fault; return; }
             Directory.CreateDirectory(directory);
             try { _ownership = new FileStream(Path.Combine(directory, "host.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
-            catch (IOException ex) when ((ex.HResult & 0xffff) is 32 or 33) { State = HostState.OtherEditor; return; }
+            catch (IOException ex) when (IsLockConflict(ex)) { State = HostState.OtherEditor; return; }
 
             Profiles.Load();
             Instance = Guid.NewGuid();
@@ -77,7 +82,12 @@ internal sealed class McpServerService(WorldViewModel world, Dispatcher dispatch
                 mcp.WithTools<DrawingTools>();
                 if (preferences.AllowScripts)
                 {
-                    builder.Services.AddSingleton(new Scripting.ScriptHost(world, dispatcher, Path.Combine(AppContext.BaseDirectory, "TEdit.exe")));
+#if TEDIT_AVALONIA
+                    string app = OperatingSystem.IsWindows() ? "TEdit5.exe" : "TEdit5";
+#else
+                    const string app = "TEdit.exe";
+#endif
+                    builder.Services.AddSingleton(new Scripting.ScriptHost(world, dispatcher, Path.Combine(AppContext.BaseDirectory, app)));
                     mcp.WithTools<Scripting.ScriptTools>();
                 }
             }
@@ -116,6 +126,10 @@ internal sealed class McpServerService(WorldViewModel world, Dispatcher dispatch
         finally { _lifecycle.Release(); }
     }
 
+    internal static bool IsLockConflict(IOException ex) => OperatingSystem.IsWindows()
+        ? (ex.HResult & 0xffff) is 32 or 33
+        : (ex.HResult & 0xffff) is 11 or 35; // EWOULDBLOCK on Linux or macOS.
+
     internal async Task RevokeAsync(Guid owner)
     {
         await _lifecycle.WaitAsync();
@@ -153,6 +167,9 @@ internal sealed class McpServerService(WorldViewModel world, Dispatcher dispatch
                     try { File.Delete(DiscoveryPath); }
                     finally { _ownership.Dispose(); _ownership = null; }
                 }
+#if TEDIT_AVALONIA
+                world.Detach();
+#endif
                 State = HostState.Disabled;
             }
         }

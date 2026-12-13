@@ -14,7 +14,8 @@ internal sealed record DrawingSpec(string Shape, int X, int Y, int EndX, int End
     int Thickness, string Layer, int Material, bool SelectionOnly, int MatchId, int Style = 0)
 {
     internal const int PixelBudget = 65536;
-    internal string? Validate(World world, RectangleInt32? selection, out SpriteItem? sprite)
+    internal string? Validate(World world, RectangleInt32? selection, out SpriteItem? sprite,
+        IReadOnlyList<SpriteSheet>? sheets = null)
     {
         sprite = null;
         if (SelectionOnly && selection == null) return "no_selection";
@@ -23,7 +24,7 @@ internal sealed record DrawingSpec(string Shape, int X, int Y, int EndX, int End
         if (Layer == "wall" && Material > version.MaxWallId ||
             Layer == "tile" && (Material > version.MaxTileId || Material == (int)TileType.IceByRod))
             return "unsupported_material";
-        if (Shape == "sprite") return ValidateSprite(world, selection, out sprite);
+        if (Shape == "sprite") return ValidateSprite(world, selection, out sprite, sheets);
         if (!world.ValidTileLocation(EndX, EndY)) return "invalid_bounds";
         if (Thickness is < 1 or > 32) return "drawing_limit";
         if (Shape == "line")
@@ -51,11 +52,10 @@ internal sealed record DrawingSpec(string Shape, int X, int Y, int EndX, int End
         return (long)(EndX - X + 1) * (EndY - Y + 1);
     }
 
-    private string? ValidateSprite(World world, RectangleInt32? selection, out SpriteItem? sprite)
+    private string? ValidateSprite(World world, RectangleInt32? selection, out SpriteItem? sprite,
+        IReadOnlyList<SpriteSheet>? sheets)
     {
-        lock (WorldConfiguration.Sprites2Lock)
-            sprite = WorldConfiguration.Sprites2.FirstOrDefault(sheet => sheet.Tile == Material)?
-                .Styles.FirstOrDefault(item => item.Style == Style);
+        sprite = SpriteApi.FindStyle(sheets, Material, Style);
         if (sprite == null) return "unknown_sprite";
         int width = sprite.SizeTiles.X, height = sprite.SizeTiles.Y;
         if (width <= 0 || height <= 0 || (long)width * height > 256) return "drawing_limit";

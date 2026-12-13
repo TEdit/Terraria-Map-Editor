@@ -5,7 +5,9 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+#if !TEDIT_AVALONIA
 using System.Windows.Threading;
+#endif
 using Microsoft.AspNetCore.Http;
 using ModelContextProtocol.Server;
 using ModelContextProtocol.Protocol;
@@ -31,6 +33,7 @@ internal sealed record InspectionResult(string? ErrorCode, object? Data)
     internal static CallToolResult EditingDisabled() => Error("editing_disabled").ToProtocol();
 }
 
+#if !TEDIT_AVALONIA
 internal sealed class InspectionSource(WorldViewModel vm, Dispatcher dispatcher)
 {
     internal Task<InspectionResult> Read(Func<World, WorldViewModel, object> capture, CancellationToken token) =>
@@ -90,6 +93,8 @@ internal sealed class InspectionSource(WorldViewModel vm, Dispatcher dispatcher)
         };
     }
 }
+
+#endif
 
 [McpServerToolType]
 internal sealed class InspectionTools(McpServerService server, InspectionSource source, IHttpContextAccessor http)

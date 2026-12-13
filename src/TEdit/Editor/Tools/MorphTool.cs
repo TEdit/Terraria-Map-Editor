@@ -69,7 +69,6 @@ public sealed class MorphTool : BrushToolBase
                     {
                         foreach (var pos in grownPlants)
                         {
-                            _wvm.UndoManager.SaveTile(pos);
                             _wvm.UpdateRenderPixel(pos);
                             BlendRules.ResetUVCache(_wvm, pos.X, pos.Y, 1, 1);
                         }
@@ -84,6 +83,7 @@ public sealed class MorphTool : BrushToolBase
         if (_targetBiome == null || _biomeMorpher == null) { return null; }
         ref var curtile = ref _wvm.CurrentWorld.Tiles[p.X, p.Y];
         var level = MorphBiomeDataApplier.ComputeMorphLevel(_wvm.CurrentWorld, p.Y);
-        return _biomeMorpher.ApplyMorph(_wvm.MorphToolOptions, _wvm.CurrentWorld, ref curtile, level, p, _excludedTileIds);
+        return _biomeMorpher.ApplyMorph(_wvm.MorphToolOptions, _wvm.CurrentWorld, ref curtile, level, p,
+            _excludedTileIds, _wvm.UndoManager, _wvm.Selection);
     }
 }

@@ -253,8 +253,7 @@ public class UserSettings : INotifyPropertyChanged
         }
     }
 
-    public static bool CanHideSidebarPanel(SidebarTab panel) =>
-        Enum.IsDefined(panel) && panel is not (SidebarTab.WorldProperties or SidebarTab.Sprites or SidebarTab.Clipboard);
+    public static bool CanHideSidebarPanel(SidebarTab panel) => SidebarDefinition.CanHide(panel);
 
     public bool IsSidebarPanelVisible(SidebarTab panel) => !HiddenSidebarPanels.Contains(panel);
 

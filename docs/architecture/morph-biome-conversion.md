@@ -190,7 +190,7 @@ Both `AirBelow` and `TouchingAir` check all 8 neighbors using a `[ThreadStatic]`
 
 ### 1.11 CleanseWorldPlugin
 
-Iterates the entire world from bottom to top, computes `MorphLevel` per row (not per tile), and applies the Purify biome morpher. No progress reporting or confirmation dialog exists yet.
+Cleanse World applies Purify from bottom to top and computes `MorphLevel` once per row. The command covers the whole world regardless of the active selection. Avalonia supplies the document's unfiltered sprite sheets and undo manager to `ApplyMorph` so moss growth and sprite replacements capture neighboring tiles before changing them. Cancelling the progress dialog [rolls back the pending edit](editor-systems.md#undomanager).
 
 ---
 

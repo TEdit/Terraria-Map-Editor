@@ -1,16 +1,23 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+#if TEDIT_AVALONIA
+using Avalonia.Threading;
+using WorldViewModel = TEdit.Mcp.McpEditor;
+#else
 using System.Windows.Threading;
+#endif
 using Microsoft.AspNetCore.Http;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TEdit.Geometry;
 using TEdit.Scripting.Api;
 using TEdit.Scripting.Execution;
+using TEdit.Terraria.Objects;
 using TEdit.ViewModel;
 
 namespace TEdit.Mcp;
@@ -19,7 +26,7 @@ internal sealed class DrawingHost(WorldViewModel vm, Dispatcher dispatcher)
 {
     public async Task<EditOutcome?> Run(DrawingSpec spec, WorldRevision expected, CancellationToken token)
     {
-        try { return await dispatcher.InvokeAsync(() => RunOnUi(spec, expected, token), DispatcherPriority.Normal, token).Task.Unwrap(); }
+        try { return await await dispatcher.InvokeAsync(() => RunOnUi(spec, expected, token), DispatcherPriority.Normal, token); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return new("canceled", null, 0); }
     }
 
@@ -36,7 +43,11 @@ internal sealed class DrawingHost(WorldViewModel vm, Dispatcher dispatcher)
         {
             var world = vm.CurrentWorld;
             RectangleInt32? selection = vm.Selection.IsActive ? vm.Selection.SelectionArea : null;
-            if (spec.Validate(world, selection, out var sprite) is string error) return new("failed", error, 0);
+            IReadOnlyList<SpriteSheet>? sheets = null;
+#if TEDIT_AVALONIA
+            if (spec.Shape == "sprite") sheets = vm.SpriteSheets;
+#endif
+            if (spec.Validate(world, selection, out var sprite, sheets) is string error) return new("failed", error, 0);
             int changed = 0, visited = 0;
             string status = "succeeded";
             string? code = null;

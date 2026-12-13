@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
@@ -196,6 +197,17 @@ public class LuaScriptEngine : IScriptEngine
 
     private static LuaValue ToLuaValue(object? value)
     {
+        if (value is List<Dictionary<string, string>> folders)
+        {
+            var result = new LuaTable();
+            for (int i = 0; i < folders.Count; i++)
+            {
+                var entry = new LuaTable();
+                foreach (var (key, text) in folders[i]) entry[key] = text;
+                result[i + 1] = entry;
+            }
+            return result;
+        }
         if (value is int intVal) return (double)intVal;
         if (value is double dblVal) return dblVal;
         if (value is bool boolVal) return boolVal;

@@ -1,5 +1,3 @@
-using TEdit.Editor;
-using TEdit.Geometry;
 using TEdit.Render;
 using TEdit.Terraria.Objects;
 using TEdit.ViewModel;
@@ -8,104 +6,17 @@ namespace TEdit.Terraria.Editor;
 
 public static class SpritePlacer
 {
-    public static void Place(this SpriteItem spriteSub, int destinationX, int destinationY, WorldViewModel wvm)
+    public static void Place(this SpriteItem sprite, int x, int y, WorldViewModel wvm)
     {
-        // Apply actuator from TilePicker extras if active
-        bool applyActuator = wvm.TilePicker.ExtrasActive && wvm.TilePicker.Actuator;
-        bool applyInActive = wvm.TilePicker.ExtrasActive && wvm.TilePicker.ActuatorInActive;
+        if (!TEdit.Editor.SpritePlacer.TryPlace(sprite, x, y, wvm.CurrentWorld, wvm.Selection,
+            wvm.TilePicker, wvm.UndoManager)) return;
 
-        if (spriteSub.Tile == (ushort)TileType.ChristmasTree)
-        {
-            for (int x = 0; x < spriteSub.SizeTiles.X; x++)
-            {
-                int tilex = x + destinationX;
-                for (int y = 0; y < spriteSub.SizeTiles.Y; y++)
-                {
-                    int tiley = y + destinationY;
-                    wvm.UndoManager.SaveTile(tilex, tiley);
-                    Tile curtile = wvm.CurrentWorld.Tiles[tilex, tiley];
-                    curtile.IsActive = true;
-                    curtile.Type = spriteSub.Tile;
-                    if (x == 0 && y == 0)
-                        curtile.U = 10;
-                    else
-                        curtile.U = (short)x;
-                    curtile.V = (short)y;
-                    if (applyActuator) curtile.Actuator = true;
-                    if (applyInActive) curtile.InActive = true;
-                    wvm.CurrentWorld.Tiles[tilex, tiley] = curtile;
-
-                    wvm.UpdateRenderPixel(tilex, tiley);
-                    BlendRules.ResetUVCache(wvm, tilex, tiley, spriteSub.SizeTiles.X, spriteSub.SizeTiles.Y);
-
-                }
-            }
-        }
-        else
-        {
-            for (int x = 0; x < spriteSub.SizeTiles.X; x++)
-            {
-                Vector2Short[,] tiles = spriteSub.GetTiles();
-                int tilex = x + destinationX;
-                for (int y = 0; y < spriteSub.SizeTiles.Y; y++)
-                {
-                    int tiley = y + destinationY;
-                    wvm.UndoManager.SaveTile(tilex, tiley);
-                    Tile curtile = wvm.CurrentWorld.Tiles[tilex, tiley];
-                    curtile.IsActive = true;
-                    curtile.Type = spriteSub.Tile;
-                    curtile.SetFrame(tiles[x, y].X, tiles[x, y].Y);
-                    if (applyActuator) curtile.Actuator = true;
-                    if (applyInActive) curtile.InActive = true;
-                    wvm.CurrentWorld.Tiles[tilex, tiley] = curtile;
-
-                    wvm.UpdateRenderPixel(tilex, tiley);
-                    BlendRules.ResetUVCache(wvm, tilex, tiley, spriteSub.SizeTiles.X, spriteSub.SizeTiles.Y);
-
-                }
-            }
-        }
+        for (int tx = x; tx < x + sprite.SizeTiles.X; tx++)
+        for (int ty = y; ty < y + sprite.SizeTiles.Y; ty++)
+            wvm.UpdateRenderPixel(tx, ty);
+        BlendRules.ResetUVCache(wvm, x, y, sprite.SizeTiles.X, sprite.SizeTiles.Y);
     }
 
-    public static void Place(this SpriteItem spriteSub, int destinationX, int destinationY, ITileData world)
-    {
-        if (spriteSub.Tile == (ushort)TileType.ChristmasTree)
-        {
-            for (int x = 0; x < spriteSub.SizeTiles.X; x++)
-            {
-                int tilex = x + destinationX;
-                for (int y = 0; y < spriteSub.SizeTiles.Y; y++)
-                {
-                    int tiley = y + destinationY;
-                    Tile curtile = world.Tiles[tilex, tiley];
-                    curtile.IsActive = true;
-                    curtile.Type = spriteSub.Tile;
-                    if (x == 0 && y == 0)
-                        curtile.U = 10;
-                    else
-                        curtile.U = (short)x;
-                    curtile.V = (short)y;
-                    world.Tiles[tilex, tiley] = curtile;
-
-                }
-            }
-        }
-        else
-        {
-            for (int x = 0; x < spriteSub.SizeTiles.X; x++)
-            {
-                Vector2Short[,] tiles = spriteSub.GetTiles();
-                int tilex = x + destinationX;
-                for (int y = 0; y < spriteSub.SizeTiles.Y; y++)
-                {
-                    int tiley = y + destinationY;
-                    Tile curtile = world.Tiles[tilex, tiley];
-                    curtile.IsActive = true;
-                    curtile.Type = spriteSub.Tile;
-                    curtile.SetFrame(tiles[x, y].X, tiles[x, y].Y);
-                    world.Tiles[tilex, tiley] = curtile;
-                }
-            }
-        }
-    }
+    public static void Place(this SpriteItem sprite, int x, int y, ITileData world) =>
+        TEdit.Editor.SpritePlacer.Place(sprite, x, y, world);
 }

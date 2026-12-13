@@ -331,7 +331,7 @@ Mask modes (`MaskMode.Match`, `Empty`, `NotMatching`) filter which existing tile
 
 **File:** `src/TEdit/Editor/Undo/UndoManager.cs`
 
-Orchestrates undo/redo operations with file-based storage.
+Both desktop apps compile the same history and file replay code. WPF supplies session storage and cleanup in `UndoManager.Windows.cs`. Avalonia allocates a temporary directory per document in `src/TEdit5/Editor/UndoManager.Desktop.cs` and removes it when the document closes.
 
 **Lifecycle:**
 1. During a stroke, `SaveTile(x, y)` is called per modified pixel → tiles accumulate in the current `UndoBuffer`
@@ -339,9 +339,11 @@ Orchestrates undo/redo operations with file-based storage.
 3. `Undo()` reads the previous undo file, saves current state to a redo file, applies old tiles
 4. `Redo()` reads the next redo file, saves current state to undo, applies redo tiles
 
-**File naming:** `undo_temp_{index}` and `redo_temp_{index}` in a session-unique directory under `%TEMP%/TEdit/undo/`.
+Tile edits use `undo_temp_{index}` and `redo_temp_{index}` files. Selection changes share the history timeline but consume no numbered tile buffer. Avalonia compares the current tile entry with the saved entry by identity so an edit after undo can mark the world dirty even at the same index.
 
-**Keep-alive:** A `Timer` touches an `alive.txt` file every 5 minutes. Old undo directories (>7 days or >20 minutes stale) are cleaned up on startup.
+`RollbackPendingAsync` waits for pending writes, closes the uncommitted buffer, restores tiles, entities and mod overlays, then opens a fresh buffer at the same position. The caller invalidates the affected region. Cancellation leaves the history timeline, existing redo files and saved checkpoint intact.
+
+**WPF keep-alive:** A `Timer` touches an `alive.txt` file every 5 minutes. Old undo directories (>7 days or >20 minutes stale) are cleaned up on startup.
 
 **Entity handling:** `SaveTile` also captures associated chests, signs, and tile entities at anchor positions. `ValidateAndRemoveChests` synchronizes entity collections when tiles change underneath them.
 
@@ -388,12 +390,32 @@ public interface IUndoManager : IDisposable
     void SaveTile(World world, Vector2Int32 location, bool removeEntities = false);
     void SaveTile(World world, int x, int y, bool removeEntities = false);
     Task SaveUndoAsync();
-    Task UndoAsync(World world);
-    Task RedoAsync(World world);
+    Task<IReadOnlyList<Vector2Int32>> UndoAsync(World world);
+    Task<IReadOnlyList<Vector2Int32>> RedoAsync(World world);
 }
 ```
 
-This interface is the decoupled contract used by `WorldEditor` and `DrawApi`. `UndoManagerWrapper` adapts the WPF-side `UndoManager` to this interface.
+Both desktop hosts use `UndoManager` directly through `IUndoManager` for editor operations.
+
+Clipboard mirrors copy chest, sign and tile entity records and use the sprite's frame dimensions to place each anchor. Cancelling a transformed paste leaves the original schematic unchanged. Rotation and resizing still discard framed objects. Pasting a tile entity over an existing one keeps the destination ID. A new entity gets a world-local ID through `TileEntity.PlaceEntity`, and history restores that ID on replay. The optional NBT payload carries item extensions, including prefix-only items, dyes and miscellaneous display slots. Older payloads without those slots remain readable.
+
+### Avalonia plugin operations
+
+[MainWindow.Plugins.cs](../../src/TEdit5/Views/MainWindow.Plugins.cs) registers actions by resource key, finishes an active gesture and holds the document operation lock while the callback runs. Image to Pixel Art also opens without a world. Texture export is available in Debug builds. Both hosts use the same [player map writer](../../src/TEdit.Editor/Plugins/PlayerMapRenderer.cs). It selects the filename from the world ID or GUID, writes a temporary map and replaces the destination only after encoding succeeds.
+
+The map palette follows the world's save version. If a liquid, tile or wall ID exceeds that palette, the writer falls through to the next visible layer or the normal map background.
+
+[PluginEdits](../../src/TEdit5/Services/Plugins/PluginEdits.cs) runs Cleanse World, Settle Sand, Sprite Debugger and the chest actions in batches on the UI thread. Each successful edit commits one undo entry. Cancellation and failures roll back the pending buffer before refreshing the viewport.
+
+### World files and recovery
+
+[DocumentService](../../src/TEdit5/Services/DocumentService.cs) and [WorldFiles](../../src/TEdit5/Services/WorldFiles.cs) stage the world and its mod sidecar on the destination volume. They publish the sidecar first and restore its previous version if the world rename fails. The two filesystem operations can still be interrupted by a process or system crash. A manual save rotates `.TEdit`, `.TEdit.2` and subsequent generations up to the configured limit, preserving a backup currently being recovered.
+
+Both desktop loaders use `TwldFile.GetTwldPath`. For example, `Town.wld.TEdit.2` uses `Town.twld.TEdit.2`, and `Town.wld.bak2` prefers `Town.twld.bak2`. Legacy Terraria backups without their own sidecar fall back to the live `.twld`. TEdit recovery files use only their matching generation.
+
+Avalonia records the existence, size and last write time of both files when opening a world or completing a manual save. Before overwriting the same destination, the shell can identify which file changed externally. Autosave preserves this checkpoint.
+
+Avalonia stores timestamped snapshots under `TEdit5/backups` in the application data folder and writes autosaves under `TEdit5/autosave`. Autosaving preserves the manual save path, revision, last-save timestamp and dirty state. An open error with a usable tile grid can be passed to the shell as `RecoverableWorldException` for confirmation before replacing the active document.
 
 ---
 
@@ -594,7 +616,7 @@ These components have **no inherent WPF dependency** and can move with minimal c
 |---|---|
 | `BaseTool` / `BrushToolBase` / `BrushTool` | Mouse event handling, `WriteableBitmap` preview, WPF input system |
 | `ITool` interface | References `WriteableBitmap`, `BitmapImage`, `SymbolRegular` |
-| `UndoManager` | File I/O tied to `WorldViewModel.TempPath`, WPF `MessageBox` on error |
+| `UndoManager.Windows.cs` | WPF session directory management and cache error dialogs |
 | `FillTool` | Uses `_wvm.UpdateRenderPixel` directly in the fill loop |
 | `PixelMap` / `BlendRules` | WPF rendering pipeline |
 | `WorldViewModel.SetPixel` | Thin wrapper: delegates to `WorldEditor.SetPixel` + `UpdateRenderPixel` |
@@ -635,7 +657,7 @@ These components have **no inherent WPF dependency** and can move with minimal c
 
 4. **Extract FillTool logic.** `DrawApi.Fill` already reimplements the flood fill without WPF dependencies. Consolidate into a single implementation in the drawing library.
 
-5. **Adapt UndoManager.** `UndoManager` (WPF) wraps `UndoBuffer` with file management and WPF error dialogs. The file management logic can move to the library; error presentation stays in UI. `UndoManagerWrapper` already adapts to `IUndoManager`.
+5. **Keep undo storage platform-specific.** The shared replay code implements `IUndoManager`. Each host supplies its cache location, lifetime and error presentation.
 
 ### Coupling Inventory
 

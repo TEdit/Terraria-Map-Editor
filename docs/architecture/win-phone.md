@@ -188,6 +188,12 @@ truncated and clamped to its native primitive width. World dimensions are the
 exception: worlds larger than the proven 4,200 × 1,200 expanded size are
 rejected rather than cropped or allowed to overflow structural fields.
 
+Avalonia passes a publication callback to `World.SaveWinPhoneAsync`. Conversion
+stages the native metadata separately and verifies that the result can be
+decoded before calling the host. The host backs up the destination and
+publishes the staged file. Only then does the active document adopt the
+Windows Phone format. A failed publication leaves its previous format intact.
+
 ## Recovered native functions
 
 Addresses below are from the v1.0.0.0 Ghidra project.

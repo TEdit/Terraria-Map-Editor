@@ -18,12 +18,22 @@ internal static class ScriptProcess
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true,
             WorkingDirectory = AppContext.BaseDirectory
         };
+#if TEDIT_AVALONIA
+        // Keep the worker separate on all platforms. Unix has no Windows job
+        // objects, so bound its managed heap in addition to engine limits.
+        if (!OperatingSystem.IsWindows())
+            start.Environment["DOTNET_GCHeapHardLimit"] = ScriptProtocol.ProcessMemoryBytes.ToString("X");
+#endif
         start.ArgumentList.Add(ScriptProtocol.WorkerArgument);
         using var worker = Process.Start(start) ?? throw new InvalidOperationException();
         try
         {
-            using var job = ScriptJob.Attach(worker);
-            using var registration = token.Register(job.Dispose);
+            using var job = OperatingSystem.IsWindows() ? ScriptJob.Attach(worker) : null;
+            using var registration = token.Register(() =>
+            {
+                if (job != null) job.Dispose();
+                else Stop(worker);
+            });
             var writer = worker.StandardInput.BaseStream;
             var reader = worker.StandardOutput.BaseStream;
             if (await ScriptProtocol.Read<string>(reader, token) != "ready") throw new InvalidDataException();

@@ -154,11 +154,12 @@ public partial class TileEntity : ReactiveObject
         {
             item.ModName = _modName;
             item.ModItemName = _modItemName;
-            item.ModPrefixMod = ModPrefixMod;
-            item.ModPrefixName = ModPrefixName;
-            item.ModItemData = ModItemData;
-            item.ModGlobalData = ModGlobalData;
+            item.StackSize = StackSize;
         }
+        item.ModPrefixMod = ModPrefixMod;
+        item.ModPrefixName = ModPrefixName;
+        item.ModItemData = ModItemData;
+        item.ModGlobalData = ModGlobalData;
         return item;
     }
 

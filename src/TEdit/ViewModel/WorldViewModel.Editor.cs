@@ -1,8 +1,7 @@
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
 using System.Linq;
 using TEdit.Configuration;
 using System.Threading.Tasks;
@@ -34,31 +33,11 @@ public partial class WorldViewModel
     {
         if (Selection.IsActive)
         {
-            for (int x = Selection.SelectionArea.Left; x < Selection.SelectionArea.Right; x++)
+            CurrentWorld.ClearArea(Selection.SelectionArea, UndoManager, (x, y) =>
             {
-                for (int y = Selection.SelectionArea.Top; y < Selection.SelectionArea.Bottom; y++)
-                {
-                    UndoManager.SaveTile(x, y);
-                    CurrentWorld.Tiles[x, y].Reset();
-
-                    var curBgColor = new Color(GetBackgroundColor(y).PackedValue);
-                    PixelMap.SetPixelColor(x, y, Render.PixelMap.GetTileColor(CurrentWorld.Tiles[x, y], curBgColor, _showWalls, _showTiles, _showLiquid, _showRedWires, _showBlueWires, _showGreenWires, _showYellowWires));
-                }
-            }
-
-            foreach (var te in CurrentWorld.TileEntities.Where(te => Selection.SelectionArea.Contains(te.PosX, te.PosY)).ToList())
-            {
-                CurrentWorld.TileEntities.Remove(te);
-            }
-            foreach (var chest in CurrentWorld.Chests.Where(item => Selection.SelectionArea.Contains(item.X, item.Y)).ToList())
-            {
-                CurrentWorld.Chests.Remove(chest);
-            }
-            foreach (var sign in CurrentWorld.Signs.Where(item => Selection.SelectionArea.Contains(item.X, item.Y)).ToList())
-            {
-                CurrentWorld.Signs.Remove(sign);
-            }
-
+                var curBgColor = new Color(GetBackgroundColor(y).PackedValue);
+                PixelMap.SetPixelColor(x, y, Render.PixelMap.GetTileColor(CurrentWorld.Tiles[x, y], curBgColor, _showWalls, _showTiles, _showLiquid, _showRedWires, _showBlueWires, _showGreenWires, _showYellowWires));
+            });
             UndoManager.SaveUndo(undoLabel);
         }
     }
@@ -88,284 +67,68 @@ public partial class WorldViewModel
     public async Task CropWorldAsync()
     {
         using var operation = BeginWorldOperation("CropWorldAsync");
-        if (operation == null) return;
-        if (CurrentWorld == null) return;
-        if (!CanCopy())
-            return;
+        if (operation == null || CurrentWorld == null || !CanCopy()) return;
+        if (!await CanResizeWorldAsync()) return;
 
-        bool addBorders = false;
-
-        var confirm = await App.DialogService.ShowConfirmationAsync(
+        if (!await App.DialogService.ShowConfirmationAsync(
             Properties.Language.dialog_crop_world_title,
-            Properties.Language.dialog_crop_world_prompt);
+            Properties.Language.dialog_crop_world_prompt)) return;
 
-        if (!confirm)
-            return;
-
-        addBorders = await App.DialogService.ShowConfirmationAsync(
+        bool addBorders = await App.DialogService.ShowConfirmationAsync(
             Properties.Language.dialog_crop_world_borders_title,
             Properties.Language.dialog_crop_world_borders_prompt);
 
-        // Create clipboard
-        //_clipboard.Buffer = _clipboard.GetSelectionBuffer();
-        //_clipboard.LoadedBuffers.Add(_clipboard.Buffer);
-
-        // addborders
-        // 41 block buffer left and top for "off-screen" on all sides.
-        // 42 block buffer right and bottom for "off-screen" on all sides.
-
         var area = Selection.SelectionArea;
-        var sel = new RectangleInt32(
-                      (int)area.Left,
-                      (int)area.Top,
-                      (int)area.Width,
-                      (int)area.Height);
-
-        int bL = addBorders ? 41 : 0;
-        int bT = addBorders ? 41 : 0;
-        int bR = addBorders ? 42 : 0;
-        int bB = addBorders ? 42 : 0;
-
-        // Remove existing selection.
-        Selection.IsActive = false;
-
-        // Generate New Worlds
-        _loadTimer.Restart(); _loadTimer.Start(); _saveTimer.Stop();
-        var uiProgress = new Progress<ProgressChangedEventArgs>(e => OnProgressChanged(this, e));
-        var newWorld = await TransformWorldAsync(CurrentWorld, sel, bL, bT, bR, bB, uiProgress)
-                              .ConfigureAwait(true);
-
-        CurrentFile = null;
-        CurrentWorld = newWorld;
-        FinalizeLoad();
+        await TransformWorldAsync((world, progress) => WorldTransform.Crop(world, area, addBorders, progress));
     }
 
     public async Task ExpandWorld()
     {
         using var operation = BeginWorldOperation("ExpandWorld");
-        if (operation == null) return;
-        if (CurrentWorld == null) return;
+        if (operation == null || CurrentWorld == null) return;
+        if (!await CanResizeWorldAsync()) return;
 
-        var dlg = new ExpandWorldView(
-            currentWidth: CurrentWorld.TilesWide,
-            currentHeight: CurrentWorld.TilesHigh
-        )
+        var dlg = new ExpandWorldView(CurrentWorld.TilesWide, CurrentWorld.TilesHigh)
         {
             Owner = Application.Current.MainWindow
         };
+        if (dlg.ShowDialog() != true) return;
 
-        if (dlg.ShowDialog() != true)
-            return;
-
-        int newWidth = dlg._newWidth;
-        int newHeight = dlg._newHeight;
-
-        // Calculates the inset (border) values required to center a rectangle of size.
-        var sel = new RectangleInt32(0, 0, CurrentWorld.TilesWide, CurrentWorld.TilesHigh);
-
-        int deltaW = newWidth - sel.Width;
-        int deltaH = newHeight - sel.Height;
-
-        int bL = deltaW / 2;
-        int bR = deltaW - bL;
-        int bT = deltaH / 2;
-        int bB = deltaH - bT;
-
-        // Generate New Worlds
-        _loadTimer.Restart(); _loadTimer.Start(); _saveTimer.Stop();
-        var uiProgress = new Progress<ProgressChangedEventArgs>(e => OnProgressChanged(this, e));
-        var newWorld = await TransformWorldAsync(CurrentWorld, sel, bL, bT, bR, bB, uiProgress)
-                              .ConfigureAwait(true);
-
-        CurrentFile = null;
-        CurrentWorld = newWorld;
-        FinalizeLoad();
+        int width = dlg._newWidth;
+        int height = dlg._newHeight;
+        await TransformWorldAsync((world, progress) => WorldTransform.Expand(world, width, height, progress));
     }
 
-    private Task<World> TransformWorldAsync(
-        World sourceWorld,
-        RectangleInt32 selectionArea, // The region you want to keep.
-        int borderLeft,
-        int borderTop,
-        int borderRight,
-        int borderBottom,
-        IProgress<ProgressChangedEventArgs> progress = null)
+    private async Task<bool> CanResizeWorldAsync()
     {
-        return Task.Factory.StartNew(() =>
+        if (WorldTransform.CanResize(CurrentWorld)) return true;
+        await App.DialogService.ShowMessageAsync(
+            Properties.Language.ResourceManager.GetString("dialog_resize_format_unsupported", Properties.Language.Culture),
+            Properties.Language.common_error);
+        return false;
+    }
+
+    private async Task TransformWorldAsync(Func<World, IProgress<int>, World> transform)
+    {
+        var source = CurrentWorld;
+        _loadTimer.Restart();
+        _saveTimer.Stop();
+        try
         {
-            World w = new World();
-
-            // TODO: Header data needs to be copied.
-            using (var memStream = new MemoryStream())
-            {
-                var writer = new BinaryWriter(memStream);
-                World.SaveV2(sourceWorld, writer);
-                memStream.Flush();
-                var reader = new BinaryReader(memStream);
-                w.Version = sourceWorld.Version;
-                World.LoadV2(reader, w);
-            }
-
-            var tileArea = new Rectangle(borderLeft, borderTop, (int)selectionArea.Width, selectionArea.Height);
-
-            int worldWidth = selectionArea.Width + borderLeft + borderRight;
-            int worldHeight = selectionArea.Height + borderTop + borderBottom;
-
-            // w.ResetTime();
-            w.CreationTime = System.DateTime.Now.ToBinary();
-            w.LastPlayed = System.DateTime.Now.ToBinary();
-            w.TilesHigh = worldHeight;
-            w.TilesWide = worldWidth;
-
-            // Calc new ground heights.
-            int topOffset = selectionArea.Top - borderTop;
-            int leftOffset = selectionArea.Left - borderLeft;
-
-            double groundLevel = w.GroundLevel - topOffset;
-            double rockLevel = w.RockLevel - topOffset;
-
-            if (groundLevel < 0 || groundLevel >= worldHeight) { groundLevel = Math.Min(350, worldHeight); }
-            if (rockLevel < 0 || rockLevel >= worldHeight) { rockLevel = Math.Min(480, worldHeight); }
-
-            w.GroundLevel = groundLevel;
-            w.RockLevel = rockLevel;
-
-
-            // Shift spawn point.
-            int spawnX = w.SpawnX - leftOffset;
-            int spawnY = w.SpawnY - topOffset;
-
-            // Check out of bounds, and move.
-            if (spawnX < tileArea.Left || spawnX > tileArea.Right) { spawnX = worldWidth / 2; };
-            if (spawnY < tileArea.Top || spawnY > tileArea.Bottom) { spawnY = (int)groundLevel / 2; };
-
-            w.SpawnX = spawnX;
-            w.SpawnY = spawnY;
-
-            // Shift dungeon point.
-            int dungeonX = w.DungeonX - leftOffset;
-            int dungeonY = w.DungeonY - topOffset;
-
-            // Check out of bounds, and move.
-            if (dungeonX < tileArea.Left || dungeonX > tileArea.Right) { dungeonX = worldWidth / 2; };
-            if (dungeonY < tileArea.Top || dungeonY > tileArea.Bottom) { dungeonY = (int)groundLevel / 4; };
-
-            w.DungeonX = dungeonX;
-            w.DungeonY = dungeonY;
-
-            // Calc size.
-            w.BottomWorld = w.TilesHigh * 16;
-            w.RightWorld = w.TilesWide * 16;
-
-            // Generate empty tiles.
-            var tiles = new Tile[w.TilesWide, w.TilesHigh];
-            var tile = new Tile(); // Empty tile.
-            for (int y = 0; y < w.TilesHigh; y++)
-            {
-                int percent = Calc.ProgressPercentage(y, w.TilesHigh);
-                progress?.Report(new ProgressChangedEventArgs(percent, Properties.Language.progress_cloning_world));
-
-                // Generate no extra tiles.
-                for (int x = 0; x < w.TilesWide; x++)
-                {
-                    if (tileArea.Contains(x, y))
-                    {
-                        tiles[x, y] = w.Tiles[x + leftOffset, y + topOffset];
-                    }
-                    else
-                    {
-                        tiles[x, y] = tile;
-                    }
-                }
-            }
-
-            w.Tiles = tiles;
-
-            // Move NPCs.
-            foreach (var npc in w.NPCs.ToList()) // To list since we are removing out of bounds NPCs below.
-            {
-                npc.Home -= new Vector2Int32(leftOffset, topOffset);
-                if (!tileArea.Contains(npc.Home.X, npc.Home.Y))
-                {
-                    if (npc.Name == "Old Man")
-                    {
-                        npc.Home = new Vector2Int32(w.DungeonX, w.DungeonY); // Move homeless old man to dungeon.
-                    }
-                    else
-                    {
-                        npc.Home = new Vector2Int32(w.SpawnX, w.SpawnY); // Move homeless npc to spawn.
-                        npc.IsHomeless = true;
-                    }
-                }
-            }
-
-            // Move mobs.
-            foreach (var mob in w.Mobs.ToList()) // To list since we are removing out of bounds NPCs below.
-            {
-                mob.Home -= new Vector2Int32(leftOffset, topOffset);
-                if (!tileArea.Contains(mob.Home.X, mob.Home.Y))
-                {
-                    w.Mobs.Remove(mob); // Remove out of bounds.
-                }
-            }
-
-            // Move chests.
-            foreach (var chest in w.Chests.ToList())
-            {
-                chest.X -= leftOffset;
-                chest.Y -= topOffset;
-                if (!tileArea.Contains(chest.X, chest.Y))
-                {
-                    w.Chests.Remove(chest); // Remove out of bounds.
-                }
-            }
-
-            // Move signs.
-            foreach (var sign in w.Signs.ToList())
-            {
-                sign.X -= leftOffset;
-                sign.Y -= topOffset;
-                if (!tileArea.Contains(sign.X, sign.Y))
-                {
-                    w.Signs.Remove(sign); // Remove out of bounds.
-                }
-            }
-
-            // Move tile entities.
-            foreach (var te in w.TileEntities.ToList())
-            {
-                te.PosX -= (short)leftOffset;
-                te.PosY -= (short)topOffset;
-                if (!tileArea.Contains(te.PosX, te.PosY))
-                {
-                    w.TileEntities.Remove(te); // Remove out of bounds.
-                }
-            }
-
-            // Move pressure plates.
-            foreach (var item in w.PressurePlates.ToList()) // To list since we are removing out of bounds NPCs below.
-            {
-                item.PosX -= leftOffset;
-                item.PosY -= topOffset;
-                if (!tileArea.Contains(item.PosX, item.PosY))
-                {
-                    w.PressurePlates.Remove(item); // Remove out of bounds.
-                }
-            }
-
-
-            // Move Town manager items.
-            foreach (var room in w.PlayerRooms.ToList())
-            {
-                room.Home -= new Vector2Int32(leftOffset, topOffset);
-                if (!tileArea.Contains(room.Home.X, room.Home.Y))
-                {
-                    w.PlayerRooms.Remove(room); // Remove out of bounds.
-                }
-            }
-
-            return w;
-        });
+            var progress = new Progress<int>(percent => OnProgressChanged(this,
+                new ProgressChangedEventArgs(percent, Properties.Language.progress_cloning_world)));
+            var result = await Task.Run(() => transform(source, progress));
+            Selection.IsActive = false;
+            CurrentFile = null;
+            CurrentWorld = result;
+            FinalizeLoad();
+        }
+        catch
+        {
+            _loadTimer.Stop();
+            _saveTimer.Start();
+            throw;
+        }
     }
 
     private void FinalizeLoad()
