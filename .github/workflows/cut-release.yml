@@ -183,7 +183,7 @@ jobs:
         (needs.avalonia.result == 'success' && needs.wpf.outputs.macos == 'unsigned' && needs.sign-macos.result == 'skipped') ||
         (needs.avalonia.result == 'success' && needs.wpf.outputs.macos == 'signed' && github.ref_protected && needs.sign-macos.result == 'success')
       )
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     steps:
