@@ -1,0 +1,766 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:local="using:TEdit5.Views.WorldPanels"
+             xmlns:t="using:TEdit.Terraria"
+             xmlns:vm="using:TEdit5.ViewModels.WorldPanels"
+             x:Class="TEdit5.Views.WorldPanels.WorldPropertiesPanel"
+             x:DataType="vm:WorldPropertiesViewModel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="StyleOption" x:DataType="vm:WorldChoice">
+            <Grid ColumnDefinitions="Auto,Auto,*" ToolTip.Tip="{Binding Name}">
+                <local:BackgroundPreview MaxHeight="36" MaxWidth="68"/>
+                <local:BackgroundPreview Grid.Column="1" IsTree="True" MaxHeight="36" MaxWidth="36"/>
+                <TextBlock Grid.Column="2" Margin="3,0,0,0" Text="{Binding Name}" VerticalAlignment="Center"
+                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2"/>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <StyleInclude Source="avares://TEdit5/Views/WorldPanels/WorldPanelStyles.axaml"/>
+        <Style Selector="TextBlock.field">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,1,6,1"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="MaxDropDownHeight" Value="400"/>
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="Padding" Value="5,0"/>
+            <Setter Property="Height" Value="23"/>
+            <Setter Property="MinHeight" Value="23"/>
+        </Style>
+        <Style Selector="NumericUpDown">
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Padding" Value="4,0"/>
+        </Style>
+        <Style Selector="Slider">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Styles>
+    <DockPanel Margin="4">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static p:Language.sidebar_worldprops_title}" Margin="4,2,4,6" FontWeight="SemiBold"/>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="0" Margin="0,0,8,0">
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_name}"/>
+                    <TextBox Grid.Column="1" Text="{Binding World.Title, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_id}"/>
+                    <TextBox Grid.Column="1" Text="{Binding World.WorldId, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_guid}"/>
+                    <TextBox Grid.Column="1" FontSize="11" Text="{Binding World.WorldGUID, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_revision}"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{Binding World.FileRevision}"/>
+                        <TextBlock Text="{x:Static p:Language.about_version}"/>
+                        <TextBlock Text="{Binding World.WorldVersion}"/>
+                    </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_seed}"/>
+                    <TextBox Grid.Column="1" Text="{Binding World.Seed, Mode=OneWay}" IsReadOnly="True"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_chinese}" IsChecked="{Binding World.IsChinese, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_console}" IsChecked="{Binding World.IsConsole, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_spawn_point}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="4">
+                        <TextBlock Text="{x:Static p:Language.plugin_pixelart_x_axis}" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="1" IsReadOnly="True" Text="{Binding World.SpawnX, Mode=OneWay}"/>
+                        <TextBlock Grid.Column="2" Text="{x:Static p:Language.plugin_pixelart_y_axis}" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="3" IsReadOnly="True" Text="{Binding World.SpawnY, Mode=OneWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_dungeon_point}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="4">
+                        <TextBlock Text="{x:Static p:Language.plugin_pixelart_x_axis}" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="1" IsReadOnly="True" Text="{Binding World.DungeonX, Mode=OneWay}"/>
+                        <TextBlock Grid.Column="2" Text="{x:Static p:Language.plugin_pixelart_y_axis}" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="3" IsReadOnly="True" Text="{Binding World.DungeonY, Mode=OneWay}"/>
+                    </Grid>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_moon_phase}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="7" Value="{Binding World.MoonPhase, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="7" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.MoonPhase, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_moon_style}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding MoonTypeList}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.MoonType, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_moon_blood}" IsChecked="{Binding World.BloodMoon, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_moon_eclipse}" IsChecked="{Binding World.IsEclipse, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_time_label}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,80" ColumnSpacing="4">
+                        <!-- FullDayCycleGradient in TEdit/Themes/GlobalStyles.xaml -->
+                        <Border Height="9" CornerRadius="4" IsHitTestVisible="False" VerticalAlignment="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                                    <GradientStop Color="#FF110A49" Offset="0" />
+                                    <GradientStop Color="#FFD0260F" Offset="0.042" />
+                                    <GradientStop Color="#FFFA8813" Offset="0.094" />
+                                    <GradientStop Color="#FF88C0C8" Offset="0.22" />
+                                    <GradientStop Color="#FF6BCFF7" Offset="0.3125" />
+                                    <GradientStop Color="#FF88C0C8" Offset="0.41" />
+                                    <GradientStop Color="#FFFA8813" Offset="0.53" />
+                                    <GradientStop Color="#FFD0260F" Offset="0.578" />
+                                    <GradientStop Color="#FF110A49" Offset="0.72" />
+                                    <GradientStop Color="#FF0A0818" Offset="0.81" />
+                                    <GradientStop Color="#FF110A49" Offset="0.92" />
+                                    <GradientStop Color="#FFD0260F" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Slider Minimum="0" Maximum="86400" Value="{Binding CycleTime, Mode=TwoWay}">
+                            <Slider.Styles>
+                                <Style Selector="Slider /template/ RepeatButton /template/ Border#TrackBackground">
+                                    <Setter Property="Opacity" Value="0"/>
+                                </Style>
+                                <Style Selector="Slider /template/ Thumb">
+                                    <Setter Property="Background" Value="White"/>
+                                    <Setter Property="Width" Value="14"/>
+                                    <Setter Property="Height" Value="14"/>
+                                </Style>
+                            </Slider.Styles>
+                        </Slider>
+                        <TextBox Grid.Column="1" Text="{Binding Clock, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"/>
+                    </Grid>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_time_day}" IsChecked="{Binding World.DayTime, Mode=OneWay}" IsHitTestVisible="False" Focusable="False"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_time_sundial}" IsChecked="{Binding World.FastForwardTime, Mode=TwoWay}"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_time_sundial_cooldown}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="8" Value="{Binding World.SundialCooldown, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="8" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.SundialCooldown, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_usemoondial}" IsChecked="{Binding World.FastForwardTimeToDusk, Mode=TwoWay}"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_moondial_cooldown}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="8" Value="{Binding World.MoondialCooldown, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="8" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.MoondialCooldown, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_rain}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_rain_active}" IsChecked="{Binding World.IsRaining, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_rain_time}"/>
+                    <StackPanel Grid.Column="1">
+                        <Slider Minimum="0" Maximum="100" Value="{Binding RainSlider, Mode=TwoWay}" IsEnabled="{Binding !PermanentRain}"/>
+                        <TextBlock Text="{Binding RainDuration}"/>
+                        <CheckBox Content="{x:Static p:Language.tool_wp_rain_duration_permanent}" IsChecked="{Binding PermanentRain}"/>
+                    </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_rain_max}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="1" Value="{Binding World.TempMaxRain, Mode=TwoWay}"
+                                SmallChange="0.01" TickFrequency="0.01" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="1" Increment="0.01" ShowButtonSpinner="False"
+                                       Value="{Binding World.TempMaxRain, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_rain_slime}"/>
+                    <NumericUpDown Grid.Column="1" Minimum="-604700" Maximum="54000" Value="{Binding World.SlimeRainTime, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_cloud_bg_active}"/>
+                    <NumericUpDown Grid.Column="1" Minimum="-345599" Maximum="172799" Value="{Binding World.CloudBgActive, Mode=TwoWay}"/>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_holiday}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_holiday_halloween}" IsChecked="{Binding World.ForceHalloweenForToday, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_holiday_xmas}" IsChecked="{Binding World.ForceXMasForToday, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_holiday_halloween_forever}" IsChecked="{Binding World.ForceHalloweenForever, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_holiday_xmas_forever}" IsChecked="{Binding World.ForceXMasForever, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_sandstorm}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_sandstorm_active}" IsChecked="{Binding World.SandStormHappening, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_sandstorm_time}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="86400" Value="{Binding World.SandStormTimeLeft, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="86400" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.SandStormTimeLeft, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_sandstorm_severity}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="1" Value="{Binding World.SandStormSeverity, Mode=TwoWay}"
+                                SmallChange="0.01" TickFrequency="0.01" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="1" Increment="0.01" ShowButtonSpinner="False"
+                                       Value="{Binding World.SandStormSeverity, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_sandstorm_severity_target}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="1.4" Value="{Binding World.SandStormIntendedSeverity, Mode=TwoWay}"
+                                SmallChange="0.01" TickFrequency="0.01" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="1.4" Increment="0.01" ShowButtonSpinner="False"
+                                       Value="{Binding World.SandStormIntendedSeverity, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_weather_clouds}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="200" Value="{Binding World.NumClouds, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="200" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.NumClouds, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_weather_windspeed}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="-0.8" Maximum="0.8" Value="{Binding World.WindSpeedSet, Mode=TwoWay}"
+                                SmallChange="0.01" TickFrequency="0.01" IsSnapToTickEnabled="True"/>
+                        <TextBlock Grid.Column="1" Text="{Binding WindMph}" VerticalAlignment="Center"/>
+                    </Grid>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_surface_level}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="{Binding MinimumGroundLevel}" Maximum="{Binding World.MaxGroundLevel}" Value="{Binding World.GroundLevel, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="{Binding MinimumGroundLevel}" Maximum="{Binding World.MaxGroundLevel}" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.GroundLevel, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_cavern_level}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="{Binding MinimumRockLevel}" Maximum="{Binding World.MaxCavernLevel}" Value="{Binding World.RockLevel, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="{Binding MinimumRockLevel}" Maximum="{Binding World.MaxCavernLevel}" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.RockLevel, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_safe_level}" IsChecked="{Binding World.SafeGroundLayers, Mode=TwoWay}"/>
+                <Button HorizontalAlignment="Left" Margin="145,3,0,3" Padding="8,3" Command="{Binding World.FixLayerGapCommand}">
+                    <TextBlock Text="{x:Static p:Language.wp_fixbackground}" TextWrapping="Wrap" TextAlignment="Center"/>
+                </Button>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_meteor}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_meteor_spawn}" IsChecked="{Binding World.SpawnMeteor, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_difficulty}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_difficulty_hardmode}" IsChecked="{Binding World.HardMode, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_gamemode}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding GameModeList}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.GameMode, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_combatbook}" IsChecked="{Binding World.CombatBookUsed, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_combatbooktwo}" IsChecked="{Binding World.CombatBookVolumeTwoWasUsed, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_peddlerssatchel}" IsChecked="{Binding World.PeddlersSatchelWasUsed, Mode=TwoWay}"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_partyofdoom}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_partyofdoom}" IsChecked="{Binding World.PartyOfDoom, Mode=TwoWay}"/>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_seed}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_drunk}" IsChecked="{Binding World.DrunkWorld, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_gooworld}" IsChecked="{Binding World.GoodWorld, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_tenthanniversary}" IsChecked="{Binding World.TenthAnniversaryWorld, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_dontstarve}" IsChecked="{Binding World.DontStarveWorld, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_notthebees}" IsChecked="{Binding World.NotTheBeesWorld, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_seed_remix}" IsChecked="{Binding World.RemixWorld, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_seed_notraps}" IsChecked="{Binding World.NoTrapsWorld, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_seed_zenith}" IsChecked="{Binding World.ZenithWorld, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_seed_skyblock}" IsChecked="{Binding World.SkyblockWorld, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_seed_vampire}" IsChecked="{Binding World.VampireSeed, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_seed_infected}" IsChecked="{Binding World.InfectedSeed, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_seed_dualdungeons}" IsChecked="{Binding World.DualDungeonsSeed, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_seed_morelightning}" IsChecked="{Binding World.MoreLightningSeed, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_seed_nolightning}" IsChecked="{Binding World.NoLightningSeed, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_seed_nospiders}" IsChecked="{Binding World.NoSpidersSeed, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_crimson}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_crimson}" IsChecked="{Binding World.IsCrimson, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_altars}"/>
+                    <NumericUpDown Grid.Column="1" Minimum="0" Maximum="2147483647" Value="{Binding World.AltarCount, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_orbs}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="2" Value="{Binding World.ShadowOrbCount, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="2" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.ShadowOrbCount, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_copper}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding OreTierCopperList}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.SavedOreTiersCopper, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_iron}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding OreTierIronList}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.SavedOreTiersIron, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_silver}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding OreTierSilverList}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.SavedOreTiersSilver, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_gold}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding OreTierGoldList}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.SavedOreTiersGold, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_cobalt}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding OreTierCobaltList}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.SavedOreTiersCobalt, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_mythril}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding OreTierMythrilList}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.SavedOreTiersMythril, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_adamantite}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding OreTierAdamantiteList}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.SavedOreTiersAdamantite, Mode=TwoWay}"/>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_prehardmode}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_boss_kingslime}" IsChecked="{Binding World.DownedSlimeKingBoss, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_boss_downed}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_boss_eyeofcthulhu}" IsChecked="{Binding World.DownedBoss1EyeofCthulhu, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{Binding SecondBoss}" IsChecked="{Binding World.DownedBoss2EaterofWorlds, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_queenbee}" IsChecked="{Binding World.DownedQueenBee, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_skeletron}" IsChecked="{Binding World.DownedBoss3Skeletron, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_walloffflesh}" IsChecked="{Binding World.HardMode, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_hardmode}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_boss_twins}" IsChecked="{Binding World.DownedMechBoss2TheTwins, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_boss_downed}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_boss_destroyer}" IsChecked="{Binding World.DownedMechBoss1TheDestroyer, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_skeletronprime}" IsChecked="{Binding World.DownedMechBoss3SkeletronPrime, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_plantera}" IsChecked="{Binding World.DownedPlantBoss, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_golem}" IsChecked="{Binding World.DownedGolemBoss, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_dukefishron}" IsChecked="{Binding World.DownedFishron, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_lunaticcultist}" IsChecked="{Binding World.DownedLunaticCultist, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_moonlord}" IsChecked="{Binding World.DownedMoonlord, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_event}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_boss_mourningwood}" IsChecked="{Binding World.DownedHalloweenTree, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_boss_downed}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_boss_pumpking}" IsChecked="{Binding World.DownedHalloweenKing, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_everscream}" IsChecked="{Binding World.DownedChristmasTree, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_santank1}" IsChecked="{Binding World.DownedSanta, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_icequeen}" IsChecked="{Binding World.DownedChristmasQueen, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_solarpillar}" IsChecked="{Binding World.DownedCelestialSolar, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_nebulapillar}" IsChecked="{Binding World.DownedCelestialNebula, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_vortexpillar}" IsChecked="{Binding World.DownedCelestialVortex, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_stardustpillar}" IsChecked="{Binding World.DownedCelestialStardust, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_pillars_active}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_pillar_solar}" IsChecked="{Binding World.CelestialSolarActive, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_pillar_nebula}" IsChecked="{Binding World.CelestialNebulaActive, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_pillar_vortex}" IsChecked="{Binding World.CelestialVortexActive, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_pillar_stardust}" IsChecked="{Binding World.CelestialStardustActive, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_apocalypse}" IsChecked="{Binding World.Apocalypse, Mode=TwoWay}"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_cultist_delay}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="86400" Value="{Binding World.CultistDelay, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="86400" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.CultistDelay, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_lanternnight_cooldown}"/>
+                    <NumericUpDown Grid.Column="1" Minimum="0" Maximum="10" Value="{Binding World.LanternNightCooldown, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_lanternnight_manual}" IsChecked="{Binding World.LanternNightManual, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_lanternnight_genuine}" IsChecked="{Binding World.LanternNightGenuine, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_lanternnight_nextgenuine}" IsChecked="{Binding World.LanternNightNextNightIsGenuine, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_teamspawns}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_teamspawns_enabled}" IsChecked="{Binding World.TeamBasedSpawnsSeed, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_teamspawns_locations}"/>
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding TeamSpawns}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TeamSpawn">
+                                <Grid ColumnDefinitions="60,*,*" ColumnSpacing="4" Margin="0,1">
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                    <NumericUpDown Grid.Column="1" Minimum="0" Maximum="{Binding MaxX}" ShowButtonSpinner="False"
+                                                   Value="{Binding X, Mode=TwoWay}" AutomationProperties.Name="{x:Static p:Language.plugin_pixelart_x_axis}"/>
+                                    <NumericUpDown Grid.Column="2" Minimum="0" Maximum="{Binding MaxY}" ShowButtonSpinner="False"
+                                                   Value="{Binding Y, Mode=TwoWay}" AutomationProperties.Name="{x:Static p:Language.plugin_pixelart_y_axis}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_journeysend}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_boss_empressoflight}" IsChecked="{Binding World.DownedEmpressOfLight, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_queenslime}" IsChecked="{Binding World.DownedQueenSlime, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_boss_deerclops}" IsChecked="{Binding World.DownedDeerclops, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_oldonesarmy}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_oldonesarmy_t1}" IsChecked="{Binding World.DownedDD2InvasionT1, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_oldonesarmy_t2}" IsChecked="{Binding World.DownedDD2InvasionT2, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_oldonesarmy_t3}" IsChecked="{Binding World.DownedDD2InvasionT3, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_npc_bought}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_npc_cat}" IsChecked="{Binding World.BoughtCat, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_dog}" IsChecked="{Binding World.BoughtDog, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_bunny}" IsChecked="{Binding World.BoughtBunny, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_npc_saved_label}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_npc_goblintinkerer}" IsChecked="{Binding World.SavedGoblin, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_mechanic}" IsChecked="{Binding World.SavedMech, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_wizard}" IsChecked="{Binding World.SavedWizard, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_stylist}" IsChecked="{Binding World.SavedStylist, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_taxcollector}" IsChecked="{Binding World.SavedTaxCollector, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_tavernkeep}" IsChecked="{Binding World.SavedBartender, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_angler}" IsChecked="{Binding World.SavedAngler, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_golfer}" IsChecked="{Binding World.SavedGolfer, Mode=TwoWay}"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_npc_angler_mission}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding AnglerQuests}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.AnglerQuest, Mode=TwoWay}"/>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_npc_spawn_unlocked}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_npc_merchant}" IsChecked="{Binding World.UnlockedMerchantSpawn, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_demolitionist}" IsChecked="{Binding World.UnlockedDemolitionistSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_partygirl}" IsChecked="{Binding World.UnlockedPartyGirlSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_dye_trader}" IsChecked="{Binding World.UnlockedDyeTraderSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_truffle}" IsChecked="{Binding World.UnlockedTruffleSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_arms_dealer}" IsChecked="{Binding World.UnlockedArmsDealerSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_nurse}" IsChecked="{Binding World.UnlockedNurseSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_princess}" IsChecked="{Binding World.UnlockedPrincessSpawn, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_slime_blue}" IsChecked="{Binding World.UnlockedSlimeBlueSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_slime_green}" IsChecked="{Binding World.UnlockedSlimeGreenSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_slime_old}" IsChecked="{Binding World.UnlockedSlimeOldSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_slime_purple}" IsChecked="{Binding World.UnlockedSlimePurpleSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_slime_rainbow}" IsChecked="{Binding World.UnlockedSlimeRainbowSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_slime_red}" IsChecked="{Binding World.UnlockedSlimeRedSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_slime_yellow}" IsChecked="{Binding World.UnlockedSlimeYellowSpawn, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_npc_slime_copper}" IsChecked="{Binding World.UnlockedSlimeCopperSpawn, Mode=TwoWay}"/>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_invasion}"/>
+                    <CheckBox Grid.Column="1" Content="{x:Static p:Language.tool_wp_invasion_goblinarmy}" IsChecked="{Binding World.DownedGoblins, Mode=TwoWay}"/>
+                </Grid>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_invasion_frostlegion}" IsChecked="{Binding World.DownedFrost, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_invasion_pirateinvasion}" IsChecked="{Binding World.DownedPirates, Mode=TwoWay}"/>
+                <CheckBox Margin="145,0,0,0" Content="{x:Static p:Language.tool_wp_invasion_martianmadness}" IsChecked="{Binding World.DownedMartians, Mode=TwoWay}"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_invasion_type}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding InvasionTypeList}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.InvasionType, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_invasion_size}"/>
+                    <NumericUpDown Grid.Column="1" Minimum="0" Maximum="15420" Value="{Binding World.InvasionSize, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_invasion_x}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="{Binding World.TilesWide}" Value="{Binding World.InvasionX, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="{Binding World.TilesWide}" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.InvasionX, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_style_treex0}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="{Binding World.TilesWide}" Value="{Binding World.TreeX0, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="{Binding World.TilesWide}" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.TreeX0, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_style_treex1}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="{Binding World.TilesWide}" Value="{Binding World.TreeX1, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="{Binding World.TilesWide}" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.TreeX1, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_style_treex2}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="{Binding World.TilesWide}" Value="{Binding World.TreeX2, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="{Binding World.TilesWide}" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.TreeX2, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field"><Run Text="{x:Static p:Language.tool_wp_style_treestyles}"/> <Run Text="0"/></TextBlock>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding TreeStyles}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.TreeStyle0, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field"><Run Text="{x:Static p:Language.tool_wp_style_treestyles}"/> <Run Text="1"/></TextBlock>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding TreeStyles}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.TreeStyle1, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field"><Run Text="{x:Static p:Language.tool_wp_style_treestyles}"/> <Run Text="2"/></TextBlock>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding TreeStyles}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.TreeStyle2, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field"><Run Text="{x:Static p:Language.tool_wp_style_treestyles}"/> <Run Text="3"/></TextBlock>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding TreeStyles}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.TreeStyle3, Mode=TwoWay}"/>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_style_cavex0}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="{Binding World.TilesWide}" Value="{Binding World.CaveBackX0, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="{Binding World.TilesWide}" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.CaveBackX0, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_style_cavex1}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="{Binding World.TilesWide}" Value="{Binding World.CaveBackX1, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="{Binding World.TilesWide}" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.CaveBackX1, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_style_cavex2}"/>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,72" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="{Binding World.TilesWide}" Value="{Binding World.CaveBackX2, Mode=TwoWay}"
+                                SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="{Binding World.TilesWide}" Increment="1" ShowButtonSpinner="False"
+                                       Value="{Binding World.CaveBackX2, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field"><Run Text="{x:Static p:Language.tool_wp_style_cavestyles}"/> <Run Text="0"/></TextBlock>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding CaveBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.CaveBackStyle0, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field"><Run Text="{x:Static p:Language.tool_wp_style_cavestyles}"/> <Run Text="1"/></TextBlock>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding CaveBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.CaveBackStyle1, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field"><Run Text="{x:Static p:Language.tool_wp_style_cavestyles}"/> <Run Text="2"/></TextBlock>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding CaveBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.CaveBackStyle2, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field"><Run Text="{x:Static p:Language.tool_wp_style_cavestyles}"/> <Run Text="3"/></TextBlock>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding CaveBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.CaveBackStyle3, Mode=TwoWay}"/>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_deepice}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding IceBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.IceBackStyle, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_deepjungle}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding JungleUndergroundBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.JungleBackStyle, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_hell}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding HellBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.HellBackStyle, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_forest}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding ForestBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.BgTree, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_corrupt}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding CorruptionBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.BgCorruption, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_jungle}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding JungleBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.BgJungle, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_snow}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding SnowBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.BgSnow, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_hallow}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding HallowBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.BgHallow, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_crimson}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding CrimsonBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.BgCrimson, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_desert}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding DesertBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.BgDesert, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_ocean}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding OceanBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.BgOcean, Mode=TwoWay}"/>
+                </Grid>
+                <Separator Margin="0,2"/>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_mushroom}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding MushroomBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.MushroomBg, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_underworld}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding UnderworldBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.UnderworldBg, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_tree2}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding ForestBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.BgTree2, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_tree3}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding ForestBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.BgTree3, Mode=TwoWay}"/>
+                </Grid>
+                <Grid ColumnDefinitions="145,*">
+                    <TextBlock Classes="field" Text="{x:Static p:Language.tool_wp_bg_tree4}"/>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding ForestBackgrounds}" ItemTemplate="{StaticResource StyleOption}"
+                              SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:WorldChoice}}"
+                              SelectedValue="{Binding World.BgTree4, Mode=TwoWay}"/>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

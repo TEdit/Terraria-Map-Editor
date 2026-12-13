@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="using:TEdit.Properties"
+        x:Class="TEdit5.Views.Tools.InputCaptureWindow"
+        Title="{x:Static p:Language.keybind_capture_title}"
+        Width="350" MinHeight="145" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" CanResize="False">
+    <StackPanel Margin="10,18,10,12" VerticalAlignment="Center" Spacing="5">
+        <TextBlock Text="{x:Static p:Language.keybind_capture_instruction}" FontSize="14"
+                   TextAlignment="Center" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static p:Language.keybind_capture_modifiers}" FontSize="11" Opacity="0.7"
+                   TextAlignment="Center" TextWrapping="Wrap" />
+        <Button Content="{x:Static p:Language.common_cancel}" Width="80" Margin="0,24,0,0"
+                IsCancel="True" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Click="Cancel" />
+    </StackPanel>
+</Window>

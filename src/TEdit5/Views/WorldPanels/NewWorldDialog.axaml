@@ -1,0 +1,131 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="using:TEdit.Properties"
+        xmlns:vm="using:TEdit5.ViewModels.WorldPanels"
+        x:Class="TEdit5.Views.WorldPanels.NewWorldDialog" x:DataType="vm:NewWorldViewModel"
+        Title="{x:Static p:Language.newworld_title}" WindowStartupLocation="CenterOwner"
+        Width="420" MinWidth="380" SizeToContent="Height">
+    <DockPanel Margin="8">
+        <TextBlock Classes="heading" DockPanel.Dock="Top" Text="{x:Static p:Language.newworld_heading}"/>
+        <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,12,0,0">
+            <Button Content="{x:Static p:Language.common_cancel}" Margin="0,0,4,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,4" MinHeight="28" Click="Cancel" IsCancel="True"/>
+            <Button x:Name="CreateButton" Margin="4,0,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,4" MinHeight="28" Background="#5CCA5C" Foreground="Black" Content="{x:Static p:Language.newworld_create}" Click="Create" IsDefault="True"/>
+        </UniformGrid>
+        <StackPanel DockPanel.Dock="Bottom" x:Name="ProgressArea" IsVisible="False" Spacing="4">
+            <TextBlock Text="{x:Static p:Language.progress_generating_world}"/>
+            <ProgressBar x:Name="GenerationProgress" Maximum="100"/>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="Options" Margin="0,0,12,0" Spacing="6">
+                <TextBlock FontWeight="SemiBold" Text="{x:Static p:Language.newworld_properties}"/>
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                    <TextBlock Grid.Row="0" Text="{x:Static p:Language.newworld_name}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="WorldName" Text="{Binding Draft.Title, Mode=TwoWay}"/>
+                    <TextBlock Grid.Row="1" Text="{x:Static p:Language.newworld_seed}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="-2147483648" Maximum="2147483647" Value="{Binding Draft.WorldId, Mode=TwoWay}" ShowButtonSpinner="False"/>
+                    <TextBlock Grid.Row="2" Text="{x:Static p:Language.newworld_width}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,54" ColumnSpacing="4">
+                        <Slider Minimum="200" Maximum="8400" SmallChange="200" TickFrequency="200" IsSnapToTickEnabled="True"
+                                Value="{Binding Draft.TilesWide, Mode=TwoWay}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Draft.TilesWide, StringFormat={}{0:0}}" VerticalAlignment="Center" TextAlignment="Right"/>
+                    </Grid>
+                    <TextBlock Grid.Row="3" Text="{x:Static p:Language.newworld_height}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,54" ColumnSpacing="4">
+                        <Slider Minimum="150" Maximum="2400" SmallChange="150" TickFrequency="150" IsSnapToTickEnabled="True"
+                                Value="{Binding Draft.TilesHigh, Mode=TwoWay}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Draft.TilesHigh, StringFormat={}{0:0}}" VerticalAlignment="Center" TextAlignment="Right"/>
+                    </Grid>
+                    <TextBlock Grid.Row="4" Text="{x:Static p:Language.newworld_surface}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    <Grid Grid.Row="4" Grid.Column="1" ColumnDefinitions="*,54" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="{Binding Draft.MaxGroundLevel}" SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding Draft.GroundLevel, Mode=TwoWay}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Draft.GroundLevel, StringFormat={}{0:0}}" VerticalAlignment="Center" TextAlignment="Right"/>
+                    </Grid>
+                    <TextBlock Grid.Row="5" Text="{x:Static p:Language.newworld_cavern}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    <Grid Grid.Row="5" Grid.Column="1" ColumnDefinitions="*,54" ColumnSpacing="4">
+                        <Slider Minimum="0" Maximum="{Binding Draft.MaxCavernLevel}" SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding Draft.RockLevel, Mode=TwoWay}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Draft.RockLevel, StringFormat={}{0:0}}" VerticalAlignment="Center" TextAlignment="Right"/>
+                    </Grid>
+                </Grid>
+                <Expander Header="{x:Static p:Language.newworld_generation}" HorizontalAlignment="Stretch">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{x:Static p:Language.newworld_hills}" FontWeight="SemiBold"/>
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                            <TextBlock Grid.Row="0" Text="{x:Static p:Language.newworld_hill_size}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="*,54" ColumnSpacing="4">
+                                <Slider Minimum="0" Maximum="500" SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True"
+                                        Value="{Binding Draft.HillSize, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Draft.HillSize, StringFormat={}{0:0}}" VerticalAlignment="Center" TextAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Grid.Row="1" Text="{x:Static p:Language.newworld_add_grass}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <CheckBox Grid.Row="1" Grid.Column="1" IsChecked="{Binding Draft.GenerateGrass, Mode=TwoWay}" AutomationProperties.Name="{x:Static p:Language.newworld_add_grass}"/>
+                            <TextBlock Grid.Row="2" Text="{x:Static p:Language.newworld_add_walls}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding Draft.GenerateWalls, Mode=TwoWay}" AutomationProperties.Name="{x:Static p:Language.newworld_add_walls}"/>
+                        </Grid>
+                        <TextBlock Text="{x:Static p:Language.newworld_caves}" FontWeight="SemiBold"/>
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                            <TextBlock Grid.Row="0" Text="{x:Static p:Language.newworld_generate_caves}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <CheckBox Grid.Row="0" Grid.Column="1" IsChecked="{Binding Draft.GenerateCaves, Mode=TwoWay}" AutomationProperties.Name="{x:Static p:Language.newworld_generate_caves}"/>
+                            <TextBlock Grid.Row="1" Text="{x:Static p:Language.newworld_cave_preset}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Draft.CavePresets}" SelectedIndex="{Binding Preset, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                            <TextBlock Grid.Row="2" Text="{x:Static p:Language.newworld_include_surface}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding Draft.SurfaceCaves, Mode=TwoWay}" AutomationProperties.Name="{x:Static p:Language.newworld_include_surface}"/>
+                            <TextBlock Grid.Row="3" Text="{x:Static p:Language.newworld_cave_noise}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,54" ColumnSpacing="4">
+                                <Slider Minimum="0.01" Maximum="0.5" SmallChange="0.01" TickFrequency="0.01" IsSnapToTickEnabled="True"
+                                        Value="{Binding Draft.CaveNoise, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Draft.CaveNoise, StringFormat={}{0:0.00}}" VerticalAlignment="Center" TextAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Grid.Row="4" Text="{x:Static p:Language.newworld_cave_multiplier}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <Grid Grid.Row="4" Grid.Column="1" ColumnDefinitions="*,54" ColumnSpacing="4">
+                                <Slider Minimum="0" Maximum="0.05" SmallChange="0.01" TickFrequency="0.01" IsSnapToTickEnabled="True"
+                                        Value="{Binding Draft.CaveMultiplier, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Draft.CaveMultiplier, StringFormat={}{0:0.00}}" VerticalAlignment="Center" TextAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Grid.Row="5" Text="{x:Static p:Language.newworld_cave_density}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <Grid Grid.Row="5" Grid.Column="1" ColumnDefinitions="*,54" ColumnSpacing="4">
+                                <Slider Minimum="0.1" Maximum="10" SmallChange="0.01" TickFrequency="0.01" IsSnapToTickEnabled="True"
+                                        Value="{Binding Draft.CaveDensity, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Draft.CaveDensity, StringFormat={}{0:0.00}}" VerticalAlignment="Center" TextAlignment="Right"/>
+                            </Grid>
+                        </Grid>
+                        <TextBlock Text="{x:Static p:Language.newworld_underworld}" FontWeight="SemiBold"/>
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                            <TextBlock Grid.Row="0" Text="{x:Static p:Language.newworld_generate_underworld}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <CheckBox Grid.Row="0" Grid.Column="1" IsChecked="{Binding Draft.GenerateUnderworld, Mode=TwoWay}" AutomationProperties.Name="{x:Static p:Language.newworld_generate_underworld}"/>
+                            <TextBlock Grid.Row="1" Text="{x:Static p:Language.newworld_add_ash}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <CheckBox Grid.Row="1" Grid.Column="1" IsChecked="{Binding Draft.GenerateAsh, Mode=TwoWay}" AutomationProperties.Name="{x:Static p:Language.newworld_add_ash}"/>
+                            <TextBlock Grid.Row="2" Text="{x:Static p:Language.newworld_add_lava}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding Draft.GenerateLava, Mode=TwoWay}" AutomationProperties.Name="{x:Static p:Language.newworld_add_lava}"/>
+                            <TextBlock Grid.Row="3" Text="{x:Static p:Language.newworld_roof_noise}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,54" ColumnSpacing="4">
+                                <Slider Minimum="0.01" Maximum="0.3" SmallChange="0.01" TickFrequency="0.01" IsSnapToTickEnabled="True"
+                                        Value="{Binding Draft.UnderworldRoofNoise, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Draft.UnderworldRoofNoise, StringFormat={}{0:0.00}}" VerticalAlignment="Center" TextAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Grid.Row="4" Text="{x:Static p:Language.newworld_floor_noise}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <Grid Grid.Row="4" Grid.Column="1" ColumnDefinitions="*,54" ColumnSpacing="4">
+                                <Slider Minimum="0.01" Maximum="0.3" SmallChange="0.01" TickFrequency="0.01" IsSnapToTickEnabled="True"
+                                        Value="{Binding Draft.UnderworldFloorNoise, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Draft.UnderworldFloorNoise, StringFormat={}{0:0.00}}" VerticalAlignment="Center" TextAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Grid.Row="5" Text="{x:Static p:Language.newworld_lava_noise}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            <Grid Grid.Row="5" Grid.Column="1" ColumnDefinitions="*,54" ColumnSpacing="4">
+                                <Slider Minimum="0.01" Maximum="0.3" SmallChange="0.01" TickFrequency="0.01" IsSnapToTickEnabled="True"
+                                        Value="{Binding Draft.UnderworldLavaNoise, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Draft.UnderworldLavaNoise, StringFormat={}{0:0.00}}" VerticalAlignment="Center" TextAlignment="Right"/>
+                            </Grid>
+                        </Grid>
+                        <TextBlock Text="{x:Static p:Language.newworld_ores}" FontWeight="SemiBold"/>
+                        <!-- WPF launches its ore generator plugin after creating the world. -->
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <TextBlock Text="{x:Static p:Language.newworld_generate_ores}" VerticalAlignment="Center"/>
+                            <CheckBox Grid.Column="1" x:Name="GenerateOres" IsChecked="{Binding Draft.GenerateOres, Mode=TwoWay}" Content="{x:Static p:Language.newworld_ore_gen_plugin}"/>
+                        </Grid>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

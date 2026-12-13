@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="using:TEdit.Properties"
+        xmlns:vm="using:TEdit5.ViewModels.WorldPanels"
+        x:Class="TEdit5.Views.WorldPanels.ExpandWorldDialog"
+        x:DataType="vm:ExpandWorldViewModel"
+        Title="{x:Static p:Language.expand_title}" WindowStartupLocation="CenterOwner"
+        Width="414" SizeToContent="Height" CanResize="False">
+    <StackPanel Margin="12,6,12,12" Spacing="2">
+        <TextBlock Text="{x:Static p:Language.expand_description}" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+        <Separator/>
+        <Grid ColumnDefinitions="1*,1.3*,45" RowDefinitions="Auto,Auto" ColumnSpacing="5">
+            <TextBlock Text="{x:Static p:Language.expand_new_width}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            <Slider Grid.Column="1" x:Name="WidthSlider" Minimum="{Binding MinimumWidth}" Maximum="{Binding MaximumWidth}"
+                    Value="{Binding NewWidth, Mode=TwoWay}" SmallChange="50" LargeChange="500"
+                    IsSnapToTickEnabled="True" TickFrequency="50" AutomationProperties.Name="{x:Static p:Language.expand_new_width}"/>
+            <TextBlock Grid.Column="2" Text="{Binding NewWidth}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <TextBlock Grid.Row="1" Text="{x:Static p:Language.expand_new_height}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            <Slider Grid.Row="1" Grid.Column="1" x:Name="HeightSlider" Minimum="{Binding MinimumHeight}" Maximum="{Binding MaximumHeight}"
+                    Value="{Binding NewHeight, Mode=TwoWay}" SmallChange="50" LargeChange="500"
+                    IsSnapToTickEnabled="True" TickFrequency="50" AutomationProperties.Name="{x:Static p:Language.expand_new_height}"/>
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding NewHeight}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+        </Grid>
+        <Separator/>
+        <UniformGrid Columns="2">
+            <Button Content="{x:Static p:Language.common_cancel}" Click="Cancel" IsCancel="True"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,4" MinHeight="28" Margin="3,2"/>
+            <Button Content="{x:Static p:Language.common_ok}" Click="Accept" IsDefault="True"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,4" MinHeight="28" Margin="3,2"/>
+        </UniformGrid>
+    </StackPanel>
+</Window>

@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TEdit5.ViewModels.Inspect"
+             xmlns:local="using:TEdit5.Views.Inspect"
+             xmlns:views="using:TEdit5.Views"
+             xmlns:p="using:TEdit.Properties"
+             x:Class="TEdit5.Views.Inspect.QueryPicker"
+             x:DataType="vm:QueryPickerViewModel">
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="5">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <ListBox ItemsSource="{Binding Tabs}" SelectedIndex="{Binding Tab, Mode=TwoWay}"
+                     Background="Transparent" Padding="0">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+            </ListBox>
+        </ScrollViewer>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" RowDefinitions="Auto,Auto"
+              SizeChanged="FitSearch">
+            <TextBox x:Name="SearchBox" Text="{Binding Search, Mode=TwoWay}" PlaceholderText="{x:Static p:Language.picker_search_placeholder}"/>
+            <Grid.Resources>
+                <DataTemplate x:Key="ActionLabel" x:DataType="x:String">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"/>
+                </DataTemplate>
+            </Grid.Resources>
+            <Button x:Name="SelectAll" Grid.Column="1" Click="SelectVisible" Content="{x:Static p:Language.menu_filter_tab_check_all}"
+                    ContentTemplate="{StaticResource ActionLabel}" ToolTip.Tip="{x:Static p:Language.picker_check_all_tooltip}"/>
+            <Button x:Name="DeselectAll" Grid.Column="2" Click="DeselectVisible" Content="{x:Static p:Language.menu_filter_tab_uncheck_all}"
+                    ContentTemplate="{StaticResource ActionLabel}" ToolTip.Tip="{x:Static p:Language.picker_uncheck_all_tooltip}"/>
+        </Grid>
+        <ListBox Grid.Row="2" ItemsSource="{Binding Rows}" Padding="0">
+            <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="4,0,10,0"/>
+                    <Setter Property="MinHeight" Value="32"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:QueryRow">
+                    <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch" MinHeight="30" Padding="0" AutomationProperties.Name="{Binding Label}">
+                        <Grid ColumnDefinitions="22,*,Auto" ColumnSpacing="6" Margin="6,0,0,0">
+                            <Border Width="16" Height="16" IsVisible="{Binding Source, ElementName=Preview, Converter={x:Static ObjectConverters.IsNull}}"
+                                    Background="{Binding Choice.Color, Converter={x:Static local:QueryPicker.Swatch}}"/>
+                            <views:TilePreview x:Name="Preview" Width="22" Height="22" IsVisible="{Binding Choice.HasPreview}"
+                                               Kind="{Binding Choice.PreviewKind}" Id="{Binding Choice.PreviewId}"
+                                               U="{Binding Choice.U}" V="{Binding Choice.V}" IsHitTestVisible="False"/>
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Choice.Name}" TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding Label}"/>
+                            <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Choice.Id, StringFormat='[{0}]'}" Opacity=".65"/>
+                        </Grid>
+                    </CheckBox>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

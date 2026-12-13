@@ -1,0 +1,573 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using TEdit5.Services;
+using TEdit.Editor;
+using TEdit.Editor.Clipboard;
+using TEdit5.ViewModels.Tools;
+using Avalonia.Input;
+using Avalonia.Input.Raw;
+using Avalonia.OpenGL;
+using Avalonia.Controls;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using TEdit5.Controls;
+using TEdit5.ViewModels;
+using TEdit5.ViewModels.Inspect;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
+using Microsoft.Xna.Framework.Graphics;
+using TEdit5.Controls.WorldRenderEngine;
+
+namespace TEdit5.RenderSpike;
+
+internal static class Checks
+{
+    // Exercise the shipping DocumentView and its actual focus and redraw hooks.
+    public static void VerifyEditor(Window window, Control host, DocumentViewModel doc)
+    {
+        window.Loaded += (_, _) =>
+        {
+            var view = host.GetVisualDescendants().OfType<DesktopGlWorldRenderBox>().Single();
+            if (!doc.CanFocus) throw new InvalidOperationException("Missing minimap focus attachment.");
+            int stage = 0;
+            view.IsHitTestVisible = false;
+            int stationary = 0;
+            int[]? reference = null;
+            view.FrameDrawn += (textured, count, gl, size, _) =>
+            {
+                if (stage < 0) return;
+                var expected = DesktopGlSurface.FramebufferSize(view.Bounds.Size, window.RenderScaling);
+                if (size != expected) throw new InvalidOperationException($"Viewport {size}, expected {expected}.");
+                if (stage is 0 or 1)
+                {
+                    // Allow two frames for the WPF neighbor UV cache to settle. Readback is test-only.
+                    if (++stationary > 2)
+                    {
+                        var pixels = ReadFrame(gl, size);
+                        reference ??= pixels;
+                        if (!pixels.AsSpan().SequenceEqual(reference))
+                            throw new InvalidOperationException($"Stationary frame {stationary} changed at {size}.");
+                    }
+                    if (stationary < 10)
+                    {
+                        Dispatcher.UIThread.Post(view.RequestNextFrameRendering);
+                        return;
+                    }
+                    Console.WriteLine($"8 identical stationary frames at {size}, scale {window.RenderScaling}, textured={textured}.");
+                    stationary = 0;
+                    reference = null;
+                }
+                Console.WriteLine($"Editor frame {stage}, textured={textured}, sprites={count}");
+                if (count == 0 || (stage is 0 or 4 && textured))
+                    throw new InvalidOperationException("Unexpected editor draw.");
+                int current = stage;
+                stage = -1;
+                Dispatcher.UIThread.Post(async () =>
+                {
+                    stage = current + 1;
+                    if (stage == 1)
+                    {
+                        doc.Layers.ShowTextures = true;
+                        doc.Zoom = 400;
+                        doc.RequestZoom(1, false);
+                        if (doc.Zoom != 800) throw new InvalidOperationException("Zoom command failed.");
+                        doc.RequestFocus(doc.World.TilesWide / 2, doc.World.TilesHigh / 2);
+                    }
+                    else if (stage == 2)
+                    {
+                        // No other invalidation. An idle viewport must wake on source readiness.
+                        AppTextures.Refresh();
+                    }
+                    else if (stage == 3)
+                    {
+                        doc.Inspection.Filter = new FilterOptions(new WorldQuery([]), false, .5, .75,
+                            FilterBackground.Normal, 0, false);
+                        doc.Inspection.IsFilterEnabled = true;
+                    }
+                    else if (stage == 4)
+                    {
+                        doc.Inspection.IsFilterEnabled = false;
+                        doc.Layers.ShowTextures = false;
+                        doc.Layers.ShowWorldBorder = true;
+                        doc.Layers.ShowNbtOverlay = true;
+                        doc.Layers.ShowBuffRadii = true;
+                        doc.NotifyRegion(doc.World.TilesWide / 2, doc.World.TilesHigh / 2);
+                    }
+                    else
+                    {
+                        stage = -1;
+                        await VerifyMinimap(window, doc);
+                        await VerifyTools(view, doc);
+                        await VerifyExports(doc);
+                        await VerifyCatalog(view, doc);
+                        Console.WriteLine("Editor viewport, zoom, focus, filter and layer redraw checks passed.");
+                        window.Close();
+                    }
+                });
+            };
+            doc.Layers.ShowTextures = false;
+            doc.RequestFocus(doc.World.SpawnX, doc.World.SpawnY);
+        };
+    }
+
+    private static async Task VerifyMinimap(Window window, DocumentViewModel doc)
+    {
+        var palette = await WorldPalettes.GetAsync(TEdit.ViewModel.PixelMapColorMode.Minimap);
+        if (palette == null || palette.Tiles[0].Color is not { R: 151, G: 107, B: 75, A: 255 } ||
+            palette.Walls[1].Color is not { R: 52, G: 52, B: 52, A: 255 })
+            throw new InvalidOperationException("Minimap palette mismatch for unpainted dirt or stone wall.");
+        var map = window.GetVisualDescendants().OfType<SkiaMinimapRenderBox>().Single();
+        using var pointer = new Pointer(122, PointerType.Mouse, true);
+        var pressed = new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed);
+        foreach (double fraction in new[] { .25, .5 })
+        {
+            var point = new Avalonia.Point(map.Bounds.Width * fraction, map.Bounds.Height * fraction);
+            var position = Avalonia.VisualExtensions.TranslatePoint(map, point, window)!.Value;
+            if (fraction == .25)
+                map.RaiseEvent(new PointerPressedEventArgs(map, pointer, window, position, 1, pressed, KeyModifiers.None));
+            else
+                map.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, map, pointer, window,
+                    position, 2, pressed, KeyModifiers.None));
+            var camera = System.Text.Json.JsonSerializer.SerializeToElement(doc.GetMapView!());
+            if (camera.GetProperty("centerX").GetDouble() != (int)(fraction * doc.World.TilesWide) + .5 ||
+                camera.GetProperty("centerY").GetDouble() != (int)(fraction * doc.World.TilesHigh) + .5)
+                throw new InvalidOperationException($"Minimap navigation failed at {fraction} with camera {camera}.");
+        }
+        pointer.Capture(null);
+        Console.WriteLine("Minimap click and captured drag matched the camera.");
+    }
+
+    private static async Task VerifyTools(DesktopGlWorldRenderBox view, DocumentViewModel doc)
+    {
+        var tools = doc.ToolSelection;
+        var center = new Avalonia.Point(view.Bounds.Width / 2, view.Bounds.Height / 2);
+        using var pointer = new Pointer(123, PointerType.Mouse, true);
+        var root = TopLevel.GetTopLevel(view)!;
+        var position = Avalonia.VisualExtensions.TranslatePoint(view, center, root)!.Value;
+        view.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, view, pointer, root, position,
+            1, new PointerPointProperties(), KeyModifiers.None));
+        int x = doc.World.TilesWide / 2, y = doc.World.TilesHigh / 2;
+        if (doc.CursorTileCoordinate != new Avalonia.Point(x, y))
+            throw new InvalidOperationException($"Pointer {doc.CursorTileCoordinate} disagrees with camera center {x},{y}.");
+
+        var preferences = ((MainWindowViewModel)root.DataContext!).Preferences;
+        var saved = preferences.Shortcuts;
+        try
+        {
+            preferences.Shortcuts = new()
+            {
+                ["editor.draw"] = ["MiddleClick"],
+                ["editor.pan"] = ["LeftClick"],
+                ["nav.zoom.in"] = []
+            };
+            var startZoom = doc.Zoom;
+            view.RaiseEvent(new PointerWheelEventArgs(view, pointer, root, position, 2, new PointerPointProperties(),
+                KeyModifiers.None, new Avalonia.Vector(0, 1)));
+            if (doc.Zoom != startZoom) throw new InvalidOperationException("Unbound wheel action zoomed.");
+            var left = new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed);
+            view.RaiseEvent(new PointerPressedEventArgs(view, pointer, root, position, 3, left, KeyModifiers.None));
+            var end = position + new Avalonia.Vector(24, 16);
+            view.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, view, pointer, root, end,
+                4, left, KeyModifiers.None));
+            view.RaiseEvent(new PointerReleasedEventArgs(view, pointer, root, end, 5,
+                new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased),
+                KeyModifiers.None, MouseButton.Left));
+            var camera = System.Text.Json.JsonSerializer.SerializeToElement(doc.GetMapView!());
+            if (pointer.Captured != null || camera.GetProperty("centerX").GetDouble() != x - 3 + .5 ||
+                camera.GetProperty("centerY").GetDouble() != y - 2 + .5)
+                throw new InvalidOperationException($"Remapped pan failed at {camera}.");
+            Console.WriteLine("Remapped pan, release and unbound wheel checks passed.");
+        }
+        finally
+        {
+            preferences.Shortcuts = saved;
+            doc.RequestFocus(x, y);
+        }
+
+        async Task<int[]> Snapshot()
+        {
+            var result = new TaskCompletionSource<int[]>(TaskCreationOptions.RunContinuationsAsynchronously);
+            void Read(bool _, int count, GlInterface gl, Avalonia.PixelSize size, WorldTextures textures) =>
+                result.TrySetResult(ReadFrame(gl, size));
+            view.FrameDrawn += Read;
+            try
+            {
+                view.RequestNextFrameRendering();
+                return await result.Task;
+            }
+            finally { view.FrameDrawn -= Read; }
+        }
+
+        tools.SelectTool("Brush");
+        tools.Brush.Width = tools.Brush.Height = 15;
+        tools.Brush.Shape = BrushShape.Square;
+        var square = await Snapshot();
+        tools.Brush.Shape = BrushShape.Round;
+        var round = await Snapshot();
+        if (square.AsSpan().SequenceEqual(round)) throw new InvalidOperationException("Brush mask did not change.");
+        doc.Layers.HighQualityBrushPreview = false;
+        var simple = await Snapshot();
+        if (simple.AsSpan().SequenceEqual(round)) throw new InvalidOperationException("Brush quality did not change.");
+        doc.Layers.HighQualityBrushPreview = true;
+        doc.Layers.GridSpacingX = 3;
+        doc.Layers.GridSpacingY = 5;
+        doc.Layers.GridOffsetX = -2;
+        var grid = await Snapshot();
+        if (grid.AsSpan().SequenceEqual(round)) throw new InvalidOperationException("Grid spacing did not change.");
+        doc.Layers.GridOffsetX = 0;
+        doc.Layers.GridSpacingX = doc.Layers.GridSpacingY = 1;
+        tools.SelectTool("Pencil");
+        tools.TilePicker.PaintMode = PaintMode.Wire;
+        tools.SetWireMode90();
+        tools.RouteAnchor = new(x - 12, y - 8);
+        var elbow = await Snapshot();
+        tools.SetWireMode45();
+        var diagonal = await Snapshot();
+        if (elbow.AsSpan().SequenceEqual(diagonal)) throw new InvalidOperationException("Route mask did not change.");
+        tools.CancelRoute();
+        tools.SelectTool("Arrow");
+        var offset = (int)Math.Ceiling(center.X / 8) + 3;
+        var chest = doc.World.Chests.FirstOrDefault(c => c.X > offset && doc.World.ValidTileLocation(c.X, c.Y)
+            && doc.World.Tiles[c.X, c.Y] is { IsActive: true, Type: 21 });
+        if (chest != null)
+        {
+            void RightDrag(Avalonia.Point release)
+            {
+                var pressed = new PointerPointProperties(RawInputModifiers.RightMouseButton, PointerUpdateKind.RightButtonPressed);
+                view.RaiseEvent(new PointerPressedEventArgs(view, pointer, root, position - new Avalonia.Vector(32, 0),
+                    6, pressed, KeyModifiers.None));
+                if (pointer.Captured != view || doc.Inspection.SelectedObject != null)
+                    throw new InvalidOperationException("Arrow failed to start a pending inspection.");
+                view.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, view, pointer, root, release,
+                    7, pressed, KeyModifiers.None));
+                view.RaiseEvent(new PointerReleasedEventArgs(view, pointer, root, release, 8,
+                    new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.RightButtonReleased),
+                    KeyModifiers.None, MouseButton.Right));
+                if (pointer.Captured != null) throw new InvalidOperationException("Arrow kept capture after release.");
+            }
+
+            var previous = doc.Inspection.SelectedObject;
+            try
+            {
+                preferences.Shortcuts = new();
+                doc.Inspection.SelectedObject = null;
+                // The same chest remains a valid world target just beyond the right edge of the viewport.
+                doc.RequestFocus(chest.X - offset, chest.Y);
+                RightDrag(position + new Avalonia.Vector(offset * 8, 0));
+                if (doc.Inspection.SelectedObject != null)
+                    throw new InvalidOperationException("Arrow inspected an off-screen chest.");
+                doc.RequestFocus(chest.X, chest.Y);
+                RightDrag(position);
+                if (doc.Inspection.SelectedObject != chest)
+                    throw new InvalidOperationException("Arrow missed the chest at the release location.");
+                Console.WriteLine("Arrow right-drag destination and off-screen cancellation passed.");
+            }
+            finally
+            {
+                preferences.Shortcuts = saved;
+                doc.Inspection.SelectedObject = previous;
+                doc.RequestFocus(x, y);
+            }
+        }
+
+        var buffer = new ClipboardBuffer(new(8, 6), true);
+        buffer.Tiles[3, 2] = new TEdit.Terraria.Tile { Type = 1, IsActive = true };
+        doc.Paste = new PasteViewModel(doc, buffer) { X = x, Y = y };
+        var edge = PasteDrag.HitTest(doc.Paste, new Avalonia.Point(80, 60), new Avalonia.Point(x, y), 10, 1.25);
+        new PasteDrag(x, y, 8, 6, x + 8, y + 6, edge.X, edge.Y).Move(doc.Paste, x + 12, y + 10);
+        if (doc.Paste.Width != 12 || doc.Paste.Height != 10)
+            throw new InvalidOperationException("Bottom right paste grip failed.");
+        var pasteOptions = doc.Paste.Options;
+        var savedOptions = (pasteOptions.PasteTiles, pasteOptions.PasteOverTiles);
+        try
+        {
+            pasteOptions.PasteTiles = pasteOptions.PasteOverTiles = true;
+            var withTiles = await Snapshot();
+            pasteOptions.PasteTiles = false;
+            var noTiles = await Snapshot();
+            if (withTiles.AsSpan().SequenceEqual(noTiles)) throw new InvalidOperationException("Paste cache was stale.");
+        }
+        finally { (pasteOptions.PasteTiles, pasteOptions.PasteOverTiles) = savedOptions; }
+        doc.Paste.Cancel();
+        Console.WriteLine("Center pointer, square/round brush, 90/45 route and paste resize checks passed.");
+    }
+
+    private static async Task VerifyExports(DocumentViewModel doc)
+    {
+        var directory = Directory.CreateTempSubdirectory("TEdit5-export-check-");
+        try
+        {
+            int x = doc.World.TilesWide / 2, y = doc.World.TilesHigh / 2;
+            doc.Selection.SetRectangle(new(x, y), new(x + 18, y + 11));
+            if (doc.ExportSelection == null || doc.ExportMapTilesAction == null || doc.PanRequested == null)
+                throw new InvalidOperationException("Missing viewport handlers.");
+            doc.PanRequested(1, 0, false);
+            doc.PanRequested(-1, 0, false);
+            if (doc.GetMapView == null || doc.SetMapView == null || doc.CaptureMapRegionAsync == null)
+                throw new InvalidOperationException("Missing map capture handlers.");
+            doc.SetMapView(x, y, .125f);
+            var precise = System.Text.Json.JsonSerializer.SerializeToElement(doc.GetMapView());
+            if (precise.GetProperty("centerX").GetDouble() != x || precise.GetProperty("centerY").GetDouble() != y ||
+                precise.GetProperty("zoom").GetDouble() != .125)
+                throw new InvalidOperationException($"Map camera failed to round-trip: {precise}.");
+            doc.SetMapView(x, y, 8);
+            string camera = System.Text.Json.JsonSerializer.Serialize(doc.GetMapView());
+            foreach (int scale in new[] { 1, 16 })
+            {
+                doc.Layers.ShowTextures = scale > 1;
+                var bytes = await doc.CaptureMapRegionAsync(doc.Selection.SelectionArea, scale, default);
+                using var capture = SkiaSharp.SKBitmap.Decode(bytes ?? throw new InvalidOperationException("Capture failed."));
+                if (capture.Width != 19 * scale || capture.Height != 12 * scale ||
+                    camera != System.Text.Json.JsonSerializer.Serialize(doc.GetMapView()))
+                    throw new InvalidOperationException("Unexpected camera or capture dimensions.");
+                if (scale == 1 && capture.Pixels.Any(pixel => pixel.Alpha != 255))
+                    throw new InvalidOperationException("Map capture did not composite translucent pixels.");
+            }
+            Console.WriteLine("Pixel and textured map region capture passed.");
+            // The center of the world can be solid. Exercise an actual translucent map pixel when available.
+            await CheckLiquidCapture(doc);
+            var chest = doc.World.Chests.FirstOrDefault(c => doc.World.ValidTileLocation(c.X + 1, c.Y + 1)
+                && doc.World.ValidTileLocation(c.X, c.Y) && doc.World.Tiles[c.X, c.Y].IsActive
+                && doc.World.Tiles[c.X, c.Y].Type == 21);
+            if (chest != null && AppTextures.IsAvailable)
+            {
+                var area = new TEdit.Geometry.RectangleInt32(chest.X, chest.Y, 2, 2);
+                var previous = doc.Inspection.SelectedObject;
+                try
+                {
+                    doc.Inspection.SelectedObject = null;
+                    var closed = await doc.CaptureMapRegionAsync(area, 16, default);
+                    doc.Inspection.OpenObject(chest);
+                    var open = await doc.CaptureMapRegionAsync(area, 16, default);
+                    doc.Inspection.SelectedObject = null;
+                    var reset = await doc.CaptureMapRegionAsync(area, 16, default);
+                    if (closed == null || open == null || closed.AsSpan().SequenceEqual(open) ||
+                        !closed.AsSpan().SequenceEqual(reset))
+                        throw new InvalidOperationException("Chest frame did not follow selection.");
+                    Console.WriteLine("Chest open and close frames passed.");
+                }
+                finally { doc.Inspection.SelectedObject = previous; }
+            }
+            foreach (int scale in new[] { 1, 4, 8, 16 })
+            {
+                var file = Path.Combine(directory.FullName, $"{scale}.png");
+                await doc.ExportSelection(file, scale, null);
+                using var image = SkiaSharp.SKBitmap.Decode(file);
+                if (image.Width != 19 * scale || image.Height != 12 * scale)
+                    throw new InvalidOperationException("Unexpected exported selection size.");
+                if (scale != 1) continue;
+                var background = DesktopGlWorldRenderBox.ClearColor;
+                for (int row = 0; row < image.Height; row++)
+                for (int col = 0; col < image.Width; col++)
+                {
+                    var color = TEdit.Render.PixelMap.GetTileColor(doc.World.Tiles[x + col, y + row], background);
+                    if (color.A < 255) color = TEdit.Render.PixelMap.AlphaBlend(background, color);
+                    if (image.GetPixel(col, row) != new SkiaSharp.SKColor(color.R, color.G, color.B, color.A))
+                        throw new InvalidOperationException($"WPF map color mismatch at {col},{row}.");
+                }
+            }
+            if (!await doc.ExportMapTilesAction(directory.FullName, doc.Selection.SelectionArea, null))
+                throw new InvalidOperationException("Map export failed.");
+            foreach (var (level, scale) in TEdit.Export.LeafletTileExporter.TexturedZoomLevels)
+            {
+                using var full = SkiaSharp.SKBitmap.Decode(Path.Combine(directory.FullName, $"{scale}.png"));
+                for (int start = 0; start < full.Width; start += 256)
+                {
+                    using var tile = SkiaSharp.SKBitmap.Decode(Path.Combine(directory.FullName, "tiles",
+                        level.ToString(), $"{start / 256}_0.png"));
+                    if (tile.Width != 256 || tile.Height != 256) throw new InvalidOperationException("Invalid tile size.");
+                    for (int row = 0; row < tile.Height; row++)
+                    for (int col = 0; col < tile.Width; col++)
+                    {
+                        var actual = tile.GetPixel(col, row);
+                        if (start + col < full.Width && row < full.Height
+                            ? actual != full.GetPixel(start + col, row) : actual.Alpha != 0)
+                            throw new InvalidOperationException($"Leaflet tile mismatch at {level}/{start + col},{row}.");
+                    }
+                }
+            }
+            Console.WriteLine("PNG 1/4/8/16x and six-level Leaflet export checks passed.");
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
+    private static async Task CheckLiquidCapture(DocumentViewModel doc)
+    {
+        var world = doc.World;
+        for (int x = 0; x < world.TilesWide; x++)
+        for (int y = 0; y < world.TilesHigh; y++)
+        {
+            var tile = world.Tiles[x, y];
+            if (tile.LiquidAmount == 0 || tile.IsActive) continue;
+            var color = WorldPixelChunks.TileColor(tile, WorldPixelChunks.Background(world, y), doc.Layers);
+            if (color.A is 0 or 255) continue;
+            var png = await doc.CaptureMapRegionAsync!(new TEdit.Geometry.RectangleInt32(x, y, 1, 1), 1, default);
+            using var capture = SkiaSharp.SKBitmap.Decode(png ?? throw new InvalidOperationException("Liquid capture failed."));
+            if (capture.GetPixel(0, 0).Alpha != 255)
+                throw new InvalidOperationException("Liquid capture left the background translucent.");
+            Console.WriteLine($"Liquid capture composited source alpha {color.A} over the map background.");
+            return;
+        }
+    }
+
+    private static async Task VerifyCatalog(DesktopGlWorldRenderBox view, DocumentViewModel doc)
+    {
+        var root = Directory.CreateTempSubdirectory("TEdit5-catalog-");
+        var original = doc.World.TwldData;
+        const ushort virtualId = 60000;
+        try
+        {
+            var images = root.CreateSubdirectory("Images");
+            var mods = root.CreateSubdirectory("Mods");
+            doc.Layers.ShowTextures = false;
+            doc.World.TwldData = new()
+            {
+                VirtualTileIdToMapIndex = { [virtualId] = 0 },
+                VirtualWallIdToMapIndex = { [virtualId] = 0 },
+                TileMap = { new() { ModName = "Test", Name = "Coral" } },
+                WallMap = { new() { ModName = "Test", Name = "SafeStone" } }
+            };
+            AppTextures.Start(root.FullName, Path.Combine(root.FullName, "Cache"), [mods.FullName]);
+            await Task.WhenAll(AppTextures.Ready, AppTextures.ModsReady);
+            async Task CheckFrame(Func<Task> change, Action<WorldTextures> verify)
+            {
+                int generation = AppTextures.Generation;
+                var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                void Check(bool textured, int count, GlInterface gl, Avalonia.PixelSize size, WorldTextures textures)
+                {
+                    if (AppTextures.Generation == generation || done.Task.IsCompleted) return;
+                    try { verify(textures); done.TrySetResult(); }
+                    catch (Exception ex) { done.TrySetException(ex); }
+                }
+                view.FrameDrawn += Check;
+                try
+                {
+                    await change();
+                    await done.Task.WaitAsync(TimeSpan.FromSeconds(15));
+                }
+                finally { view.FrameDrawn -= Check; }
+            }
+
+            Texture2D? sample = null;
+            await CheckFrame(() => { AppTextures.Refresh(); return Task.CompletedTask; }, textures =>
+            {
+                sample = textures.GetTile(0);
+                if (sample.Width != 288 || textures.GetTile(virtualId) != textures.DefaultTexture ||
+                    textures.GetWall(virtualId) != textures.DefaultTexture)
+                    throw new InvalidOperationException("Expected bundled dirt and no mod stand-ins.");
+            });
+            File.WriteAllBytes(Path.Combine(images.FullName, "Tiles_0.xnb"), TestXnb());
+            await CheckFrame(AppTextures.RefreshAsync, textures =>
+            {
+                if (!sample!.IsDisposed || textures.GetTile(0).Width != 3 ||
+                    textures.GetWall(1) == textures.DefaultTexture || textures.GetTile(virtualId) != textures.DefaultTexture)
+                    throw new InvalidOperationException("Installed override or per-key fallback failed.");
+            });
+
+            using (var writer = new BinaryWriter(File.Create(Path.Combine(mods.FullName, "Test.tmod"))))
+            {
+                writer.Write("TMOD"u8);
+                writer.Write("2026.6");
+                writer.Write(new byte[276]);
+                writer.Write(0);
+                writer.Write("Test");
+                writer.Write("1.0");
+                writer.Write(2);
+                foreach (string name in new[] { "Tiles/CoralTile", "Walls/Stone" })
+                {
+                    writer.Write(name + ".rawimg");
+                    writer.Write(16);
+                    writer.Write(16);
+                }
+                foreach (byte red in new byte[] { 17, 29 })
+                {
+                    writer.Write(1);
+                    writer.Write(1);
+                    writer.Write(1);
+                    writer.Write(new byte[] { red, 1, 2, 255 });
+                }
+            }
+            await CheckFrame(AppTextures.RefreshModsAsync, textures =>
+            {
+                var pixel = new Color[1];
+                textures.GetTile(virtualId).GetData(pixel);
+                if (pixel[0].R != 17) throw new InvalidOperationException("Virtual tile upload failed.");
+                textures.GetWall(virtualId).GetData(pixel);
+                if (pixel[0].R != 29) throw new InvalidOperationException("Virtual wall upload failed.");
+            });
+            Console.WriteLine("Bundled fallback, installed override, idle redraw and virtual mod tile/wall GPU checks passed.");
+        }
+        finally
+        {
+            doc.World.TwldData = original;
+            AppTextures.Shutdown();
+            root.Delete(recursive: true);
+        }
+    }
+
+    private static int[] ReadFrame(GlInterface gl, Avalonia.PixelSize size)
+    {
+        var pixels = new int[size.Width * size.Height];
+        var pin = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+        try { gl.ReadPixels(0, 0, size.Width, size.Height, 0x1908, 0x1401, pin.AddrOfPinnedObject()); }
+        finally { pin.Free(); }
+        if (pixels.AsSpan().IndexOfAnyExcept(pixels[0]) < 0)
+            throw new InvalidOperationException("Empty stationary frame.");
+        return pixels;
+    }
+
+    public static void Run(Scene scene)
+    {
+        if (DesktopGlSurface.FramebufferSize(new Avalonia.Size(1085, 603), 1.25) != new Avalonia.PixelSize(1356, 753)
+            || DesktopGlSurface.FramebufferSize(default, 1.5) != new Avalonia.PixelSize(1, 1))
+            throw new InvalidOperationException("Framebuffer sizing drifted from Avalonia.");
+        CheckTextureReader();
+        var start = scene.Start;
+        if (start.ZoomAt(50, 90, true).ZoomAt(50, 90, false) != start)
+            throw new InvalidOperationException("Zoom drifted.");
+        Console.WriteLine("XNB header, color key and camera checks passed.");
+    }
+
+    // Exercise the pinned XNB entry point without preloading a game installation.
+    private static byte[] TestXnb()
+    {
+        using var input = new MemoryStream();
+        using var writer = new BinaryWriter(input);
+        writer.Write("XNBw"u8);
+        writer.Write((byte)5);
+        writer.Write((byte)0);
+        writer.Write(0);
+        writer.Write7BitEncodedInt(1);
+        writer.Write("Microsoft.Xna.Framework.Content.Texture2DReader, Microsoft.Xna.Framework.Graphics");
+        writer.Write(0);
+        writer.Write7BitEncodedInt(0);
+        writer.Write7BitEncodedInt(1);
+        writer.Write((int)SurfaceFormat.Color);
+        writer.Write(3);
+        writer.Write(1);
+        writer.Write(1);
+        writer.Write(12);
+        writer.Write(Color.Magenta.PackedValue);
+        writer.Write(new Color(247, 119, 249).PackedValue);
+        writer.Write(Color.White.PackedValue);
+        input.Position = 6;
+        writer.Write((int)input.Length);
+        return input.ToArray();
+    }
+
+    private static void CheckTextureReader()
+    {
+        using var input = new MemoryStream(TestXnb());
+        using var manager = new ContentManager(new GameServiceContainer());
+        using var reader = TextureReader.Open(manager, input);
+        if (!TextureReader.ReadHeader(reader, out var width, out var height, out var size)
+            || width != 3 || height != 1 || size != 12) throw new InvalidDataException("XNB header mismatch.");
+        Span<byte> colors = stackalloc byte[12];
+        TextureReader.ReadPixels(reader, colors);
+        if (BitConverter.ToUInt64(colors) != 0 || BitConverter.ToUInt32(colors[8..]) != uint.MaxValue)
+            throw new InvalidDataException("XNB color key mismatch.");
+    }
+}

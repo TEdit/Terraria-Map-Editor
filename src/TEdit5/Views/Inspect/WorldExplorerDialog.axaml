@@ -1,0 +1,175 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TEdit5.ViewModels.Inspect"
+        xmlns:shared="using:TEdit.ViewModel"
+        xmlns:controls="using:TEdit5.Controls"
+        xmlns:p="using:TEdit.Properties"
+        x:Class="TEdit5.Views.Inspect.WorldExplorerDialog"
+        x:DataType="vm:WorldExplorerViewModel"
+        WindowStartupLocation="CenterOwner" Width="970" Height="630" MinWidth="680" MinHeight="370"
+        Title="{x:Static p:Language.world_explorer_title}" Icon="/Assets/te.ico">
+    <Grid Margin="12" RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="8">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+            <TextBox Text="{Binding Search, Mode=TwoWay}" PlaceholderText="{x:Static p:Language.world_explorer_search_placeholder}"/>
+            <RadioButton Grid.Column="1" Content="{x:Static p:Language.world_explorer_tab_vanilla}"
+                          IsChecked="{Binding !Modded, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.world_explorer_toggle_tmodloader_tooltip}"/>
+            <RadioButton Grid.Column="2" Content="{x:Static p:Language.world_explorer_tab_tmodloader}"
+                          IsChecked="{Binding Modded, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.world_explorer_toggle_tmodloader_tooltip}"/>
+            <Button Grid.Column="3" Click="Browse" Content="{x:Static p:Language.world_explorer_browse}"/>
+        </Grid>
+        <TextBlock Grid.Row="1" Text="{Binding CurrentFolder}" Opacity="0.7" TextTrimming="CharacterEllipsis"
+                   ToolTip.Tip="{Binding CurrentFolder}"/>
+        <Grid Grid.Row="2" RowDefinitions="*,Auto" RowSpacing="6">
+            <Grid x:Name="Results" RowDefinitions="Auto,*,Auto" RowSpacing="6">
+                <Grid ColumnDefinitions="34,1.4*,*,1.1*,70,66,98,90" ColumnSpacing="6" Margin="6,0,16,0">
+                    <TextBlock Grid.Column="1" Text="{x:Static p:Language.world_explorer_col_title}"/>
+                    <TextBlock Grid.Column="2" Text="{x:Static p:Language.world_explorer_col_file}"/>
+                    <TextBlock Grid.Column="3" Text="{x:Static p:Language.world_explorer_col_dimensions}"/>
+                    <TextBlock Grid.Column="4" Text="{x:Static p:Language.world_explorer_col_version}"/>
+                    <TextBlock Grid.Column="5" Text="{x:Static p:Language.world_explorer_col_size}"/>
+                    <TextBlock Grid.Column="6" Text="{x:Static p:Language.world_explorer_col_modified}"/>
+                </Grid>
+                <Panel Grid.Row="1">
+                    <ListBox x:Name="WorldList" ItemsSource="{Binding Visible}" SelectedItem="{Binding SelectedWorld, Mode=TwoWay}"
+                             SelectionChanged="WorldChanged" Padding="0" IsEnabled="{Binding !IsLoading}">
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Padding" Value="6,2"/>
+                            </Style>
+                            <Style Selector="Button.favorite">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="Foreground" Value="#878787"/>
+                            </Style>
+                            <Style Selector="Button.favorite.active">
+                                <Setter Property="Foreground" Value="#FFCB91"/>
+                            </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="shared:WorldEntryViewModel">
+                                <Grid ColumnDefinitions="34,*,90" ColumnSpacing="6">
+                                    <Button Classes="favorite" Classes.active="{Binding IsFavorite}" IsEnabled="{Binding !IsMissing}"
+                                            Click="Favorite" ToolTip.Tip="{x:Static p:Language.world_explorer_toggle_favorite_tooltip}"
+                                            AutomationProperties.Name="{x:Static p:Language.world_explorer_toggle_favorite_tooltip}">
+                                        <PathIcon Data="{StaticResource Star20}" Width="16" Height="16"/>
+                                    </Button>
+                                    <Grid Grid.Column="1" ColumnDefinitions="1.4*,*,1.1*,70,66,98" ColumnSpacing="6"
+                                          Background="Transparent" DoubleTapped="OpenWorld" VerticalAlignment="Center"
+                                          ToolTip.Tip="{Binding FilePath}">
+                                        <DockPanel>
+                                            <PathIcon DockPanel.Dock="Left" Width="14" Height="14" Foreground="#FF9D86" Margin="0,0,4,0"
+                                                      IsVisible="{Binding IsCorrupt}" ToolTip.Tip="{x:Static p:Language.dialog_invalid_world_title}"
+                                                      Data="{StaticResource Warning20}"/>
+                                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                                        </DockPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding FileName}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding DimensionText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DimensionText}"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding VersionText}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding SizeText}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="5" Text="{Binding LastModifiedText}" TextTrimming="CharacterEllipsis"/>
+                                    </Grid>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3">
+                                        <StackPanel.Styles>
+                                            <Style Selector="Button"><Setter Property="Width" Value="28"/><Setter Property="Padding" Value="4"/></Style>
+                                        </StackPanel.Styles>
+                                        <Button Click="Preview" IsVisible="{Binding !IsMissing}"
+                                                ToolTip.Tip="{x:Static p:Language.world_explorer_preview_tooltip}"
+                                                AutomationProperties.Name="{x:Static p:Language.world_explorer_preview_tooltip}">
+                                            <PathIcon Data="{StaticResource DocumentSearch20}" Width="14" Height="14"/>
+                                        </Button>
+                                        <Button Click="CreateBackup" IsVisible="{Binding !HasBackups}" IsEnabled="{Binding !IsMissing}"
+                                                ToolTip.Tip="{x:Static p:Language.world_explorer_no_backup_tooltip}"
+                                                AutomationProperties.Name="{x:Static p:Language.world_explorer_no_backup_tooltip}">
+                                            <PathIcon Data="{StaticResource SaveMultiple20}" Width="14" Height="14"/>
+                                        </Button>
+                                        <Button Click="ShowBackups" IsVisible="{Binding HasBackups}" Foreground="#5CCA5C"
+                                                ToolTip.Tip="{x:Static p:Language.world_explorer_backup_exists_tooltip}"
+                                                AutomationProperties.Name="{x:Static p:Language.world_explorer_backup_exists_tooltip}">
+                                            <PathIcon Data="{StaticResource Copy20}" Width="14" Height="14"/>
+                                        </Button>
+                                        <Button Click="OpenFolder" ToolTip.Tip="{x:Static p:Language.world_explorer_open_explorer_tooltip}"
+                                                AutomationProperties.Name="{x:Static p:Language.world_explorer_open_explorer_tooltip}">
+                                            <PathIcon Data="{StaticResource FolderOpen20}" Width="14" Height="14"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+                               IsVisible="{Binding IsEmpty}" Text="{x:Static p:Language.find_no_results}"/>
+                    <ProgressBar IsVisible="{Binding IsLoading}" IsIndeterminate="True" Height="3" VerticalAlignment="Top"/>
+                </Panel>
+                <Grid Grid.Row="2" ColumnDefinitions="Auto,*" ColumnSpacing="10" IsVisible="{Binding SelectedWorld.HasBackups, FallbackValue=False}">
+                    <TextBlock Text="{x:Static p:Language.backup_type_generic}" VerticalAlignment="Center"/>
+                    <ListBox x:Name="BackupList" Grid.Column="1" ItemsSource="{Binding SelectedWorld.Backups}" MaxHeight="110"
+                             SelectionChanged="BackupChanged" IsEnabled="{Binding !IsLoading}">
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="shared:BackupEntryViewModel">
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="4">
+                                    <TextBlock Text="{Binding DisplayText}" DoubleTapped="OpenBackup" ToolTip.Tip="{Binding FilePath}"
+                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Click="Preview" ToolTip.Tip="{x:Static p:Language.world_explorer_preview_backup_tooltip}"
+                                            AutomationProperties.Name="{x:Static p:Language.world_explorer_preview_backup_tooltip}">
+                                        <PathIcon Data="{StaticResource DocumentSearch20}" Width="14" Height="14"/>
+                                    </Button>
+                                    <Button Grid.Column="2" Click="ChooseBackup" ToolTip.Tip="{x:Static p:Language.world_explorer_open}"
+                                            AutomationProperties.Name="{x:Static p:Language.world_explorer_open}">
+                                        <PathIcon Data="{StaticResource Document20}" Width="14" Height="14"/>
+                                    </Button>
+                                    <Button Grid.Column="3" Click="OpenFolder" ToolTip.Tip="{x:Static p:Language.world_explorer_open_explorer_tooltip}"
+                                            AutomationProperties.Name="{x:Static p:Language.world_explorer_open_explorer_tooltip}">
+                                        <PathIcon Data="{StaticResource FolderOpen20}" Width="14" Height="14"/>
+                                    </Button>
+                                    <Button Grid.Column="4" Click="DeleteBackup" ToolTip.Tip="{x:Static p:Language.world_explorer_delete_backup_tooltip}"
+                                            AutomationProperties.Name="{x:Static p:Language.world_explorer_delete_backup_tooltip}">
+                                        <PathIcon Data="{StaticResource Delete20}" Width="14" Height="14"/>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Grid>
+            <Grid x:Name="PreviewPanel" Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="3" IsVisible="{Binding ShowPreviewPanel}">
+                <DockPanel>
+                    <Button x:Name="ClosePreviewButton" DockPanel.Dock="Right" Click="ClosePreview"
+                            AutomationProperties.Name="{x:Static p:Language.common_close}" ToolTip.Tip="{x:Static p:Language.common_close}">
+                        <PathIcon Data="{StaticResource Dismiss20}" Width="14" Height="14"/>
+                    </Button>
+                    <TextBlock Text="{Binding PreviewTitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PreviewTitle}"/>
+                </DockPanel>
+                <Viewbox Grid.Row="1" Stretch="Uniform" IsHitTestVisible="False" IsVisible="{Binding PreviewWorld, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <controls:SkiaMinimapRenderBox x:Name="PreviewMap" Width="{Binding PreviewWidth}" Height="200" World="{Binding PreviewWorld}"/>
+                </Viewbox>
+                <TextBlock Grid.Row="1" Text="{x:Static p:Language.world_explorer_loading_preview}" IsVisible="{Binding IsPreviewLoading}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+        </Grid>
+        <StackPanel Grid.Row="3">
+            <TextBlock Text="{Binding Error}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Error}"/>
+            <TextBlock x:Name="Message" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+        </StackPanel>
+        <DockPanel Grid.Row="4">
+            <Button DockPanel.Dock="Left" Click="NewWorld" Background="#4CAE50" Foreground="White" MinWidth="90"
+                    HorizontalContentAlignment="Center" Content="{x:Static p:Language.menu_file_new}"/>
+            <Panel DockPanel.Dock="Left" IsEnabled="{Binding !IsLoading}">
+                <Button x:Name="ClearCacheButton" Margin="6,0" Click="ClearCache" IsEnabled="{Binding HasCache}" Content="{x:Static p:Language.world_explorer_clear_cache}"
+                        ToolTip.Tip="{x:Static p:Language.dialog_clear_cache_title}"/>
+            </Panel>
+            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right" ItemSpacing="6">
+                <Button x:Name="OpenButton" IsDefault="True" IsEnabled="False" Click="OpenSelected"
+                        Background="#5CCA5C" Foreground="Black" MinWidth="90" HorizontalContentAlignment="Center"
+                        Content="{x:Static p:Language.world_explorer_open}"/>
+                <Button Click="Refresh" IsEnabled="{Binding !IsLoading}" Content="{x:Static p:Language.common_refresh}"/>
+                <Button IsCancel="True" Click="Cancel" Content="{x:Static p:Language.common_cancel}"/>
+            </WrapPanel>
+        </DockPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:TEdit5.Views"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:t="using:TEdit.Terraria"
+             xmlns:vm="using:TEdit5.ViewModels.WorldPanels"
+             x:Class="TEdit5.Views.WorldPanels.NpcPanel"
+             x:DataType="vm:NpcPanelViewModel">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://TEdit5/Views/WorldPanels/WorldPanelStyles.axaml"/>
+    </UserControl.Styles>
+    <DockPanel Margin="4">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static p:Language.editor_tabs_npc}" Margin="4,2,4,6" FontWeight="SemiBold"/>
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static p:Language.tool_npc_hint}" IsEnabled="{Binding CanSelect}"
+                   Margin="4" Opacity="0.7" TextWrapping="Wrap"/>
+        <TextBox DockPanel.Dock="Top" Margin="2,2,2,6" PlaceholderText="{x:Static p:Language.npc_search_placeholder}"
+                 Text="{Binding Search, Mode=TwoWay}"/>
+        <ListBox ItemsSource="{Binding Results}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="SelectNpc">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:NpcRow">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4" MinHeight="38" ContextRequested="FocusNpc">
+                        <Button Grid.RowSpan="2" IsVisible="{Binding !IsOnMap}" Click="Add"
+                                ToolTip.Tip="{x:Static p:Language.tool_npc_add}" Content="+" Width="26"/>
+                        <Button Grid.RowSpan="2" IsVisible="{Binding IsOnMap}" Click="Remove"
+                                ToolTip.Tip="{x:Static p:Language.common_remove}" Content="−" Width="26"/>
+                        <TextBlock Grid.Column="2" IsVisible="{Binding !IsOnMap}" Opacity="0.55" Margin="8,0" Text="{Binding LocalizedName}" ToolTip.Tip="{Binding LocalizedName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <views:TilePreview Grid.Column="1" Grid.RowSpan="2" Width="30" Height="30" Kind="Npc" Id="{Binding SpriteId}"
+                                           IsVisible="{Binding !ShowVariants}"/>
+                        <ComboBox Grid.Column="1" Grid.RowSpan="2" IsVisible="{Binding ShowVariants}" ItemsSource="{Binding Variants}"
+                                  SelectedIndex="{Binding SelectedVariant, Mode=TwoWay}" MinWidth="60" MaxWidth="96">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:NpcVariant">
+                                    <Grid ToolTip.Tip="{Binding Name}">
+                                        <views:TilePreview x:Name="VariantPreview" Width="28" Height="28" Kind="Npc"
+                                                           Id="{Binding SpriteId}" Variant="{Binding Index}"/>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                                   IsVisible="{Binding #VariantPreview.Source, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Grid Grid.Column="2" ColumnDefinitions="*,*" IsVisible="{Binding IsOnMap}">
+                            <TextBox Text="{Binding DisplayName, Mode=TwoWay}" MinWidth="76"/>
+                            <TextBlock Grid.Column="1" Margin="6,0" Text="{Binding LocalizedName}" ToolTip.Tip="{Binding LocalizedName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Opacity="0.75"/>
+                        </Grid>
+                        <WrapPanel Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" IsVisible="{Binding IsOnMap}">
+                            <CheckBox Margin="4,0" Content="{x:Static p:Language.npc_label_shimmered}"
+                                      IsVisible="{Binding CanShimmer}" IsChecked="{Binding IsShimmered}"/>
+                            <CheckBox Margin="4,0" Content="{x:Static p:Language.npc_label_partying}" IsChecked="{Binding IsPartying}"/>
+                        </WrapPanel>
+                        <Button Grid.Column="3" IsVisible="{Binding IsOnMap}" IsEnabled="{Binding CanFocus}" Click="GoTo"
+                                ToolTip.Tip="{x:Static p:Language.nbt_zoom_to_tile_tooltip}" Content="◎" Width="26"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

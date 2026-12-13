@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:clipboard="using:TEdit.Editor.Clipboard"
+             x:Class="TEdit5.Views.Tools.PasteOptionsView"
+             x:DataType="clipboard:PasteOptions">
+    <UniformGrid Columns="2" Rows="4">
+        <CheckBox Content="{x:Static p:Language.tool_clipboard_ispasteempty}" IsChecked="{Binding PasteEmpty, Mode=TwoWay}" />
+        <CheckBox Content="{x:Static p:Language.tool_clipboard_ispastetiles}" IsChecked="{Binding PasteTiles, Mode=TwoWay}" />
+        <CheckBox Content="{x:Static p:Language.tool_clipboard_ispastewalls}" IsChecked="{Binding PasteWalls, Mode=TwoWay}" />
+        <CheckBox Content="{x:Static p:Language.tool_clipboard_ispasteliquid}" IsChecked="{Binding PasteLiquids, Mode=TwoWay}" />
+        <CheckBox Content="{x:Static p:Language.tool_clipboard_ispastewire}" IsChecked="{Binding PasteWires, Mode=TwoWay}" />
+        <CheckBox Content="{x:Static p:Language.tool_clipboard_ispastesprite}" IsChecked="{Binding PasteSprites, Mode=TwoWay}" />
+        <CheckBox Content="{x:Static p:Language.tool_clipboard_replace}" IsChecked="{Binding PasteOverTiles, Mode=TwoWay}" />
+    </UniformGrid>
+</UserControl>

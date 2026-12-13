@@ -1,0 +1,137 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="using:TEdit.Properties"
+        xmlns:vm="using:TEdit5.ViewModels.Tools"
+        xmlns:tools="using:TEdit5.Views.Tools"
+        xmlns:shared="using:TEdit.ViewModel"
+        x:Class="TEdit5.Views.Tools.SettingsDialog"
+        x:DataType="vm:SettingsViewModel"
+        Title="{x:Static p:Language.menu_help_settings}" WindowStartupLocation="CenterOwner"
+        Width="500" Height="600" MinWidth="400" MinHeight="300">
+    <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="12" RowSpacing="10">
+        <TextBox x:Name="SearchBox" Text="{Binding Search, Mode=TwoWay}"
+                 PlaceholderText="{x:Static p:Language.settings_search_placeholder}"
+                 AutomationProperties.Name="{x:Static p:Language.settings_search_placeholder}" />
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="6" Margin="0,0,8,0">
+                <Expander x:Name="Panels" Header="{Binding PanelsTitle}" HorizontalAlignment="Stretch" IsVisible="{Binding ShowPanels}">
+                    <ContentControl x:Name="PanelPicker" HorizontalContentAlignment="Stretch" />
+                </Expander>
+                <Expander x:Name="General" Header="{x:Static p:Language.settings_category_general}"
+                          HorizontalAlignment="Stretch" IsVisible="{Binding ShowGeneral}">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" IsVisible="{Binding ShowLanguage}">
+                            <TextBlock Text="{x:Static p:Language.settings_language}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Row="1" Text="{x:Static p:Language.settings_language_desc}" TextWrapping="Wrap" Opacity="0.75" />
+                            <ComboBox Grid.Column="1" Grid.RowSpan="2" ItemsSource="{Binding Languages}"
+                                      SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                                      AutomationProperties.Name="{x:Static p:Language.settings_language}" />
+                            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" IsVisible="{Binding LanguageChanged}"
+                                       Text="{x:Static p:Language.dialog_language_restart_title}" TextWrapping="Wrap" />
+                        </Grid>
+                        <StackPanel IsVisible="{Binding ShowStartup}" Spacing="4">
+                            <TextBlock Text="{x:Static p:Language.settings_window_launch_mode}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{x:Static p:Language.settings_window_launch_mode_desc}" TextWrapping="Wrap" Opacity="0.75" />
+                            <tools:ToolOptions HorizontalAlignment="Stretch" Options="{x:Type shared:WindowLaunchMode}"
+                                SelectedItem="{Binding WindowLaunchMode, Mode=TwoWay}" />
+                            <CheckBox Content="{x:Static p:Language.world_explorer_title}"
+                                      IsChecked="{Binding ShowExplorerOnStart, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel x:Name="GeneralOptions" Spacing="8" />
+                    </StackPanel>
+                </Expander>
+                <Expander x:Name="Experimental" Header="{x:Static p:Language.settings_category_experimental}" HorizontalAlignment="Stretch" IsVisible="{Binding ShowPlayer}">
+                        <StackPanel>
+                            <CheckBox Content="{x:Static p:Language.settings_enable_player_editor}"
+                                      IsChecked="{Binding EnablePlayerEditor, Mode=TwoWay}" />
+                            <TextBlock Text="{x:Static p:Language.settings_enable_player_editor_desc}"
+                                       TextWrapping="Wrap" Opacity="0.75" />
+                        </StackPanel>
+                </Expander>
+                <StackPanel x:Name="OtherOptions" Spacing="6" />
+                <Expander x:Name="Paths" Header="{x:Static p:Language.settings_category_paths}"
+                          HorizontalAlignment="Stretch" IsVisible="{Binding ShowPaths}">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="{x:Static p:Language.settings_worlds_path}" FontWeight="SemiBold" />
+                        <TextBlock Text="{x:Static p:Language.settings_worlds_path_desc}" TextWrapping="Wrap" Opacity="0.75" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="{x:Static p:Language.common_browse}"
+                                    Margin="6,0,0,0" Click="Browse" />
+                            <TextBox x:Name="Folder" Text="{Binding WorldFolder, Mode=TwoWay}"
+                                     AutomationProperties.Name="{x:Static p:Language.settings_worlds_path}" />
+                        </DockPanel>
+                        <TextBlock IsVisible="{Binding !CanSave}" Foreground="#FFB096" Text="{x:Static p:Language.about_terraria_not_found}" />
+                        <StackPanel x:Name="PathOptions" Spacing="8" />
+                        <CheckBox IsChecked="{Binding RefreshTextures, Mode=TwoWay}">
+                            <TextBlock Text="{Binding RefreshTexturesLabel}" TextWrapping="Wrap" />
+                        </CheckBox>
+                    </StackPanel>
+                </Expander>
+                <StackPanel x:Name="Keybindings" Spacing="6" />
+                <TextBlock Text="{x:Static p:Language.find_no_results}" IsVisible="{Binding NoResults}" Margin="8" />
+            </StackPanel>
+        </ScrollViewer>
+        <Expander x:Name="McpSection" Grid.Row="2" Header="{Binding McpTitle}" HorizontalAlignment="Stretch"
+                  IsVisible="{Binding ShowMcp}">
+            <ScrollViewer x:Name="McpScroll" MaxHeight="290" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="0,0,8,0" Spacing="5">
+                    <CheckBox x:Name="McpEnabled" Content="{x:Static p:Language.mcp_enable}" />
+                    <TextBlock Text="{x:Static p:Language.mcp_token_instructions}" TextWrapping="Wrap" Opacity=".8" />
+                    <CheckBox x:Name="McpEdit" Content="{x:Static p:Language.mcp_edit}" />
+                    <CheckBox x:Name="McpScripts" Margin="16,0,0,0" Content="{x:Static p:Language.mcp_scripts}"
+                              IsEnabled="{Binding IsChecked, ElementName=McpEdit, FallbackValue=False}" />
+                    <Grid ColumnDefinitions="*,95" ColumnSpacing="8">
+                        <TextBlock Text="{x:Static p:Language.mcp_port}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" x:Name="McpPort" MaxLength="5" AutomationProperties.Name="{x:Static p:Language.mcp_port}" />
+                    </Grid>
+                    <TextBlock x:Name="McpStatus" TextWrapping="Wrap" />
+                    <TextBox x:Name="McpEndpoint" IsReadOnly="True" TextWrapping="Wrap" />
+                    <StackPanel x:Name="McpManagement" Spacing="5" IsEnabled="False">
+                        <TextBlock Text="{x:Static p:Language.mcp_profile}" TextWrapping="Wrap" />
+                        <TextBox x:Name="McpName" MaxLength="64" AutomationProperties.Name="{x:Static p:Language.mcp_profile}" />
+                        <Button x:Name="McpIssue" Click="IssueProfile" Content="{x:Static p:Language.mcp_issue}" />
+                        <TextBox x:Name="McpCredential" IsVisible="False" IsReadOnly="True" IsUndoEnabled="False"
+                                 TextWrapping="Wrap" AutomationProperties.Name="{x:Static p:Language.mcp_new_token}" />
+                        <Button x:Name="McpCopyToken" IsVisible="False" Click="CopyToken" Content="{x:Static p:Language.mcp_copy_token}" />
+                        <ComboBox x:Name="McpClients" HorizontalAlignment="Stretch" SelectionChanged="ClientProfileChanged"
+                                  AutomationProperties.Name="{x:Static p:Language.mcp_profile}" />
+                        <Button x:Name="McpRevoke" Click="RevokeProfile" Content="{x:Static p:Language.mcp_revoke}" />
+                        <TextBox x:Name="McpSetup" IsReadOnly="True" TextWrapping="Wrap"
+                                 AutomationProperties.Name="{x:Static p:Language.mcp_copy_setup}" />
+                        <Button Content="{x:Static p:Language.mcp_copy_setup}" Click="CopyMcpSetup" />
+                        <Expander Header="{x:Static p:Language.agent_connect}" HorizontalAlignment="Stretch">
+                            <StackPanel Spacing="5">
+                                <ComboBox x:Name="AgentClient" SelectionChanged="UpdateAgentSetup" HorizontalAlignment="Stretch"
+                                          AutomationProperties.Name="{x:Static p:Language.agent_connect}" />
+                                <CheckBox x:Name="AgentWorkspace" Content="{x:Static p:Language.agent_workspace}" Click="UpdateAgentSetup" />
+                                <TextBlock Text="{x:Static p:Language.agent_merge}" TextWrapping="Wrap" />
+                                <TextBlock x:Name="AgentTarget" TextWrapping="Wrap" />
+                                <TextBox x:Name="AgentPreview" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="130"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{x:Static p:Language.mcp_copy_setup}" />
+                                <WrapPanel x:Name="AgentActions" ItemSpacing="6" LineSpacing="4">
+                                    <Button Content="{x:Static p:Language.menu_edit_copy}" Click="CopyAgent" />
+                                    <Button Content="{x:Static p:Language.toolbar_export}" Click="ExportAgent" />
+                                    <Button Content="{x:Static p:Language.agent_check}" Click="CheckAgent" />
+                                </WrapPanel>
+                                <TextBlock x:Name="AgentResult" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Expander>
+                        <TextBlock Text="{x:Static p:Language.mcp_history}" TextWrapping="Wrap" />
+                        <ComboBox x:Name="McpHistory" HorizontalAlignment="Stretch" SelectionChanged="HistoryChanged"
+                                  AutomationProperties.Name="{x:Static p:Language.mcp_history}" />
+                        <WrapPanel ItemSpacing="6" LineSpacing="4">
+                            <Button Content="{x:Static p:Language.common_refresh}" Click="RefreshHost" />
+                            <Button x:Name="CancelMcpOperation" Content="{x:Static p:Language.common_cancel}" Click="CancelOperation" />
+                        </WrapPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Expander>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button MinWidth="80" HorizontalContentAlignment="Center" IsCancel="True"
+                    Content="{x:Static p:Language.settings_cancel}" Click="Cancel" />
+            <Button MinWidth="80" HorizontalContentAlignment="Center" IsDefault="True"
+                    Content="{x:Static p:Language.settings_save}" IsEnabled="{Binding CanSave}" Click="Save" />
+        </StackPanel>
+    </Grid>
+</Window>

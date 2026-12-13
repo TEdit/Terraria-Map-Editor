@@ -1,0 +1,123 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TEdit5.ViewModels.Scripting"
+             xmlns:script="using:TEdit5.Views.Scripting"
+             xmlns:p="using:TEdit.Properties"
+             x:Class="TEdit5.Views.Scripting.ScriptingPanel"
+             x:DataType="vm:ScriptingViewModel">
+    <Grid Margin="6" RowDefinitions="4*,6,*" RowSpacing="4">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="4" MinHeight="165" IsEnabled="{Binding !IsRunning}">
+            <TextBlock Classes="heading" Text="{x:Static p:Language.scripting_title}" />
+            <DockPanel Grid.Row="1">
+                <Button DockPanel.Dock="Right" Margin="4,0,0,0" AutomationProperties.Name="{x:Static p:Language.overflow_more_panels}">
+                    <PathIcon Width="13" Height="13" Data="{StaticResource MoreVertical20}" />
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuItem Header="{x:Static p:Language.menu_file_open}" Click="OpenClicked" />
+                            <MenuItem Header="{x:Static p:Language.menu_file_saveas}" Click="SaveAsClicked" />
+                            <MenuItem Header="{x:Static p:Language.common_refresh}" Click="RefreshClicked" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <Button DockPanel.Dock="Right" Click="FolderClicked" Margin="4,0,0,0"
+                        AutomationProperties.Name="{x:Static p:Language.scripting_folder_tooltip}"
+                        ToolTip.Tip="{x:Static p:Language.scripting_folder_tooltip}">
+                    <PathIcon Width="16" Height="16" Data="{StaticResource FolderOpen20}" />
+                </Button>
+                <Button DockPanel.Dock="Right" Content="{x:Static p:Language.common_save}" ToolTip.Tip="{x:Static p:Language.scripting_save_tooltip}"
+                        Click="SaveClicked" Margin="4,0,0,0" />
+                <Button DockPanel.Dock="Right" Content="{x:Static p:Language.scripting_new}" ToolTip.Tip="{x:Static p:Language.scripting_new_tooltip}"
+                        Click="NewClicked" Margin="4,0,0,0" />
+                <Ellipse DockPanel.Dock="Left" Fill="{DynamicResource SystemAccentColorBrush}" Width="7" Height="7" Margin="0,0,4,0"
+                         IsVisible="{Binding IsModified}" ToolTip.Tip="{x:Static p:Language.dialog_unsaved_title}" />
+                <ComboBox x:Name="Scripts" HorizontalAlignment="Stretch" ItemsSource="{Binding Scripts}" PlaceholderText="{Binding FileName}"
+                          SelectionChanged="ScriptSelected" AutomationProperties.Name="{x:Static p:Language.scripting_title}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ScriptFile">
+                            <DockPanel ToolTip.Tip="{Binding Path}">
+                                <PathIcon DockPanel.Dock="Left" Width="12" Height="12" Margin="0,0,5,0" IsVisible="{Binding IsLocal}"
+                                          Data="{StaticResource FolderOpen20}" />
+                                <TextBlock Text="{Binding Name}" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </DockPanel>
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
+                <TextBlock Text="{x:Static p:Language.scripting_engine_label}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Engine, Mode=TwoWay}"
+                          AutomationProperties.Name="{x:Static p:Language.scripting_engine_label}" HorizontalAlignment="Stretch" />
+                <ToggleButton Grid.Column="2" Content="{x:Static p:Language.scripting_api}"
+                              IsChecked="{Binding ShowApi, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.scripting_api_tooltip}" />
+                <Button Grid.Column="3" Click="ExportClicked" ToolTip.Tip="{x:Static p:Language.scripting_api_generate_tooltip}"
+                        AutomationProperties.Name="{x:Static p:Language.scripting_api_generate_tooltip}">
+                    <PathIcon Width="14" Height="14" Data="{StaticResource Document20}" />
+                </Button>
+            </Grid>
+            <Grid Grid.Row="3" ColumnDefinitions="Auto,*" RowDefinitions="*,Auto">
+                <Border Background="#252525" BorderBrush="#555" BorderThickness="0,0,1,0" MinWidth="28" ClipToBounds="True">
+                    <TextBlock x:Name="LineNumbers" LineHeight="17" VerticalAlignment="Top" TextAlignment="Right"
+                               Margin="4,3,5,0" FontFamily="Cascadia Mono,Consolas,monospace" Opacity="0.6" />
+                </Border>
+                <TextBox Grid.Column="1" Background="#252525" LineHeight="17" x:Name="CodeEditor" Text="{Binding Code, Mode=TwoWay}" KeyDown="EditorKeyDown"
+                     FontFamily="Cascadia Mono,Consolas,monospace" AcceptsReturn="True" AcceptsTab="True"
+                     TextWrapping="NoWrap" VerticalContentAlignment="Top" AutomationProperties.Name="{Binding FileName}"
+                     SelectionBrush="#264F78" Foreground="#D4D4D4" CaretBrush="White" Padding="4,2">
+                    <TextBox.Template>
+                        <ControlTemplate>
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+                                <ScrollViewer x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}"
+                                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                                    <script:ScriptTextPresenter x:Name="PART_TextPresenter" Extension="{Binding Engine.Extension}"
+                                        VerticalAlignment="Top" Text="{TemplateBinding Text}" TextWrapping="{TemplateBinding TextWrapping}"
+                                        SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}"
+                                        SelectionBrush="{TemplateBinding SelectionBrush}" CaretBrush="{TemplateBinding CaretBrush}"
+                                        LineHeight="{TemplateBinding LineHeight}" />
+                                </ScrollViewer>
+                            </Border>
+                        </ControlTemplate>
+                    </TextBox.Template>
+                </TextBox>
+                <ListBox x:Name="Completions" Grid.Row="1" Grid.ColumnSpan="2" MaxHeight="116" Padding="0"
+                         IsVisible="False" DoubleTapped="CompleteDoubleTapped">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ScriptCompletion">
+                            <TextBlock Text="{Binding Signature}" ToolTip.Tip="{Binding Description}"
+                                       TextTrimming="CharacterEllipsis" FontFamily="Cascadia Mono,Consolas,monospace"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+            <DockPanel Grid.Row="4" IsVisible="{Binding ShowApi}" MaxHeight="180">
+                <TextBox DockPanel.Dock="Top" Text="{Binding Query, Mode=TwoWay}" PlaceholderText="{x:Static p:Language.common_search}" />
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Api}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ApiGroup">
+                                <Expander Header="{Binding Name}" Padding="4" HorizontalAlignment="Stretch">
+                                    <SelectableTextBlock FontFamily="Cascadia Mono,Consolas,monospace" TextWrapping="Wrap"
+                                                         Text="{Binding Signatures}" FontSize="11" />
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+        <GridSplitter Grid.Row="1" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch" />
+        <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" RowSpacing="4" MinHeight="88">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="6">
+                <Button x:Name="RunButton" Content="{x:Static p:Language.scripting_run}" Click="RunClicked" IsEnabled="{Binding CanRun}"
+                        MinHeight="30" Background="#5CCA5C" Foreground="Black" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                <Button x:Name="StopButton" Grid.Column="1" Content="{x:Static p:Language.scripting_stop}" Click="StopClicked"
+                        MinHeight="30" Padding="14,2" Background="#C43D32" Foreground="White" IsEnabled="{Binding IsRunning}" />
+                <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Margin="0,4,0,0" Height="4" IsVisible="{Binding IsRunning}"
+                             Maximum="1" Value="{Binding Progress, Mode=OneWay}"/>
+            </Grid>
+            <TextBlock Grid.Row="1" Text="{x:Static p:Language.scripting_output}" FontWeight="SemiBold" />
+            <TextBox x:Name="OutputLog" Grid.Row="2" Text="{Binding Output, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                     VerticalContentAlignment="Top" AcceptsReturn="True" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+        </Grid>
+    </Grid>
+</UserControl>

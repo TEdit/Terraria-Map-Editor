@@ -1,0 +1,231 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:vm="using:TEdit5.ViewModels"
+             xmlns:tools="using:TEdit5.Views.Tools"
+             xmlns:editor="using:TEdit.Editor"
+             xmlns:terraria="using:TEdit.Terraria"
+             x:Class="TEdit5.Views.Tools.PaintOptionsView"
+             x:DataType="vm:ToolSelectionViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.section">
+            <Setter Property="BorderBrush" Value="#555555" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Padding" Value="7,4" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="StackPanel.groups">
+            <Setter Property="Orientation" Value="Horizontal" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="5,1" />
+        </Style>
+        <Style Selector="StackPanel.groups > Border.section > StackPanel">
+            <Setter Property="Spacing" Value="3" />
+        </Style>
+
+    </UserControl.Styles>
+
+    <StackPanel Classes="groups" Spacing="6">
+        <Border Classes="section">
+            <StackPanel>
+                <ToggleButton IsChecked="{Binding TilePicker.IsEraser, Mode=TwoWay}"
+                              ToolTip.Tip="{x:Static p:Language.tool_paint_eraser_tooltip}" AutomationProperties.Name="{x:Static p:Language.tool_paint_eraser_tooltip}"
+                              HorizontalAlignment="Center" Padding="6">
+                    <PathIcon Width="24" Height="24" Data="{StaticResource Eraser24}" />
+                </ToggleButton>
+                <TextBlock HorizontalAlignment="Center" Text="{x:Static p:Language.tool_paint_mode}" />
+                <tools:ToolOptions MinWidth="105" Options="{x:Type editor:PaintMode}" SelectedItem="{Binding TilePicker.PaintMode, Mode=TwoWay}" />
+            </StackPanel>
+        </Border>
+        <Border Classes="section" IsVisible="{Binding ShowTargets}">
+            <StackPanel Width="246">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <CheckBox Content="{x:Static p:Language.tool_paint_tile_title}" IsChecked="{Binding TilePicker.TileStyleActive, Mode=TwoWay}" />
+                    <Button Command="{Binding SwapTile}" IsEnabled="{Binding CanSwapTile}"
+                            ToolTip.Tip="{x:Static p:Language.palette_swap_tile_target_mask}"
+                            AutomationProperties.Name="{x:Static p:Language.palette_swap_tile_target_mask}">
+                        <PathIcon Width="14" Height="14" Data="{StaticResource ArrowSwap20}" />
+                    </Button>
+                </StackPanel>
+                <tools:MaterialPicker Kind="Tile" SelectedId="{Binding TilePicker.Tile, Mode=TwoWay}" />
+                <Grid Classes="inlineMask" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="3" ColumnSpacing="6">
+                    <TextBlock VerticalAlignment="Center" Text="{x:Static p:Language.tool_paint_maskmode}" />
+                    <tools:ToolOptions Grid.Column="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.TileMaskMode, Mode=TwoWay}" />
+                    <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{x:Static p:Language.tool_paint_mask}" />
+                    <tools:MaterialPicker Grid.Row="1" Grid.Column="1" Kind="TileMask" SelectedId="{Binding MaskSettings.TileMaskValue, Mode=TwoWay}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+        <Border Classes="section" IsVisible="{Binding ShowTargets}">
+            <StackPanel Width="246">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <CheckBox Content="{x:Static p:Language.tool_paint_wall_title}" IsChecked="{Binding TilePicker.WallStyleActive, Mode=TwoWay}" />
+                    <Button Command="{Binding SwapWall}" IsEnabled="{Binding CanSwapWall}"
+                            ToolTip.Tip="{x:Static p:Language.palette_swap_wall_target_mask}"
+                            AutomationProperties.Name="{x:Static p:Language.palette_swap_wall_target_mask}">
+                        <PathIcon Width="14" Height="14" Data="{StaticResource ArrowSwap20}" />
+                    </Button>
+                </StackPanel>
+                <tools:MaterialPicker Kind="Wall" SelectedId="{Binding TilePicker.Wall, Mode=TwoWay}" />
+                <Grid Classes="inlineMask" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="3" ColumnSpacing="6">
+                    <TextBlock VerticalAlignment="Center" Text="{x:Static p:Language.tool_paint_maskmode}" />
+                    <tools:ToolOptions Grid.Column="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WallMaskMode, Mode=TwoWay}" />
+                    <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{x:Static p:Language.tool_paint_mask}" />
+                    <tools:MaterialPicker Grid.Row="1" Grid.Column="1" Kind="WallMask" SelectedId="{Binding MaskSettings.WallMaskValue, Mode=TwoWay}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+        <Border Classes="section" IsVisible="{Binding ShowTargets}">
+            <StackPanel>
+                <CheckBox Content="{x:Static p:Language.tool_paint_extras}" IsChecked="{Binding TilePicker.ExtrasActive, Mode=TwoWay}" />
+                <StackPanel IsEnabled="{Binding TilePicker.ExtrasActive}" Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <CheckBox Content="{x:Static p:Language.tool_paint_brickstyle}" IsChecked="{Binding TilePicker.BrickStyleActive, Mode=TwoWay}" />
+                        <tools:ToolOptions IsEnabled="{Binding TilePicker.BrickStyleActive}" Options="{x:Type terraria:BrickStyle}" SelectedItem="{Binding TilePicker.BrickStyle, Mode=TwoWay}" />
+                    </StackPanel>
+                    <CheckBox Content="{x:Static p:Language.tool_paint_actuator}" IsChecked="{Binding TilePicker.Actuator, Mode=TwoWay}" />
+                    <CheckBox Content="{x:Static p:Language.tool_paint_inactive}" IsChecked="{Binding TilePicker.ActuatorInActive, Mode=TwoWay}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Border Classes="section" IsVisible="{Binding ShowPaintAndCoating}">
+            <StackPanel>
+                <TextBlock Text="{x:Static p:Language.tool_paint_paint_header}" />
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*" ColumnSpacing="5" RowSpacing="3">
+                    <CheckBox Grid.Row="0" Content="{x:Static p:Language.tool_paint_tile_title}" IsChecked="{Binding TilePicker.TilePaintActive, Mode=TwoWay}" />
+                    <tools:MaterialPicker Grid.Row="0" Grid.Column="1" Width="130" Kind="Paint" IsEnabled="{Binding TilePicker.TilePaintActive}" SelectedId="{Binding TilePicker.TileColor, Mode=TwoWay}" />
+                    <CheckBox Grid.Row="1" Content="{x:Static p:Language.tool_paint_wall_title}" IsChecked="{Binding TilePicker.WallPaintActive, Mode=TwoWay}" />
+                    <tools:MaterialPicker Grid.Row="1" Grid.Column="1" Width="130" Kind="Paint" IsEnabled="{Binding TilePicker.WallPaintActive}" SelectedId="{Binding TilePicker.WallColor, Mode=TwoWay}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+        <Border Classes="section" IsVisible="{Binding ShowPaintAndCoating}">
+            <StackPanel>
+                <TextBlock Text="{x:Static p:Language.tool_paint_coating}" />
+                <WrapPanel>
+                    <CheckBox Content="{x:Static p:Language.tool_paint_tile_title}" IsChecked="{Binding TilePicker.EnableTileCoating, Mode=TwoWay}" />
+                    <CheckBox IsEnabled="{Binding TilePicker.EnableTileCoating}" Content="{x:Static p:Language.tool_paint_illuminantcoating}" IsChecked="{Binding TilePicker.TileCoatingIlluminant, Mode=TwoWay}" />
+                    <CheckBox IsEnabled="{Binding TilePicker.EnableTileCoating}" Content="{x:Static p:Language.tool_paint_echocoating}" IsChecked="{Binding TilePicker.TileCoatingEcho, Mode=TwoWay}" />
+                </WrapPanel>
+                <WrapPanel>
+                    <CheckBox Content="{x:Static p:Language.tool_paint_wall_title}" IsChecked="{Binding TilePicker.EnableWallCoating, Mode=TwoWay}" />
+                    <CheckBox IsEnabled="{Binding TilePicker.EnableWallCoating}" Content="{x:Static p:Language.tool_paint_illuminantcoating}" IsChecked="{Binding TilePicker.WallCoatingIlluminant, Mode=TwoWay}" />
+                    <CheckBox IsEnabled="{Binding TilePicker.EnableWallCoating}" Content="{x:Static p:Language.tool_paint_echocoating}" IsChecked="{Binding TilePicker.WallCoatingEcho, Mode=TwoWay}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+        <Border Classes="section" IsVisible="{Binding ShowLiquid}">
+            <StackPanel MinWidth="125">
+                <TextBlock Text="{x:Static p:Language.tool_paint_liquid_header}" />
+                <tools:ToolOptions Options="{x:Type terraria:LiquidType}" SelectedItem="{Binding TilePicker.LiquidType, Mode=TwoWay}" />
+                <TextBlock Text="{x:Static p:Language.liquid_amount}" />
+                <tools:ToolOptions Options="{x:Type editor:LiquidAmountMode}" SelectedItem="{Binding TilePicker.LiquidAmountMode, Mode=TwoWay}" />
+            </StackPanel>
+        </Border>
+        <Border Classes="section" IsVisible="{Binding TilePicker.PaintMode, Converter={x:Static tools:PaintOptionsView.ShowSprites}}">
+            <StackPanel>
+                <TextBlock Text="{x:Static p:Language.tool_paint_extras}" />
+                <CheckBox Content="{x:Static p:Language.tool_paint_actuator}" IsChecked="{Binding TilePicker.Actuator, Mode=TwoWay}" />
+                <CheckBox Content="{x:Static p:Language.tool_paint_inactive}" IsChecked="{Binding TilePicker.ActuatorInActive, Mode=TwoWay}" />
+            </StackPanel>
+        </Border>
+        <Border Classes="section" IsVisible="{Binding TilePicker.PaintMode, Converter={x:Static tools:PaintOptionsView.ShowRoute}}">
+            <StackPanel IsEnabled="{Binding CanRoute}">
+                <TextBlock Text="{x:Static p:Language.tool_paint_wire_route}" />
+                <UniformGrid Columns="3" ToolTip.Tip="{x:Static p:Language.input_editor_wire_modecycle_desc}" ToolTip.ShowOnDisabled="True">
+                    <ToggleButton IsChecked="{Binding IsWireModeOff, Mode=OneWay}" Command="{Binding SetWireModeOff}" AutomationProperties.Name="{x:Static p:Language.MaskPreset_Off}">
+                        <PathIcon Width="12" Height="12" Data="{StaticResource Dismiss20}" />
+                    </ToggleButton>
+                    <ToggleButton IsChecked="{Binding IsWireMode90, Mode=OneWay}" Command="{Binding SetWireMode90}" Content="{Binding Source={x:Static tools:PaintOptionsView.RightAngle}}" AutomationProperties.Name="{x:Static p:Language.drawing_mode_wire90}" />
+                    <ToggleButton IsChecked="{Binding IsWireMode45, Mode=OneWay}" Command="{Binding SetWireMode45}" Content="{Binding Source={x:Static tools:PaintOptionsView.MiterAngle}}" AutomationProperties.Name="{x:Static p:Language.drawing_mode_wire45}" />
+                    <ToggleButton IsChecked="{Binding IsRouteAuto, Mode=OneWay}" Command="{Binding SetRouteAuto}" ToolTip.Tip="{x:Static p:Language.input_editor_wire_togglehv_desc}">
+                        <PathIcon Width="12" Height="12" Data="{StaticResource ArrowShuffle20}" />
+                    </ToggleButton>
+                    <ToggleButton IsChecked="{Binding IsRouteHorizontal, Mode=OneWay}" Command="{Binding SetRouteHorizontal}" ToolTip.Tip="{x:Static p:Language.input_editor_wire_togglehv_desc}"><PathIcon Width="12" Height="12" Data="{StaticResource FlipHorizontal20}" /></ToggleButton>
+                    <ToggleButton IsChecked="{Binding IsRouteVertical, Mode=OneWay}" Command="{Binding SetRouteVertical}" ToolTip.Tip="{x:Static p:Language.input_editor_wire_togglehv_desc}"><PathIcon Width="12" Height="12" Data="{StaticResource FlipVertical20}" /></ToggleButton>
+                </UniformGrid>
+                <ToggleSwitch IsChecked="{Binding WireChainMode, Mode=TwoWay}" OnContent="{x:Static p:Language.tool_paint_wire_chain}" OffContent="{x:Static p:Language.tool_paint_wire_chain}"
+                              ToolTip.Tip="{x:Static p:Language.tool_paint_wire_chain_tooltip}" ToolTip.ShowOnDisabled="True" MinHeight="24" />
+            </StackPanel>
+        </Border>
+        <Border Classes="section" IsVisible="{Binding ShowWires}">
+            <StackPanel>
+                <TextBlock Text="{x:Static p:Language.tool_paint_wire_header}" />
+                <UniformGrid Columns="2">
+                    <CheckBox Content="{x:Static p:Language.tool_paint_wire_red}" IsChecked="{Binding TilePicker.RedWireActive, Mode=TwoWay}" />
+                    <CheckBox Content="{x:Static p:Language.tool_paint_wire_blue}" IsChecked="{Binding TilePicker.BlueWireActive, Mode=TwoWay}" />
+                    <CheckBox Content="{x:Static p:Language.tool_paint_wire_green}" IsChecked="{Binding TilePicker.GreenWireActive, Mode=TwoWay}" />
+                    <CheckBox Content="{x:Static p:Language.tool_paint_wire_yellow}" IsChecked="{Binding TilePicker.YellowWireActive, Mode=TwoWay}" />
+                </UniformGrid>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock VerticalAlignment="Center" Text="{x:Static p:Language.JunctionBox_Use}" />
+                    <tools:ToolOptions Options="{x:Type terraria:JunctionBoxMode}" SelectedItem="{Binding TilePicker.JunctionBoxMode, Mode=TwoWay}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Border Classes="section" IsVisible="{Binding ShowWires}">
+            <StackPanel>
+                <TextBlock Text="{x:Static p:Language.tool_paint_wire_replace_header}" />
+                <UniformGrid Columns="2">
+                    <StackPanel Orientation="Horizontal" Margin="2" Spacing="4">
+                        <CheckBox Content="{x:Static p:Language.tool_paint_wire_red}" IsChecked="{Binding TilePicker.WireReplaceRed, Mode=TwoWay}" />
+                        <tools:ToolOptions IsEnabled="{Binding TilePicker.WireReplaceRed}" Options="{x:Type editor:WireReplaceMode}" SelectedItem="{Binding TilePicker.WireReplaceModeRed, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="2" Spacing="4">
+                        <CheckBox Content="{x:Static p:Language.tool_paint_wire_blue}" IsChecked="{Binding TilePicker.WireReplaceBlue, Mode=TwoWay}" />
+                        <tools:ToolOptions IsEnabled="{Binding TilePicker.WireReplaceBlue}" Options="{x:Type editor:WireReplaceMode}" SelectedItem="{Binding TilePicker.WireReplaceModeBlue, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="2" Spacing="4">
+                        <CheckBox Content="{x:Static p:Language.tool_paint_wire_green}" IsChecked="{Binding TilePicker.WireReplaceGreen, Mode=TwoWay}" />
+                        <tools:ToolOptions IsEnabled="{Binding TilePicker.WireReplaceGreen}" Options="{x:Type editor:WireReplaceMode}" SelectedItem="{Binding TilePicker.WireReplaceModeGreen, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="2" Spacing="4">
+                        <CheckBox Content="{x:Static p:Language.tool_paint_wire_yellow}" IsChecked="{Binding TilePicker.WireReplaceYellow, Mode=TwoWay}" />
+                        <tools:ToolOptions IsEnabled="{Binding TilePicker.WireReplaceYellow}" Options="{x:Type editor:WireReplaceMode}" SelectedItem="{Binding TilePicker.WireReplaceModeYellow, Mode=TwoWay}" />
+                    </StackPanel>
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+        <Border Classes="section" IsVisible="{Binding ShowTrack}">
+            <StackPanel>
+                <TextBlock Text="{x:Static p:Language.tool_paint_track_header}" />
+                <tools:ToolOptions Options="{x:Type editor:TrackMode}" SelectedItem="{Binding TilePicker.TrackMode, Mode=TwoWay}" />
+                <StackPanel IsVisible="{Binding ShowTunnel}" Spacing="3">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <ToggleButton ToolTip.Tip="{x:Static p:Language.tool_paint_track_tunnel_tooltip}" IsChecked="{Binding TilePicker.TrackTunnelEnabled, Mode=TwoWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <PathIcon Data="{StaticResource BulldozerIcon}" Width="16" Height="16" />
+                                <TextBlock Text="{x:Static p:Language.tool_paint_track_tunnel}" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton IsEnabled="{Binding TilePicker.TrackTunnelEnabled}" ToolTip.Tip="{x:Static p:Language.tool_paint_track_smooth_tooltip}" IsChecked="{Binding TilePicker.TrackSmoothEnabled, Mode=TwoWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <PathIcon Data="{StaticResource HammerIcon}" Width="16" Height="16" />
+                                <TextBlock Text="{x:Static p:Language.tool_paint_track_smooth}" />
+                            </StackPanel>
+                        </ToggleButton>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="5" IsEnabled="{Binding TilePicker.TrackTunnelEnabled}">
+                        <TextBlock Text="{x:Static p:Language.tool_brush_height_label}" VerticalAlignment="Center" />
+                        <Slider Width="80" Minimum="1" Maximum="10" TickFrequency="1" Height="24" MinHeight="0" IsSnapToTickEnabled="True" Value="{Binding TilePicker.TrackTunnelHeight, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding TilePicker.TrackTunnelHeight}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock IsVisible="{Binding !ShowTunnel}" Width="200" TextWrapping="Wrap" Text="{Binding TilePicker.TrackMode, Converter={x:Static tools:PaintOptionsView.TrackHelp}}" />
+            </StackPanel>
+        </Border>
+        <Border Classes="section" IsVisible="{Binding ShowPlatform}">
+            <StackPanel Width="224">
+                <TextBlock Text="{x:Static p:Language.PaintMode_Platform}" />
+                <tools:MaterialPicker Kind="Platform" SelectedId="{Binding TilePicker.PlatformStyle, Mode=TwoWay}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

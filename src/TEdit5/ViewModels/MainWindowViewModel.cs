@@ -1,23 +1,156 @@
-﻿using TEdit5.Controls.WorldRenderEngine.Layers;
+using System;
+using System.ComponentModel;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using TEdit;
+using TEdit.Properties;
+using TEdit.ViewModel;
 using TEdit5.Services;
 
 namespace TEdit5.ViewModels;
 
-public partial class MainWindowViewModel : ReactiveObject
+public partial class MainWindowViewModel : ReactiveObject, IDisposable
 {
     public IDocumentService DocumentService { get; }
-
-    [Reactive] private DocumentViewModel _selectedDocument;
-    [Reactive] private ToolSelectionViewModel _toolSelection;
+    public ToolSelectionViewModel ToolSelection { get; }
+    public EditorPreferences Preferences { get; }
+    public SidebarViewModel Sidebar { get; }
+    public static string Product => typeof(App).Assembly.GetCustomAttribute<AssemblyProductAttribute>()!.Product;
+    public string WindowTitle => SelectedDocument is { } doc
+        ? $"{(doc.IsModified ? "*" : "")}{doc.World.Title} — {Product}" : Product;
+    public bool IsIdle => !_busy && SelectedDocument?.Operation == null;
+    public bool CanEdit => IsIdle && SelectedDocument != null;
+    public bool HasWorld => SelectedDocument != null;
+    public string Status => SelectedDocument?.Operation ?? ProgressText;
     [Reactive] private int _progressPercentage;
     [Reactive] private string _progressText = string.Empty;
-    [Reactive] private RenderLayerVisibility _renderLayerVisibility = new();
+    private DocumentViewModel? _selectedDocument;
+    private bool _busy;
 
-    public MainWindowViewModel(
-        IDocumentService documentService,
-        ToolSelectionViewModel toolSelection)
+    public MainWindowViewModel(IDocumentService documentService, ToolSelectionViewModel toolSelection,
+        EditorPreferences? preferences = null)
     {
         DocumentService = documentService;
-        _toolSelection = toolSelection;
+        ToolSelection = toolSelection;
+        Preferences = preferences ?? new();
+        ToolSelection.Layers = Preferences.Layers;
+        Sidebar = new(Preferences);
+    }
+
+    public DocumentViewModel? SelectedDocument
+    {
+        get => _selectedDocument;
+        set
+        {
+            if (value == _selectedDocument) return;
+            if (_selectedDocument is { } old)
+            {
+                old.PropertyChanged -= DocumentChanged;
+                old.World.PropertyChanged -= WorldChanged;
+                old.PanelRequested -= Sidebar.Open;
+            }
+            ToolSelection.Selection = value?.Selection;
+            ToolSelection.Document = value;
+            if (value != null)
+            {
+                value.PropertyChanged += DocumentChanged;
+                value.World.PropertyChanged += WorldChanged;
+                value.PanelRequested += Sidebar.Open;
+            }
+            this.RaiseAndSetIfChanged(ref _selectedDocument, value);
+            Sidebar.SetWorld(value);
+            this.RaisePropertyChanged(nameof(WindowTitle));
+            this.RaisePropertyChanged(nameof(HasWorld));
+            NotifyAvailability();
+        }
+    }
+
+    private void WorldChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(TEdit.Terraria.World.Title)) this.RaisePropertyChanged(nameof(WindowTitle));
+    }
+
+    private void DocumentChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(DocumentViewModel.IsModified)) this.RaisePropertyChanged(nameof(WindowTitle));
+        if (args.PropertyName == nameof(DocumentViewModel.Operation)) NotifyAvailability();
+    }
+
+    private void NotifyAvailability()
+    {
+        this.RaisePropertyChanged(nameof(IsIdle));
+        this.RaisePropertyChanged(nameof(CanEdit));
+        this.RaisePropertyChanged(nameof(Status));
+    }
+
+    public async Task OpenAsync(string path)
+    {
+        if (!IsIdle) return;
+        await RunAsync(async progress =>
+        {
+            var world = await DocumentService.OpenAsync(path, progress);
+            InstallWorld(world, path);
+        });
+    }
+
+    public void ReplaceDocument(DocumentViewModel next)
+    {
+        var previous = DocumentService.Documents.ToArray();
+        SelectedDocument = null;
+        DocumentService.Documents.Clear();
+        DocumentService.Documents.Add(next);
+        SelectedDocument = next;
+        foreach (var document in previous)
+            if (document != next) document.Dispose();
+    }
+
+    public async Task SaveAsync(string path, SaveTarget? target = null)
+    {
+        if (!CanEdit || SelectedDocument is not { } doc) return;
+        ToolSelection.FinishGesture();
+        using var operation = doc.TryBeginOperation(Language.progress_saving_world);
+        await RunAsync(progress => DocumentService.SaveAsync(doc, path, progress, target));
+    }
+
+    internal async Task AutosaveAsync()
+    {
+        if (!Preferences.Autosave || !IsIdle || SelectedDocument is not { NeedsAutosave: true, Paste: null } doc)
+            return;
+        ToolSelection.FinishGesture();
+        using var operation = doc.TryBeginOperation(Language.menu_file_autosave);
+        if (operation == null) return;
+        await RunAsync(progress => DocumentService.AutosaveAsync(doc, progress));
+        doc.MarkAutosaved();
+    }
+
+    internal async Task RunAsync(Func<IProgress<ProgressChangedEventArgs>, Task> work)
+    {
+        _busy = true;
+        NotifyAvailability();
+        bool completed = false;
+        var progress = new Progress<ProgressChangedEventArgs>(args =>
+        {
+            if (completed) return;
+            ProgressPercentage = args.ProgressPercentage;
+            ProgressText = ProgressLocalization.Translate(args.UserState)?.ToString() ?? string.Empty;
+            this.RaisePropertyChanged(nameof(Status));
+        });
+        try { await work(progress); }
+        finally
+        {
+            completed = true;
+            _busy = false;
+            ProgressPercentage = 0;
+            ProgressText = string.Empty;
+            NotifyAvailability();
+        }
+    }
+
+    public void Dispose()
+    {
+        SelectedDocument = null;
+        foreach (var doc in DocumentService.Documents) doc.Dispose();
+        DocumentService.Documents.Clear();
     }
 }

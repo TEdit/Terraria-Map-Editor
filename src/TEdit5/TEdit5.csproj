@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <Product>TEdit</Product>
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
@@ -12,12 +13,16 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+    <EmbeddedResource Include="Controls/WorldRenderEngine/*.mgfxo" LogicalName="%(Filename)%(Extension)" />
     <None Update="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.1" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Wayland" Version="12.2.1" />
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.9" />
     <!-- ReactiveUI.Avalonia 12.1.9 floors Binding.Avalonia at 12.1.0, which is not binary compatible with the
          ReactiveUI.Binding 12.2.0 that ReactiveUI 28.1.0 requires. Pin the matching companion. -->
@@ -26,28 +31,27 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
     <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
     <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.23" />
-    <PackageReference Include="bodong.Avalonia.PropertyGrid" Version="12.1.1.1" />
-    <PackageReference Include="bodong.PropertyModels" Version="12.0.0" />
 
 	<PackageReference Include="ReactiveUI" Version="28.1.0" />
 	<PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0" PrivateAssets="all" />
 
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" Condition="!Exists('Mcp/Mcp.props')" />
 
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <!-- SkiaSharp brings matching Windows and macOS binaries. Avalonia.Skia otherwise selects Linux 3.119.4. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\TEdit.Editor\TEdit.Editor.csproj" />
+    <ProjectReference Include="..\TEdit.Png\TEdit.Png.csproj" />
     <ProjectReference Include="..\TEdit.Terraria\TEdit.Terraria.csproj" />
+    <ProjectReference Include="..\TEdit.TexturePacks\TEdit.TexturePacks.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Compile Update="Views\DocumentView.axaml.cs">
       <DependentUpon>DocumentView.axaml</DependentUpon>
-    </Compile>
-    <Compile Update="Views\PaintModeView.axaml.cs">
-      <DependentUpon>PaintModeView.axaml</DependentUpon>
     </Compile>
   </ItemGroup>
 
@@ -56,6 +60,46 @@
   </ItemGroup>
 
   <ItemGroup>
-    <UpToDateCheckInput Remove="Views\WorldPropertiesView.axaml" />
+    <!-- Compile the WPF desktop resources and portable models from their single source. -->
+    <Compile Include="..\TEdit\Properties\Language.Designer.cs" Link="Properties\Language.Designer.cs" />
+    <EmbeddedResource Include="..\TEdit\Properties\Language*.resx" Link="Properties\%(Filename)%(Extension)"
+                      ManifestResourceName="TEdit.Properties.%(Filename)" />
+    <Compile Include="..\TEdit\UiLabelResolver.cs;..\TEdit\ProgressLocalization.cs" Link="Localization\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\ViewModel\NpcListItem.cs;..\TEdit\ViewModel\NbtNodeViewModel.cs" Link="ViewModels\Shared\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\TEdit\Images\te.ico" Link="Assets\te.ico" />
+    <AvaloniaResource Include="..\TEdit\Images\te5-logo.png" Link="Assets\te5-logo.png" />
+    <Compile Include="..\TEdit\Editor\Undo\UndoManager.cs;..\TEdit\Editor\Undo\UndoHistoryEntry.cs" Link="Editor\Undo\%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="TEdit5.Tests" />
+    <InternalsVisibleTo Include="TEdit5.RenderSpike" />
+    <Compile Include="../TEdit/DependencyChecker.Content.cs" Link="Services/DependencyChecker.Content.cs" />
+    <Compile Include="../TEdit/Services/CrashReportSession.cs" Link="Services/CrashReportSession.cs" />
+    <EmbeddedResource Include="../../PRIVACY.md" LogicalName="TEdit5.PRIVACY.md" />
+    <EmbeddedResource Include="..\TEdit\Resources\JavaScript.xshd;..\TEdit\Resources\Lua.xshd" LogicalName="TEdit.Resources.%(Filename)%(Extension)" />
+    <Compile Include="../TEdit/ViewModel/UpdateOptions.cs" Link="ViewModels/Shared/UpdateOptions.cs" />
+    <Compile Include="../TEdit/Configuration/WindowBounds.cs" Link="Services/WindowBounds.cs" />
+    <Compile Include="../TEdit/Render/WorldGrid.cs" Link="Controls/WorldRenderEngine/Shared/WorldGrid.cs" />
+    <Compile Include="../TEdit/Editor/Plugins/PerlinNoise.cs" Link="Services/Plugins/PerlinNoise.cs" />
+    <Content Include="..\TEdit\MapColors.xml" Link="MapColors.xml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <AvaloniaResource Include="..\TEdit\Images\Pixelart\globeTest.png" Link="Assets\globeTest.png" />
+    <Compile Include="..\TEdit\Editor\Plugins\ReplayPluginFile.cs;..\TEdit\Editor\Plugins\ReplayPluginPlayer.cs" Link="Services\Plugins\%(Filename)%(Extension)" />
+    <Compile Include="../TEdit/Export/PngExporter.cs;../TEdit/Export/LeafletTileExporter.cs" Link="Export/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../TEdit/Images/favicon-96x96.png" LogicalName="TEdit.Images.favicon-96x96.png" />
+    <EmbeddedResource Include="../TEdit/Images/Overlays/spawn_marker.png;../TEdit/Images/Overlays/dungeon_marker.png;../TEdit/Images/Overlays/grid.png"
+                      LogicalName="TEdit.Images.Overlays.%(Filename)%(Extension)" />
+    <Compile Include="../TEdit/Render/GeometryUtils.cs" Link="Controls/WorldRenderEngine/Shared/GeometryUtils.cs" />
+    <Compile Include="../TEdit/Render/PixelMap.cs;../TEdit/Render/BuffTileCache.cs"
+             Link="Controls/WorldRenderEngine/Shared/%(Filename)%(Extension)" />
+    <Compile Include="../TEdit/View/WorldRenderXna.Layers.cs;../TEdit/Render/BlendRules.cs;../TEdit/Render/GlowMaskData.cs;../TEdit/ViewModel/FilterManager.cs"
+             Link="Controls/WorldRenderEngine/Shared/%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\Scripting\ScriptApiMetadata.cs;..\TEdit\Scripting\ScriptApiDocGenerator.cs"
+             Link="Scripting\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\TEdit\Scripting\Examples\*.js;..\TEdit\Scripting\Examples\*.lua"
+                      Link="Scripting\Examples\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\ViewModel\WorldEntryViewModel.cs;..\TEdit\ViewModel\BackupEntryViewModel.cs" Link="ViewModels\Shared\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\UI\MouseTile.cs" Link="ViewModels\Shared\MouseTile.cs" />
+    <Compile Include="..\TEdit\ViewModel\PointItem.cs" Link="ViewModels\Shared\PointItem.cs" />
+    <Compile Include="..\TEdit\Helper\BackgroundNameLocalizer.cs" Link="Localization\BackgroundNameLocalizer.cs" />
   </ItemGroup>
+  <Import Project="Scripting/Scripting.props" Condition="Exists('Scripting/Scripting.props')" />
+  <Import Project="Mcp/Mcp.props" Condition="Exists('Mcp/Mcp.props')" />
 </Project>

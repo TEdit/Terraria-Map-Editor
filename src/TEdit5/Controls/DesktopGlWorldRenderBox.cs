@@ -1,0 +1,497 @@
+using System;
+using System.ComponentModel;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Raw;
+using Avalonia.OpenGL;
+using Avalonia.Threading;
+using Microsoft.Xna.Framework.Graphics;
+using TEdit.Properties;
+using TEdit.Render;
+using TEdit.View;
+using TEdit5.Controls.WorldRenderEngine;
+using TEdit5.Editor;
+using TEdit5.Services;
+using TEdit5.ViewModels;
+using TEdit5.ViewModels.Tools;
+using Color = Microsoft.Xna.Framework.Color;
+using Rectangle = Microsoft.Xna.Framework.Rectangle;
+
+namespace TEdit5.Controls;
+
+public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
+{
+    internal static readonly Color ClearColor = new(32, 32, 32);
+    internal event Action<bool, int, GlInterface, PixelSize, WorldTextures>? FrameDrawn;
+    private DocumentViewModel? _document, _rendered;
+    private PasteViewModel? _paste;
+    private PasteDrag? _drag;
+    private SpriteBatch? _batch;
+    private WorldTextures? _textures;
+    private WorldRenderXna? _layers;
+    private WorldPixelChunks? _chunks;
+    private RenderTarget2D? _filterTarget;
+    private Effect? _darken;
+    private readonly object _dirtyLock = new();
+    private Rectangle? _dirty;
+    private bool _settingsDirty;
+    private Point _center;
+    private Point? _pan;
+    private PointerPoint? _last;
+    private IMouseTool? _pressedTool;
+    private bool _hover;
+    // The toolbar displays whole percentages. The map API accepts fractional zooms such as 0.125.
+    private double? _mapZoom;
+    private double Zoom => _mapZoom ?? (_document?.Zoom ?? 100) / 100.0;
+    private Point Origin => new(_center.X - Bounds.Width / (2 * Zoom), _center.Y - Bounds.Height / (2 * Zoom));
+
+    public DesktopGlWorldRenderBox()
+    {
+        ClipToBounds = true;
+        Focusable = true;
+        AttachedToVisualTree += (_, _) => BindDocument(DataContext as DocumentViewModel);
+        DetachedFromVisualTree += (_, _) => BindDocument(null);
+        DataContextChanged += (_, _) =>
+        {
+            if (VisualRoot != null) BindDocument(DataContext as DocumentViewModel);
+        };
+    }
+
+    private void BindDocument(DocumentViewModel? doc)
+    {
+        if (_document == doc) return;
+        CancelGesture();
+        if (_document is { } old)
+        {
+            AppTextures.Changed -= RequestNextFrameRendering;
+            WorldPalettes.Changed -= RequestNextFrameRendering;
+            CancelExport();
+            old.ExportSelection = null;
+            old.ExportMapTilesAction = null;
+            old.PanRequested = null;
+            old.GetMapView = null;
+            old.SetMapView = null;
+            old.CaptureMapRegionAsync = null;
+            old.SetFocusHandler(null);
+            old.SetZoomHandler(null);
+            old.TilesChanged -= TilesChanged;
+            old.PropertyChanged -= Changed;
+            old.World.PropertyChanged -= Changed;
+            old.Layers.PropertyChanged -= Changed;
+            old.Selection.PropertyChanged -= Changed;
+            old.Inspection.PropertyChanged -= Changed;
+            old.ToolSelection.PropertyChanged -= Changed;
+            old.ToolSelection.Brush.PropertyChanged -= Changed;
+            old.ToolSelection.Brush.BrushChanged -= BrushChanged;
+        }
+        _document = doc;
+        _mapZoom = null;
+        ObservePaste(doc?.Paste);
+        if (doc == null) return;
+        AppTextures.Changed += RequestNextFrameRendering;
+        WorldPalettes.Changed += RequestNextFrameRendering;
+        doc.ExportSelection = ExportSelection;
+        doc.ExportMapTilesAction = ExportTiles;
+        doc.PanRequested = Pan;
+        doc.GetMapView = GetMapView;
+        doc.SetMapView = SetMapView;
+        doc.CaptureMapRegionAsync = CaptureMapRegionAsync;
+        doc.TilesChanged += TilesChanged;
+        doc.PropertyChanged += Changed;
+        doc.World.PropertyChanged += Changed;
+        doc.Layers.PropertyChanged += Changed;
+        doc.Selection.PropertyChanged += Changed;
+        doc.Inspection.PropertyChanged += Changed;
+        doc.ToolSelection.PropertyChanged += Changed;
+        doc.ToolSelection.Brush.PropertyChanged += Changed;
+        doc.ToolSelection.Brush.BrushChanged += BrushChanged;
+        _textures?.InvalidateBrush();
+        doc.SetFocusHandler(CenterAt);
+        doc.SetZoomHandler((direction, keyboard) =>
+            ZoomAt(direction, keyboard && IsPointerOver ? _last?.Position : null, false));
+        CenterAt(doc.World.SpawnX, doc.World.SpawnY);
+    }
+
+    private void BrushChanged(object? sender, EventArgs args)
+    {
+        _textures?.InvalidateBrush();
+        RequestNextFrameRendering();
+    }
+
+    private void ObservePaste(PasteViewModel? paste)
+    {
+        if (paste != null && _textures != null) _textures.Paste.Invalidate();
+        _drag = null;
+        if (_paste != null)
+        {
+            _paste.PropertyChanged -= Changed;
+            _paste.Options.PropertyChanged -= Changed;
+        }
+        _paste = paste;
+        if (_paste != null)
+        {
+            _paste.PropertyChanged += Changed;
+            _paste.Options.PropertyChanged += Changed;
+        }
+    }
+
+    private void Changed(object? sender, PropertyChangedEventArgs e)
+    {
+        if (!Dispatcher.UIThread.CheckAccess())
+        {
+            Dispatcher.UIThread.Post(() => Changed(sender, e));
+            return;
+        }
+        if (_document is not { } doc) return;
+        if (_paste != null && (sender == _paste.Options || sender == _paste &&
+            (!_paste.Options.PasteOverTiles || e.PropertyName is not (nameof(_paste.X) or nameof(_paste.Y)))))
+            _textures?.Paste.Invalidate();
+        if (sender == doc)
+        {
+            if (e.PropertyName == nameof(doc.Zoom)) _mapZoom = null;
+            if (e.PropertyName is null or "" or nameof(doc.Paste)) ObservePaste(doc.Paste);
+            else if (e.PropertyName is not (nameof(doc.Zoom) or nameof(doc.CursorTileCoordinate))) return;
+        }
+        if (sender == doc.Layers && e.PropertyName is (null or "" or nameof(LayerSettings.ShowWalls)
+            or nameof(LayerSettings.ShowTiles) or nameof(LayerSettings.ShowLiquid) or nameof(LayerSettings.ShowCoatings)
+            or nameof(LayerSettings.ShowRedWires) or nameof(LayerSettings.ShowBlueWires)
+            or nameof(LayerSettings.ShowGreenWires) or nameof(LayerSettings.ShowYellowWires)) || sender == doc.World ||
+            (sender == doc.Inspection && e.PropertyName is null or "" or nameof(doc.Inspection.Filter) or nameof(doc.Inspection.IsFilterEnabled)))
+            _settingsDirty = true;
+        RequestNextFrameRendering();
+    }
+
+    private void TilesChanged(int x, int y, int height, int width)
+    {
+        var area = new Rectangle(x, y, Math.Max(1, width), Math.Max(1, height));
+        lock (_dirtyLock)
+        {
+            if (_dirty is { } dirty)
+            {
+                _dirty = Rectangle.Union(dirty, area);
+                return;
+            }
+            _dirty = area;
+        }
+        Dispatcher.UIThread.Post(RequestNextFrameRendering, DispatcherPriority.Render);
+    }
+
+    public void CenterAt(int x, int y)
+    {
+        _center = new Point(x + .5, y + .5);
+        RequestNextFrameRendering();
+    }
+
+    private void SetMapView(int x, int y, float zoom)
+    {
+        if (_document is not { } doc || !float.IsFinite(zoom)) return;
+        double requested = Math.Clamp((double)zoom, doc.MinZoom / 100.0, doc.MaxZoom / 100.0);
+        doc.Zoom = (int)Math.Round(requested * 100);
+        _mapZoom = requested;
+        // WPF SetMapView takes continuous camera coordinates, unlike tile focus from the minimap.
+        _center = new Point(x, y);
+        RequestNextFrameRendering();
+    }
+
+    private object GetMapView()
+    {
+        var origin = Origin;
+        int x = Math.Max(0, (int)Math.Floor(origin.X)), y = Math.Max(0, (int)Math.Floor(origin.Y));
+        var world = _document!.World;
+        int right = Math.Min(world.TilesWide, (int)Math.Floor(origin.X) + (int)Math.Ceiling(Bounds.Width / Zoom));
+        int bottom = Math.Min(world.TilesHigh, (int)Math.Floor(origin.Y) + (int)Math.Ceiling(Bounds.Height / Zoom));
+        return new
+        {
+            zoom = Zoom, centerX = _center.X, centerY = _center.Y,
+            bounds = new { X = x, Y = y, Width = Math.Max(0, right - x), Height = Math.Max(0, bottom - y) }
+        };
+    }
+
+    private void Pan(int dx, int dy, bool fast)
+    {
+        if (_document is not { } doc) return;
+        double distance = (fast ? 50 : 10) / Zoom;
+        _center = new Point(Math.Clamp(_center.X + dx * distance, 0, doc.World.TilesWide),
+            Math.Clamp(_center.Y + dy * distance, 0, doc.World.TilesHigh));
+        if (_last is { } point && IsPointerOver) Track(point);
+        RequestNextFrameRendering();
+    }
+
+    protected override void Load(GraphicsDevice device)
+    {
+        _batch = new SpriteBatch(device, 2048);
+        _textures = new WorldTextures(device);
+    }
+
+    protected override void Draw(GraphicsDevice device, GlInterface gl)
+    {
+        device.Clear(ClearColor);
+        if (_document is not { } doc) return;
+        if (_rendered != doc)
+        {
+            _layers?.Dispose();
+            _layers = new WorldRenderXna(doc.World, _textures!, _batch!, doc.Layers);
+            _chunks?.Dispose();
+            _chunks = new WorldPixelChunks(device, doc);
+            _rendered = doc;
+        }
+        Rectangle? dirty;
+        lock (_dirtyLock) { dirty = _dirty; _dirty = null; }
+        if (dirty is { } region)
+        {
+            BlendRules.ResetUVCache(doc.World, doc.TilePicker, region.X, region.Y, region.Width, region.Height);
+            _chunks!.Invalidate(region);
+            _layers!.Invalidate(region);
+            if (_paste is { Options.PasteOverTiles: false }) _textures!.Paste.Invalidate();
+        }
+        if (_settingsDirty)
+        {
+            _chunks!.Dispose();
+            _settingsDirty = false;
+        }
+        var origin = Origin;
+        var before = device.Metrics.SpriteCount;
+        float zoom = (float)(Zoom * Scale);
+        _textures!.Refresh(doc.World.TwldData);
+        _layers!.SetSelectedChest(doc.Inspection.SelectedObject as TEdit.Terraria.Chest);
+        if (_paste == null) _textures.ClearPaste();
+        if (_exportChunk != null) RenderExportChunk(device, doc);
+        bool textured = doc.Layers.ShowTextures && zoom > doc.Layers.TextureVisibilityZoomLevel && AppTextures.IsAvailable;
+        var filter = doc.Inspection.IsFilterEnabled ? doc.Inspection.Filter : null;
+        bool darken = textured && filter is { Hide: false };
+        if (!darken || _filterTarget?.Width != device.Viewport.Width || _filterTarget.Height != device.Viewport.Height)
+        {
+            _filterTarget?.Dispose();
+            _filterTarget = null;
+        }
+        if (darken)
+        {
+            _filterTarget ??= new RenderTarget2D(device, device.Viewport.Width, device.Viewport.Height);
+            device.SetRenderTarget(_filterTarget);
+            device.Clear(ClearColor);
+        }
+        if (textured)
+        {
+            _layers!.Draw((float)origin.X, (float)origin.Y, zoom);
+        }
+        if (darken)
+        {
+            device.SetRenderTarget(null);
+            _darken ??= WorldRenderXna.LoadEffect(device, "DarkenEffect.mgfxo");
+            var vp = device.Viewport;
+            _batch!.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp,
+                DepthStencilState.None, RasterizerState.CullNone);
+            _batch.Draw(_filterTarget!, Microsoft.Xna.Framework.Vector2.Zero, Color.White);
+            _batch.End();
+            var parameters = _darken.Parameters;
+            parameters["MatrixTransform"].SetValue(Microsoft.Xna.Framework.Matrix.CreateOrthographicOffCenter(
+                0, vp.Width, vp.Height, 0, 0, -1));
+            parameters["WorldTexture"].SetValue(_filterTarget);
+            parameters["DarkenAmount"].SetValue((float)filter!.Darken);
+            parameters["DesaturateAmount"].SetValue((float)filter.Desaturate);
+            _batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp,
+                DepthStencilState.None, RasterizerState.CullNone, _darken);
+            _chunks!.Draw(_batch, (float)origin.X, (float)origin.Y, zoom, true);
+            _batch.End();
+        }
+        _batch!.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp,
+            DepthStencilState.None, RasterizerState.CullNone);
+        if (!darken) _chunks!.Draw(_batch, (float)origin.X, (float)origin.Y, zoom, textured);
+        _layers!.DrawOverlays((float)origin.X, (float)origin.Y, zoom);
+        WorldOverlays.Draw(doc, _batch, _textures, (float)origin.X, (float)origin.Y, zoom, _hover);
+        _batch.End();
+        FrameDrawn?.Invoke(textured, (int)(device.Metrics.SpriteCount - before), gl,
+            new PixelSize(device.Viewport.Width, device.Viewport.Height), _textures);
+    }
+
+    protected override void Unload()
+    {
+        CancelExport();
+        _filterTarget?.Dispose();
+        _filterTarget = null;
+        _darken?.Dispose();
+        _darken = null;
+        _layers?.Dispose();
+        _layers = null;
+        _textures?.Dispose();
+        _textures = null;
+        _chunks?.Dispose();
+        _chunks = null;
+        _batch?.Dispose();
+        _batch = null;
+        _rendered = null;
+    }
+
+    private Point Track(PointerPoint point)
+    {
+        _last = point;
+        var doc = _document!;
+        var origin = Origin;
+        int x = (int)Math.Floor(origin.X + point.Position.X / Zoom);
+        int y = (int)Math.Floor(origin.Y + point.Position.Y / Zoom);
+        bool wasHovering = _hover;
+        _hover = new Rect(Bounds.Size).Contains(point.Position) && doc.World.ValidTileLocation(x, y);
+        doc.CursorTileCoordinate = new Point(Math.Clamp(x, 0, doc.World.TilesWide - 1),
+            Math.Clamp(y, 0, doc.World.TilesHigh - 1));
+        // CursorTileCoordinate already schedules a draw when the tile changes.
+        if (_hover != wasHovering || _pan != null) RequestNextFrameRendering();
+        return doc.CursorTileCoordinate;
+    }
+
+    private (PointerPoint Point, KeyModifiers Modifiers, bool HoldPan) ResolvePointer(PointerEventArgs e)
+    {
+        var point = e.GetCurrentPoint(this);
+        if (TopLevel.GetTopLevel(this) is not Views.MainWindow window) return (point, e.KeyModifiers, false);
+        var (left, right, pan, modifiers) = window.ResolvePointer(point, e.KeyModifiers);
+        var props = point.Properties;
+        if (left != props.IsLeftButtonPressed || right != props.IsRightButtonPressed || pan != props.IsMiddleButtonPressed)
+        {
+            var flags = RawInputModifiers.None;
+            if (left) flags |= RawInputModifiers.LeftMouseButton;
+            if (right) flags |= RawInputModifiers.RightMouseButton;
+            if (pan) flags |= RawInputModifiers.MiddleMouseButton;
+            point = new PointerPoint(point.Pointer, point.Position,
+                new PointerPointProperties(flags, PointerUpdateKind.Other, props.Twist, props.Pressure,
+                    props.XTilt, props.YTilt, props.ContactRect));
+        }
+        return (point, modifiers, window.IsPanHeld);
+    }
+
+    protected override async void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        if (e.Handled || _document is not { } doc) return;
+        Focus();
+        var (point, modifiers, holdPan) = ResolvePointer(e);
+        var tile = Track(point);
+        if (holdPan || point.Properties.IsMiddleButtonPressed)
+            _pan = point.Position;
+        else if (!point.Properties.IsLeftButtonPressed && !point.Properties.IsRightButtonPressed) return;
+        else if (doc.Paste is { } paste)
+        {
+            e.Handled = true;
+            if (point.Properties.IsRightButtonPressed)
+            {
+                paste.Cancel();
+                return;
+            }
+            if (!point.Properties.IsLeftButtonPressed) return;
+            var edge = PasteDrag.HitTest(paste, point.Position, Origin, Zoom, Scale);
+            if (!_hover && (doc.InstantPaste || edge == default)) return;
+            if (doc.InstantPaste || edge == default && (tile.X < paste.X || tile.X >= paste.X + paste.Width ||
+                tile.Y < paste.Y || tile.Y >= paste.Y + paste.Height))
+            {
+                paste.X = (int)tile.X;
+                paste.Y = (int)tile.Y;
+            }
+            if (doc.InstantPaste)
+            {
+                try { await paste.AcceptAsync(); }
+                catch (Exception ex) { await DialogService.MessageAsync(this, Language.common_error, ex.Message); }
+                return;
+            }
+            _drag = new PasteDrag(paste.X, paste.Y, paste.Width, paste.Height, (int)tile.X, (int)tile.Y, edge.X, edge.Y);
+        }
+        else if (_hover)
+        {
+            _pressedTool = doc.ToolSelection.ActiveTool;
+            _pressedTool?.Press(doc.WorldEditor, point, tile, modifiers);
+        }
+        else return;
+        e.Pointer.Capture(this);
+        e.Handled = true;
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        if (_document is not { } doc) return;
+        var (point, modifiers, holdPan) = ResolvePointer(e);
+        bool keyboardPan = holdPan && _pressedTool == null && _drag == null;
+        var previous = _pan ?? (keyboardPan && _hover ? _last?.Position : null);
+        if (previous is { } last)
+        {
+            var delta = (last - point.Position) / Zoom;
+            _center = new Point(Math.Clamp(_center.X + delta.X, 0, doc.World.TilesWide),
+                Math.Clamp(_center.Y + delta.Y, 0, doc.World.TilesHigh));
+            if (_pan != null) _pan = point.Position;
+            else RequestNextFrameRendering();
+        }
+        var tile = Track(point);
+        if (_pan != null || keyboardPan) return;
+        if (doc.Paste is { } paste)
+        {
+            if (point.Properties.IsLeftButtonPressed && e.Pointer.Captured == this)
+                _drag?.Move(paste, (int)tile.X, (int)tile.Y);
+        }
+        else if (_hover || _pressedTool != null)
+            (_pressedTool ?? doc.ToolSelection.ActiveTool)?.Move(doc.WorldEditor, point, tile, modifiers);
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        if (_document is not { } doc) return;
+        var (point, modifiers, _) = ResolvePointer(e);
+        var tile = Track(point);
+        // Track clamps the cursor for drawing tools. Inspection needs a visible release target.
+        if (!_hover && _pressedTool is ArrowTool arrow)
+        {
+            arrow.LeaveWindow(doc.WorldEditor, point, tile);
+            _pressedTool = null;
+        }
+        else _pressedTool?.Release(doc.WorldEditor, point, tile, modifiers);
+        if (point.Properties.IsLeftButtonPressed || point.Properties.IsRightButtonPressed) return;
+        _pressedTool = null;
+        _pan = null;
+        _drag = null;
+        e.Pointer.Capture(null);
+    }
+
+    private void CancelGesture()
+    {
+        if (_document is { } doc && _last is { } point)
+            _pressedTool?.LeaveWindow(doc.WorldEditor, point, doc.CursorTileCoordinate);
+        _pressedTool = null;
+        _pan = null;
+        _drag = null;
+        _last = null;
+        _hover = false;
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        // Normal release also raises capture loss. Preserve the pointer for keyboard zoom.
+        if (_pressedTool == null && _pan == null && _drag == null) return;
+        CancelGesture();
+        RequestNextFrameRendering();
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        _hover = false;
+        if (e.Pointer.Captured != this && _document is { } doc)
+            doc.ToolSelection.ActiveTool?.LeaveWindow(doc.WorldEditor, e.GetCurrentPoint(this), doc.CursorTileCoordinate);
+        RequestNextFrameRendering();
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    {
+        if (e.Handled || _document == null || e.Delta.Y == 0) return;
+        ZoomAt(Math.Sign(e.Delta.Y), e.GetPosition(this), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+        Track(e.GetCurrentPoint(this));
+        e.Handled = true;
+    }
+
+    private void ZoomAt(int direction, Point? cursor, bool recenter)
+    {
+        if (_document is not { } doc || direction == 0) return;
+        var middle = new Point(Bounds.Width / 2, Bounds.Height / 2);
+        var offset = (cursor ?? middle) - middle;
+        var anchor = _center + offset / Zoom;
+        double next = Math.Clamp(Zoom * (direction > 0 ? 2 : .5), doc.MinZoom / 100.0, doc.MaxZoom / 100.0);
+        doc.Zoom = (int)Math.Round(next * 100);
+        _mapZoom = next;
+        _center = recenter ? anchor : anchor - offset / Zoom;
+        if (_last is { } point && IsPointerOver) Track(point);
+        RequestNextFrameRendering();
+    }
+}

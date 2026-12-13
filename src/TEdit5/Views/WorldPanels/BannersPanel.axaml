@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:TEdit5.Views"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:t="using:TEdit.Terraria"
+             xmlns:vm="using:TEdit5.ViewModels.WorldPanels"
+             x:Class="TEdit5.Views.WorldPanels.BannersPanel"
+             x:DataType="vm:BannersViewModel" Loaded="OnLoaded">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://TEdit5/Views/WorldPanels/WorldPanelStyles.axaml"/>
+    </UserControl.Styles>
+    <DockPanel Margin="4">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static p:Language.sidebar_banner_title}" Margin="4,2,4,6" FontWeight="SemiBold"/>
+        <UniformGrid DockPanel.Dock="Top" Margin="0,0,0,2" Columns="4" IsEnabled="{Binding CanSave}">
+            <Button Click="Import">
+                <TextBlock Text="{x:Static p:Language.banner_import}" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Button>
+            <Button Click="MaxOut">
+                <TextBlock Text="{x:Static p:Language.banner_maxout}" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Button>
+            <Button Classes="save" Click="Save">
+                <TextBlock Text="{x:Static p:Language.banner_save}" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Button>
+            <Button Classes="danger" Click="Reset">
+                <TextBlock Text="{x:Static p:Language.banner_reset}" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Button>
+        </UniformGrid>
+        <TextBlock DockPanel.Dock="Top" x:Name="ImportError" TextWrapping="Wrap" IsVisible="False" Margin="4"/>
+        <Grid DockPanel.Dock="Top" Margin="2,2,4,5" ColumnDefinitions="Auto,*,Auto,110" ColumnSpacing="4">
+            <TextBlock Text="{x:Static p:Language.banner_filter}" VerticalAlignment="Center"/>
+            <TextBox Grid.Column="1" Text="{Binding Filter, Mode=TwoWay}"/>
+            <TextBlock Grid.Column="2" Text="{x:Static p:Language.banner_category}" VerticalAlignment="Center"/>
+            <ComboBox Grid.Column="3" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch"/>
+        </Grid>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="44,32,32,*,50,55" Margin="4,2,6,4">
+            <Button Classes="column" Grid.Column="1" Tag="{x:Static vm:NpcColumn.Id}" Click="Sort" Content="{x:Static vm:NpcSort.IdHeader}"/>
+            <Button Classes="column" Grid.Column="2" Tag="{x:Static vm:NpcColumn.BestiaryIndex}" Click="Sort" Content="{x:Static vm:NpcSort.IndexHeader}"/>
+            <Button Classes="column" Grid.Column="3" Tag="{x:Static vm:NpcColumn.Name}" Click="Sort" Content="{x:Static p:Language.bestiary_name}"/>
+            <TextBlock Grid.Column="4" Text="{x:Static p:Language.banner_kills}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="5" Text="{x:Static p:Language.banner_count}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+        <ListBox ItemsSource="{Binding Results}" IsEnabled="{Binding CanSave}" Padding="0">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:BannerRow">
+                    <Grid ColumnDefinitions="44,32,32,*,50,55" RowDefinitions="Auto,Auto">
+                        <TextBlock Grid.ColumnSpan="6" IsVisible="{Binding ShowCategory}" Text="{Binding Item.LocalizedCategory}"
+                                   FontWeight="Bold" FontSize="13" Margin="2,4,0,2"/>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal">
+                            <views:TilePreview Width="20" Height="24" Kind="Tile" Id="{Binding TileId}" U="{Binding U}" V="{Binding V}"/>
+                            <views:TilePreview Width="22" Height="22" Kind="Npc" Id="{Binding Item.NpcId}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Item.NpcId}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Item.BestiaryIndex}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding Item.LocalizedName}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Item.LocalizedName}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="4" Text="{Binding Item.Kills}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <NumericUpDown Grid.Row="1" Grid.Column="5" Minimum="0" Maximum="9999" ShowButtonSpinner="False"
+                                       Value="{Binding Item.Count, Mode=TwoWay}"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

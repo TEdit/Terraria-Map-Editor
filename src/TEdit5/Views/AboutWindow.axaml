@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="using:TEdit.Properties" xmlns:v="using:TEdit5.Views"
+        x:Class="TEdit5.Views.AboutWindow" Title="{x:Static p:Language.about_title}"
+        Width="580" Height="430" MinWidth="400" MinHeight="300" WindowStartupLocation="CenterOwner">
+    <Grid Margin="16" ColumnDefinitions="150,*" ColumnSpacing="8">
+        <StackPanel Spacing="12">
+            <Image Source="/Assets/te5-logo.png" Width="100" Height="100"/>
+            <v:SponsorLinks/>
+        </StackPanel>
+        <ScrollViewer Grid.Column="1">
+            <SelectableTextBlock x:Name="Info" TextWrapping="Wrap" LineHeight="20"/>
+        </ScrollViewer>
+    </Grid>
+</Window>

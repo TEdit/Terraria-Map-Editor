@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:vm="using:TEdit5.ViewModels.Tools"
+             xmlns:tools="using:TEdit5.Views.Tools"
+             x:Class="TEdit5.Views.Tools.PasteStripView"
+             x:DataType="vm:PasteViewModel">
+    <StackPanel Orientation="Horizontal" Spacing="12" Margin="4" VerticalAlignment="Top">
+        <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="5" RowSpacing="4">
+            <TextBlock Text="{x:Static p:Language.tool_paste_title}" Grid.ColumnSpan="4" FontWeight="SemiBold" />
+            <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{x:Static p:Language.plugin_pixelart_x_axis}" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Width="68" ShowButtonSpinner="False" Minimum="0" Maximum="{Binding MaxX}"
+                           FormatString="0" Value="{Binding X, Mode=TwoWay}" />
+            <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Text="{x:Static p:Language.plugin_pixelart_y_axis}" />
+            <NumericUpDown Grid.Row="1" Grid.Column="3" Width="68" ShowButtonSpinner="False" Minimum="0" Maximum="{Binding MaxY}"
+                           FormatString="0" Value="{Binding Y, Mode=TwoWay}" />
+            <TextBlock Grid.Row="2" Text="{x:Static p:Language.tool_brush_width_label}" />
+            <NumericUpDown Grid.Row="2" Grid.Column="1" ShowButtonSpinner="False" Minimum="1" Maximum="{Binding MaxWidth}" FormatString="0" Value="{Binding Width, Mode=TwoWay}" />
+            <TextBlock Grid.Row="2" Grid.Column="2" Text="{x:Static p:Language.tool_brush_height_label}" />
+            <NumericUpDown Grid.Row="2" Grid.Column="3" ShowButtonSpinner="False" Minimum="1" Maximum="{Binding MaxHeight}" FormatString="0" Value="{Binding Height, Mode=TwoWay}" />
+        </Grid>
+        <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="3" RowSpacing="5" VerticalAlignment="Top" Margin="0,18,0,0">
+            <Button Command="{Binding FlipH}" ToolTip.Tip="{x:Static p:Language.paste_tooltip_flip_h}"
+                    AutomationProperties.Name="{x:Static p:Language.input_paste_flip_h}">
+                <PathIcon Width="15" Height="15" Data="{StaticResource FlipHorizontal20}" />
+            </Button>
+            <Button Grid.Column="1" Command="{Binding FlipV}" ToolTip.Tip="{x:Static p:Language.paste_tooltip_flip_v}"
+                    AutomationProperties.Name="{x:Static p:Language.input_paste_flip_v}">
+                <PathIcon Width="15" Height="15" Data="{StaticResource FlipVertical20}" />
+            </Button>
+            <Button Grid.Column="2" Command="{Binding RotateCCW}" ToolTip.Tip="{x:Static p:Language.paste_tooltip_rotate_ccw}"
+                    AutomationProperties.Name="{x:Static p:Language.input_paste_rotate_ccw}">
+                <PathIcon Width="15" Height="15" Data="{StaticResource RotateLeft20}" />
+            </Button>
+            <Button Grid.Column="3" Command="{Binding RotateCW}" ToolTip.Tip="{x:Static p:Language.paste_tooltip_rotate_cw}"
+                    AutomationProperties.Name="{x:Static p:Language.input_paste_rotate_cw}">
+                <PathIcon Width="15" Height="15" Data="{StaticResource RotateRight20}" />
+            </Button>
+            <Button Grid.Row="1" Grid.ColumnSpan="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Click="Accept" Background="#47AB52" AutomationProperties.Name="{x:Static p:Language.common_apply}" ToolTip.Tip="{x:Static p:Language.paste_tooltip_accept}">
+                <PathIcon Width="16" Height="16" Data="{StaticResource Checkmark20}" />
+            </Button>
+            <Button Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding Cancel}" Background="#E63B35" AutomationProperties.Name="{x:Static p:Language.common_cancel}" ToolTip.Tip="{x:Static p:Language.paste_tooltip_cancel}">
+                <PathIcon Width="16" Height="16" Data="{StaticResource Dismiss20}" />
+            </Button>
+        </Grid>
+        <tools:PasteOptionsView DataContext="{Binding Options}"/>
+    </StackPanel>
+</UserControl>
