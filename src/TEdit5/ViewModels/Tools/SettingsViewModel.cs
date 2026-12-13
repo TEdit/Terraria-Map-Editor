@@ -27,6 +27,8 @@ public sealed partial class SettingsViewModel : ReactiveObject
     public ShortcutDraft Shortcuts { get; }
     public int ScriptTimeoutSeconds { get; set; }
     public bool Autosave { get; set; }
+    public bool FilterVanillaWorldContent { get; set; }
+    public bool FilterTModLoaderWorldContent { get; set; }
     public UpdateMode UpdateMode { get; set; }
     public UpdateChannel UpdateChannel { get; set; }
     public bool ShowNews { get; set; }
@@ -63,6 +65,8 @@ public sealed partial class SettingsViewModel : ReactiveObject
         Shortcuts = new ShortcutDraft(source);
         ScriptTimeoutSeconds = source.ScriptTimeoutSeconds;
         Autosave = source.Autosave;
+        FilterVanillaWorldContent = source.FilterVanillaWorldContent;
+        FilterTModLoaderWorldContent = source.FilterTModLoaderWorldContent;
         UpdateMode = source.UpdateMode;
         UpdateChannel = source.UpdateChannel;
         ShowNews = source.ShowNews;
@@ -169,6 +173,9 @@ public sealed partial class SettingsViewModel : ReactiveObject
         static string? Clean(string? path) => string.IsNullOrWhiteSpace(path) ? null : path.Trim();
         settings.ScriptTimeoutSeconds = Math.Clamp(ScriptTimeoutSeconds, 10, 300);
         settings.Autosave = Autosave;
+        settings.FilterVanillaWorldContent = FilterVanillaWorldContent;
+        settings.FilterTModLoaderWorldContent = FilterTModLoaderWorldContent;
+        model.RefreshContentVersion();
         settings.UpdateMode = UpdateMode;
         settings.UpdateChannel = UpdateChannel;
         settings.ShowNews = ShowNews;

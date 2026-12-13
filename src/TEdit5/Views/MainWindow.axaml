@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:p="using:TEdit.Properties"
+        xmlns:config="using:TEdit.Configuration"
         xmlns:vm="using:TEdit5.ViewModels"
         xmlns:v="using:TEdit5.Views"
         xmlns:tools="using:TEdit5.Views.Tools"
@@ -14,7 +15,38 @@
     <DockPanel Background="#1E1E1E">
       <Button x:Name="UpdateBadge" DockPanel.Dock="Right" IsVisible="False" IsEnabled="{Binding IsIdle}"
               Content="{x:Static p:Language.menu_file_update}" Click="CheckForUpdates"/>
-      <Menu x:Name="MainMenu" IsEnabled="{Binding IsIdle}"/>
+      <Menu x:Name="MainMenu" IsEnabled="{Binding IsIdle}">
+        <Menu.ItemsPanel>
+          <ItemsPanelTemplate><DockPanel LastChildFill="False"/></ItemsPanelTemplate>
+        </Menu.ItemsPanel>
+        <MenuItem x:Name="ContentVersionMenu" DockPanel.Dock="Right" IsEnabled="{Binding HasWorld}"
+                  ToolTip.Tip="{x:Static p:Language.settings_content_version_desc}"
+                  AutomationProperties.Name="{x:Static p:Language.settings_content_version}">
+          <MenuItem.Header>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{x:Static p:Language.settings_content_version}"/>
+              <TextBlock Text="{Binding ContentVersionLabel}" FontWeight="SemiBold"/>
+              <PathIcon Width="10" Height="10" Data="{StaticResource ChevronDown20}"/>
+            </StackPanel>
+          </MenuItem.Header>
+          <MenuItem x:Name="LockToWorldVersion" Header="{x:Static p:Language.settings_content_version_world}"
+                    ToggleType="CheckBox" IsChecked="{Binding LockToWorldVersion, Mode=TwoWay}" StaysOpenOnClick="True"/>
+          <Separator/>
+          <MenuItem IsEnabled="{Binding CanSelectContentVersion}" StaysOpenOnClick="True">
+            <MenuItem.Header>
+              <StackPanel Margin="0,3,0,5" Spacing="4">
+                <TextBlock Text="{x:Static p:Language.settings_content_version_specific}"/>
+                <ComboBox x:Name="SpecificContentVersion" MinWidth="148" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{x:Static p:Language.settings_content_version_specific}"
+                          ItemsSource="{Binding ContentVersionOptions}"
+                          DisplayMemberBinding="{CompiledBinding Label, DataType={x:Type config:ContentVersionChoice}}"
+                          SelectedValueBinding="{CompiledBinding Key, DataType={x:Type config:ContentVersionChoice}}"
+                          SelectedValue="{Binding SpecificContentVersion, Mode=TwoWay}"/>
+              </StackPanel>
+            </MenuItem.Header>
+          </MenuItem>
+        </MenuItem>
+      </Menu>
     </DockPanel>
     <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
       <WrapPanel Orientation="Vertical" Margin="1" IsEnabled="{Binding IsIdle}">

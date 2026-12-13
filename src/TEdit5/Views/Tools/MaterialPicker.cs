@@ -13,6 +13,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using TEdit.Common;
+using TEdit.Configuration;
 using TEdit.Properties;
 using TEdit.Terraria;
 using TEdit.Terraria.DataModel;
@@ -34,6 +35,21 @@ public sealed record MaterialChoice(int Id, string Name, TEditColor Color)
     // An embedded editor may inherit a catalog initialized by a different host culture.
     // Never change the shared store or the identity names used by tools and scripts.
     private static readonly ConcurrentDictionary<string, LocalizationData> OtherLocales = new();
+
+    internal static IEnumerable<MaterialChoice> VisibleCatalog(MaterialKind kind, Control? owner = null)
+    {
+        var choices = owner == null ? Catalog(kind) : ActiveCatalog(kind, owner);
+        return kind switch
+        {
+            MaterialKind.Tile or MaterialKind.TileMask or MaterialKind.Exclusion =>
+                choices.Where(c => ContentVersionFilter.IsTileAllowed(c.Id)),
+            MaterialKind.Wall or MaterialKind.WallMask => choices.Where(c => ContentVersionFilter.IsWallAllowed(c.Id)),
+            // The platform picker's ID is a flat style row, not a tile ID.
+            MaterialKind.Platform => choices.Where(c => ContentVersionFilter.IsSpriteStyleAllowed(
+                (int)TileType.Platform, new(0, (short)(c.Id * 18)))),
+            _ => choices
+        };
+    }
 
     // The shared lists append mod entries on every load. The active world owns
     // the virtual IDs, so enumerate its maps once instead of reusing old entries.
@@ -209,6 +225,7 @@ public sealed class MaterialPicker : Button
             _search.Focus();
         };
         popup.Closed += (_, _) => _results.ItemsSource = null;
+        this.ObserveContentVersion(() => { if (popup.IsOpen) Filter(); });
         ObserveWorld(this, () =>
         {
             if (Kind is MaterialKind.Tile or MaterialKind.TileMask or MaterialKind.Wall or MaterialKind.WallMask or MaterialKind.Exclusion)
@@ -242,7 +259,7 @@ public sealed class MaterialPicker : Button
     private void Filter()
     {
         var query = _search.Text?.Trim() ?? string.Empty;
-        var choices = MaterialChoice.ActiveCatalog(Kind, this).Where(choice => choice.Matches(query)).ToArray();
+        var choices = MaterialChoice.VisibleCatalog(Kind, this).Where(choice => choice.Matches(query)).ToArray();
         _results.ItemsSource = choices;
         if (query.Length == 0 && choices.FirstOrDefault(item => item.Id == SelectedId) is { } selected)
         {

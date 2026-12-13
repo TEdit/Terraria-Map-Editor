@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TEdit.Configuration;
 using TEdit.Geometry;
 using TEdit.Terraria;
 using TEdit.Terraria.Objects;
@@ -43,6 +44,7 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
         }
         _sheets = sheets.ToArray();
         Sheets = _sheets;
+        if (ContentVersionFilter.IsActive) Refresh();
     }
 
     internal bool HasModSprites => _modTiles.Count != 0;
@@ -189,16 +191,21 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
     private static bool Matches(string[] terms, string raw, string localized) =>
         terms.Any(t => raw.Contains(t, StringComparison.OrdinalIgnoreCase) || localized.Contains(t, StringComparison.OrdinalIgnoreCase));
 
+    internal void RefreshContentVersion() => Refresh();
+
+    private static bool Allowed(SpriteItem style) => ContentVersionFilter.IsSpriteStyleAllowed(style.Tile, style.UV);
+
     private void Refresh()
     {
         var terms = Terms;
         Sheets = _sheets.Where(sheet =>
         {
+            if (!ContentVersionFilter.IsTileAllowed(sheet.Tile)) return false;
             var mod = sheet.Tile >= WorldConfiguration.TileCount;
             if (mod ? Vanilla : Mods) return false;
             return terms.Length == 0 || terms.Any(term => sheet.Tile.ToString().StartsWith(term, StringComparison.Ordinal))
                 || Matches(terms, sheet.Name, sheet.LocalizedName)
-                || sheet.Styles.Any(style => Matches(terms, style.Name, style.LocalizedName));
+                || sheet.Styles.Any(style => Allowed(style) && Matches(terms, style.Name, style.LocalizedName));
         }).ToArray();
         this.RaisePropertyChanged(nameof(Sheets));
         if (SelectedSheet != null && !Sheets.Contains(SelectedSheet)) SelectedSheet = null;
@@ -212,7 +219,7 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
         Styles = visible.SelectMany(sheet =>
                 terms.Length == 0 || terms.Contains(sheet.Tile.ToString()) || Matches(terms, sheet.Name, sheet.LocalizedName)
                     ? sheet.Styles : sheet.Styles.Where(style => Matches(terms, style.Name, style.LocalizedName)))
-            .OrderBy(style => style.LocalizedName).ToArray();
+            .Where(Allowed).OrderBy(style => style.LocalizedName).ToArray();
         this.RaisePropertyChanged(nameof(Styles));
         if (SelectedStyle != null && !Styles.Contains(SelectedStyle)) SelectedStyle = null;
     }

@@ -88,7 +88,8 @@ internal static class Program
         bool benchmark = mode == "--bench";
         Control Viewport(World? doc) => new DesktopGlViewport(new Scene(doc, tileSize), split, images, benchmark);
         var builder = editor
-            ? AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().UseReactiveUI(_ => { })
+            ? AppBuilder.Configure(() => new App { StartupPreferences = mode == "--check" ? new Services.EditorPreferences() : null })
+                .UsePlatformDetect().WithInterFont().UseReactiveUI(_ => { })
                 .AfterSetup(b => ConfigureEditor((App)b.Instance!, world, benchmark ? Viewport : null, mode == "--check"))
             : AppBuilder.Configure(() => new SpikeApp(world, Viewport, benchmark)).UsePlatformDetect();
         if (editor && mode == "view") builder.AfterSetup(_ => Services.AppTextures.Start());
@@ -114,6 +115,11 @@ internal static class Program
             // The shell saves Preferences.Layers on close. Never persist test toggles.
             if (check) vm.ToolSelection.Layers = new LayerSettings();
             var doc = new DocumentViewModel(world, vm.ToolSelection, vm.ToolSelection.TilePicker);
+            if (check)
+            {
+                doc.FilePath = "camera-check.wld";
+                vm.Preferences.WorldViews.SaveState(doc.FilePath, -10, -20, 1.125f);
+            }
             vm.ReplaceDocument(doc);
             if (check) Checks.VerifyEditor(window, host, doc);
         };

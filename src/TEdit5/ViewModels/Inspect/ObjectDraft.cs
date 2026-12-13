@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TEdit.Configuration;
 using TEdit.Properties;
 using TEdit.Terraria;
 using TEdit.Terraria.Objects;
@@ -28,6 +29,10 @@ internal sealed class SlotDraft(string label, Item item, Action<Item> commit,
     IReadOnlyDictionary<int, ItemProperty>? choices = null) : ReactiveObject
 {
     public IReadOnlyDictionary<int, ItemProperty>? Choices { get; } = choices;
+    internal IEnumerable<ItemProperty> VisibleChoices(bool showAll) =>
+        Choices != null && !showAll
+            ? Choices.Where(entry => ContentVersionFilter.IsItemAllowed(entry.Key)).Select(entry => entry.Value)
+            : WorldConfiguration.ItemProperties.Where(item => ContentVersionFilter.IsItemAllowed(item.Id));
     public Item Item { get; private set; } = item;
     public string Label => $"{label} · {(Item.StackSize == 0 ? Language.common_none : Item.Name)} × {Item.StackSize}";
     public bool Edited { get; private set; }

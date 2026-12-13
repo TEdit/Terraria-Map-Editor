@@ -37,6 +37,8 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
     private Rectangle? _dirty;
     private bool _settingsDirty;
     private Point _center;
+    private string? _cameraPath;
+    private Point? _pendingOrigin;
     private Point? _pan;
     private PointerPoint? _last;
     private IMouseTool? _pressedTool;
@@ -50,6 +52,7 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
     {
         ClipToBounds = true;
         Focusable = true;
+        SizeChanged += (_, _) => RestoreOrigin();
         AttachedToVisualTree += (_, _) => BindDocument(DataContext as DocumentViewModel);
         DetachedFromVisualTree += (_, _) => BindDocument(null);
         DataContextChanged += (_, _) =>
@@ -64,6 +67,7 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         CancelGesture();
         if (_document is { } old)
         {
+            SaveCamera(old);
             AppTextures.Changed -= RequestNextFrameRendering;
             WorldPalettes.Changed -= RequestNextFrameRendering;
             CancelExport();
@@ -86,6 +90,8 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
             old.ToolSelection.Brush.BrushChanged -= BrushChanged;
         }
         _document = doc;
+        _cameraPath = doc?.FilePath;
+        _pendingOrigin = null;
         _mapZoom = null;
         ObservePaste(doc?.Paste);
         if (doc == null) return;
@@ -110,7 +116,40 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         doc.SetFocusHandler(CenterAt);
         doc.SetZoomHandler((direction, keyboard) =>
             ZoomAt(direction, keyboard && IsPointerOver ? _last?.Position : null, false));
-        CenterAt(doc.World.SpawnX, doc.World.SpawnY);
+        // A picker preference alone creates a state with zero zoom.
+        if (doc.WorldViews.GetState(_cameraPath) is { Zoom: > 0 } state &&
+            float.IsFinite(state.Zoom) && float.IsFinite(state.ScrollX) && float.IsFinite(state.ScrollY))
+        {
+            SetCameraZoom(doc, state.Zoom);
+            _pendingOrigin = new Point(-state.ScrollX, -state.ScrollY);
+            RestoreOrigin();
+        }
+        else CenterAt(doc.World.SpawnX, doc.World.SpawnY);
+    }
+
+    private void RestoreOrigin()
+    {
+        if (_pendingOrigin is not { } origin || _document is not { } doc ||
+            Bounds.Width <= 0 || Bounds.Height <= 0) return;
+        _pendingOrigin = null;
+        // WPF stores the negative top-left tile in logical units. Keep at least one tile visible.
+        double width = Bounds.Width / Zoom, height = Bounds.Height / Zoom;
+        _center = new Point(Math.Clamp(origin.X, Math.Min(0, 1 - width), doc.World.TilesWide - 1) + width / 2,
+            Math.Clamp(origin.Y, Math.Min(0, 1 - height), doc.World.TilesHigh - 1) + height / 2);
+        RequestNextFrameRendering();
+    }
+
+    private void SaveCamera(DocumentViewModel doc)
+    {
+        var previous = _cameraPath;
+        _cameraPath = doc.FilePath;
+        if (_pendingOrigin != null || Bounds.Width <= 0 || Bounds.Height <= 0) return;
+        var origin = Origin;
+        // Save As ends the previous file's session and starts the new one at the same view.
+        if (previous != _cameraPath)
+            doc.WorldViews.SaveState(previous, (float)-origin.X, (float)-origin.Y, (float)Zoom);
+        doc.WorldViews.SaveState(_cameraPath, (float)-origin.X, (float)-origin.Y, (float)Zoom);
+        doc.WorldViews.Flush();
     }
 
     private void BrushChanged(object? sender, EventArgs args)
@@ -149,6 +188,7 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
             _textures?.Paste.Invalidate();
         if (sender == doc)
         {
+            if (e.PropertyName == nameof(doc.FilePath)) SaveCamera(doc);
             if (e.PropertyName == nameof(doc.Zoom)) _mapZoom = null;
             if (e.PropertyName is null or "" or nameof(doc.Paste)) ObservePaste(doc.Paste);
             else if (e.PropertyName is not (nameof(doc.Zoom) or nameof(doc.CursorTileCoordinate))) return;
@@ -179,16 +219,23 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
 
     public void CenterAt(int x, int y)
     {
+        _pendingOrigin = null;
         _center = new Point(x + .5, y + .5);
         RequestNextFrameRendering();
+    }
+
+    private void SetCameraZoom(DocumentViewModel doc, double zoom)
+    {
+        double requested = Math.Clamp(zoom, doc.MinZoom / 100.0, doc.MaxZoom / 100.0);
+        doc.Zoom = (int)Math.Round(requested * 100);
+        _mapZoom = requested;
     }
 
     private void SetMapView(int x, int y, float zoom)
     {
         if (_document is not { } doc || !float.IsFinite(zoom)) return;
-        double requested = Math.Clamp((double)zoom, doc.MinZoom / 100.0, doc.MaxZoom / 100.0);
-        doc.Zoom = (int)Math.Round(requested * 100);
-        _mapZoom = requested;
+        _pendingOrigin = null;
+        SetCameraZoom(doc, zoom);
         // WPF SetMapView takes continuous camera coordinates, unlike tile focus from the minimap.
         _center = new Point(x, y);
         RequestNextFrameRendering();
@@ -487,9 +534,7 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         var middle = new Point(Bounds.Width / 2, Bounds.Height / 2);
         var offset = (cursor ?? middle) - middle;
         var anchor = _center + offset / Zoom;
-        double next = Math.Clamp(Zoom * (direction > 0 ? 2 : .5), doc.MinZoom / 100.0, doc.MaxZoom / 100.0);
-        doc.Zoom = (int)Math.Round(next * 100);
-        _mapZoom = next;
+        SetCameraZoom(doc, Zoom * (direction > 0 ? 2 : .5));
         _center = recenter ? anchor : anchor - offset / Zoom;
         if (_last is { } point && IsPointerOver) Track(point);
         RequestNextFrameRendering();

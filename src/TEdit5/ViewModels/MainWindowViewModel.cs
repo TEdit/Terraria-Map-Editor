@@ -47,6 +47,7 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
             if (_selectedDocument is { } old)
             {
                 old.PropertyChanged -= DocumentChanged;
+                old.Saved -= DocumentSaved;
                 old.World.PropertyChanged -= WorldChanged;
                 old.PanelRequested -= Sidebar.Open;
             }
@@ -54,11 +55,15 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
             ToolSelection.Document = value;
             if (value != null)
             {
+                value.WorldViews = Preferences.WorldViews;
+                value.ContentPreference ??= value.WorldViews.GetContentVersion(value.FilePath) ?? new();
                 value.PropertyChanged += DocumentChanged;
+                value.Saved += DocumentSaved;
                 value.World.PropertyChanged += WorldChanged;
                 value.PanelRequested += Sidebar.Open;
             }
             this.RaiseAndSetIfChanged(ref _selectedDocument, value);
+            RefreshContentVersion();
             Sidebar.SetWorld(value);
             this.RaisePropertyChanged(nameof(WindowTitle));
             this.RaisePropertyChanged(nameof(HasWorld));
@@ -150,6 +155,7 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
     public void Dispose()
     {
         SelectedDocument = null;
+        Preferences.WorldViews.Flush();
         foreach (var doc in DocumentService.Documents) doc.Dispose();
         DocumentService.Documents.Clear();
     }

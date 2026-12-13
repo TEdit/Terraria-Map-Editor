@@ -181,7 +181,7 @@ public partial class MainWindow : Window
         MenuItem Menu(string label)
         {
             var menu = new MenuItem { Header = label };
-            MainMenu.Items.Add(menu);
+            MainMenu.Items.Insert(MainMenu.Items.IndexOf(ContentVersionMenu), menu);
             return menu;
         }
         Button Quick(string label, object content, Func<Task> action, Func<bool> enabled)

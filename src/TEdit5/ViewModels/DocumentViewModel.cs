@@ -46,6 +46,9 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
     public TilePicker TilePicker { get; }
     public Selection Selection { get; } = new();
     public World World { get; }
+    public Services.WorldViewStateStore WorldViews { get; internal set; } = new();
+    internal TEdit.Configuration.ContentVersionPreference? ContentPreference { get; set; }
+    internal event Action? Saved;
     internal string? OriginalBackupPath { get; set; }
     public WorldEditor WorldEditor { get; }
     public UndoManager UndoManager { get; }
@@ -136,10 +139,18 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
     {
         OriginalBackupPath = null;
         FilePath = filePath;
+        SaveContentVersion();
         _propertiesChanged = false;
         _savedEdit = CurrentEdit;
         MarkAutosaved();
         RefreshModified();
+        Saved?.Invoke();
+    }
+
+    internal void SaveContentVersion()
+    {
+        if (ContentPreference is { } choice)
+            WorldViews.SaveContentVersion(FilePath, choice is (null, null) ? null : choice);
     }
 
     public void NavigateHistory(int target)

@@ -37,19 +37,21 @@ internal static class QueryPanels
     private static TextBlock Summary(QueryPickerViewModel picker)
     {
         var text = Label(Language.find_no_selection);
-        picker.PropertyChanged += (_, args) =>
+        void Update() => text.Text = picker.Count == 0 ? Language.find_no_selection :
+            string.Format(Language.find_selection_summary, picker.Count);
+        void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
         {
-            if (args.PropertyName == nameof(picker.Count))
-                text.Text = picker.Count == 0 ? Language.find_no_selection :
-                    string.Format(Language.find_selection_summary, picker.Count);
-        };
+            if (args.PropertyName == nameof(picker.Count)) Update();
+        }
+        text.AttachedToVisualTree += (_, _) => { picker.PropertyChanged += Changed; Update(); };
+        text.DetachedFromVisualTree += (_, _) => picker.PropertyChanged -= Changed;
         return text;
     }
 
     public static Control Find(DocumentViewModel document)
     {
-        var picker = new QueryPickerViewModel(filter: false);
         var state = document.Inspection;
+        var picker = state.FindPicker;
         var distance = new CheckBox { Content = Language.find_calculate_distance };
         var autoZoom = new CheckBox { Content = Language.find_auto_zoom };
         ToolTip.SetTip(autoZoom, Language.find_auto_zoom_tooltip);
@@ -92,7 +94,6 @@ internal static class QueryPanels
 
         void Show(SearchResults data, WorldMatch? selected = null)
         {
-            state.Results = data;
             state.CurrentResult = null;
             results.ItemsSource = data.Rows;
             if (selected != null) results.SelectedItem = selected;
@@ -147,25 +148,31 @@ internal static class QueryPanels
                 var query = picker.Snapshot();
                 bool sort = distance.IsChecked == true;
                 RectangleInt32? area = selection.IsChecked == true ? document.Selection.SelectionArea : null;
-                Show(await Task.Run(() => query.Find(document.World, sort, area)));
+                var results = await Task.Run(() => query.Find(document.World, sort, area));
+                if (query.ForContentVersion() == query) state.Results = results;
             }
             catch (Exception error) { summary.Text = error.Message; }
         };
         clear.Click += (_, _) =>
         {
             picker.Clear();
-            Show(new([], 0));
+            state.Results = new([], 0);
         };
 
-        Show(state.Results, state.CurrentResult);
-        // A local script can replace Finder results while this cached sidebar is detached.
+        // Scripts and version changes can invalidate a search even while the panel is detached.
+        void OnResultsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName == nameof(state.Results)) Show(state.Results);
+        }
         results.AttachedToVisualTree += (_, _) =>
         {
+            state.PropertyChanged += OnResultsChanged;
             if (!ReferenceEquals(results.ItemsSource, state.Results.Rows))
                 Show(state.Results, state.CurrentResult);
             else if (state.CurrentResult != null && results.SelectedItem != state.CurrentResult)
                 results.SelectedItem = state.CurrentResult;
         };
+        results.DetachedFromVisualTree += (_, _) => state.PropertyChanged -= OnResultsChanged;
         var controls = new StackPanel
         {
             Spacing = 6,
@@ -181,8 +188,8 @@ internal static class QueryPanels
 
     public static Control Filter(DocumentViewModel document)
     {
-        var picker = new QueryPickerViewModel(filter: true);
         var state = document.Inspection;
+        var picker = state.FilterPicker;
         var hide = new CheckBox { Content = Language.menu_filter_hide,
             IsChecked = document.Layers.FilterMode == TEdit.ViewModel.FilterManager.FilterMode.Hide };
         var darken = new Slider { Maximum = 100, Value = document.Layers.FilterDarkenAmount };
@@ -239,6 +246,7 @@ internal static class QueryPanels
                 var options = new FilterOptions(picker.Snapshot(), hide.IsChecked == true, darken.Value / 100,
                     desaturate.Value / 100, (FilterBackground)background.SelectedIndex, custom.ToUInt32(), clipboard.IsChecked == true);
                 var count = await Task.Run(() => options.Query.CountMatches(document.World));
+                if (options.Query.ForContentVersion() != options.Query) return;
                 state.Filter = options;
                 enabled.IsChecked = true;
                 status.Text = string.Format(Language.find_selected_tiles, count);
@@ -260,8 +268,22 @@ internal static class QueryPanels
             }
         };
         var panel = WithPicker(Language.menu_filter, picker, controls);
-        panel.AttachedToVisualTree += (_, _) => document.Layers.PropertyChanged += OnSettingsChanged;
-        panel.DetachedFromVisualTree += (_, _) => document.Layers.PropertyChanged -= OnSettingsChanged;
+        void OnFilterChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName == nameof(state.Filter)) status.Text = "";
+            if (args.PropertyName == nameof(state.IsFilterEnabled)) enabled.IsChecked = state.IsFilterEnabled;
+        }
+        panel.AttachedToVisualTree += (_, _) =>
+        {
+            document.Layers.PropertyChanged += OnSettingsChanged;
+            state.PropertyChanged += OnFilterChanged;
+            enabled.IsChecked = state.IsFilterEnabled;
+        };
+        panel.DetachedFromVisualTree += (_, _) =>
+        {
+            document.Layers.PropertyChanged -= OnSettingsChanged;
+            state.PropertyChanged -= OnFilterChanged;
+        };
         return panel;
     }
 }

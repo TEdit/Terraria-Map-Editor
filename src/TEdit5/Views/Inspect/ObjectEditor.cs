@@ -10,6 +10,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using TEdit.Configuration;
 using TEdit.Properties;
 using TEdit.Terraria;
 using TEdit.Terraria.Objects;
@@ -402,11 +403,15 @@ internal sealed class ObjectEditor : UserControl
                 var items = kite ? WorldConfiguration.KiteItems : WorldConfiguration.CritterItems;
                 var picker = new ComboBox
                 {
-                    ItemsSource = items.Values.OrderBy(i => i.LocalizedName).ToArray(),
                     ItemTemplate = ItemTemplate,
-                    SelectedItem = items.GetValueOrDefault(entity.NetId),
                     HorizontalAlignment = HorizontalAlignment.Stretch
                 };
+                picker.ObserveContentVersion(() =>
+                {
+                    picker.ItemsSource = items.Values.Where(i => ContentVersionFilter.IsItemAllowed(i.Id))
+                        .OrderBy(i => i.LocalizedName).ToArray();
+                    picker.SelectedItem = ContentVersionFilter.IsItemAllowed(entity.NetId) ? items.GetValueOrDefault(entity.NetId) : null;
+                });
                 picker.SelectionChanged += (_, _) =>
                 {
                     if (picker.SelectedItem is ItemProperty item) entity.NetId = item.Id;
@@ -508,14 +513,13 @@ internal sealed class ObjectEditor : UserControl
         {
             var term = search.Text?.Trim();
             list.IsVisible = !string.IsNullOrEmpty(term);
-            IEnumerable<ItemProperty> choices = slot.Choices != null && showAll.IsChecked != true
-                ? slot.Choices.Values : WorldConfiguration.ItemProperties;
             list.ItemsSource = string.IsNullOrEmpty(term) ? null :
-                choices.Where(i => i.Id > 0 && (i.Id.ToString() == term ||
+                slot.VisibleChoices(showAll.IsChecked == true).Where(i => i.Id > 0 && (i.Id.ToString() == term ||
                     i.LocalizedName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
                     i.Name.Contains(term, StringComparison.OrdinalIgnoreCase))).ToArray();
         }
         search.TextChanged += (_, _) => Search();
+        search.ObserveContentVersion(Search);
         showAll.IsCheckedChanged += (_, _) => Search();
         list.SelectionChanged += (_, _) =>
         {

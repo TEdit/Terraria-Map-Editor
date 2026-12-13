@@ -103,6 +103,10 @@ public sealed partial class SettingsViewModel
         category = Language.settings_category_filter;
         Add("filter_mode", SettingKind.Choice, nameof(Layers.FilterMode));
         Add("darken_amount", SettingKind.Slider, nameof(Layers.FilterDarkenAmount));
+        Categories[category].Add(new(Language.settings_filter_vanilla_world, Language.settings_filter_world_desc,
+            SettingKind.Toggle, nameof(FilterVanillaWorldContent)));
+        Categories[category].Add(new(Language.settings_filter_tmodloader_world, Language.settings_filter_world_desc,
+            SettingKind.Toggle, nameof(FilterTModLoaderWorldContent)));
         category = Language.settings_category_scripting;
         Add("script_timeout", SettingKind.Slider, nameof(ScriptTimeoutSeconds));
         category = Language.settings_category_privacy;

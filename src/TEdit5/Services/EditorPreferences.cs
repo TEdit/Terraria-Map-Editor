@@ -16,6 +16,9 @@ public sealed class EditorPreferences
 
     public string? Language { get; set; }
     internal bool Persist { get; private set; }
+    public bool FilterVanillaWorldContent { get; set; }
+    public bool FilterTModLoaderWorldContent { get; set; } = true;
+    [JsonIgnore] internal WorldViewStateStore WorldViews { get; set; } = new();
     public string? WorldFolder { get; set; }
     public string? TerrariaPath { get; set; }
     public string? SteamWorkshopPath { get; set; }
@@ -70,6 +73,7 @@ public sealed class EditorPreferences
 
     public static EditorPreferences Load()
     {
+        var views = new WorldViewStateStore(Path.Combine(Path.GetDirectoryName(PathName)!, "worldViewState.json"));
         try
         {
             if (File.Exists(PathName) && JsonSerializer.Deserialize<EditorPreferences>(File.ReadAllText(PathName)) is { } settings)
@@ -81,6 +85,7 @@ public sealed class EditorPreferences
                 settings.Hidden.RemoveWhere(id => !SidebarDefinition.CanHide(id));
                 settings.PanelWidth = Math.Clamp(settings.PanelWidth, 200, 600);
                 settings.Persist = true;
+                settings.WorldViews = views;
                 return settings;
             }
         }
@@ -88,7 +93,7 @@ public sealed class EditorPreferences
         {
             Trace.TraceWarning(e.ToString());
         }
-        return new() { Persist = true };
+        return new() { Persist = true, WorldViews = views };
     }
 
     public void Save()

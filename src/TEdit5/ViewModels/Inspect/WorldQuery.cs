@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TEdit.Common;
+using TEdit.Configuration;
 using TEdit.Geometry;
 using TEdit.Properties;
 using TEdit.Terraria;
@@ -13,6 +14,14 @@ public enum QueryCategory { Items, Tiles, Walls, Liquids, Wires, Sprites }
 public record QueryChoice(QueryCategory Category, int Id, string Name, Vector2Short? UV = null,
     string? Identity = null, TEditColor? Color = null)
 {
+    internal bool IsAllowed => Category switch
+    {
+        QueryCategory.Items => ContentVersionFilter.IsItemAllowed(Id),
+        QueryCategory.Walls => ContentVersionFilter.IsWallAllowed(Id),
+        QueryCategory.Sprites when UV is { } uv => ContentVersionFilter.IsSpriteStyleAllowed(Id, uv),
+        QueryCategory.Tiles or QueryCategory.Sprites => ContentVersionFilter.IsTileAllowed(Id),
+        _ => true
+    };
     public string PreviewKind => Category switch
     {
         QueryCategory.Items => "Item",
@@ -92,10 +101,13 @@ public sealed class WorldQuery
     private readonly Dictionary<(int Id, short U, short V), string> _frames = [];
     private readonly HashSet<int> _liquids = [], _wires = [];
     private readonly HashSet<int> _spriteIds = [];
+    private readonly QueryChoice[] _selected;
+    private readonly HashSet<(int Id, short U, short V)> _hiddenStyles = [];
 
     public WorldQuery(IEnumerable<QueryChoice> selected)
     {
-        foreach (var choice in selected)
+        _selected = selected.Where(choice => choice.IsAllowed).ToArray();
+        foreach (var choice in _selected)
         {
             switch (choice.Category)
             {
@@ -111,6 +123,26 @@ public sealed class WorldQuery
                     break;
             }
         }
+
+        // Find and Filter run on worker threads. Snapshot unavailable variants on the UI thread
+        // so a whole-sheet selection cannot match a hidden child or read mutable global state.
+        if (ContentVersionFilter.IsActive)
+        {
+            foreach (var id in _sprites.Keys)
+            {
+                if (WorldConfiguration.GetTileProperties(id)?.Frames is not { } frames) continue;
+                foreach (var frame in frames)
+                    if (!ContentVersionFilter.IsSpriteStyleAllowed(id, frame.UV))
+                        _hiddenStyles.Add((id, frame.UV.X, frame.UV.Y));
+            }
+        }
+    }
+
+    internal WorldQuery ForContentVersion()
+    {
+        if (_sprites.Count == 0 && _selected.All(choice => choice.IsAllowed)) return this;
+        var next = new WorldQuery(_selected);
+        return next._selected.Length == _selected.Length && next._hiddenStyles.SetEquals(_hiddenStyles) ? this : next;
     }
 
     private bool HasMapCriteria => _tiles.Count + _walls.Count + _spriteIds.Count > 0;
@@ -135,8 +167,9 @@ public sealed class WorldQuery
     private string? SpriteName(World world, int id, Vector2Int32 anchor)
     {
         if (!world.ValidTileLocation(anchor.X, anchor.Y)) return null;
-        if (_sprites.TryGetValue(id, out var sprite)) return sprite;
         ref readonly var tile = ref world.Tiles[anchor.X, anchor.Y];
+        if (_hiddenStyles.Contains((id, tile.U, tile.V))) return null;
+        if (_sprites.TryGetValue(id, out var sprite)) return sprite;
         return _frames.GetValueOrDefault((id, tile.U, tile.V));
     }
 

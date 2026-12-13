@@ -85,6 +85,7 @@ public partial class SettingsDialog
             case SettingKind.Toggle:
                 editor = new CheckBox();
                 if (row.Layer is nameof(vm.Autosave) or nameof(vm.ShowCrashReportPrompt) or nameof(vm.ShowNews)
+                    or nameof(vm.FilterVanillaWorldContent) or nameof(vm.FilterTModLoaderWorldContent)
                     or nameof(vm.ShowSplashScreen) or nameof(vm.EnableMica) or nameof(vm.EnableTelemetry))
                     editor.Bind(ToggleButton.IsCheckedProperty, new Binding(row.Layer) { Source = vm, Mode = BindingMode.TwoWay });
                 else if (row.Layer != null) editor.Bind(ToggleButton.IsCheckedProperty, LayerBinding());

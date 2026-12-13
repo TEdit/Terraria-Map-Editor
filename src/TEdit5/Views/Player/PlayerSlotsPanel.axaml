@@ -56,7 +56,7 @@
             <StackPanel IsVisible="{Binding !Stackable}" Spacing="3">
                 <TextBlock Text="{x:Static p:Language.player_equip_label_dye}" FontWeight="Bold"/>
                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="3">
-                    <AutoCompleteBox x:Name="DyePicker" ItemsSource="{Binding Editor.Dyes}" ItemTemplate="{StaticResource ItemPreview}" FilterMode="Contains"
+                    <AutoCompleteBox x:Name="DyePicker" ItemsSource="{Binding DyeChoices}" ItemTemplate="{StaticResource ItemPreview}" FilterMode="Contains"
                                      MinimumPrefixLength="1" PlaceholderText="{x:Static p:Language.picker_search_items_placeholder}"/>
                     <Button Grid.Column="1" Content="{x:Static p:Language.common_apply}" Click="ApplyDye"/>
                     <Button Grid.Column="2" Content="{x:Static p:Language.common_clear}" Click="ClearDye"/>

@@ -9,7 +9,11 @@ namespace TEdit5.Views.Player;
 
 public partial class PlayerSlotsPanel : UserControl
 {
-    public PlayerSlotsPanel() => InitializeComponent();
+    public PlayerSlotsPanel()
+    {
+        InitializeComponent();
+        this.ObserveContentVersion(() => Slots?.RefreshContentVersion());
+    }
 
     protected override void OnDataContextChanged(EventArgs e)
     {
@@ -40,7 +44,7 @@ public partial class PlayerSlotsPanel : UserControl
 
     private void ApplyDye(object? sender, RoutedEventArgs e)
     {
-        if (Slots is not { } slots || DyePicker.SelectedItem is not ItemChoice dye || !slots.Editor.Dyes.Contains(dye)) return;
+        if (Slots is not { } slots || DyePicker.SelectedItem is not ItemChoice dye || !slots.DyeChoices.Contains(dye)) return;
         slots.AssignDye(new PlayerItem(dye.Id, 1));
         DyePicker.SelectedItem = null;
         DyePicker.Text = string.Empty;

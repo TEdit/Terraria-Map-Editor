@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TEdit.Configuration;
 using TEdit.Properties;
 using TEdit.Terraria;
 using TEdit.Terraria.Player;
@@ -15,14 +16,24 @@ public sealed class PlayerSlotsViewModel : ReactiveObject
     public bool Stackable { get; }
     public string EditLabel => Stackable ? Language.specialtile_label_editselecteditem : Language.player_equip_label_edit_item;
     public PlayerSlot Selected => Slots[SelectedIndex];
-    public IReadOnlyList<ItemChoice> Choices => Stackable ? Editor.Items : SelectedIndex switch
+    public IReadOnlyList<ItemChoice> Choices => Visible(Stackable ? Editor.Items : SelectedIndex switch
     {
         0 or 3 => Editor.Heads,
         1 or 4 => Editor.Bodies,
         2 or 5 => Editor.Legs,
         < PlayerConstants.MaxArmorSlots => Editor.Accessories,
         _ => Editor.Items
-    };
+    });
+    public IReadOnlyList<ItemChoice> DyeChoices => Visible(Editor.Dyes);
+
+    private static IReadOnlyList<ItemChoice> Visible(IReadOnlyList<ItemChoice> items) =>
+        ContentVersionFilter.IsActive ? items.Where(item => ContentVersionFilter.IsItemAllowed(item.Id)).ToArray() : items;
+
+    internal void RefreshContentVersion()
+    {
+        this.RaisePropertyChanged(nameof(Choices));
+        this.RaisePropertyChanged(nameof(DyeChoices));
+    }
     public int SelectedIndex
     {
         get => _selectedIndex;

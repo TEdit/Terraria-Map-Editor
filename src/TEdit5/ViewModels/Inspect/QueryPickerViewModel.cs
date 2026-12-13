@@ -49,6 +49,14 @@ public sealed class QueryPickerViewModel : ReactiveObject
     public int Count => _selection.Count;
     public WorldQuery Snapshot() => new(_selection);
 
+    internal void RefreshContentVersion()
+    {
+        foreach (var page in _pages.Values)
+            foreach (var row in page)
+                if (row.IsChecked && !row.Choice.IsAllowed) row.IsChecked = false;
+        this.RaisePropertyChanged(nameof(Rows));
+    }
+
     private int _tab;
     public int Tab
     {
@@ -82,14 +90,15 @@ public sealed class QueryPickerViewModel : ReactiveObject
             if (!_pages.TryGetValue(category, out var rows))
                 _pages[category] = rows = QueryChoice.Choices(category).Select(c => new QueryRow(c, OnCheckChanged)).ToArray();
             var term = Search.Trim();
-            return term.Length == 0 ? rows :
-                rows.Where(row => row.Label.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                    row.Choice.Identity?.Contains(term, StringComparison.OrdinalIgnoreCase) == true).ToArray();
+            return rows.Where(row => row.Choice.IsAllowed && (term.Length == 0 ||
+                row.Label.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                row.Choice.Identity?.Contains(term, StringComparison.OrdinalIgnoreCase) == true)).ToArray();
         }
     }
 
     private void OnCheckChanged(QueryRow row)
     {
+        if (row.IsChecked && !row.Choice.IsAllowed) { row.IsChecked = false; return; }
         if (row.IsChecked) _selection.Add(row.Choice);
         else _selection.Remove(row.Choice);
         this.RaisePropertyChanged(nameof(Count));

@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using TEdit.Configuration;
 using TEdit.Terraria;
 
 namespace TEdit5.ViewModels.Inspect;
@@ -18,6 +20,33 @@ public partial class InspectionState : ReactiveObject
     [Reactive] private object? _selectedObject;
     public SpriteBrowserViewModel? Sprites { get; private set; }
     internal ObjectTarget? PendingNbtTarget { get; set; }
+    internal QueryPickerViewModel FindPicker { get; } = new(filter: false);
+    internal QueryPickerViewModel FilterPicker { get; } = new(filter: true);
+    private (string Choice, uint? LockedVersion) _contentVersion = (ContentVersionFilter.Latest, null);
+
+    internal void RefreshContentVersion(uint worldVersion)
+    {
+        var choice = ContentVersionFilter.IsActive ? ContentVersionFilter.SelectedVersion : ContentVersionFilter.Latest;
+        // A conversion can change the save version without changing the document or its lock.
+        uint? lockedVersion = choice == ContentVersionFilter.MatchWorld ? worldVersion : null;
+        var version = (choice, lockedVersion);
+        bool versionChanged = version != _contentVersion;
+        _contentVersion = version;
+        FindPicker.RefreshContentVersion();
+        FilterPicker.RefreshContentVersion();
+        Sprites?.RefreshContentVersion();
+        if (Filter is { } filter && filter.Query.ForContentVersion() is { } query && query != filter.Query)
+        {
+            Filter = query.HasClipboardCriteria ? filter with { Query = query } : null;
+            if (Filter == null) IsFilterEnabled = false;
+        }
+        // Matches beyond the display limit have no stored choices to recheck.
+        if ((versionChanged && Results.Total > Results.Rows.Count) || Results.Rows.Any(row => row.Choice is { IsAllowed: false }))
+        {
+            CurrentResult = null;
+            Results = new([], 0);
+        }
+    }
 
     public SpriteBrowserViewModel GetSprites(DocumentViewModel document)
     {

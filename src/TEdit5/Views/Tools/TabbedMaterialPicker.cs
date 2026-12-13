@@ -68,6 +68,7 @@ public sealed class TabbedMaterialPicker : Border
         Padding = new Thickness(4);
         CornerRadius = new CornerRadius(4);
         MaterialPicker.ObserveWorld(this, () => SelectTab(SelectedId >= ModThreshold));
+        this.ObserveContentVersion(Filter);
     }
 
     private void SelectTab(bool mods)
@@ -83,7 +84,7 @@ public sealed class TabbedMaterialPicker : Border
         _synchronizing = true;
         try
         {
-            var choices = MaterialChoice.ActiveCatalog(Kind, this)
+            var choices = MaterialChoice.VisibleCatalog(Kind, this)
                 .Where(item => (item.Id >= ModThreshold) == _mods.IsChecked && item.Matches(query)).ToArray();
             _list.ItemsSource = choices;
             _list.SelectedItem = choices.FirstOrDefault(item => item.Id == SelectedId);

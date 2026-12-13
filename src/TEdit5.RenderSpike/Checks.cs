@@ -32,6 +32,8 @@ internal static class Checks
         {
             var view = host.GetVisualDescendants().OfType<DesktopGlWorldRenderBox>().Single();
             if (!doc.CanFocus) throw new InvalidOperationException("Missing minimap focus attachment.");
+            var model = (MainWindowViewModel)window.DataContext!;
+            VerifyCamera(view, doc, model);
             int stage = 0;
             view.IsHitTestVisible = false;
             int stationary = 0;
@@ -53,6 +55,11 @@ internal static class Checks
                     }
                     if (stationary < 10)
                     {
+                        if (stage == 1 && stationary == 5)
+                        {
+                            // The picker version must not change the textured framebuffer.
+                            Dispatcher.UIThread.Post(() => model.SpecificContentVersion = "1.2.4.1");
+                        }
                         Dispatcher.UIThread.Post(view.RequestNextFrameRendering);
                         return;
                     }
@@ -78,6 +85,8 @@ internal static class Checks
                     }
                     else if (stage == 2)
                     {
+                        if (TEdit.Configuration.ContentVersionFilter.SelectedVersion != "1.2.4.1")
+                            throw new InvalidOperationException("Picker version did not change during frame comparison.");
                         // No other invalidation. An idle viewport must wake on source readiness.
                         AppTextures.Refresh();
                     }
@@ -99,6 +108,7 @@ internal static class Checks
                     else
                     {
                         stage = -1;
+                        model.SpecificContentVersion = TEdit.Configuration.ContentVersionFilter.Latest;
                         await VerifyMinimap(window, doc);
                         await VerifyTools(view, doc);
                         await VerifyExports(doc);
@@ -111,6 +121,63 @@ internal static class Checks
             doc.Layers.ShowTextures = false;
             doc.RequestFocus(doc.World.SpawnX, doc.World.SpawnY);
         };
+    }
+
+    private static void VerifyCamera(DesktopGlWorldRenderBox view, DocumentViewModel doc, MainWindowViewModel model)
+    {
+        void AssertCamera(double x, double y, double zoom)
+        {
+            var camera = System.Text.Json.JsonSerializer.SerializeToElement(doc.GetMapView!());
+            if (Math.Abs(camera.GetProperty("centerX").GetDouble() - x) > .001 ||
+                Math.Abs(camera.GetProperty("centerY").GetDouble() - y) > .001 ||
+                camera.GetProperty("zoom").GetDouble() != zoom)
+                throw new InvalidOperationException($"Unexpected restored camera {camera}, expected {x},{y} at {zoom}.");
+        }
+
+        AssertCamera(10 + view.Bounds.Width / 2.25, 20 + view.Bounds.Height / 2.25, 1.125);
+        var directory = Directory.CreateTempSubdirectory("TEdit5-camera-");
+        try
+        {
+            var file = Path.Combine(directory.FullName, "worldViewState.json");
+            var first = Path.Combine(directory.FullName, "first.wld");
+            var second = Path.Combine(directory.FullName, "second.wld");
+            view.DataContext = null;
+            doc.WorldViews = new WorldViewStateStore(file);
+            doc.FilePath = first;
+            doc.Zoom = 100;
+            model.LockToWorldVersion = false;
+            model.SpecificContentVersion = "1.4.3.6";
+            if (doc.WorldViews.GetState(first) is not { Zoom: 0 })
+                throw new InvalidOperationException("Expected a picker-only state.");
+            view.ClearValue(Avalonia.StyledElement.DataContextProperty);
+            AssertCamera(doc.World.SpawnX + .5, doc.World.SpawnY + .5, 1);
+
+            int x = doc.World.TilesWide / 2, y = doc.World.TilesHigh / 2;
+            doc.SetMapView!(x, y, .125f);
+            doc.MarkSaved(second);
+            model.SpecificContentVersion = "1.3.5.3";
+            AssertCamera(x, y, .125);
+            var saved = new WorldViewStateStore(file);
+            if (saved.GetState(first) is not { Zoom: .125f, ContentVersion.SpecificVersion: "1.4.3.6" } ||
+                saved.GetState(second) is not { Zoom: .125f, ContentVersion.SpecificVersion: "1.3.5.3" })
+                throw new InvalidOperationException("Save As lost a camera or picker version.");
+
+            doc.SetMapView!(x + 1, y + 2, 8.75f);
+            view.DataContext = null;
+            doc.WorldViews = new WorldViewStateStore(file);
+            view.ClearValue(Avalonia.StyledElement.DataContextProperty);
+            AssertCamera(x + 1, y + 2, 8.75);
+            if (doc.WorldViews.GetContentVersion(second)?.SpecificVersion != "1.3.5.3")
+                throw new InvalidOperationException("Saving camera lost the picker version.");
+            Console.WriteLine("Initial camera, picker-only spawn, Save As and on-disk camera restore passed.");
+        }
+        finally
+        {
+            doc.WorldViews = model.Preferences.WorldViews;
+            doc.FilePath = null;
+            doc.Zoom = 100;
+            directory.Delete(recursive: true);
+        }
     }
 
     private static async Task VerifyMinimap(Window window, DocumentViewModel doc)
