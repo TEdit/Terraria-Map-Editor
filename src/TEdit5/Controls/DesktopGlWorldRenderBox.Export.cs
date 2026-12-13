@@ -191,12 +191,12 @@ public sealed partial class DesktopGlWorldRenderBox
                     _layers!.DrawExport(chunk.X, chunk.Y, chunk.Scale);
                 else
                 {
-                    using var map = new WorldPixelChunks(device, doc, allowFilter: false);
+                    using var map = new WorldPixelChunks(device, doc);
                     // Match the live viewport and WindowsDX capture. Map colors such as water
                     // have partial alpha and must be composited over the cleared target.
                     _batch!.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp,
                         DepthStencilState.None, RasterizerState.CullNone);
-                    map.Draw(_batch, chunk.X, chunk.Y, chunk.Scale, false);
+                    map.Draw(_batch, chunk.X, chunk.Y, chunk.Scale, false, mask: default);
                     _batch.End();
                 }
                 if (chunk.Capture)

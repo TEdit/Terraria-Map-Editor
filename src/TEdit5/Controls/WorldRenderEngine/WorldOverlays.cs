@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using TEdit.Render;
 using TEdit.Terraria;
 using TEdit.Terraria.Objects;
+using TEdit5.Services;
 using TEdit5.ViewModels;
 using TEdit5.ViewModels.Tools;
 
@@ -105,7 +106,7 @@ internal static class WorldOverlays
             batch.Draw(pixel, new Rectangle((int)((s.X - left) * zoom), (int)((s.Y - top) * zoom),
                 (int)(s.Width * zoom), (int)(s.Height * zoom)), Color.FromNonPremultiplied(0, 128, 255, 128));
         }
-        if (doc.Paste is { } paste)
+        if (doc.Paste is { } paste && (!doc.InstantPaste || hover))
         {
             textures.Paste.Draw(batch, world, paste, left, top, zoom, x0, y0, x1, y1);
             int l = X(paste.X), t = Y(paste.Y), r = X(paste.X + paste.Width), b = Y(paste.Y + paste.Height);
@@ -164,19 +165,58 @@ internal static class WorldOverlays
             }
             else if (tools.ActiveToolName == "Sprite2" && doc.Inspection.Sprites?.SelectedStyle is { } sprite)
             {
-                var texture = textures.GetTile(sprite.Tile);
-                var tile = WorldConfiguration.GetTileProperties(sprite.Tile);
-                if (texture != textures.DefaultTexture)
+                var browser = doc.Inspection.Sprites;
+                var tile = browser.Tile(sprite.Tile) ?? WorldConfiguration.GetTileProperties(sprite.Tile);
+                int biome = browser.SelectedBiomeIndex;
+                var special = SpritePreviews.SpecialSource(sprite, tile, browser.AutoBiome ? -1 : biome, world, cx, cy);
+                if (special is { } source)
                 {
-                    var frames = sprite.GetTiles();
-                    for (int sy = 0; sy < sprite.SizeTiles.Y; sy++)
-                    for (int sx = 0; sx < sprite.SizeTiles.X; sx++)
+                    var texture = source.Kind switch
                     {
-                        var frame = frames[sx, sy];
-                        var uv = TileProperty.GetRenderUV(sprite.Tile, frame.X, frame.Y);
-                        var src = new Rectangle(uv.X, uv.Y, tile.TextureGrid.X, tile.TextureGrid.Y);
-                        if (texture.Bounds.Contains(src))
-                            batch.Draw(texture, Destination(cx + sx, cy + sy, 1, 1), src, Color.White * .8f);
+                        PreviewTextureType.Tree => textures.GetTree(source.Id),
+                        PreviewTextureType.TreeTops => textures.GetTreeTops(source.Id),
+                        PreviewTextureType.TreeBranch => textures.GetTreeBranches(source.Id),
+                        PreviewTextureType.Item => textures.GetItem(source.Id),
+                        _ => textures.GetTile(sprite.Tile)
+                    };
+                    var crop = source.Rect;
+                    var src = Rectangle.Intersect(texture.Bounds, new Rectangle(crop.X, crop.Y, crop.Width, crop.Height));
+                    if (texture != textures.DefaultTexture && !src.IsEmpty)
+                    {
+                        var position = new Vector2((cx - left + source.OffsetX / 16f) * zoom,
+                            (cy - top + source.OffsetY / 16f) * zoom);
+                        batch.Draw(texture, position, src, Color.White * .8f, 0, Vector2.Zero, zoom / 16f, SpriteEffects.None, 0);
+                    }
+                }
+                else if (sprite.Tile is 597 or 617 && sprite.SizeTiles is { X: 3, Y: 4 })
+                {
+                    var uv = TileProperty.GetRenderUV(sprite.Tile, sprite.UV.X, sprite.UV.Y);
+                    var texture = textures.GetLayeredPreview(sprite.Tile, uv.X, uv.Y);
+                    if (texture != textures.DefaultTexture)
+                        batch.Draw(texture, Destination(cx, cy, 3, 4), Color.White * .8f);
+                }
+                else if (SpritePreviews.Dropper(sprite.Tile) is int gore)
+                {
+                    var texture = textures.GetGore(gore);
+                    var src = new Rectangle(0, 80, 16, 16);
+                    if (texture.Bounds.Contains(src))
+                        batch.Draw(texture, Destination(cx, cy, 1, 1), src, Color.White * .8f);
+                }
+                else
+                {
+                    var texture = textures.GetTile(sprite.Tile);
+                    var (crop, grid) = SpritePreviews.Cells(sprite, tile, biome, browser.RowHeights(sprite.Tile));
+                    int sourceY = crop.Y;
+                    for (int sy = 0; sy < grid.Rows && texture != textures.DefaultTexture; sy++)
+                    {
+                        int h = grid.Heights?[sy] ?? tile.TextureGrid.Y;
+                        for (int sx = 0; sx < grid.Columns; sx++)
+                        {
+                            var src = new Rectangle(crop.X + sx * sprite.SizePixelsInterval.X, sourceY, tile.TextureGrid.X, h);
+                            if (texture.Bounds.Contains(src))
+                                batch.Draw(texture, Destination(cx + sx, cy + sy, 1, 1), src, Color.White * .8f);
+                        }
+                        sourceY += h + grid.GapY;
                     }
                 }
                 Box(cx, cy, sprite.SizeTiles.X, sprite.SizeTiles.Y, Color.White);

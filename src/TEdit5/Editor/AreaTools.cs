@@ -76,6 +76,34 @@ public abstract class AreaTool(string name, string label) : StrokeTool(name, lab
 
     protected override void Apply(WorldEditor editor, Vector2Int32 from, Vector2Int32 to)
     {
+        var brush = editor.Brush;
+        if (!brush.HasTransform && (brush.Shape == BrushShape.Square || brush.Width == 1 || brush.Height == 1))
+        {
+            // As in WPF, a single stamp can be hollow. A dragged rectangle
+            // extends its leading edges without erasing the previous border.
+            var size = new Vector2Int32(brush.Width, brush.Height);
+            if (from == to)
+            {
+                _stamp.Clear();
+                _stamp.AddRange(Fill.FillRectangleCentered(from, size));
+                _interior.Clear();
+                if (brush.IsOutline)
+                    _interior.AddRange(Fill.FillRectangleCentered(from,
+                        new(brush.Width - 2 * brush.Outline, brush.Height - 2 * brush.Outline)));
+                ApplyStamp(editor, _stamp, brush.IsOutline ? _interior : null);
+                return;
+            }
+            var previous = from;
+            foreach (var point in Shape.DrawLineTool(from, to))
+            {
+                if (point == previous) continue;
+                _stamp.Clear();
+                _stamp.AddRange(Fill.FillRectangleVectorCenter(previous, point, size));
+                ApplyStamp(editor, _stamp, null);
+                previous = point;
+            }
+            return;
+        }
         foreach (var point in Shape.DrawLineTool(from, to))
         {
             editor.Brush.StampOffsets(point, _stamp);
@@ -104,8 +132,19 @@ public sealed class BrushTool() : AreaTool("Brush", Language.tool_brush_title)
 {
     protected override void ApplyStamp(WorldEditor editor, List<Vector2Int32> area, List<Vector2Int32>? interior)
     {
-        if (interior is { Count: > 0 }) editor.FillHollow(area, interior);
-        else editor.FillSolid(area);
+        if (interior == null || Document is not { } doc)
+        {
+            editor.FillSolid(area);
+            return;
+        }
+        // FillHollow tracks borders internally. Track the interior as well so
+        // overlapping stamps never erase a visited tile within the same stroke.
+        int width = doc.World.TilesWide;
+        interior.RemoveAll(p => !doc.World.ValidTileLocation(p) ||
+            editor._checkTiles[p.X + p.Y * width] == editor._checkTileGeneration);
+        editor.FillHollow(area, interior);
+        foreach (var p in interior)
+            editor._checkTiles[p.X + p.Y * width] = editor._checkTileGeneration;
     }
 }
 

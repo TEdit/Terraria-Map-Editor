@@ -19,6 +19,7 @@ using TEdit.ViewModel;
 using TEdit5.Services;
 using TEdit5.Services.Plugins;
 using TEdit5.ViewModels;
+using TEdit5.ViewModels.Inspect;
 
 namespace TEdit5.Views.Plugins;
 
@@ -45,6 +46,7 @@ internal sealed class PixelArtWindow : Window
     private readonly CheckBox _grid = Check(Language.settings_show_grid);
     private readonly CheckBox _backdrop = Check(Language.plugin_pixelart_backdrop);
     private readonly TextBlock _counts = Label(""), _stats = Label(""), _path = Label(""), _saved = Label("");
+    private readonly TextBlock _appliedRatio = new() { Text = "0", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
     private readonly ProgressBar _progress = new() { Maximum = 100, IsVisible = false, Height = 5 };
     private readonly Button _convert, _save, _copy, _overwrite, _saveImage, _remove;
     private readonly Border _swatch = new() { Width = 22, Height = 16, Background = Brushes.Red };
@@ -55,7 +57,7 @@ internal sealed class PixelArtWindow : Window
     private PixelArtResult? _result;
     private SKBitmap? _original, _scaled;
     private string? _target;
-    private bool _closed;
+    private bool _closed, _resizing;
 
     public PixelArtWindow(MainWindowViewModel model)
     {
@@ -81,17 +83,38 @@ internal sealed class PixelArtWindow : Window
             return Task.CompletedTask;
         });
         var gridColor = Action(Language.plugin_pixelart_grid_color, PickColorAsync);
+        var browse = Action(Language.plugin_pixelart_open_new_image, BrowseAsync);
+        var resize = Action(Language.plugin_pixelart_set_new_ratio, ResizeAsync);
+        var reset = Action(Language.plugin_pixelart_reset_colors, () => { Filter(); return Task.CompletedTask; });
+        ToolTip.SetTip(browse, Language.plugin_pixelart_open_new_image_tooltip);
+        ToolTip.SetTip(resize, Language.plugin_pixelart_set_new_ratio_tooltip);
+        ToolTip.SetTip(reset, Language.plugin_pixelart_reset_colors_tooltip);
+        ToolTip.SetTip(gridColor, Language.plugin_pixelart_grid_color_tooltip);
+        ToolTip.SetTip(_copy, Language.plugin_pixelart_copy_to_clipboard_tooltip);
+        ToolTip.SetTip(_saveImage, Language.plugin_pixelart_save_image_tooltip);
+        ToolTip.SetTip(_overwrite, Language.plugin_pixelart_overwrite_existing_tooltip);
+        ToolTip.SetTip(_convert, Language.plugin_pixelart_convert_tooltip);
+        ToolTip.SetTip(_remove, Language.plugin_pixelart_del_null_colors_tooltip);
+        ToolTip.SetTip(_grid, Language.plugin_pixelart_show_grid_tooltip);
+        ToolTip.SetTip(_backdrop, Language.plugin_pixelart_backdrop_tooltip);
+        ToolTip.SetTip(_x, Language.plugin_pixelart_grid_x_offset_tooltip);
+        ToolTip.SetTip(_y, Language.plugin_pixelart_grid_y_offset_tooltip);
+        ToolTip.SetTip(_radius, Language.plugin_pixelart_change_a_tooltip);
+        ToolTip.SetTip(_sigma, Language.plugin_pixelart_change_sigma_tooltip);
+        ToolTip.SetTip(_schematic, Language.plugin_pixelart_generate_schematic_tooltip);
+        ToolTip.SetTip(_statistics, Language.plugin_pixelart_gather_statistics_tooltip);
+        ToolTip.SetTip(_showProgress, Language.plugin_pixelart_progress_bar_tooltip);
         gridColor.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8,
             Children = { _swatch, Label(Language.plugin_pixelart_grid_color) } };
         _settings.Children.AddRange([
-            Heading(Language.plugin_pixelart_basic_config), Action(Language.plugin_pixelart_open_new_image, BrowseAsync), _path,
+            Heading(Language.plugin_pixelart_basic_config), browse, _path,
             Field(Language.plugin_pixelart_spacing, _spacing), Field(Language.plugin_pixelart_new_ratio_level, _ratio),
-            Action(Language.plugin_pixelart_set_new_ratio, () => { ResizeImage(); return Task.CompletedTask; }),
+            new WrapPanel { Children = { resize, _appliedRatio } },
             _schematic, _statistics, _showProgress, Heading(Language.plugin_pixelart_scaling_mode), _sampling,
             Field(Language.plugin_pixelart_change_a_tooltip, _radius), Field(Language.plugin_pixelart_change_sigma_tooltip, _sigma),
             Heading(Language.plugin_pixelart_schematic_rotation), _angle, Label(Language.plugin_pixelart_world_axis), _axis,
             Heading(Language.plugin_pixelart_color_filter_settings), _tiles, _walls, _safe, _unique, _counts,
-            _remove, Action(Language.plugin_pixelart_reset_colors, () => { Filter(); return Task.CompletedTask; }),
+            _remove, reset,
             Heading(Language.plugin_pixelart_grid_options), _grid, _backdrop, gridColor,
             Field(Language.plugin_pixelart_grid_x_offset, _x), Field(Language.plugin_pixelart_grid_y_offset, _y),
             Heading(Language.plugin_pixelart_statistics), _stats, _saveImage, _copy, _save, _overwrite, _saved
@@ -113,10 +136,10 @@ internal sealed class PixelArtWindow : Window
             Children = { pane, previews } };
         DragDrop.SetAllowDrop(_before, true);
         _before.AddHandler(DragDrop.DragOverEvent, (_, e) =>
-            e.DragEffects = _work == null ? DragDropEffects.Copy : DragDropEffects.None);
+            e.DragEffects = _work == null && !_resizing ? DragDropEffects.Copy : DragDropEffects.None);
         _before.AddHandler(DragDrop.DropEvent, async (_, e) =>
         {
-            if (_work == null && e.DataTransfer.TryGetFiles()?.FirstOrDefault()?.TryGetLocalPath() is { } path)
+            if (_work == null && !_resizing && e.DataTransfer.TryGetFiles()?.FirstOrDefault()?.TryGetLocalPath() is { } path)
                 await GuardAsync(() => LoadAsync(path));
         });
         Opened += async (_, _) => await GuardAsync(async () =>
@@ -130,7 +153,7 @@ internal sealed class PixelArtWindow : Window
         {
             _closed = true;
             if (_work != null) _work.Cancel();
-            else ReleaseImages();
+            else if (!_resizing) ReleaseImages();
         };
         UpdateActions();
     }
@@ -175,8 +198,8 @@ internal sealed class PixelArtWindow : Window
     {
         _radius.IsEnabled = _sampling.SelectedIndex == (int)PixelSampling.Lanczos;
         _sigma.IsEnabled = _sampling.SelectedIndex == (int)PixelSampling.Gaussian;
-        _convert.IsEnabled = _original != null;
-        _settings.IsEnabled = _work == null;
+        _convert.IsEnabled = _original != null && !_resizing;
+        _settings.IsEnabled = _work == null && !_resizing;
         _convert.Content = Label(_work == null ? Language.plugin_pixelart_convert_button : Language.plugin_pixelart_cancel_conversion);
         _saveImage.IsEnabled = _remove.IsEnabled = _result != null;
         _copy.IsEnabled = _save.IsEnabled = _result?.Schematic != null;
@@ -204,39 +227,80 @@ internal sealed class PixelArtWindow : Window
         if (files.FirstOrDefault()?.TryGetLocalPath() is { } path) await LoadAsync(path);
     }
 
-    private Task LoadAsync(string? path)
+    private void ResetOutput()
     {
+        Preview(_after, null);
+        _result?.Dispose();
+        _result = null;
+        _stats.Text = "";
+        _progress.Value = 0;
+    }
+
+    internal Task LoadAsync(string? path)
+    {
+        if (_closed || _work != null || _resizing) return Task.CompletedTask;
         using var stream = path == null ? AssetLoader.Open(new Uri("avares://TEdit5/Assets/globeTest.png")) : File.OpenRead(path);
         using var codec = SKCodec.Create(stream) ?? throw new InvalidDataException();
         var image = SKBitmap.Decode(codec, new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Bgra8888,
             SKAlphaType.Premul)) ?? throw new InvalidDataException();
+        try { Preview(_before, image); }
+        catch { image.Dispose(); throw; }
         _original?.Dispose(); _original = image;
+        _scaled?.Dispose(); _scaled = null;
+        ResetOutput();
+        _target = null;
+        _saved.Text = "";
         _path.Text = $"{Language.plugin_pixelart_current_image} {path ?? Language.plugin_pixelart_default}";
         _ratio.Value = 0;
-        ResizeImage();
+        _appliedRatio.Text = "0";
         UpdateActions();
         return Task.CompletedTask;
     }
 
-    private void ResizeImage()
+    internal async Task ResizeAsync()
     {
-        if (_original == null) return;
+        if (_original is not { } original || _closed || _resizing || _work != null) return;
         int factor = (int)(_ratio.Value ?? 0);
         int Scale(int n) => factor < 0 ? Math.Max(1, n / -factor) : checked(n * factor);
         SKBitmap? next = null;
-        if (Math.Abs(factor) > 1)
+        var previousRatio = _appliedRatio.Text;
+        _resizing = true;
+        _appliedRatio.Text = Language.plugin_pixelart_calc;
+        UpdateActions();
+        try
         {
-            int w = Scale(_original.Width), h = Scale(_original.Height);
-            if ((long)w * h > Array.MaxLength / 4) throw new OverflowException();
-            next = _original.Resize(new SKImageInfo(w, h, SKColorType.Bgra8888, SKAlphaType.Premul),
-                new SKSamplingOptions(SKFilterMode.Linear)) ?? throw new InvalidDataException();
+            if (Math.Abs(factor) > 1)
+            {
+                int w = Scale(original.Width), h = Scale(original.Height);
+                if ((long)w * h > Array.MaxLength / 4) throw new OverflowException();
+                next = await Task.Run(() => original.Resize(new SKImageInfo(w, h, SKColorType.Bgra8888, SKAlphaType.Premul),
+                    new SKSamplingOptions(SKFilterMode.Linear)) ?? throw new InvalidDataException());
+            }
+            if (_closed) return;
+            Preview(_before, next ?? original);
+            _scaled?.Dispose();
+            _scaled = next;
+            next = null;
+            ResetOutput();
+            _appliedRatio.Text = factor.ToString();
         }
-        _scaled?.Dispose(); _scaled = next;
-        Preview(_before, _scaled ?? _original);
+        catch
+        {
+            _appliedRatio.Text = previousRatio;
+            throw;
+        }
+        finally
+        {
+            next?.Dispose();
+            _resizing = false;
+            if (_closed) ReleaseImages();
+            else UpdateActions();
+        }
     }
 
-    private async Task ConvertAsync()
+    internal async Task ConvertAsync()
     {
+        if (_closed || _resizing || _original == null) return;
         if (_work != null) { _work.Cancel(); return; }
         if (_palette.Length == 0) { await MessageAsync(Language.plugin_pixelart_error_color_filter_zero); return; }
         using var work = _work = new CancellationTokenSource();
@@ -270,31 +334,41 @@ internal sealed class PixelArtWindow : Window
 
     private async Task SaveImageAsync()
     {
+        var result = _result;
+        if (result == null) return;
         var file = await StorageProvider.SaveFilePickerAsync(new() { Title = Language.dialog_save_pixelart,
             SuggestedFileName = "ImageOut", DefaultExtension = "png", FileTypeChoices =
             [FilePickerFileTypes.ImagePng, FilePickerFileTypes.ImageJpg, new("BMP") { Patterns = ["*.bmp"] }] });
-        if (file?.TryGetLocalPath() is not { } path) return;
-        _result!.SaveImage(path);
+        if (_closed || !ReferenceEquals(result, _result) || file?.TryGetLocalPath() is not { } path) return;
+        result.SaveImage(path);
         await MessageAsync(Language.plugin_pixelart_image_completed);
     }
 
     private async Task SaveSchematicAsync(bool overwrite)
     {
+        var schematic = _result?.Schematic;
+        if (schematic == null) return;
         string? path = _target;
         if (!overwrite)
         {
-            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", "Terraria", "Schematics");
+            var folder = Path.Combine(Path.GetDirectoryName(WorldExplorerViewModel.DefaultWorldFolder())!, "Schematics");
             var file = await StorageProvider.SaveFilePickerAsync(new() { Title = Language.dialog_export_schematic,
                 SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(Directory.CreateDirectory(folder).FullName),
                 DefaultExtension = "TEditSch", FileTypeChoices = [new(Language.dialog_export_schematic) { Patterns = ["*.TEditSch"] }] });
             path = file?.TryGetLocalPath();
         }
-        if (path == null) return;
-        _result!.Schematic!.Save(path, _model.SelectedDocument?.World.Version ?? WorldConfiguration.CompatibleVersion);
+        if (_closed || path == null || !ReferenceEquals(schematic, _result?.Schematic)) return;
+        SaveSchematic(path);
+        await MessageAsync(overwrite ? Language.plugin_pixelart_schematic_overwritten : Language.plugin_pixelart_schematic_saved);
+    }
+
+    internal void SaveSchematic(string path)
+    {
+        if (_result?.Schematic is not { } schematic) return;
+        schematic.Save(path, _model.SelectedDocument?.World.Version ?? WorldConfiguration.CompatibleVersion);
         _target = path;
         _saved.Text = $"{Language.plugin_pixelart_save_directory} {path}";
         UpdateActions();
-        await MessageAsync(overwrite ? Language.plugin_pixelart_schematic_overwritten : Language.plugin_pixelart_schematic_saved);
     }
 
     private async Task CopyAsync()

@@ -8,7 +8,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Platform.Storage;
 using TEdit.Properties;
 using TEdit.Render;
 using TEdit.ViewModel;
@@ -154,16 +153,8 @@ public partial class SettingsDialog
                 var browse = new Button { Content = Language.common_browse, Margin = new Thickness(6, 0, 0, 0) };
                 browse.Click += async (_, _) =>
                 {
-                    try
-                    {
-                        var folders = await StorageProvider.OpenFolderPickerAsync(new() { Title = row.Label });
-                        if (folders.FirstOrDefault()?.TryGetLocalPath() is { } selected)
-                            path.SetCurrentValue(TextBox.TextProperty, selected);
-                    }
-                    catch (Exception error)
-                    {
-                        await Services.DialogService.MessageAsync(this, Language.common_error, error.Message);
-                    }
+                    if (await BrowseFolderAsync(row.Label, path) is { } selected)
+                        path.SetCurrentValue(TextBox.TextProperty, selected);
                 };
                 Avalonia.Automation.AutomationProperties.SetName(path, row.Label);
                 DockPanel.SetDock(browse, Dock.Right);

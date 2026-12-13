@@ -12,8 +12,6 @@ public partial class PaintOptionsView : UserControl
 
     public PaintOptionsView() => InitializeComponent();
 
-    public static readonly FuncValueConverter<PaintMode, bool> ShowRoute = new(mode =>
-        mode is PaintMode.Wire or PaintMode.Track or PaintMode.Platform);
     public static readonly FuncValueConverter<PaintMode, bool> ShowSprites = new(mode => mode == PaintMode.Sprites);
     public static readonly FuncValueConverter<TrackMode, string> TrackHelp = new(mode => mode switch
     {

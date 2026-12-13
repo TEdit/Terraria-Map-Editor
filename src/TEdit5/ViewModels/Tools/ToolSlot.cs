@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TEdit.Properties;
 using TEdit5.Editor;
+using TEdit5.Services;
 
 namespace TEdit5.ViewModels.Tools;
 
@@ -9,14 +10,28 @@ namespace TEdit5.ViewModels.Tools;
 public sealed record ToolSlot(string Name, string Title, IMouseTool? Tool)
 {
     public bool IsAvailable => Tool != null;
+    public string ToolTip { get; init; } = Title;
 
     // The prototype calls Selection "Select". Use the WPF name for shortcuts and views.
     internal static string ToolName(IMouseTool tool) => tool.Name == "Select" ? "Selection" : tool.Name;
 
-    public static IReadOnlyList<ToolSlot> Create(IReadOnlyList<IMouseTool> tools)
+    public static IReadOnlyList<ToolSlot> Create(IReadOnlyList<IMouseTool> tools, EditorPreferences? preferences = null)
     {
-        ToolSlot Slot(string name, string label) => new(name, label, tools.FirstOrDefault(t =>
-            ToolName(t) == name));
+        preferences ??= new EditorPreferences();
+        ToolSlot Slot(string name, string label)
+        {
+            var action = name switch
+            {
+                "Paste" => "edit.paste",
+                "Sprite2" => "tool.sprite",
+                _ => "tool." + name.ToLowerInvariant()
+            };
+            var shortcut = ShortcutBindings.GetBindings(preferences, action).FirstOrDefault();
+            return new(name, label, tools.FirstOrDefault(t => ToolName(t) == name))
+            {
+                ToolTip = shortcut == null ? label : $"{label} ({shortcut})"
+            };
+        }
 
         return [
             Slot("Paste", Language.tool_paste_title),

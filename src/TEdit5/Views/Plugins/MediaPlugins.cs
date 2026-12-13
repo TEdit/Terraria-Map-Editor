@@ -10,6 +10,8 @@ namespace TEdit5.Views;
 public partial class MainWindow
 {
     private ReplayRecorderWindow? _recorder;
+    private bool HasRecording => _recorder?.HasRecording == true;
+    private Task<bool> ConfirmRecordingAsync() => _recorder?.ConfirmStopAsync() ?? Task.FromResult(true);
 
     partial void RegisterMediaPlugins(Dictionary<string, Func<DocumentViewModel, Task>> actions)
     {

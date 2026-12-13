@@ -34,8 +34,10 @@ public partial class WorldExplorerDialog : Window
         Closed += (_, _) => { _closed.Cancel(); _closed.Dispose(); model.ClearPreview(); };
     }
 
-    public static Task<string?> ShowAsync(Window owner, string? worldFolder) =>
-        new WorldExplorerDialog(new WorldExplorerViewModel(worldFolder)).ShowDialog<string?>(owner);
+    public static Task<string?> ShowAsync(Window owner, EditorPreferences preferences) =>
+        new WorldExplorerDialog(new WorldExplorerViewModel(preferences.WorldFolder, null,
+            new WorldCache(DocumentService.BackupDirectory, DocumentService.AutosaveDirectory),
+            preferences, TEdit.DependencyChecker.GetAllSteamCloudWorldPaths)).ShowDialog<string?>(owner);
 
     private async void Refresh(object? sender, RoutedEventArgs e) => await Model.RefreshAsync(_closed.Token);
 

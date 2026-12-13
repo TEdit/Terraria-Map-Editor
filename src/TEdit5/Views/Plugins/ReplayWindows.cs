@@ -27,6 +27,7 @@ internal abstract class ReplayWindow : Window
     protected readonly TextBlock PositionLabel = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0) };
     protected readonly WrapPanel Controls = new() { VerticalAlignment = VerticalAlignment.Center };
     protected bool Active => Model.CanEdit && Model.SelectedDocument == Document && Document.Paste == null;
+    protected static string ReplayText(string key) => Language.ResourceManager.GetString(key, Language.Culture)!;
 
     protected ReplayWindow(MainWindowViewModel model, DocumentViewModel document, string title, double width)
     {
@@ -76,18 +77,21 @@ internal sealed class ReplayRecorderWindow : ReplayWindow
     private readonly Func<Task<bool>> _canReplace;
     private readonly Button _record, _open;
     private ReplayCapture? _capture;
+    private bool _confirming;
+    internal bool HasRecording => _capture != null;
 
     public ReplayRecorderWindow(MainWindowViewModel model, DocumentViewModel doc, Func<Task<bool>> canReplace)
         : base(model, doc, Language.plugin_replay_recorder_title, 340)
     {
         _canReplace = canReplace;
-        _record = AddButton(Record, Language.plugin_replay_recorder_title, ToggleAsync);
+        _record = AddButton(Record, ReplayText("plugin_replay_record"), ToggleAsync);
         _open = AddButton("M0,2 H6 L8,4 H16 V6 H3 L0,14 Z M4,7 H18 L15,15 H1 Z", Language.menu_file_open, OpenAsync);
         Controls.Children.Add(PositionLabel);
         Controls.Margin = new Thickness(10);
         Content = Controls;
         Timer.Interval = TimeSpan.FromMilliseconds(100);
         Timer.Tick += (_, _) => UpdatePosition();
+        Closing += ConfirmClose;
         Closed += (_, _) => _capture?.Dispose();
         UpdatePosition();
     }
@@ -95,8 +99,55 @@ internal sealed class ReplayRecorderWindow : ReplayWindow
     private void UpdatePosition() =>
         PositionLabel.Text = $"{_capture?.Elapsed ?? TimeSpan.Zero:hh\\:mm\\:ss}   •   {_capture?.Count ?? 0:N0}";
 
-    private async Task ToggleAsync()
+    private async void ConfirmClose(object? sender, WindowClosingEventArgs args)
     {
+        if (!HasRecording) return;
+        args.Cancel = true;
+        // Leave the Closing event before showing the owned confirmation or closing again.
+        await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
+        if (IsVisible && await ConfirmStopAsync() && IsVisible) Close();
+    }
+
+    internal async Task<bool> ConfirmStopAsync()
+    {
+        if (_capture == null) return true;
+        if (_confirming) return false;
+        bool detached = Model.SelectedDocument != Document;
+        if (!detached) Document.ToolSelection.FinishGesture();
+        using var operation = Document.TryBeginOperation(Title!);
+        if (operation == null) return false;
+        _confirming = true;
+        try
+        {
+            // Non-interactive replacements can bypass the normal world switch prompt.
+            if (detached)
+            {
+                await SaveRecordingAsync(null);
+                return true;
+            }
+            var choice = await DialogService.ShowAsync(this, Title!, ReplayText("plugin_replay_unsaved"),
+                Language.common_save, Language.dialog_dont_save, Language.common_cancel);
+            if (choice == 1) DiscardRecording();
+            else if (choice == 0)
+            {
+                var path = await ChoosePathAsync();
+                if (path == null) return false;
+                await SaveRecordingAsync(path);
+            }
+            else return false;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            if (IsVisible) await DialogService.MessageAsync(this, Title!, ex.Message);
+            return false;
+        }
+        finally { _confirming = false; }
+    }
+
+    internal async Task ToggleAsync()
+    {
+        if (!Active) return;
         Document.ToolSelection.FinishGesture();
         if (_capture == null)
         {
@@ -109,26 +160,37 @@ internal sealed class ReplayRecorderWindow : ReplayWindow
 
         using var operation = Document.TryBeginOperation(Title!);
         if (operation == null) return;
+        await SaveRecordingAsync(await ChoosePathAsync());
+    }
+
+    private async Task<string?> ChoosePathAsync()
+    {
+        var target = await StorageProvider.SaveFilePickerAsync(new()
+        {
+            Title = Title, SuggestedFileName = _capture!.Name, DefaultExtension = "TEditReplay",
+            ShowOverwritePrompt = true, FileTypeChoices = [ReplayType]
+        });
+        return target?.TryGetLocalPath();
+    }
+
+    internal async Task SaveRecordingAsync(string? path)
+    {
+        var recording = await _capture!.SnapshotAsync();
+        var target = path ?? Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.TEditReplay");
+        ReplayCapture.Save(recording, target);
+        DiscardRecording();
+        if (path == null && IsVisible)
+            await DialogService.MessageAsync(this, Title!, string.Format(ReplayText("plugin_replay_saved"), target));
+    }
+
+    private void DiscardRecording()
+    {
         Timer.Stop();
-        using var capture = _capture;
+        _capture?.Dispose();
         _capture = null;
-        try
-        {
-            var file = await capture.FinishAsync();
-            var target = await StorageProvider.SaveFilePickerAsync(new()
-            {
-                Title = Title, SuggestedFileName = capture.Name, DefaultExtension = "TEditReplay",
-                FileTypeChoices = [ReplayType]
-            });
-            var path = target?.TryGetLocalPath() ?? Path.Combine(Path.GetTempPath(), capture.Name);
-            ReplayCapture.Save(file, path);
-        }
-        finally
-        {
-            _open.IsEnabled = true;
-            SetIcon(_record, Record, Language.plugin_replay_recorder_title);
-            UpdatePosition();
-        }
+        _open.IsEnabled = true;
+        SetIcon(_record, Record, ReplayText("plugin_replay_record"));
+        UpdatePosition();
     }
 
     private async Task OpenAsync()
@@ -174,8 +236,8 @@ internal sealed class ReplayPlayerWindow : ReplayWindow
         _player = player;
         _regions = regions;
         AddButton("M0,0 H3 V16 H0 Z M16,0 L4,8 L16,16 Z", Language.history_start, () => Change(() => _player.Seek(0)));
-        AddButton("M14,0 L0,8 L14,16 Z", Language.common_left, () => Change(_player.StepBackward));
-        _toggle = AddButton(Play, Language.scripting_start, () => Change(() =>
+        AddButton("M14,0 L0,8 L14,16 Z", ReplayText("plugin_replay_back"), () => Change(_player.StepBackward));
+        _toggle = AddButton(Play, ReplayText("plugin_replay_play"), () => Change(() =>
         {
             if (_player.IsPlaying) _player.Pause();
             else
@@ -185,7 +247,7 @@ internal sealed class ReplayPlayerWindow : ReplayWindow
                 Timer.Start();
             }
         }));
-        AddButton("M0,0 L14,8 L0,16 Z M15,0 H18 V16 H15 Z", Language.common_right, () => Change(_player.StepForward));
+        AddButton("M0,0 L14,8 L0,16 Z M15,0 H18 V16 H15 Z", ReplayText("plugin_replay_forward"), () => Change(_player.StepForward));
         Controls.Children.Add(_mode);
         Controls.Children.Add(_rate);
         Controls.Children.Add(PositionLabel);
@@ -226,6 +288,8 @@ internal sealed class ReplayPlayerWindow : ReplayWindow
     private Task Change(Action action)
     {
         if (!Active) return Task.CompletedTask;
+        using var operation = Document.TryBeginOperation(Title!);
+        if (operation == null) return Task.CompletedTask;
         int previous = _player.CurrentIndex;
         action();
         if (previous != _player.CurrentIndex)
@@ -253,7 +317,7 @@ internal sealed class ReplayPlayerWindow : ReplayWindow
             {
                 _toggle.Tag = playing;
                 SetIcon(_toggle, playing ? "M0,0 H5 V16 H0 Z M10,0 H15 V16 H10 Z" : Play,
-                    playing ? Language.scripting_stop : Language.scripting_start, playing);
+                    ReplayText(playing ? "plugin_replay_pause" : "plugin_replay_play"), playing);
             }
             _progress.Maximum = TimeMode ? _player.TotalTime : _player.FrameCount;
             _progress.Value = TimeMode ? _player.CurrentTime : _player.CurrentIndex;

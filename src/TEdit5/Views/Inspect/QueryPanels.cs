@@ -186,6 +186,50 @@ internal static class QueryPanels
         return WithPicker(Language.sidebar_find_title, picker, controls);
     }
 
+    internal static Grid ColorChooser(TextBox hex)
+    {
+        var swatch = new Border { Width = 34, Height = 18 };
+        var pick = new Button { Content = swatch, Padding = new Thickness(4) };
+        ToolTip.SetTip(pick, Language.menu_filter_custom_tooltip);
+        AutomationProperties.SetName(pick, Language.menu_filter_custom_tooltip);
+        var panel = new StackPanel { Width = 240, Spacing = 4 };
+        pick.Flyout = new Flyout { Content = panel };
+
+        Slider Channel(string label)
+        {
+            var slider = new Slider { Maximum = 255, TickFrequency = 1, IsSnapToTickEnabled = true };
+            AutomationProperties.SetName(slider, label);
+            panel.Children.Add(Row("90,*", Label(label), slider));
+            return slider;
+        }
+        var red = Channel(Language.player_stats_team_red);
+        var green = Channel(Language.player_stats_team_green);
+        var blue = Channel(Language.player_stats_team_blue);
+        byte alpha = 255;
+        bool syncing = false;
+        void ReadColor()
+        {
+            if (!Color.TryParse(hex.Text, out var color)) return;
+            syncing = true;
+            alpha = color.A;
+            red.Value = color.R;
+            green.Value = color.G;
+            blue.Value = color.B;
+            swatch.Background = new SolidColorBrush(color);
+            syncing = false;
+        }
+        foreach (var channel in new[] { red, green, blue })
+            channel.ValueChanged += (_, _) =>
+            {
+                if (syncing) return;
+                var color = Color.FromArgb(alpha, (byte)red.Value, (byte)green.Value, (byte)blue.Value);
+                hex.Text = $"#{color.ToUInt32():X8}";
+            };
+        hex.TextChanged += (_, _) => ReadColor();
+        ReadColor();
+        return Row("Auto,*", pick, hex);
+    }
+
     public static Control Filter(DocumentViewModel document)
     {
         var state = document.Inspection;
@@ -200,14 +244,16 @@ internal static class QueryPanels
             if (args.PropertyName == nameof(document.Layers.FilterDarkenAmount))
                 darken.Value = document.Layers.FilterDarkenAmount;
         }
-        var desaturate = new Slider { Maximum = 100, Value = 75 };
-        var clipboard = new CheckBox { Content = Language.menu_filter_filterclipboard };
+        var desaturate = new Slider { Maximum = 100, Value = (state.Filter?.Desaturate ?? 0.75) * 100 };
+        var clipboard = new CheckBox { Content = Language.menu_filter_filterclipboard, IsChecked = state.Filter?.FilterClipboard ?? false };
         var background = new ComboBox
         {
             ItemsSource = new[] { Language.menu_filter_normal, Language.menu_filter_transparent, Language.menu_filter_custom },
-            SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
+            SelectedIndex = (int)(state.Filter?.Background ?? FilterBackground.Normal), HorizontalAlignment = HorizontalAlignment.Stretch
         };
-        var color = new TextBox { Text = Colors.Lime.ToString(), IsVisible = false };
+        var color = new TextBox { Text = $"#{state.Filter?.BackgroundArgb ?? Colors.Lime.ToUInt32():X8}" };
+        var chooser = ColorChooser(color);
+        chooser.IsVisible = background.SelectedIndex == (int)FilterBackground.Custom;
         ToolTip.SetTip(color, Language.menu_filter_custom_tooltip);
         var enabled = new CheckBox { Content = Language.common_enabled, IsChecked = state.IsFilterEnabled };
         var clear = IconButton(Language.common_clear, "Dismiss20");
@@ -217,7 +263,8 @@ internal static class QueryPanels
         var status = Label("");
 
         hide.IsCheckedChanged += (_, _) => darken.IsEnabled = desaturate.IsEnabled = hide.IsChecked != true;
-        background.SelectionChanged += (_, _) => color.IsVisible = background.SelectedIndex == (int)FilterBackground.Custom;
+        darken.IsEnabled = desaturate.IsEnabled = hide.IsChecked != true;
+        background.SelectionChanged += (_, _) => chooser.IsVisible = background.SelectedIndex == (int)FilterBackground.Custom;
         enabled.IsCheckedChanged += (_, _) => state.IsFilterEnabled = enabled.IsChecked == true;
         clear.Click += (_, _) =>
         {
@@ -234,7 +281,7 @@ internal static class QueryPanels
                 return;
             }
             var custom = Colors.Lime;
-            if (color.IsVisible && !Color.TryParse(color.Text, out custom))
+            if (chooser.IsVisible && !Color.TryParse(color.Text, out custom))
             {
                 status.Text = string.Format(Language.plugin_pixelart_error_color_filter_invalid, color.Text);
                 return;
@@ -247,6 +294,8 @@ internal static class QueryPanels
                     desaturate.Value / 100, (FilterBackground)background.SelectedIndex, custom.ToUInt32(), clipboard.IsChecked == true);
                 var count = await Task.Run(() => options.Query.CountMatches(document.World));
                 if (options.Query.ForContentVersion() != options.Query) return;
+                document.Layers.FilterMode = options.Hide ? FilterManager.FilterMode.Hide : FilterManager.FilterMode.Darken;
+                document.Layers.FilterDarkenAmount = (int)Math.Round(options.Darken * 100);
                 state.Filter = options;
                 enabled.IsChecked = true;
                 status.Text = string.Format(Language.find_selected_tiles, count);
@@ -262,7 +311,7 @@ internal static class QueryPanels
                 Summary(picker), hide,
                 Row("115,*", Label(Language.menu_filter_darken), darken),
                 Row("115,*", Label(Language.menu_filter_desaturate_label), desaturate),
-                Row("115,*", Label(Language.menu_filter_backgroundmode), background), color,
+                Row("115,*", Label(Language.menu_filter_backgroundmode), background), chooser,
                 new WrapPanel { ItemSpacing = 6, Children = { clipboard, enabled } },
                 Row("*,*", clear, apply), status
             }

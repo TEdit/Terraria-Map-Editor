@@ -27,7 +27,8 @@ internal readonly record struct ModPreviewKey(string ModName, string Category, s
         wall.Id >= WorldConfiguration.WallCount && IsMod(wall.ModName, wall.ShortName)
             ? new(wall.ModName, "Walls", wall.ShortName, new PixelRect(44, 44, 16, 16), true) : null;
 
-    public static ModPreviewKey? ForTile(TileProperty tile, int u = -1, int v = -1, SpriteItem? style = null)
+    public static ModPreviewKey? ForTile(TileProperty tile, int u = -1, int v = -1, SpriteItem? style = null,
+        short[]? heights = null)
     {
         if (ForSheet(tile) is not { } sheet) return null;
         if (style == null && !tile.IsFramed && u < 0 && v < 0)
@@ -35,7 +36,9 @@ internal readonly record struct ModPreviewKey(string ModName, string Category, s
 
         var frame = style == null
             ? tile.Frames?.FirstOrDefault(f => u < 0 && v < 0 || f.UV.X == u && f.UV.Y == v)
-            : null;
+            : tile.Frames?.ElementAtOrDefault(style.Style);
+        if (frame?.SourceRect is [>= 0, >= 0, > 0, > 0] rect)
+            return sheet with { Crop = new PixelRect(rect[0], rect[1], rect[2], rect[3]) };
         var size = style?.SizeTiles ?? frame?.Size ?? default;
         if (size.X <= 0 || size.Y <= 0)
             size = tile.FrameSize is { Length: > 0 } ? tile.FrameSize[0] : new(1, 1);
@@ -43,7 +46,9 @@ internal readonly record struct ModPreviewKey(string ModName, string Category, s
         int x = style?.UV.X ?? (u < 0 ? frame?.UV.X ?? 0 : u);
         int y = style?.UV.Y ?? (v < 0 ? frame?.UV.Y ?? 0 : v);
         int width = size.X * interval.X - tile.FrameGap.X;
-        int height = size.Y * interval.Y - tile.FrameGap.Y;
+        int height = heights?.Length == size.Y
+            ? TmodTextureExtractor.ComputeFrameHeightFromCoordinateHeights(heights, tile.FrameGap.Y)
+            : size.Y * interval.Y - tile.FrameGap.Y;
         if (x < 0 || y < 0 || width <= 0 || height <= 0) return null;
         return sheet with { Crop = new PixelRect(x, y, width, height) };
     }

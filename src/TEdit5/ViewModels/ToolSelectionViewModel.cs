@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using ReactiveUI.Primitives;
+using TEdit.Configuration;
 using TEdit.Editor;
 using TEdit.Editor.Undo;
 using TEdit.Geometry;
@@ -13,6 +14,7 @@ using TEdit.Properties;
 using TEdit.Terraria;
 using TEdit.ViewModel;
 using TEdit5.Editor;
+using TEdit5.Services;
 using TEdit5.ViewModels.Tools;
 
 namespace TEdit5.ViewModels;
@@ -24,7 +26,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
     public IMouseTool? ActiveTool => _activeTool;
     public IReadOnlyList<IMouseTool> Tools { get; }
     public ReactiveCommand<IMouseTool, RxVoid> SetToolCommand { get; }
-    public IReadOnlyList<ToolSlot> Slots { get; }
+    public IReadOnlyList<ToolSlot> Slots { get; private set; }
 
     public TilePicker TilePicker { get; }
     public LayerSettings Layers { get; internal set; } = new();
@@ -106,9 +108,21 @@ public partial class ToolSelectionViewModel : ReactiveObject
     public bool ShowLiquid => TilePicker.PaintMode == PaintMode.Liquid;
     public bool ShowWires => TilePicker.PaintMode == PaintMode.Wire;
     public bool CanRoute => ActiveToolName is "Brush" or "Pencil";
-    public bool IsRouting => CanRoute && (ShowWires || ShowTrack || ShowPlatform) && !IsWireModeOff;
-    public WireRoutingMode? RoutingMode { get; private set; }
-    public bool? VerticalFirst { get; private set; }
+    public bool IsRouting => CanRoute && !ShowLiquid && !IsWireModeOff;
+    public bool ShowRoute => ShowWires || ShowTrack || ShowPlatform || IsRouting;
+    private WireRoutingPreferences _pencilRouting = new(false, WireRoutingMode.Elbow90, null);
+    private WireRoutingPreferences _brushRouting = new(false, WireRoutingMode.Elbow90, null);
+    private WireRoutingPreferences ActiveRouting
+    {
+        get => ActiveTool is BrushTool ? _brushRouting : _pencilRouting;
+        set
+        {
+            if (ActiveTool is BrushTool) _brushRouting = value;
+            else _pencilRouting = value;
+        }
+    }
+    public WireRoutingMode? RoutingMode => ActiveRouting.Enabled ? ActiveRouting.ValidMode : null;
+    public bool? VerticalFirst => ActiveRouting.VerticalFirst;
     public bool IsWireModeOff => RoutingMode == null;
     public bool IsWireMode90 => RoutingMode == WireRoutingMode.Elbow90;
     public bool IsWireMode45 => RoutingMode == WireRoutingMode.Miter45;
@@ -131,6 +145,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
     }
 
     [Reactive] private bool _wireChainMode = true;
+    [Reactive] private bool _instantPaste;
     private Vector2Int32? _routeAnchor;
     public Vector2Int32? RouteAnchor
     {
@@ -164,6 +179,11 @@ public partial class ToolSelectionViewModel : ReactiveObject
         return anchored;
     }
 
+    internal void ResetRouting()
+    {
+        if (!CancelRoute()) SetWireModeOff();
+    }
+
     public void SetWireModeOff() => SetWireMode(null);
     public void SetWireMode90() => SetWireMode(WireRoutingMode.Elbow90);
     public void SetWireMode45() => SetWireMode(WireRoutingMode.Miter45);
@@ -176,13 +196,23 @@ public partial class ToolSelectionViewModel : ReactiveObject
 
     private void SetWireMode(WireRoutingMode? mode)
     {
-        RoutingMode = mode;
+        ActiveRouting = ActiveRouting with { Enabled = mode.HasValue, Mode = mode ?? ActiveRouting.ValidMode };
         if (mode == null) CancelRoute();
+        NotifyRouting();
+    }
+
+    private void NotifyRouting()
+    {
         this.RaisePropertyChanged(nameof(RoutingMode));
         this.RaisePropertyChanged(nameof(IsWireModeOff));
         this.RaisePropertyChanged(nameof(IsWireMode90));
         this.RaisePropertyChanged(nameof(IsWireMode45));
         this.RaisePropertyChanged(nameof(IsRouting));
+        this.RaisePropertyChanged(nameof(ShowRoute));
+        this.RaisePropertyChanged(nameof(VerticalFirst));
+        this.RaisePropertyChanged(nameof(IsRouteAuto));
+        this.RaisePropertyChanged(nameof(IsRouteHorizontal));
+        this.RaisePropertyChanged(nameof(IsRouteVertical));
         this.RaisePropertyChanged(nameof(DrawingModeText));
     }
 
@@ -196,12 +226,8 @@ public partial class ToolSelectionViewModel : ReactiveObject
 
     private void SetVerticalFirst(bool? value)
     {
-        VerticalFirst = value;
-        this.RaisePropertyChanged(nameof(VerticalFirst));
-        this.RaisePropertyChanged(nameof(IsRouteAuto));
-        this.RaisePropertyChanged(nameof(IsRouteHorizontal));
-        this.RaisePropertyChanged(nameof(IsRouteVertical));
-        this.RaisePropertyChanged(nameof(DrawingModeText));
+        ActiveRouting = ActiveRouting with { VerticalFirst = value };
+        NotifyRouting();
     }
     public bool ShowTrack => TilePicker.PaintMode == PaintMode.Track;
     public bool ShowPlatform => TilePicker.PaintMode == PaintMode.Platform;
@@ -224,6 +250,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
             {
                 CancelRoute();
                 this.RaisePropertyChanged(nameof(IsRouting));
+                this.RaisePropertyChanged(nameof(ShowRoute));
                 this.RaisePropertyChanged(nameof(ShowTargets));
                 this.RaisePropertyChanged(nameof(ShowPaintAndCoating));
                 this.RaisePropertyChanged(nameof(ShowLiquid));
@@ -251,6 +278,40 @@ public partial class ToolSelectionViewModel : ReactiveObject
     {
         this.RaisePropertyChanged(nameof(CanSwapTile));
         this.RaisePropertyChanged(nameof(CanSwapWall));
+    }
+
+    internal void RefreshToolTips(EditorPreferences preferences)
+    {
+        Slots = ToolSlot.Create(Tools, preferences);
+        this.RaisePropertyChanged(nameof(Slots));
+    }
+
+    internal void RestorePreferences(EditorPreferences preferences)
+    {
+        var saved = preferences.PaintTools;
+        saved?.Brush?.Restore(Brush);
+        saved?.Paint?.Restore(TilePicker, MaskSettings);
+        TilePicker.TrackTunnelEnabled = preferences.TrackTunnelEnabled;
+        WireChainMode = preferences.WireChainMode;
+        InstantPaste = preferences.InstantPaste;
+        if (saved?.PencilRouting is { } pencil) _pencilRouting = pencil with { Mode = pencil.ValidMode };
+        if (saved?.BrushRouting is { } brush) _brushRouting = brush with { Mode = brush.ValidMode };
+        CancelRoute();
+        NotifyRouting();
+    }
+
+    internal void CapturePreferences(EditorPreferences preferences)
+    {
+        preferences.PaintTools = new PaintToolPreferences
+        {
+            Brush = BrushPreferences.Capture(Brush),
+            Paint = PaintModePreferences.Capture(TilePicker, MaskSettings),
+            PencilRouting = _pencilRouting,
+            BrushRouting = _brushRouting
+        };
+        preferences.TrackTunnelEnabled = TilePicker.TrackTunnelEnabled;
+        preferences.WireChainMode = WireChainMode;
+        preferences.InstantPaste = InstantPaste;
     }
 
     public void SwapTile() => TilePicker.TrySwapTargetAndMask(MaskSettings, false);
@@ -323,8 +384,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
         this.RaiseAndSetIfChanged(ref _activeTool, tool, nameof(ActiveTool));
         this.RaisePropertyChanged(nameof(ActiveToolName));
         this.RaisePropertyChanged(nameof(CanRoute));
-        this.RaisePropertyChanged(nameof(IsRouting));
-        this.RaisePropertyChanged(nameof(DrawingModeText));
+        NotifyRouting();
         this.RaisePropertyChanged(nameof(ShowPaint));
         this.RaisePropertyChanged(nameof(ShowBrush));
         this.RaisePropertyChanged(nameof(ShowMorph));

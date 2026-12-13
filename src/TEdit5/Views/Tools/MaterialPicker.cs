@@ -19,7 +19,7 @@ using TEdit.Terraria;
 using TEdit.Terraria.DataModel;
 using TEdit.Terraria.Loaders;
 using TEdit.Terraria.Objects;
-using TEdit.Terraria.TModLoader;
+using TEdit5.Services;
 using TEdit5.ViewModels;
 
 namespace TEdit5.Views.Tools;
@@ -29,7 +29,11 @@ public enum MaterialKind { Tile, TileMask, Wall, WallMask, Paint, Platform, Moss
 public sealed record MaterialChoice(int Id, string Name, TEditColor Color)
 {
     public bool Matches(string query) => Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
-        || Id.ToString().StartsWith(query, StringComparison.Ordinal);
+        || Id.ToString().Contains(query, StringComparison.Ordinal);
+
+    internal string ModName => Name.Contains(':') ? Name[..Name.IndexOf(':')] : string.Empty;
+    internal string ShortName => Name[(Name.IndexOf(':') + 1)..];
+    internal bool StartsModGroup { get; init; }
 
     // The standalone editor initializes the shared catalog in its chosen UI language.
     // An embedded editor may inherit a catalog initialized by a different host culture.
@@ -61,39 +65,14 @@ public sealed record MaterialChoice(int Id, string Name, TEditColor Color)
         return kind switch
         {
             MaterialKind.Wall or MaterialKind.WallMask =>
-                choices.Where(c => c.Id < WorldConfiguration.WallCount).Concat(ModWalls(data)),
+                choices.Where(c => c.Id < WorldConfiguration.WallCount)
+                    .Concat(ModMaterial.Walls(data).Select(m => new MaterialChoice(m.Id, m.Name, m.Color))),
             MaterialKind.Tile or MaterialKind.TileMask or MaterialKind.Exclusion =>
-                choices.Where(c => c.Id < WorldConfiguration.TileCount).Concat(ModTiles(data, kind == MaterialKind.Exclusion)),
+                choices.Where(c => c.Id < WorldConfiguration.TileCount)
+                    .Concat(ModMaterial.Tiles(data, kind == MaterialKind.Exclusion ? null : false)
+                        .Select(m => new MaterialChoice(m.Id, m.Name, m.Color))),
             _ => choices
         };
-    }
-
-    private static IEnumerable<MaterialChoice> ModTiles(TwldData? data, bool includeFramed)
-    {
-        if (data == null) yield break;
-        foreach (var (id, index) in data.VirtualTileIdToMapIndex)
-        {
-            if (id < WorldConfiguration.TileCount || (uint)index >= data.TileMap.Count) continue;
-            var tile = data.TileMap[index];
-            if (!includeFramed && tile.FrameImportant) continue;
-            var name = tile.FullName;
-            var current = id < WorldConfiguration.TileProperties.Count ? WorldConfiguration.TileProperties[id] : null;
-            yield return current?.Name == name ? new(id, current.LocalizedName, current.Color)
-                : new(id, name, TwldFile.GenerateModColor(name));
-        }
-    }
-
-    private static IEnumerable<MaterialChoice> ModWalls(TwldData? data)
-    {
-        if (data == null) yield break;
-        foreach (var (id, index) in data.VirtualWallIdToMapIndex)
-        {
-            if (id < WorldConfiguration.WallCount || (uint)index >= data.WallMap.Count) continue;
-            var name = data.WallMap[index].FullName;
-            var current = id < WorldConfiguration.WallProperties.Count ? WorldConfiguration.WallProperties[id] : null;
-            yield return current?.Name == name ? new(id, current.LocalizedName, current.Color)
-                : new(id, name, TwldFile.GenerateModColor(name));
-        }
     }
 
     public static IEnumerable<MaterialChoice> Catalog(MaterialKind kind)

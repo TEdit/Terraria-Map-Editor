@@ -5939,4 +5939,224 @@ TEdit الإصدار {0}
   <data name="settings_filter_world_desc" xml:space="preserve">
     <value>تقييد قوائم الاختيار ونتائج البحث تلقائيًا بإصدار العالم المحمّل ما لم يُحدَّد إعداد خاص بهذا العالم.</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>إعادة فحص خامات Terraria والتعديلات عند حفظ الإعدادات</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>هل تسمح لبرنامج TEdit بإرسال تقارير الأخطاء غير المعالجة إلى Microsoft Application Insights؟</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>عند حدوث خطأ غير معالج، تتلقى خدمة Microsoft Application Insights فئة الخطأ وإصدار TEdit وعائلة نظام التشغيل ووقت حدوث الخطأ. تتلقى Microsoft عنوان IP الخاص بك عند الاتصال. لا تشمل التقارير رسائل الخطأ أو تتبعات مكدس الاستدعاءات أو الملفات أو تفاصيل الحساب. إرسال التقارير اختياري. يمكنك تغيير اختيارك من قسم الخصوصية في الإعدادات.</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>أرغب في الإبلاغ عن الأخطاء دون الكشف عن هويتي</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>هل ترغب في الإبلاغ عن الأخطاء دون الكشف عن هويتك؟
+
+يحفظ اختيار «نعم» الإجابة «أرغب» على هذا الجهاز، ويحفظ اختيار «لا» الإجابة «لا أرغب». إغلاق هذه النافذة يترك السؤال بلا إجابة.
+
+لا يمنح أي من الخيارين برنامج TEdit إذنًا بإرسال التقارير الآن أو في المستقبل.</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>يحفظ هذا الإصدار تفضيلك فقط ولا يرسل أي تقارير.</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>مجلد التعديلات المحلية</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>المجلد الذي يحتوي على تعديلات tModLoader المحلية.</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>صورة PNG</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>ذكر (افتراضي)</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>ذكر (ملصق)</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>ذكر (رجل عصابات)</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>ذكر (معطف)</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>أنثى (افتراضي)</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>أنثى (ملصق)</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>أنثى (امرأة عصابات)</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>أنثى (معطف)</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>فستان</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>أنثى (فستان)</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>هل تريد الكتابة فوق {0}؟ ستُحفظ نسخة احتياطية بجوار ملف العالم.</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>عالم Windows Phone الإصدار 1.2.4.3</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>تم تصدير {0} من الخامات إلى {1}</value>
+  </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>هل تريد حذف {0:N0} من الملفات المخزنة مؤقتًا ({1})؟ سيؤدي ذلك إلى حذف النسخ الاحتياطية وملفات الحفظ التلقائي لبرنامج TEdit. لن تتأثر ملفات عوالم Terraria ولا ملفات ‎.bak.</value>
+  </data>
+  <data name="wind_speed_mph_format" xml:space="preserve">
+    <value>{0} ميل/ساعة</value>
+  </data>
+  <data name="scripting_javascript" xml:space="preserve">
+    <value>JavaScript</value>
+  </data>
+  <data name="scripting_lua" xml:space="preserve">
+    <value>Lua</value>
+  </data>
+  <data name="player_editor_discard_changes" xml:space="preserve">
+    <value>هل تريد تجاهل التغييرات غير المحفوظة لهذا اللاعب؟</value>
+  </data>
+  <data name="player_editor_file_exists" xml:space="preserve">
+    <value>اختر اسم ملف جديدًا لحفظ نسخة من اللاعب.</value>
+  </data>
+  <data name="player_editor_confirm_save" xml:space="preserve">
+    <value>هل تريد الكتابة فوق {0}؟ ستُحفظ نسخة احتياطية بجوار ملف اللاعب.</value>
+  </data>
+  <data name="player_color_hue" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="player_color_saturation" xml:space="preserve">
+    <value>S</value>
+  </data>
+  <data name="player_color_lightness" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="player_slot_vanity" xml:space="preserve">
+    <value>زينة {0}</value>
+  </data>
+  <data name="player_slot_accessory" xml:space="preserve">
+    <value>ملحق {0}</value>
+  </data>
+  <data name="player_slot_pet" xml:space="preserve">
+    <value>حيوان أليف</value>
+  </data>
+  <data name="player_slot_light_pet" xml:space="preserve">
+    <value>حيوان أليف مضيء</value>
+  </data>
+  <data name="player_slot_minecart" xml:space="preserve">
+    <value>عربة منجم</value>
+  </data>
+  <data name="player_slot_hook" xml:space="preserve">
+    <value>خطاف</value>
+  </data>
+  <data name="player_buff_format" xml:space="preserve">
+    <value>تعزيز رقم {0}</value>
+  </data>
+  <data name="dialog_resize_format_unsupported" xml:space="preserve">
+    <value>لا يمكن تغيير حجم العوالم التي تستخدم تعديلات أو عوالم Windows Phone.</value>
+  </data>
+  <data name="frame_coordinate_u" xml:space="preserve">
+    <value>U</value>
+  </data>
+  <data name="frame_coordinate_v" xml:space="preserve">
+    <value>V</value>
+  </data>
+  <data name="keybind_capture_keyboard" xml:space="preserve">
+    <value>اضغط على مفتاح...</value>
+  </data>
+  <data name="keybind_conflict" xml:space="preserve">
+    <value>الاختصار {0} معيّن بالفعل للإجراء {1}. أزِل ذلك التعيين أولًا.</value>
+  </data>
+  <data name="about_os" xml:space="preserve">
+    <value>نظام التشغيل</value>
+  </data>
+  <data name="about_runtime" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="settings_mcp" xml:space="preserve">
+    <value>MCP</value>
+  </data>
+  <data name="tileentity_net_id" xml:space="preserve">
+    <value>معرّف الشبكة</value>
+  </data>
+  <data name="tileentity_id" xml:space="preserve">
+    <value>المعرّف</value>
+  </data>
+  <data name="tileentity_x" xml:space="preserve">
+    <value>X</value>
+  </data>
+  <data name="tileentity_y" xml:space="preserve">
+    <value>Y</value>
+  </data>
+  <data name="sidebar_npc_id" xml:space="preserve">
+    <value>المعرّف</value>
+  </data>
+  <data name="sidebar_bestiary_id" xml:space="preserve">
+    <value>معرّف الدليل</value>
+  </data>
+  <data name="sponsor_patreon" xml:space="preserve">
+    <value>Patreon</value>
+  </data>
+  <data name="sponsor_github" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="sponsor_discord" xml:space="preserve">
+    <value>Discord</value>
+  </data>
+  <data name="renderer_skia_unavailable" xml:space="preserve">
+    <value>محرك العرض الحالي لا يدعم Skia.</value>
+  </data>
+  <data name="renderer_wayland_start_failed" xml:space="preserve">
+    <value>تعذّر بدء تشغيل Wayland. إذا كان X11 أو XWayland متاحًا، فأعِد التشغيل دون الخيار ‎--wayland. وإلا فتحقق من متطلبات مدير تركيب النوافذ أدناه.</value>
+  </data>
+  <data name="renderer_benchmark_title" xml:space="preserve">
+    <value>TEdit • اختبار أداء Avalonia</value>
+  </data>
+  <data name="renderer_preview_title" xml:space="preserve">
+    <value>TEdit • معاينة الرسوم للقراءة فقط • اسحب للتحريك ومرّر لتغيير التكبير</value>
+  </data>
+  <data name="renderer_reference_title" xml:space="preserve">
+    <value>TEdit • مرجع MonoGame {0}</value>
+  </data>
+  <data name="plugin_replay_unsaved" xml:space="preserve">
+    <value>هل تريد حفظ تسجيل الإعادة الحالي قبل الإغلاق؟</value>
+  </data>
+  <data name="plugin_replay_pause" xml:space="preserve">
+    <value>إيقاف مؤقت</value>
+  </data>
+  <data name="plugin_replay_play" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="plugin_replay_back" xml:space="preserve">
+    <value>خطوة للخلف</value>
+  </data>
+  <data name="plugin_replay_forward" xml:space="preserve">
+    <value>خطوة للأمام</value>
+  </data>
+  <data name="plugin_replay_record" xml:space="preserve">
+    <value>تسجيل</value>
+  </data>
+  <data name="plugin_replay_saved" xml:space="preserve">
+    <value>تم حفظ الإعادة في {0}</value>
+  </data>
+  <data name="world_explorer_cloud" xml:space="preserve">
+    <value>Steam Cloud</value>
+  </data>
+  <data name="world_explorer_cloud_user" xml:space="preserve">
+    <value>Steam Cloud · {0}</value>
+  </data>
+  <data name="world_explorer_recent" xml:space="preserve">
+    <value>المفتوحة مؤخرًا</value>
+  </data>
 </root>

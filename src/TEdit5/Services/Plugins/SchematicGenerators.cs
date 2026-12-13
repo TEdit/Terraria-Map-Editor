@@ -42,24 +42,71 @@ internal sealed record HouseTemplate(string Name, ClipboardBuffer Source, HouseL
         return new(Path.GetFileNameWithoutExtension(path), ClipboardBuffer.Load(path) ?? throw new InvalidDataException(), layout);
     }
 
-    public ClipboardBuffer Generate(Random random)
+    public ClipboardBuffer Generate(Random random) => GenerateVariants(random).Render();
+
+    public HouseVariants GenerateVariants(Random random, bool syncRoofs = true)
     {
         if (Layout.Count < 1 || Source.Size.Y % Layout.Count != 0 || Layout.Count > Source.Size.Y)
             throw new InvalidDataException(string.Format(Language.plugin_housegen_json_count_error, Name));
         int height = Source.Size.Y / Layout.Count;
-        var result = new ClipboardBuffer(new(Source.Size.X, height)) { Name = Name };
-        void Copy(HousePart part, int variant)
-        {
+        foreach (var part in Layout.Rooms.Concat(Layout.Roofs))
             if (part == null || part.X < 0 || part.Y < 0 || part.Width < 1 || part.Height < 1 ||
                 part.X > Source.Size.X - part.Width || part.Y > height - part.Height)
                 throw new InvalidDataException(string.Format(Language.plugin_housegen_json_entry_error, Name, part?.Name));
+        return new HouseVariants(this, random, syncRoofs);
+    }
+}
+
+internal sealed class HouseVariants
+{
+    private readonly HouseTemplate _template;
+    private readonly int[] _variants;
+    public IReadOnlyList<HousePart> Parts { get; }
+    public int FirstRoof => _template.Layout.Rooms.Count;
+    public int VariantCount => _template.Layout.Count;
+    public bool SyncRoofs { get; private set; }
+
+    internal HouseVariants(HouseTemplate template, Random random, bool syncRoofs)
+    {
+        _template = template;
+        Parts = [.. template.Layout.Rooms, .. template.Layout.Roofs];
+        _variants = new int[Parts.Count];
+        SyncRoofs = syncRoofs;
+        for (int i = 0; i < Parts.Count; i++)
+            _variants[i] = syncRoofs && i > FirstRoof ? _variants[FirstRoof] : random.Next(VariantCount);
+    }
+
+    public int this[int index]
+    {
+        get => _variants[index];
+        set
+        {
+            if ((uint)value >= VariantCount) throw new ArgumentOutOfRangeException(nameof(value));
+            _variants[index] = value;
+            if (SyncRoofs && index >= FirstRoof) Array.Fill(_variants, value, FirstRoof, Parts.Count - FirstRoof);
+        }
+    }
+
+    public void Synchronize(bool enabled)
+    {
+        SyncRoofs = enabled;
+        if (enabled && FirstRoof < Parts.Count) this[FirstRoof] = _variants[FirstRoof];
+    }
+
+    // Draw rooms first and roofs last, including where zones overlap. Each
+    // adjustment produces a fresh buffer independent of previous clipboard entries.
+    public ClipboardBuffer Render()
+    {
+        var source = _template.Source;
+        int height = source.Size.Y / VariantCount;
+        var result = new ClipboardBuffer(new(source.Size.X, height)) { Name = _template.Name };
+        for (int i = 0; i < Parts.Count; i++)
+        {
+            var part = Parts[i];
             for (int x = part.X; x < part.X + part.Width; x++)
                 for (int y = part.Y; y < part.Y + part.Height; y++)
-                    result.Tiles[x, y] = Source.Tiles[x, y + height * variant];
+                    result.Tiles[x, y] = source.Tiles[x, y + height * _variants[i]];
         }
-        foreach (var room in Layout.Rooms) Copy(room, random.Next(Layout.Count));
-        int roofVariant = random.Next(Layout.Count);
-        foreach (var roof in Layout.Roofs) Copy(roof, roofVariant);
         return result;
     }
 }
@@ -70,7 +117,7 @@ internal static class StatueGenerator
 {
     public static ClipboardBuffer Generate(string text, int lineSpacing, int letterSpacing, int lineLength, StatueAlignment alignment)
     {
-        var sheet = new SpriteBrowserViewModel([WorldConfiguration.TileProperties[337]]).Sheets.Single();
+        var sheet = new SpriteBrowserViewModel([WorldConfiguration.TileProperties[337]]).AllSheets.Single();
         var size = WorldConfiguration.TileProperties[337].FrameSize.First();
         // The raw, unlocalized style name is "Text Statue: X Statue".
         var glyphs = sheet.Styles.Where(s => s.Name.Length > 13).GroupBy(s => s.Name[13])

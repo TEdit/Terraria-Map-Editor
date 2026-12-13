@@ -42,7 +42,7 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
     public ToolSelectionViewModel ToolSelection { get; }
     public LayerSettings Layers => ToolSelection.Layers;
     public PasteOptions PasteOptions { get; } = new();
-    [Reactive] private bool _instantPaste;
+    public bool InstantPaste { get => ToolSelection.InstantPaste; set => ToolSelection.InstantPaste = value; }
     public TilePicker TilePicker { get; }
     public Selection Selection { get; } = new();
     public World World { get; }
@@ -52,7 +52,7 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
     internal string? OriginalBackupPath { get; set; }
     public WorldEditor WorldEditor { get; }
     public UndoManager UndoManager { get; }
-    public InspectionState Inspection { get; } = new();
+    public InspectionState Inspection { get; }
     public ObservableCollection<ClipboardBuffer> Schematics { get; } = [];
     [Reactive] private ClipboardBuffer? _selectedSchematic;
     [Reactive] private PasteViewModel? _paste;
@@ -83,6 +83,7 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
     public DocumentViewModel(World world, ToolSelectionViewModel toolSelection, TilePicker tilePicker)
     {
         World = world;
+        Inspection = new(this);
         ToolSelection = toolSelection;
         TilePicker = tilePicker;
         UndoManager = new UndoManager(world, NotifyRegion, RefreshModified);

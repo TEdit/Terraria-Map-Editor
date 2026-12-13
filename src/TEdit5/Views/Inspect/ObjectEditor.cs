@@ -344,9 +344,11 @@ internal sealed class ObjectEditor : UserControl
 
         void Decoration(string name, IReadOnlyList<XmasDecoProperty> choices, int shift, int mask)
         {
+            var decorations = choices.Where(choice => choice.Value != 0)
+                .Prepend(new XmasDecoProperty { Value = 0, LocalizedName = Language.common_none }).ToArray();
             var picker = new ComboBox
             {
-                ItemsSource = choices, SelectedItem = choices.FirstOrDefault(c => c.Value == ((draft.TreeData >> shift) & mask)),
+                ItemsSource = decorations, SelectedItem = decorations.FirstOrDefault(c => c.Value == ((draft.TreeData >> shift) & mask)),
                 HorizontalAlignment = HorizontalAlignment.Stretch
             };
             picker.SelectionChanged += (_, _) =>
@@ -460,6 +462,7 @@ internal sealed class ObjectEditor : UserControl
         var preview = ItemPreview(slot.Item.NetId);
         var list = new ListBox { MaxHeight = 120, IsVisible = false, ItemTemplate = ItemTemplate };
         var prefix = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
+        var prefixSearch = new TextBox { PlaceholderText = Language.picker_search_prefix_placeholder };
         var stack = Number(slot.Item.StackSize, 0, short.MaxValue, value =>
         {
             if (!updating) slot.Change(i => i.StackSize = value);
@@ -479,6 +482,22 @@ internal sealed class ObjectEditor : UserControl
         var showAll = new CheckBox { Content = Language.specialtile_show_all_items, IsVisible = slot.Choices != null };
 
         byte[] prefixes = [];
+        void FilterPrefixes()
+        {
+            var names = WorldConfiguration.ItemPrefix;
+            var selected = slot.Item.Prefix;
+            var term = prefixSearch.Text?.Trim() ?? "";
+            string Caption(byte id) => id == 0 ? Language.common_none : $"{names.GetValueOrDefault(id)} [{id}]";
+            // Keep the actual ID (including unknown mod prefixes) until a user chooses an entry.
+            prefixes = names.Keys.Append((byte)0).Append(selected).Distinct().Order()
+                .Where(id => Caption(id).Contains(term, StringComparison.OrdinalIgnoreCase) || id.ToString() == term)
+                .ToArray();
+            updating = true;
+            prefix.ItemsSource = prefixes.Select(Caption).ToArray();
+            prefix.SelectedIndex = Array.IndexOf(prefixes, selected);
+            updating = false;
+        }
+        prefixSearch.TextChanged += (_, _) => FilterPrefixes();
         prefix.SelectionChanged += (_, _) =>
         {
             if (updating || prefix.SelectedIndex < 0) return;
@@ -487,6 +506,7 @@ internal sealed class ObjectEditor : UserControl
                 i.Prefix = prefixes[prefix.SelectedIndex];
                 i.ModPrefixName = i.ModPrefixMod = null;
             });
+            prefixSearch.Clear();
         };
 
         void Update()
@@ -500,13 +520,9 @@ internal sealed class ObjectEditor : UserControl
             stack.Maximum = max <= 0 ? short.MaxValue : Math.Max(max, item.StackSize);
             stack.Minimum = item.StackSize == 0 ? 0 : 1;
             stack.Value = item.StackSize;
-            var names = WorldConfiguration.ItemPrefix;
-            prefixes = names.Keys.Append((byte)0).Append(item.Prefix).Distinct().Order().ToArray();
-            prefix.ItemsSource = prefixes.Select(id => id == 0 ? Language.common_none :
-                $"{names.GetValueOrDefault(id)} [{id}]").ToArray();
-            prefix.SelectedIndex = Array.IndexOf(prefixes, item.Prefix);
-            stack.IsEnabled = prefix.IsEnabled = item.StackSize > 0;
-            updating = false;
+            stack.IsEnabled = prefix.IsEnabled = prefixSearch.IsEnabled = item.StackSize > 0;
+            prefixSearch.Clear();
+            FilterPrefixes();
         }
 
         void Search()
@@ -561,7 +577,8 @@ internal sealed class ObjectEditor : UserControl
         if (_entitiesOnly)
             fields.Children.Add(Row("Auto,*", Label(Language.ResourceManager.GetString("tileentity_net_id")!), netId));
         fields.Children.Add(Row("Auto,*", Label(Language.tileentity_stack), stack));
-        fields.Children.Add(Row("Auto,*", Label(Language.tileentity_prefix), prefix));
+        fields.Children.Add(Row("Auto,*", Label(Language.tileentity_prefix), prefixSearch));
+        fields.Children.Add(prefix);
         return fields;
     }
 }

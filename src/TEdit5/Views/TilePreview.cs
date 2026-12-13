@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
@@ -37,6 +38,7 @@ public sealed class TilePreview : Image
     private CancellationTokenSource? _pending;
     private ModPreviewKey? _itemKey;
     private bool _settingItem;
+    private SpriteBrowserViewModel? _browser;
 
     public TilePreview()
     {
@@ -76,21 +78,42 @@ public sealed class TilePreview : Image
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (Kind == "Sprite" && this.IsAttachedToVisualTree()) Refresh();
+        if (Kind == "Sprite" && this.IsAttachedToVisualTree())
+        {
+            TrackBrowser(this.FindAncestorOfType<SpriteBrowser>()?.DataContext as SpriteBrowserViewModel);
+            Refresh();
+        }
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        if (Kind == "Sprite") TrackBrowser(this.FindAncestorOfType<SpriteBrowser>()?.DataContext as SpriteBrowserViewModel);
         AppTextures.Changed += Refresh;
         Refresh();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        TrackBrowser(null);
         AppTextures.Changed -= Refresh;
         ClearPreview();
         base.OnDetachedFromVisualTree(e);
+    }
+
+    private void TrackBrowser(SpriteBrowserViewModel? browser)
+    {
+        if (_browser == browser) return;
+        if (_browser != null) _browser.PropertyChanged -= PreviewVariantChanged;
+        _browser = browser;
+        if (_browser != null) _browser.PropertyChanged += PreviewVariantChanged;
+    }
+
+    private void PreviewVariantChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(SpriteBrowserViewModel.SelectedBiomeIndex)
+            && DataContext is SpriteItem sprite && _browser?.Tile(sprite.Tile)?.BiomeVariants?.Count > 0)
+            Refresh();
     }
 
     private void ClearPreview()
@@ -107,9 +130,8 @@ public sealed class TilePreview : Image
         if (Kind == "Item") return _itemKey;
         if (Kind == "Sprite" && DataContext is SpriteItem sprite && sprite.Tile >= WorldConfiguration.TileCount)
         {
-            var browser = this.FindAncestorOfType<SpriteBrowser>()?.DataContext as SpriteBrowserViewModel;
-            var tile = browser?.ModTile(sprite.Tile);
-            if (tile != null) return ModPreviewKey.ForTile(tile, style: sprite);
+            var tile = _browser?.ModTile(sprite.Tile);
+            if (tile != null) return ModPreviewKey.ForTile(tile, style: sprite, heights: _browser?.RowHeights(sprite.Tile));
             return ModPreviewKey.ForMaterial("Tile", sprite.Tile, sprite.UV.X, sprite.UV.Y,
                 (TopLevel.GetTopLevel(this)?.DataContext as MainWindowViewModel)?.SelectedDocument?.World.TwldData);
         }
@@ -145,7 +167,9 @@ public sealed class TilePreview : Image
             else
                 bitmap = sprite == null
                     ? await SpritePreviews.PreviewAsync(Kind, Id, U, V, request.Token, Variant)
-                    : await SpritePreviews.ThumbnailAsync(sprite, request.Token);
+                    : await SpritePreviews.ThumbnailAsync(sprite, request.Token, _browser?.Tile(sprite.Tile),
+                        _browser?.SelectedSheet?.Tile == sprite.Tile ? _browser.SelectedBiomeIndex : -1,
+                        _browser?.World, _browser?.RowHeights(sprite.Tile));
             if (_pending == request) Source = bitmap;
             else bitmap?.Dispose();
         }

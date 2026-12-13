@@ -1,7 +1,9 @@
 using System;
 using System.Linq;
 using TEdit.Editor;
+#if !TEDIT_AVALONIA
 using TEdit.Editor.Tools;
+#endif
 using TEdit.Geometry;
 using TEdit.Terraria;
 
@@ -14,6 +16,7 @@ public sealed record PaintToolPreferences
     public WireRoutingPreferences? PencilRouting { get; init; }
     public WireRoutingPreferences? BrushRouting { get; init; }
 
+#if !TEDIT_AVALONIA
     internal void RestoreWireRouting(PencilTool pencil, BrushTool brushTool)
     {
         if (PencilRouting is { } pencilRouting)
@@ -22,6 +25,7 @@ public sealed record PaintToolPreferences
             brushTool.SetWireState(brushRouting.Enabled, brushRouting.ValidMode, brushRouting.VerticalFirst);
     }
 
+#endif
     internal static T ValidEnum<T>(T value, T fallback) where T : struct, Enum =>
         Enum.IsDefined(value) ? value : fallback;
 }

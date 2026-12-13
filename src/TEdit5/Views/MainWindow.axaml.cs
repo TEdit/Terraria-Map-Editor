@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -55,7 +54,8 @@ public partial class MainWindow : Window
             if (DataContext is not MainWindowViewModel model) return;
             model.ConfirmLoad = (title, message) => DialogService.ConfirmLoadAsync(this, title, message);
             model.ConfirmScript = (title, message) => DialogService.ConfirmAsync(this, title, message);
-            model.HasUnsavedPanelChanges = () => SidebarView.HasUnsavedChanges;
+            model.HasUnsavedPanelChanges = () => SidebarView.HasUnsavedChanges || HasRecording;
+            model.ConfirmRecordingAsync = ConfirmRecordingAsync;
             model.Preferences.ShortcutsChanged += RefreshShortcuts;
             RefreshShortcuts();
             model.PropertyChanged += ModelChanged;
@@ -73,6 +73,7 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             if (DataContext is not MainWindowViewModel model) return;
+            model.ToolSelection.CapturePreferences(model.Preferences);
             model.Preferences.Save();
             model.Preferences.ShortcutsChanged -= RefreshShortcuts;
             model.PropertyChanged -= ModelChanged;
@@ -235,22 +236,35 @@ public partial class MainWindow : Window
         file.Items.Add(new Separator());
         var languages = new MenuItem { Header = Language.menu_language };
         file.Items.Add(languages);
+        void RefreshLanguage()
+        {
+            if (DataContext is not MainWindowViewModel model) return;
+            foreach (var choice in languages.Items.OfType<MenuItem>())
+                choice.IsChecked = Equals(choice.Tag, model.Preferences.Language);
+        }
+        DataContextChanged += (_, _) => RefreshLanguage();
         foreach (var (code, label) in Languages())
         {
-            var item = new MenuItem { Header = label, ToggleType = MenuItemToggleType.Radio,
-                IsChecked = CultureInfo.CurrentUICulture.Name == code };
+            var item = new MenuItem { Header = label, Tag = code, ToggleType = MenuItemToggleType.Radio };
             item.Click += async (_, _) =>
             {
                 Model.Preferences.Language = code;
                 Model.Preferences.Save();
-                await DialogService.MessageAsync(this, Language.messagebox_restartrequired, Language.dialog_language_restart_title);
+                RefreshLanguage();
+                await RunAsync(() => OfferLanguageRestartAsync(label));
             };
             languages.Items.Add(item);
         }
         Add(file, Language.menu_help_settings, async () =>
         {
+            var previous = Model.Preferences.Language;
             await Tools.SettingsDialog.ShowAsync(this, Model);
             ApplyBackdrop();
+            if (previous == Model.Preferences.Language) return;
+            RefreshLanguage();
+            var label = Languages().FirstOrDefault(item => item.Item1 == Model.Preferences.Language).Item2
+                ?? Language.enum_LanguageSelection_Automatic;
+            await OfferLanguageRestartAsync(label);
         }, "app.settings", "Settings");
         Add(file, Language.menu_file_export_map_tiles, () => ExportAsync(0),
             can: () => _current is { ExportMapTilesAction: not null, Paste: null });
@@ -285,10 +299,10 @@ public partial class MainWindow : Window
             can: () => _current?.SelectedSchematic != null && !Pasting());
         Add(null, Language.paste_tooltip_accept, () => _current!.Paste!.AcceptAsync(), "paste.accept", can: Pasting);
         Add(null, Language.paste_tooltip_cancel, Sync(() => _current!.Paste!.Cancel()), "nav.reset", can: Pasting);
-        Add(null, string.Empty, Sync(() => Model.ToolSelection.CancelRoute()), "nav.reset",
-            can: () => Model.ToolSelection.RouteAnchor != null);
         Add(null, string.Empty, Sync(() => Model.ToolSelection.ClearWireTrace()), "nav.reset",
             can: () => Model.ToolSelection.WireTraceHighlight != null);
+        Add(null, string.Empty, Sync(() => Model.ToolSelection.ResetRouting()), "nav.reset",
+            can: () => HasWorld() && Model.ToolSelection.CanRoute && !Model.ToolSelection.IsWireModeOff);
         Add(null, string.Empty, Sync(() => Model.ToolSelection.CycleWireMode()), "editor.wire.modecycle",
             can: () => HasWorld() && Model.ToolSelection.CanRoute);
         Add(null, string.Empty, Sync(() => Model.ToolSelection.ToggleVerticalFirst()), "editor.wire.togglehv",
@@ -385,6 +399,7 @@ public partial class MainWindow : Window
         var world = crop ? await WorldPanels.ExpandWorldDialog.CropAsync(this, doc)
                          : await WorldPanels.ExpandWorldDialog.ShowAsync(this, doc);
         if (world == null) return;
+        if (!await ConfirmRecordingAsync()) return;
         var resized = new DocumentViewModel(world, Model.ToolSelection, Model.ToolSelection.TilePicker);
         resized.MarkModified();
         Model.ReplaceDocument(resized);
@@ -406,7 +421,7 @@ public partial class MainWindow : Window
 
     internal async Task OpenDialogAsync()
     {
-        var path = await Inspect.WorldExplorerDialog.ShowAsync(this, Model.Preferences.WorldFolder);
+        var path = await Inspect.WorldExplorerDialog.ShowAsync(this, Model.Preferences);
         if (path == string.Empty) await NewWorldAsync();
         else if (path != null) await OpenPathAsync(path);
     }
@@ -476,6 +491,7 @@ public partial class MainWindow : Window
     private async Task<bool> CanReplaceAsync()
     {
         Model.ToolSelection.FinishGesture();
+        if (!await ConfirmRecordingAsync()) return false;
         if (_current?.IsModified != true) return true;
         var answer = await DialogService.ShowAsync(this, Language.dialog_unsaved_title, Language.dialog_unsaved_content,
             Language.common_save, Language.dialog_dont_save, Language.common_cancel);
@@ -486,7 +502,7 @@ public partial class MainWindow : Window
     {
         if (_confirmed || DataContext == null) return;
         Model.ToolSelection.FinishGesture();
-        if (Model.IsIdle && _current?.IsModified != true && !SidebarView.HasUnsavedChanges && Model.McpServer == null) return;
+        if (Model.IsIdle && _current?.IsModified != true && !SidebarView.HasUnsavedChanges && !HasRecording && Model.McpServer == null) return;
         e.Cancel = true;
         if (_closing || !Model.IsIdle) return;
         _closing = true;

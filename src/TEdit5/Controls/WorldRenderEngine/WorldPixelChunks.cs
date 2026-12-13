@@ -10,9 +10,27 @@ using TEdit5.ViewModels.Inspect;
 
 namespace TEdit5.Controls.WorldRenderEngine;
 
+// Find overrides the display filter until its hit mask is cleared. Exports use an empty mask.
+internal readonly record struct ViewportMask(FilterOptions? Filter, SearchResults? Find, float Darken, float Desaturate)
+{
+    public static ViewportMask From(DocumentViewModel doc)
+    {
+        var filter = doc.Inspection.IsFilterEnabled ? doc.Inspection.Filter : null;
+        var find = doc.Inspection.Results.HasOverlay ? doc.Inspection.Results : null;
+        return new(find == null ? filter : null, find,
+            (float)(filter?.Darken ?? doc.Layers.FilterDarkenAmount / 100.0),
+            (float)(filter?.Desaturate ?? .75));
+    }
+
+    public bool IsDarken => Find != null || Filter is { Hide: false };
+    public bool IsMasked(World world, int x, int y) => Find != null
+        ? !Find.IsHighlighted(x, y)
+        : Filter != null && !Filter.Query.Matches(world, x, y);
+}
+
 // The low-zoom layer is a MonoGame texture per visible chunk. Keep one reusable
 // upload buffer instead of retaining a CPU bitmap for each GPU texture.
-internal sealed class WorldPixelChunks(GraphicsDevice device, DocumentViewModel doc, bool allowFilter = true) : IDisposable
+internal sealed class WorldPixelChunks(GraphicsDevice device, DocumentViewModel doc) : IDisposable
 {
     private const int Size = 128;
     private readonly Dictionary<(int X, int Y), Texture2D> _cache = new();
@@ -31,11 +49,10 @@ internal sealed class WorldPixelChunks(GraphicsDevice device, DocumentViewModel 
         }
     }
 
-    public void Draw(SpriteBatch batch, float left, float top, float zoom, bool overlay)
+    public void Draw(SpriteBatch batch, float left, float top, float zoom, bool overlay, ViewportMask mask)
     {
         var world = doc.World;
-        var filter = allowFilter && doc.Inspection.IsFilterEnabled ? doc.Inspection.Filter : null;
-        if (overlay && filter == null) return;
+        if (overlay && mask.Filter == null && mask.Find == null) return;
         var palette = overlay ? null : WorldPalettes.Get(doc.Layers.ColorMode);
         if (_overlay != overlay || !ReferenceEquals(_palette, palette))
         {
@@ -55,7 +72,7 @@ internal sealed class WorldPixelChunks(GraphicsDevice device, DocumentViewModel 
             int w = Math.Min(Size, world.TilesWide - x), h = Math.Min(Size, world.TilesHigh - y);
             if (!_cache.TryGetValue((cx, cy), out var chunk))
             {
-                Fill(x, y, w, h, filter);
+                Fill(x, y, w, h, mask);
                 chunk = new Texture2D(device, w, h);
                 _cache.Add((cx, cy), chunk);
                 chunk.SetData(_pixels, 0, w * h);
@@ -67,7 +84,7 @@ internal sealed class WorldPixelChunks(GraphicsDevice device, DocumentViewModel 
         }
     }
 
-    private void Fill(int x, int y, int width, int height, FilterOptions? filter)
+    private void Fill(int x, int y, int width, int height, ViewportMask mask)
     {
         var world = doc.World;
         for (int j = 0; j < height; j++)
@@ -77,9 +94,9 @@ internal sealed class WorldPixelChunks(GraphicsDevice device, DocumentViewModel 
             {
                 var pixel = _overlay ? Color.Transparent :
                     TileColor(world.Tiles[x + i, y + j], background, doc.Layers, _palette);
-                if (filter != null && !filter.Query.Matches(world, x + i, y + j))
+                if (mask.IsMasked(world, x + i, y + j))
                 {
-                    if (filter.Hide)
+                    if (mask.Filter is { Hide: true } filter)
                     {
                         var argb = filter.BackgroundArgb;
                         pixel = filter.Background switch
@@ -97,8 +114,8 @@ internal sealed class WorldPixelChunks(GraphicsDevice device, DocumentViewModel 
                         else
                         {
                             int lum = (int)(pixel.R * .299 + pixel.G * .587 + pixel.B * .114);
-                            var gray = Color.Lerp(pixel, new Color(lum, lum, lum), (float)filter.Desaturate);
-                            pixel = Color.Lerp(gray, Color.Black, (float)filter.Darken);
+                            var gray = Color.Lerp(pixel, new Color(lum, lum, lum), mask.Desaturate);
+                            pixel = Color.Lerp(gray, Color.Black, mask.Darken);
                         }
                     }
                 }

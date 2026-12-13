@@ -109,6 +109,7 @@ internal sealed class DocumentScriptHost(DocumentViewModel document, string? fol
         _operation.Dispose();
         try
         {
+            if (shell.ConfirmRecordingAsync != null && !await shell.ConfirmRecordingAsync()) return false;
             return await load(path, _context.CancellationToken);
         }
         catch (OperationCanceledException) { throw; }

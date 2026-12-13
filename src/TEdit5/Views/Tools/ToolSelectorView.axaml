@@ -28,7 +28,7 @@
                         IsEnabled="{Binding IsAvailable}"
                         Command="{Binding $parent[ItemsControl].((vm:ToolSelectionViewModel)DataContext).SetToolCommand}"
                         CommandParameter="{Binding Tool}"
-                        ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Title}" AutomationProperties.Name="{Binding Title}">
+                        ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ToolTip}" AutomationProperties.Name="{Binding Title}">
                     <PathIcon Width="20" Height="20" Data="{Binding Name, Converter={x:Static tools:ToolSelectorView.Icon}}" />
                 </Button>
             </DataTemplate>

@@ -8,7 +8,6 @@ using TEdit.Geometry;
 using TEdit.Properties;
 using TEdit.Terraria;
 using TEdit5.ViewModels;
-using TEdit5.ViewModels.Inspect;
 
 namespace TEdit5.Services.Plugins;
 
@@ -220,10 +219,15 @@ internal static class TerrainTools
         var blocks = new HashSet<ushort>();
         var frames = new Dictionary<ushort, HashSet<Vector2Short>>();
         var walls = new HashSet<ushort>();
+        var mods = doc.World.TwldData;
+        var browser = string.IsNullOrWhiteSpace(block) ? null : doc.Inspection.GetSprites(doc);
         static bool Match(string? name, string query) => name?.Contains(query, StringComparison.CurrentCultureIgnoreCase) == true;
         if (!string.IsNullOrWhiteSpace(block))
-            foreach (var tile in WorldConfiguration.TileProperties)
+            foreach (var original in WorldConfiguration.TileProperties)
             {
+                if (original.Id < 0 || (original.Id >= WorldConfiguration.TileCount &&
+                    mods?.VirtualTileIdToMapIndex.ContainsKey((ushort)original.Id) != true)) continue;
+                var tile = browser?.Tile((ushort)original.Id) ?? original;
                 if (Match(tile.Name, block) || Match(tile.LocalizedName, block))
                     blocks.Add((ushort)tile.Id);
                 else if (tile.IsFramed && tile.Frames != null)
@@ -238,10 +242,12 @@ internal static class TerrainTools
 
         if (!string.IsNullOrWhiteSpace(wall))
             foreach (var prop in WorldConfiguration.WallProperties)
-                if (prop.Id > 0 && Match(prop.Name, wall)) walls.Add((ushort)prop.Id);
+                if (prop.Id > 0 && (prop.Id < WorldConfiguration.WallCount ||
+                    mods?.VirtualWallIdToMapIndex.ContainsKey((ushort)prop.Id) == true) &&
+                    (Match(prop.Name, wall) || Match(prop.LocalizedName, wall))) walls.Add((ushort)prop.Id);
 
-        var sheets = new SpriteBrowserViewModel(WorldConfiguration.TileProperties.Where(p => frames.ContainsKey((ushort)p.Id)))
-            .Sheets.ToDictionary(sheet => sheet.Tile);
+        // Saved frame edits and locked picker versions must resolve the same complete footprint.
+        var sheets = browser?.AllSheets.Where(sheet => frames.ContainsKey(sheet.Tile)).ToDictionary(sheet => sheet.Tile) ?? [];
         int count = 0;
         for (int x = area.Left; x < area.Right; x++)
         {

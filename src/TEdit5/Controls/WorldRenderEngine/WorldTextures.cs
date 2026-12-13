@@ -235,6 +235,16 @@ internal sealed class WorldTextures : IDisposable
         return GetPlayerBody(variant switch { 5 or 6 or 7 or 9 => 4, 11 => 10, _ => 0 }, part);
     }
 
+    private readonly Dictionary<(int Tile, int U, int V), Texture2D> _layered = new();
+
+    public Texture2D GetLayeredPreview(int tile, int u, int v)
+    {
+        var key = (tile, u, v);
+        if (_layered.TryGetValue(key, out var texture)) return texture;
+        var rgba = SpritePreviews.LayeredPixels(tile, u, v);
+        return _layered[key] = rgba == null ? DefaultTexture : Upload(48, 64, rgba, rgba.Length);
+    }
+
     private Texture2D GetMod(bool wall, int id)
     {
         if (_modData == null || (uint)id > ushort.MaxValue) return DefaultTexture;
@@ -257,6 +267,9 @@ internal sealed class WorldTextures : IDisposable
         foreach (var texture in _sheets.Values)
             if (texture != DefaultTexture) texture.Dispose();
         _sheets.Clear();
+        foreach (var texture in _layered.Values)
+            if (texture != DefaultTexture) texture.Dispose();
+        _layered.Clear();
         _byId.Clear();
         _bytes = 0;
     }

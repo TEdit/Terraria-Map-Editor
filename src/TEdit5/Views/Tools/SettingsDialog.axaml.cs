@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -56,19 +57,34 @@ public partial class SettingsDialog : Window
     private async void Browse(object? sender, RoutedEventArgs args)
     {
         if (DataContext is not SettingsViewModel vm) return;
+        if (await BrowseFolderAsync(Language.settings_worlds_path, Folder) is { } path) vm.WorldFolder = path;
+    }
+
+    internal static string? ExistingFolder(string? configured, string? fallback)
+    {
+        foreach (var candidate in new[] { configured?.Trim(), fallback })
+            if (!string.IsNullOrEmpty(candidate) && Path.IsPathFullyQualified(candidate) && Directory.Exists(candidate))
+                return candidate;
+        return null;
+    }
+
+    private async Task<string?> BrowseFolderAsync(string title, TextBox field)
+    {
         try
         {
+            var initial = ExistingFolder(field.Text, field.PlaceholderText);
             var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
-                Title = Language.settings_worlds_path,
+                Title = title,
+                SuggestedStartLocation = initial == null ? null : await StorageProvider.TryGetFolderFromPathAsync(initial),
                 AllowMultiple = false
             });
-            if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path)
-                vm.WorldFolder = path;
+            return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
         }
         catch (Exception ex)
         {
             await DialogService.MessageAsync(this, Language.common_error, ex.Message);
+            return null;
         }
     }
 

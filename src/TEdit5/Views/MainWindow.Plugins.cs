@@ -11,6 +11,7 @@ using TEdit.Properties;
 using TEdit5.Services;
 using TEdit5.Services.Plugins;
 using TEdit5.ViewModels;
+using TEdit5.ViewModels.Inspect;
 
 namespace TEdit5.Views;
 
@@ -87,7 +88,7 @@ public partial class MainWindow
 
     private async Task RenderPlayerMapAsync(DocumentViewModel doc)
     {
-        var players = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", "Terraria", "Players");
+        var players = Path.Combine(Path.GetDirectoryName(WorldExplorerViewModel.DefaultWorldFolder())!, "Players");
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = Language.dialog_select_player_file,

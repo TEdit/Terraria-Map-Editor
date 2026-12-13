@@ -5939,4 +5939,224 @@ TEdit の最大ワールドサイズ: {1}
   <data name="settings_filter_world_desc" xml:space="preserve">
     <value>ワールドごとの設定がない場合、選択リストと検索結果を読み込んだワールドのバージョンに自動的に固定します。</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>設定の保存時に Terraria と Mod のテクスチャを再スキャンする</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>未処理のエラーのレポートを TEdit から Microsoft Application Insights に送信してもよろしいですか？</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>未処理のエラーが発生すると、エラーの分類、TEdit のバージョン、OS の種類、発生時刻が Microsoft Application Insights に送信されます。接続時には Microsoft に IP アドレスが伝わります。レポートにはエラーメッセージ、スタックトレース、ファイル、アカウント情報は含まれません。送信は任意です。設定の「プライバシー」でいつでも変更できます。</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>匿名のエラーレポートに興味がある</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>匿名のエラーレポートに興味がありますか？
+
+「はい」を選ぶと「興味がある」、「いいえ」を選ぶと「興味がない」とこの端末に保存されます。このウィンドウを閉じると未回答のままになります。
+
+どちらを選んでも、現在または将来にわたり TEdit にレポートの送信を許可することにはなりません。</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>このビルドでは選択内容のみが保存されます。レポートは送信されません。</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>ローカル Mod フォルダー</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>ローカルの tModLoader Mod が入っているフォルダーです。</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>PNG 画像</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>男性（標準）</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>男性（ステッカー）</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>男性（ギャング）</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>男性（コート）</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>女性（標準）</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>女性（ステッカー）</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>女性（ギャング）</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>女性（コート）</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>ドレス</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>女性（ドレス）</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>{0} を上書きしますか？ ワールドファイルと同じフォルダーにバックアップが保存されます。</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Windows Phone v1.2.4.3 のワールド</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>{0} 個のテクスチャを {1} にエクスポートしました</value>
+  </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>キャッシュ内の {0:N0} 個のファイル（{1}）を削除しますか？ TEdit のバックアップと自動保存ファイルが削除されます。Terraria のワールドファイルと .bak ファイルには影響しません。</value>
+  </data>
+  <data name="wind_speed_mph_format" xml:space="preserve">
+    <value>{0} mph</value>
+  </data>
+  <data name="scripting_javascript" xml:space="preserve">
+    <value>JavaScript</value>
+  </data>
+  <data name="scripting_lua" xml:space="preserve">
+    <value>Lua</value>
+  </data>
+  <data name="player_editor_discard_changes" xml:space="preserve">
+    <value>このプレイヤーの未保存の変更を破棄しますか？</value>
+  </data>
+  <data name="player_editor_file_exists" xml:space="preserve">
+    <value>プレイヤーのコピーを保存するには、新しいファイル名を指定してください。</value>
+  </data>
+  <data name="player_editor_confirm_save" xml:space="preserve">
+    <value>{0} を上書きしますか？ プレイヤーファイルと同じフォルダーにバックアップが保存されます。</value>
+  </data>
+  <data name="player_color_hue" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="player_color_saturation" xml:space="preserve">
+    <value>S</value>
+  </data>
+  <data name="player_color_lightness" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="player_slot_vanity" xml:space="preserve">
+    <value>見た目用 {0}</value>
+  </data>
+  <data name="player_slot_accessory" xml:space="preserve">
+    <value>装飾品 {0}</value>
+  </data>
+  <data name="player_slot_pet" xml:space="preserve">
+    <value>ペット</value>
+  </data>
+  <data name="player_slot_light_pet" xml:space="preserve">
+    <value>光源ペット</value>
+  </data>
+  <data name="player_slot_minecart" xml:space="preserve">
+    <value>トロッコ</value>
+  </data>
+  <data name="player_slot_hook" xml:space="preserve">
+    <value>フック</value>
+  </data>
+  <data name="player_buff_format" xml:space="preserve">
+    <value>バフ #{0}</value>
+  </data>
+  <data name="dialog_resize_format_unsupported" xml:space="preserve">
+    <value>Mod 使用ワールドと Windows Phone のワールドではサイズを変更できません。</value>
+  </data>
+  <data name="frame_coordinate_u" xml:space="preserve">
+    <value>U</value>
+  </data>
+  <data name="frame_coordinate_v" xml:space="preserve">
+    <value>V</value>
+  </data>
+  <data name="keybind_capture_keyboard" xml:space="preserve">
+    <value>キーを押してください…</value>
+  </data>
+  <data name="keybind_conflict" xml:space="preserve">
+    <value>{0} はすでに {1} に割り当てられています。先にその割り当てを解除してください。</value>
+  </data>
+  <data name="about_os" xml:space="preserve">
+    <value>OS</value>
+  </data>
+  <data name="about_runtime" xml:space="preserve">
+    <value>.NET</value>
+  </data>
+  <data name="settings_mcp" xml:space="preserve">
+    <value>MCP</value>
+  </data>
+  <data name="tileentity_net_id" xml:space="preserve">
+    <value>ネットワーク ID</value>
+  </data>
+  <data name="tileentity_id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="tileentity_x" xml:space="preserve">
+    <value>X</value>
+  </data>
+  <data name="tileentity_y" xml:space="preserve">
+    <value>Y</value>
+  </data>
+  <data name="sidebar_npc_id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="sidebar_bestiary_id" xml:space="preserve">
+    <value>BID</value>
+  </data>
+  <data name="sponsor_patreon" xml:space="preserve">
+    <value>Patreon</value>
+  </data>
+  <data name="sponsor_github" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="sponsor_discord" xml:space="preserve">
+    <value>Discord</value>
+  </data>
+  <data name="renderer_skia_unavailable" xml:space="preserve">
+    <value>現在のレンダラーは Skia に対応していません。</value>
+  </data>
+  <data name="renderer_wayland_start_failed" xml:space="preserve">
+    <value>Wayland を起動できませんでした。X11 または XWayland が利用可能な場合は、--wayland を指定せずに再起動してください。それ以外の場合は、以下のコンポジターの要件を確認してください。</value>
+  </data>
+  <data name="renderer_benchmark_title" xml:space="preserve">
+    <value>TEdit • Avalonia ベンチマーク</value>
+  </data>
+  <data name="renderer_preview_title" xml:space="preserve">
+    <value>TEdit • 読み取り専用スプライトプレビュー • ドラッグで移動、スクロールで拡大・縮小</value>
+  </data>
+  <data name="renderer_reference_title" xml:space="preserve">
+    <value>TEdit • MonoGame {0} リファレンス</value>
+  </data>
+  <data name="plugin_replay_unsaved" xml:space="preserve">
+    <value>閉じる前に現在のリプレイ記録を保存しますか？</value>
+  </data>
+  <data name="plugin_replay_pause" xml:space="preserve">
+    <value>一時停止</value>
+  </data>
+  <data name="plugin_replay_play" xml:space="preserve">
+    <value>再生</value>
+  </data>
+  <data name="plugin_replay_back" xml:space="preserve">
+    <value>1 ステップ戻る</value>
+  </data>
+  <data name="plugin_replay_forward" xml:space="preserve">
+    <value>1 ステップ進む</value>
+  </data>
+  <data name="plugin_replay_record" xml:space="preserve">
+    <value>記録</value>
+  </data>
+  <data name="plugin_replay_saved" xml:space="preserve">
+    <value>リプレイを {0} に保存しました</value>
+  </data>
+  <data name="world_explorer_cloud" xml:space="preserve">
+    <value>Steam クラウド</value>
+  </data>
+  <data name="world_explorer_cloud_user" xml:space="preserve">
+    <value>Steam クラウド · {0}</value>
+  </data>
+  <data name="world_explorer_recent" xml:space="preserve">
+    <value>最近開いたワールド</value>
+  </data>
 </root>

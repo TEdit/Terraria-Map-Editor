@@ -17,6 +17,7 @@ public partial class MainWindowViewModel
     internal Func<string, string, Task<bool>>? ConfirmLoad { get; set; }
     internal Func<string, string, Task<bool>>? ConfirmScript { get; set; }
     internal Func<bool>? HasUnsavedPanelChanges { get; set; }
+    internal Func<Task<bool>>? ConfirmRecordingAsync { get; set; }
     internal bool HasUnsavedUserChanges => SelectedDocument is { IsModified: true } or { Paste: not null }
         || HasUnsavedPanelChanges?.Invoke() == true;
 
@@ -100,5 +101,6 @@ public partial class MainWindowViewModel
             OriginalBackupPath = backup ? path : null
         };
         ReplaceDocument(next);
+        if (!backup) Preferences.RememberWorld(canonical);
     }
 }

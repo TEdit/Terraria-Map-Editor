@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using TEdit.Editor;
 using TEdit.Geometry;
 using TEdit.Terraria;
+using TEdit.Terraria.Objects;
 using TEdit5.ViewModels;
 
 namespace TEdit5.Services.Plugins;
@@ -165,6 +166,39 @@ internal static class PluginEdits
         }
     }
 
+    internal static (int Width, int Height, int BottomOffset) SpriteLayout(SpriteSheet sprite)
+    {
+        int width = sprite.SizeTexture.Width, height = sprite.SizeTexture.Height;
+        if (sprite.IsAnimated && sprite.SizeTiles is { Length: > 0 })
+        {
+            width = sprite.SizeTiles[0].X;
+            height = sprite.SizeTiles[0].Y;
+        }
+        else
+        {
+            if ((width <= 0 || height <= 0) && AppTextures.IsAvailable && sprite.Tile < WorldConfiguration.TileCount)
+            {
+                using var texture = AppTextures.Open($"Tiles_{sprite.Tile}");
+                width = texture?.Width ?? 0;
+                height = texture?.Height ?? 0;
+            }
+            width /= sprite.SizePixelsInterval.Width;
+            height /= sprite.SizePixelsInterval.Height;
+        }
+
+        // Match WPF's animated frame stride and wrap check. Without Terraria
+        // textures we can still lay out complete styles from the frame metadata.
+        int maxY = 0, right = 0, bottom = 0;
+        foreach (var style in sprite.Styles)
+        {
+            var offset = style.UV / style.SizePixelsInterval;
+            maxY = Math.Max(maxY, offset.Y);
+            right = Math.Max(right, offset.X + style.SizeTiles.X);
+            bottom = Math.Max(bottom, offset.Y + style.SizeTiles.Y);
+        }
+        return (width > 0 ? width : right, height > 0 ? height : bottom, maxY);
+    }
+
     public static async Task GenerateSpritesAsync(DocumentViewModel doc, CancellationToken token)
     {
         var world = doc.World;
@@ -177,14 +211,8 @@ internal static class PluginEdits
         {
             await batch.CheckAsync();
             if (sprite.SizePixelsInterval.Width <= 0 || sprite.SizePixelsInterval.Height <= 0) continue;
-            int width = 0, height = 0;
-            foreach (var style in sprite.Styles)
-            {
-                var offset = style.UV / style.SizePixelsInterval;
-                width = Math.Max(width, offset.X + style.SizeTiles.X);
-                height = Math.Max(height, offset.Y + style.SizeTiles.Y);
-            }
-            if (y + height > world.TilesHigh)
+            var (width, height, bottomOffset) = SpriteLayout(sprite);
+            if (y + height + bottomOffset >= world.TilesHigh)
             {
                 x += columnWidth;
                 y = columnWidth = 0;
