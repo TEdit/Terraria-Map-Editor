@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TEdit.Editor.Undo;
 using TEdit.Terraria;
 using TEdit.Geometry;
 using TEdit.Terraria.DataModel;
@@ -91,10 +92,12 @@ public class MorphBiomeDataApplier
     }
 
     public List<Vector2Int32> ApplyMorph(MorphToolOptions options, World world, ref Tile source, MorphLevel level, Vector2Int32 location,
-        IReadOnlySet<ushort>? excludedTileIds = null)
+        IReadOnlySet<ushort>? excludedTileIds = null, IUndoManager undo = null, ISelection selection = null,
+        IReadOnlyList<SpriteSheet> sheets = null)
     {
         bool sourceIsExcluded = source.IsActive && excludedTileIds?.Contains(source.Type) == true;
-        var extraLocations = sourceIsExcluded ? null : ApplyTileMorph(options, world, ref source, level, location, excludedTileIds);
+        var extraLocations = sourceIsExcluded ? null : ApplyTileMorph(options, world, ref source, level, location,
+            excludedTileIds, undo, selection, sheets);
         ApplyWallMorph(options, world, ref source, level, location);
 
         // After converting a block to moss stone, grow moss plants on exposed faces
@@ -105,7 +108,7 @@ public class MorphBiomeDataApplier
             source.BrickStyle == BrickStyle.Full &&
             WorldConfiguration.MorphSettings.IsMoss(source.Type))
         {
-            var mossPlants = GrowMossPlants(options, world, location);
+            var mossPlants = GrowMossPlants(options, world, location, undo, selection);
             if (extraLocations == null)
                 return mossPlants;
             if (mossPlants != null)
@@ -118,7 +121,8 @@ public class MorphBiomeDataApplier
     /// <summary>
     /// Place moss plant sprites (tile 184) on empty cardinal neighbors of a moss stone block.
     /// </summary>
-    private List<Vector2Int32> GrowMossPlants(MorphToolOptions options, World world, Vector2Int32 location)
+    private List<Vector2Int32> GrowMossPlants(MorphToolOptions options, World world, Vector2Int32 location,
+        IUndoManager undo, ISelection selection)
     {
         var morphSettings = WorldConfiguration.MorphSettings;
         int columnIndex = morphSettings.GetMossColumnIndex(options.MossType);
@@ -152,13 +156,14 @@ public class MorphBiomeDataApplier
                 continue;
 
             ref var neighbor = ref world.Tiles[nx, ny];
-            if (neighbor.IsActive)
+            if (neighbor.IsActive || selection?.IsValid(nx, ny) == false)
                 continue;
 
             // Deterministic variety (0-2) based on position
             int variety = ((nx * 31) + (ny * 17)) % 3;
             if (variety < 0) variety += 3;
 
+            undo?.SaveTile(world, nx, ny);
             neighbor.IsActive = true;
             neighbor.Type = 184;
             neighbor.U = columnU;
@@ -212,7 +217,7 @@ public class MorphBiomeDataApplier
     }
 
     private List<Vector2Int32> ApplyTileMorph(MorphToolOptions options, World world, ref Tile source, MorphLevel level, Vector2Int32 location,
-        IReadOnlySet<ushort>? excludedTileIds)
+        IReadOnlySet<ushort>? excludedTileIds, IUndoManager undo, ISelection selection, IReadOnlyList<SpriteSheet> sheets)
     {
         if (!source.IsActive) { return null; }
         ushort sourceId = source.Type;
@@ -225,7 +230,8 @@ public class MorphBiomeDataApplier
             // Multi-tile sprite replacement (e.g. altars, orbs)
             if (morphId.SpriteReplacement != null && options.EnableSprites && options.EnableDecoSprites)
             {
-                return ApplySpriteReplacement(morphId, world, source, sourceId, location, excludedTileIds);
+                return ApplySpriteReplacement(morphId, world, source, sourceId, location,
+                    excludedTileIds, undo, selection, sheets ?? WorldConfiguration.Sprites2);
             }
 
             if (morphId.Delete)
@@ -339,12 +345,12 @@ public class MorphBiomeDataApplier
     /// Returns extra modified tile locations for undo/render, or null if skipped.
     /// </summary>
     private List<Vector2Int32> ApplySpriteReplacement(MorphId morphId, World world, Tile source, ushort sourceId, Vector2Int32 location,
-        IReadOnlySet<ushort>? excludedTileIds)
+        IReadOnlySet<ushort>? excludedTileIds, IUndoManager undo, ISelection selection, IReadOnlyList<SpriteSheet> sheets)
     {
         var replacement = morphId.SpriteReplacement!;
 
         // Find source sprite sheet and style
-        var sourceSheet = WorldConfiguration.Sprites2.FirstOrDefault(s => s.Tile == sourceId);
+        var sourceSheet = sheets.FirstOrDefault(s => s.Tile == sourceId);
         if (sourceSheet == null) return null;
 
         var sourceSprite = sourceSheet.GetStyleFromUV(new Vector2Short(source.U, source.V));
@@ -356,7 +362,7 @@ public class MorphBiomeDataApplier
             return null;
 
         // Find target sprite sheet and use its default style
-        var targetSheet = WorldConfiguration.Sprites2.FirstOrDefault(s => s.Tile == replacement.TargetTileId);
+        var targetSheet = sheets.FirstOrDefault(s => s.Tile == replacement.TargetTileId);
         if (targetSheet == null) return null;
 
         var targetSprite = targetSheet.Default;
@@ -376,12 +382,6 @@ public class MorphBiomeDataApplier
             (HasExcludedTile(world, location, sourceSize, excludedTileIds) ||
              HasExcludedTile(world, location, targetSize, excludedTileIds)))
             return null;
-
-        // Clear source sprite footprint
-        SpritePlacer.ClearSprite(anchorX, anchorY, sourceSprite.SizeTiles.X, sourceSprite.SizeTiles.Y, world);
-
-        // Place target sprite
-        SpritePlacer.Place(targetSprite, anchorX, anchorY, world);
 
         // Collect all modified tile positions (excluding the anchor, which the caller handles)
         var extraLocations = new List<Vector2Int32>();
@@ -404,6 +404,10 @@ public class MorphBiomeDataApplier
             }
         }
 
+        if (selection != null && extraLocations.Any(p => !selection.IsValid(p))) return null;
+        foreach (var p in extraLocations) undo?.SaveTile(world, p);
+        SpritePlacer.ClearSprite(anchorX, anchorY, sourceSize.X, sourceSize.Y, world);
+        SpritePlacer.Place(targetSprite, anchorX, anchorY, world);
         return extraLocations;
     }
 

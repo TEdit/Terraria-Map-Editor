@@ -11,9 +11,6 @@ namespace TEdit.UI;
 public partial class MouseTile : ReactiveObject
 {
     [Reactive]
-    private TileMouseState _mouseState = new TileMouseState();
-
-    [Reactive]
     private string _tileExtras;
 
     [Reactive]

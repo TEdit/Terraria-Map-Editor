@@ -1,9 +1,11 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using TEdit.Common.IO;
 using TEdit.Editor.Clipboard;
 using TEdit.Editor.Undo;
 using TEdit.Geometry;
 using TEdit.Terraria;
+using TEdit.Terraria.TModLoader;
 using TEdit.Tests.Scripting;
 using Xunit;
 
@@ -17,6 +19,97 @@ public sealed class UndoManagerReplayCollection;
 public sealed class EntityPasteUndoRegressionTests
 {
     public enum EntityKind { Chest, Sign, ItemFrame, DisplayDoll, ModChest, ModItemFrame }
+
+    [Fact]
+    public void ValidationRepairsMissingEntityDataWithoutRenumberingSparseIds()
+    {
+        var world = ExecutionWorldFixture.Create(150, 150);
+        for (int x = 10; x < 138; x += 4)
+        for (int y = 10; y < 138; y += 4)
+            world.Tiles[x, y] = new Tile { IsActive = true, Type = (ushort)TileType.LogicSensor };
+        world.TileEntities.Add(TileEntity.CreateForTile(world.Tiles[10, 10], 10, 10, 512));
+        world.Validate();
+        Assert.Equal(1024, world.TileEntities.Count);
+        Assert.Equal(1024, world.TileEntities.Select(e => e.Id).Distinct().Count());
+        Assert.Equal(512, world.GetTileEntityAtTile(10, 10).Id);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task PasteUsesWorldLocalEntityIdsAndPreservesThemThroughUndoAndSave(bool modded, bool modItem)
+    {
+        var world = ExecutionWorldFixture.Create();
+        world.IsTModLoader = modded;
+        if (modded) world.TwldData = new TwldData();
+        var kind = modded ? EntityKind.ModItemFrame : EntityKind.ItemFrame;
+        Place(world, kind, 10, 10, 1);
+        Place(world, kind, 40, 10, 2);
+        world.TileEntities[0].Id = 3;
+        if (modItem)
+        {
+            world.TileEntities[0].ModName = "TestMod";
+            world.TileEntities[0].ModItemName = "TestItem";
+        }
+        if (modded)
+        {
+            world.TileEntities[0].ModPrefixMod = "TestMod";
+            world.TileEntities[0].ModPrefixName = "TestPrefix";
+        }
+        world.TileEntities[1].Id = 41;
+        using var undo = new UndoManager(world, null, () => { });
+        var buffer = ClipboardBuffer.GetSelectionBuffer(world, new RectangleInt32(10, 10, 2, 2));
+        buffer.Paste(world, new Vector2Int32(40, 10), undo, new PasteOptions());
+        buffer.Paste(world, new Vector2Int32(50, 10), undo, new PasteOptions());
+        VerifyPastes(world);
+        undo.Undo();
+        undo.Undo();
+        Assert.Equal(2, world.TileEntities.Count);
+        Assert.Equal(41, world.GetTileEntityAtTile(40, 10).Id);
+        AssertEntity(world, kind, 40, 10, 2);
+        undo.Redo();
+        undo.Redo();
+        VerifyPastes(world);
+
+        // Missing metadata must not get ID 3 just because there are 3 records.
+        Place(world, kind, 60, 10, 4);
+        world.TileEntities.RemoveAt(world.TileEntities.Count - 1);
+        var folder = Directory.CreateTempSubdirectory("tedit-paste-");
+        try
+        {
+            var path = Path.Combine(folder.FullName, "test.wld");
+            await World.SaveAsync(world, path);
+            var (loaded, error) = World.LoadWorld(path);
+            Assert.Null(error);
+            VerifyPastes(loaded);
+            Assert.Equal(43, loaded.GetTileEntityAtTile(60, 10).Id);
+        }
+        finally { folder.Delete(true); }
+
+        void VerifyPastes(World current)
+        {
+            Assert.Equal(3, current.GetTileEntityAtTile(10, 10).Id);
+            Assert.Equal(41, current.GetTileEntityAtTile(40, 10).Id);
+            Assert.Equal(42, current.GetTileEntityAtTile(50, 10).Id);
+            foreach (int x in new[] { 10, 40, 50 })
+            {
+                var entity = current.GetTileEntityAtTile(x, 10);
+                Assert.Equal(1, entity.StackSize);
+                if (modded)
+                {
+                    var item = entity.ToItem();
+                    if (modItem) Assert.Equal("TestItem", item.ModItemName);
+                    else Assert.Equal(29, item.NetId);
+                    Assert.Equal(1, item.StackSize);
+                    Assert.Equal("TestPrefix", item.ModPrefixName);
+                    Assert.Equal(11, item.ModGlobalData.Single().GetInt("marker"));
+                    Assert.Equal(1, entity.ModItemData.GetInt("marker"));
+                    Assert.Equal(11, entity.ModGlobalData.Single().GetInt("marker"));
+                }
+            }
+        }
+    }
 
     public static IEnumerable<object[]> PasteCases()
     {

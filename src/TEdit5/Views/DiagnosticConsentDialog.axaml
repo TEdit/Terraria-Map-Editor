@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="using:TEdit.Properties"
+        x:Class="TEdit5.Views.DiagnosticConsentDialog"
+        Title="{x:Static p:Language.telemetry_prompt_title}" Icon="/Assets/te.ico"
+        WindowStartupLocation="CenterOwner" Width="510" Height="346" MinWidth="330" MinHeight="260"
+        ShowInTaskbar="False">
+    <Grid RowDefinitions="Auto,*,Auto" Margin="18" RowSpacing="12">
+        <TextBlock x:Name="LocalOnly" TextWrapping="Wrap" FontWeight="SemiBold" LineHeight="18" />
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+                <TextBlock x:Name="Question" TextWrapping="Wrap" LineHeight="18" />
+                <Expander x:Name="Policy" HorizontalAlignment="Stretch" Header="{x:Static p:Language.telemetry_prompt_link}">
+                    <SelectableTextBlock x:Name="PolicyText" TextWrapping="Wrap" LineHeight="18" />
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+        <WrapPanel Grid.Row="2" HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="6">
+            <Button x:Name="Accept" MinWidth="84" Content="{x:Static p:Language.common_yes}" Click="AcceptClick"/>
+            <Button x:Name="Decline" MinWidth="84" Content="{x:Static p:Language.common_no}" Click="DeclineClick"/>
+        </WrapPanel>
+    </Grid>
+</Window>

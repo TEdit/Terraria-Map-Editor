@@ -19,13 +19,16 @@ public class DrawApi
     private readonly TileMaskSettings _maskSettings;
 
     private readonly CancellationToken _cancellation;
+    private readonly SpriteApi _sprites;
 
-    public DrawApi(World world, IUndoManager undo, ISelection selection, CancellationToken cancellation = default)
+    public DrawApi(World world, IUndoManager undo, ISelection selection, CancellationToken cancellation = default,
+        SpriteApi? sprites = null)
     {
         _world = world;
         _undo = undo;
         _selection = selection;
         _cancellation = cancellation;
+        _sprites = sprites ?? new SpriteApi(world, undo);
 
         var picker = new TilePicker();
         _maskSettings = new TileMaskSettings();
@@ -52,11 +55,11 @@ public class DrawApi
     {
         RectangleInt32? selection = _selection.IsActive ? _selection.SelectionArea : null;
         _cancellation.ThrowIfCancellationRequested();
-        if (spec.Validate(_world, selection, out var sprite) is string error)
+        if (spec.Validate(_world, selection, out var sprite, _sprites.Sheets) is string error)
             throw new ArgumentException(string.Format(Properties.Language.scripting_drawing_rejected, error));
         if (sprite != null)
         {
-            new SpriteApi(_world, _undo).PlaceSprite(sprite, spec.X, spec.Y);
+            _sprites.PlaceSprite(sprite, spec.X, spec.Y);
             return sprite.SizeTiles.X * sprite.SizeTiles.Y;
         }
         int changed = 0;

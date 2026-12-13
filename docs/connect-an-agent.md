@@ -3,9 +3,9 @@
 Open the world you want your agent to inspect. Before each editing session, **save a separate backup copy of the world**. TEdit also asks connected agents to remind you before their first edit.
 
 1. In TEdit settings, expand **MCP** and enable the server. Every client needs a token.
-2. Drawing tools are enabled for new setups. For inspection only, clear **Allow drawing tools**. To run JavaScript or Lua, also enable scripts. Save your settings.
+2. For inspection only, leave **Allow drawing tools** unchecked. A fresh Avalonia setup starts with drawing disabled. The WPF editor enables drawing by default. To run JavaScript or Lua, enable both drawing and scripts. Save your settings.
 3. Reopen **MCP** in settings. Enter a client profile name and select **Create token**. Create a separate profile for each client you want to manage independently.
-4. Expand **Connect an agent**, choose your client, and select **Check connection**. Copy or export the preview. For an existing client config, merge the single `tedit` entry into its server list. If the preview shows a PowerShell command, run it. The preview uses TEdit's local bridge, which reads the token from protected Windows storage.
+4. Expand **Connect an agent**, choose your client, and select **Check connection**. Copy or export the preview. For an existing client config, merge the single `tedit` entry into its server list. If the preview shows a PowerShell command, run it in PowerShell. TEdit's local bridge reads the selected token from your profile store.
 5. Reload the client’s MCP servers or start a new agent session. Ask **“What are the dimensions of the world open in TEdit?”** The answer should match your world. Your agent may ask you to approve individual tool calls.
 
 Codex CLI and a generic MCP client completed the full editing and reconnect test. Copilot CLI completed editing and undo. Its reconnect check is pending. The remaining entries provide setup instructions with partial or unverified compatibility.
@@ -19,6 +19,18 @@ Codex CLI and a generic MCP client completed the full editing and reconnect test
 | Antigravity IDE | In the agent panel, open **…** > **MCP Servers** > **Manage MCP Servers** > **View raw config**. Use `~/.gemini/config/mcp_config.json` for your user or `.agents/mcp_config.json` for your workspace. [Antigravity IDE instructions](https://antigravity.google/docs/mcp?tab=ide) |
 | Codex CLI and Codex desktop | Add the TOML table to `~/.codex/config.toml` or to `.codex/config.toml` in a trusted project. In the CLI, check `codex mcp list`. In the desktop app, check MCP settings for the project you opened. [Codex MCP settings](https://developers.openai.com/codex/mcp/) |
 | Other MCP clients | Use the generated stdio setup, or enter the exact Streamable HTTP URL and add the value from **Copy new token** to the client's private `Authorization` header setting. |
+
+## How the desktop host works
+
+The standalone Avalonia editor and the Windows WPF editor share a local MCP server. It starts disabled. Only one editor per user can host it at a time. The server listens on `127.0.0.1` (default port `48190`). A client using the generated stdio setup starts a second copy of the editor executable in bridge mode. The bridge checks the running editor and profile before each request. Save permission changes in Settings. Creating or revoking a token takes effect immediately.
+
+Avalonia runs world operations against the selected document on the UI thread. Switching documents or changing the selection can invalidate an agent's previous inspection. Ask the agent to inspect again before editing. Finish a pending paste before starting an agent operation.
+
+Agent changes to map layers apply to the current editor session. Two options, `glowMasks` and `buffRadii`, also update your saved preferences. In Avalonia, layer changes you make directly in the editor still save normally.
+
+Profiles live under `TEdit/Mcp` in the user's local application data directory. Windows uses DPAPI for the current user. Linux and macOS use ASP.NET Core Data Protection with a local `keys` directory restricted to the owner (mode `0700`). Keep the key directory private along with the profiles.
+
+Each agent script runs in a separate worker process. Windows enforces a 256 MiB process memory limit with a job object. On Linux and macOS the 256 MiB limit covers the managed heap only. Native memory can increase total usage beyond that limit. All platforms apply the script engine limits and support cancellation. Native Linux and macOS checks for profile storage, bridge connections and worker termination are pending.
 
 ## Try an edit
 

@@ -25,7 +25,7 @@ public interface INotifyTileChanged
     void UpdateTile(int x, int y, int height = 1, int width = 1);
 }
 
-public class WorldEditor : IDisposable
+public partial class WorldEditor : IDisposable
 {
     private readonly World _world;
     private readonly ISelection _selection;
@@ -59,11 +59,20 @@ public class WorldEditor : IDisposable
         MaskSettings = maskSettings;
     }
 
-    public async Task BeginOperationAsync()
+    public void BeginOperation()
     {
-        _checkTiles = new int[_world.TilesWide * _world.TilesHigh];
-        if (++_checkTileGeneration <= 0) _checkTileGeneration = 1;
-        //await _undo.StartUndoAsync();
+        if (_checkTileGeneration == int.MaxValue)
+        {
+            Array.Clear(_checkTiles);
+            _checkTileGeneration = 0;
+        }
+        _checkTileGeneration++;
+    }
+
+    public Task BeginOperationAsync()
+    {
+        BeginOperation();
+        return Task.CompletedTask;
     }
 
     public async Task EndOperationAsync()
@@ -607,7 +616,7 @@ public class WorldEditor : IDisposable
     /// Auto-hammer a tile using 3x3 neighbor check (same logic as HammerAreaTool.GetBrickStyle).
     /// Only modifies the center tile; checks all 8 neighbors to determine slope direction.
     /// </summary>
-    private void TryAutoHammer(int x, int y)
+    public void TryAutoHammer(int x, int y)
     {
         if (x < 1 || y < 1 || x >= _world.TilesWide - 1 || y >= _world.TilesHigh - 1) return;
 
@@ -725,6 +734,7 @@ public class WorldEditor : IDisposable
         short newU = (short)(ComputePlatformFrameX(x, y) * 18);
         if (t.U != newU)
         {
+            _undo?.SaveTile(_world, x, y);
             t.U = newU;
             if (!SuppressNotify) _notifyTileChanged?.Invoke(x, y, 1, 1);
         }
@@ -952,7 +962,7 @@ public class WorldEditor : IDisposable
         }
     }
 
-    protected void FillShape(Vector2Int32 point)
+    public void FillShape(Vector2Int32 point)
     {
         var area = GetShapePoints(point);
         if (Brush.IsOutline && Brush.Shape != BrushShape.Right && Brush.Shape != BrushShape.Left)
@@ -1007,7 +1017,7 @@ public class WorldEditor : IDisposable
             int index = pixel.X + pixel.Y * _world.TilesWide;
             if (_checkTiles[index] != _checkTileGeneration)
             {
-                if (_selection.IsValid(pixel))
+                if (_selection.IsValid(pixel) && MaskSettings.Passes(_world.Tiles[pixel.X, pixel.Y]))
                 {
                     _undo.SaveTile(_world, pixel);
                     SetPixel(pixel.X, pixel.Y);
@@ -1034,7 +1044,6 @@ public class WorldEditor : IDisposable
 
                 if (_checkTiles[index] != _checkTileGeneration)
                 {
-                    _checkTiles[index] = _checkTileGeneration;
                     if (_selection.IsValid(pixel))
                     {
                         _undo.SaveTile(_world, pixel);
@@ -1050,6 +1059,7 @@ public class WorldEditor : IDisposable
                         // BlendRules.ResetUVCache(_wvm, pixel.X, pixel.Y, 1, 1);
                         if (!SuppressNotify) _notifyTileChanged?.Invoke(pixel.X, pixel.Y, 1, 1);
                     }
+                    _checkTiles[index] = _checkTileGeneration;
                 }
             }
         }
@@ -1090,6 +1100,7 @@ public class WorldEditor : IDisposable
     {
         if (_world == null) return false;
         if (MaskSettings.AllMasksOff) return false;
+        BeginOperation();
 
         int startX = selectionOnly && _selection.IsActive ? _selection.SelectionArea.X : 0;
         int endX = selectionOnly && _selection.IsActive

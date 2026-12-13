@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:shared="using:TEdit.ViewModel"
+             x:Class="TEdit5.Views.Inspect.NbtExplorer">
+    <Grid Margin="6" RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" RowSpacing="5">
+        <TextBlock Text="{x:Static p:Language.nbt_explorer_title}" Classes="heading" Margin="0"/>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+            <TextBox x:Name="Search" PlaceholderText="{x:Static p:Language.nbt_search_tags_placeholder}"
+                     KeyDown="SearchKeyDown"/>
+            <Button Grid.Column="1" Click="Refresh" Content="{x:Static p:Language.common_refresh}"/>
+        </Grid>
+        <TreeView x:Name="Tree" Grid.Row="2" SelectionChanged="SelectionChanged"
+                  AutoScrollToSelectedItem="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+            <TreeView.Styles>
+                <Style Selector="TreeViewItem" x:DataType="shared:NbtNodeViewModel">
+                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                </Style>
+            </TreeView.Styles>
+            <TreeView.ItemTemplate>
+                <TreeDataTemplate x:DataType="shared:NbtNodeViewModel" ItemsSource="{Binding Children}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Opacity="0.65" Text="{Binding TypeLabel}"/>
+                        <TextBlock Text="{Binding DisplayText}"/>
+                        <TextBlock IsVisible="{Binding HasCoordinates}" Text="{Binding ValuePreview}"/>
+                    </StackPanel>
+                </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+        <WrapPanel Grid.Row="3" ItemSpacing="5" LineSpacing="4">
+            <Button x:Name="FocusTile" Click="Navigate" Content="{x:Static p:Language.nbt_zoom_to_tile_tooltip}" IsVisible="False"/>
+            <Button x:Name="Open" Click="EditObject" Content="{x:Static p:Language.nbt_open_in_editor_tooltip}" IsVisible="False"/>
+        </WrapPanel>
+        <Grid x:Name="Editor" Grid.Row="4" IsVisible="False" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+            <TextBox x:Name="Value"/>
+            <Button Grid.Column="1" Click="Apply" Content="{x:Static p:Language.common_apply}"/>
+        </Grid>
+        <TextBlock Grid.Row="5" x:Name="Error" TextWrapping="Wrap"/>
+    </Grid>
+</UserControl>

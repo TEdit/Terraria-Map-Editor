@@ -5916,4 +5916,28 @@ Revisa los registros por si contienen rutas de archivos u otra información pers
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
   </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>Versión del contenido</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>Filtra las listas de selección y los resultados de búsqueda de este mundo sin modificar el mundo ni su versión de guardado.</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>Última</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>Fijar a la versión del mundo</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>Versión específica</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>Filtrar bloques según la versión del mundo en mundos sin mods</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>Filtrar bloques según la versión del mundo en mundos de tModLoader</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>Limita automáticamente las listas de selección y las búsquedas a la versión cargada, salvo que este mundo tenga su propia configuración.</value>
+  </data>
 </root>

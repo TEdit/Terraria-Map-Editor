@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+# Older Wayland compositors, including some WSLg versions, need XWayland.
+# Preserve explicit --wayland and child-mode arguments unchanged.
+if [ -z "${DISPLAY:-}" ] && [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    case "${1:-}" in
+        --wayland|--mcp-stdio|--mcp-script-worker) ;;
+        *) set -- --wayland "$@" ;;
+    esac
+fi
+export DOTNET_BUNDLE_EXTRACT_BASE_DIR="$XDG_CACHE_HOME/dotnet-bundles"
+cd /app/lib/tedit
+exec ./TEdit5 "$@"

@@ -2,7 +2,19 @@
 
 TEdit collects **no usage analytics, no personal information, and no telemetry by default**. The only data ever transmitted is anonymous crash reports, and only after you explicitly opt in.
 
-## What is collected
+## Avalonia desktop editor
+
+The default Avalonia distribution has no reporting destination. Its interest question stores a local preference only. Answering Yes to that question cannot authorize reports now or in a later release.
+
+If a release is configured for Microsoft Application Insights, it asks separately for permission to report unhandled errors. A new reporting destination or data policy requires new permission. Declining, dismissing the prompt or leaving it unanswered keeps reporting off. To withdraw permission, clear **Enable Error Reporting** in **Settings → Privacy** and select **Save**.
+
+Each report contains a broad error category, TEdit version, operating system family and UTC time. It also carries the deployment's routing key. Microsoft receives the connection's IP address. Reports exclude error messages, stack traces, machine names, account details, files, paths and session identifiers. The editor makes one attempt with no retry queue. Local diagnostic ZIPs remain separate.
+
+## WPF desktop editor
+
+The following sections describe the WPF application.
+
+### What is collected
 
 TEdit uses [Microsoft Application Insights](https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview) to send **exception reports** when the application crashes or encounters an unhandled error. Nothing else is tracked — there are no `TrackEvent`, `TrackPageView`, `TrackMetric`, or `TrackRequest` calls anywhere in the codebase.
 
@@ -19,7 +31,7 @@ Each exception report contains:
 
 Application Insights ingestion adds standard envelope metadata such as a timestamp and the source IP address (Microsoft truncates IPs at ingestion in accordance with its [data privacy practices](https://learn.microsoft.com/azure/azure-monitor/app/data-retention-privacy)).
 
-## What is NOT collected
+### What is NOT collected
 
 - World files, schematic files, or any of their contents
 - File paths to your worlds, schematics, or Terraria installation
@@ -30,7 +42,7 @@ Application Insights ingestion adds standard envelope metadata such as a timesta
 - Any cross-session identifier — `SessionId` is regenerated every launch and never written to disk
 - Advertising identifiers or device fingerprinting
 
-## Anonymization
+### Anonymization
 
 Before any error message is recorded, TEdit applies a regular expression that replaces the Windows username segment of paths matching `C:\Users\<name>\` with `C:\Users\[user]\`. This applies to:
 
@@ -41,7 +53,7 @@ Code reference: `src/TEdit/ErrorLogging.cs` — see `UserPathRegex` and the `Log
 
 > ⚠️ The scrubber targets the `C:\Users\<name>\` pattern. Stack-trace frames that reference assembly-relative paths or paths under other roots (e.g. `D:\…`) are sent as-is. In release builds, stack-trace paths typically reference TEdit's own install location and do not contain your username.
 
-## How to disable
+### How to disable
 
 Telemetry is **opt-in**. On first launch TEdit shows a prompt asking whether to enable anonymous error reporting; if you decline, nothing is ever transmitted. You can change your choice at any time:
 
@@ -59,7 +71,7 @@ Alternatively you can edit your TEdit user settings JSON directly and set:
 
 Values: `-1` = not yet asked (default on first run), `0` = disabled, `1` = enabled.
 
-## Local logs
+### Local logs
 
 Independent of telemetry, TEdit writes local diagnostic logs to:
 
@@ -76,7 +88,7 @@ These logs:
 
 You can open the current log from the application via **Help → View Log**.
 
-## Where the data goes
+### Where the data goes
 
 Exception reports are sent over HTTPS to Microsoft's Application Insights ingestion endpoint (`dc.services.visualstudio.com`) and stored in the TEdit project's Application Insights workspace. Retention follows Microsoft's default Application Insights policy. The data is reviewed only to diagnose crashes and improve stability.
 

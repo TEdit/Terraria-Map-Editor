@@ -1,37 +1,334 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using ReactiveUI.Primitives;
+using TEdit.Editor;
+using TEdit.Editor.Undo;
+using TEdit.Geometry;
+using TEdit.Properties;
+using TEdit.Terraria;
+using TEdit.ViewModel;
 using TEdit5.Editor;
+using TEdit5.ViewModels.Tools;
 
 namespace TEdit5.ViewModels;
 
 public partial class ToolSelectionViewModel : ReactiveObject
 {
-    [Reactive] private IMouseTool? _activeTool;
+    private IMouseTool? _activeTool;
 
-    [Reactive]
-    private List<IMouseTool> _tools = [];
-
+    public IMouseTool? ActiveTool => _activeTool;
+    public IReadOnlyList<IMouseTool> Tools { get; }
     public ReactiveCommand<IMouseTool, RxVoid> SetToolCommand { get; }
+    public IReadOnlyList<ToolSlot> Slots { get; }
 
-    public ToolSelectionViewModel(IEnumerable<IMouseTool> tools)
+    public TilePicker TilePicker { get; }
+    public LayerSettings Layers { get; internal set; } = new();
+    public TileMaskSettings MaskSettings { get; } = new();
+    public BrushSettings Brush { get; } = new();
+    public MorphToolOptions Morph { get; } = new();
+
+    [Reactive] private ISelection? _selection;
+    private DocumentViewModel? _document;
+
+    public DocumentViewModel? Document
     {
-        _tools = tools.ToList();
-        SetToolCommand = ReactiveCommand.Create<IMouseTool>(SetTool);
-
-        SetTool(Tools.FirstOrDefault(t => t.Name == "Arrow"));
+        get => _document;
+        set
+        {
+            if (_document == value) return;
+            FinishGesture();
+            CancelRoute();
+            ClearWireTrace();
+            foreach (var tool in Tools.OfType<DocumentTool>()) tool.Document = value;
+            if (_document != null)
+            {
+                _document.World.NPCs.CollectionChanged -= NpcsChanged;
+                _document.World.PropertyChanged -= WorldChanged;
+            }
+            this.RaiseAndSetIfChanged(ref _document, value);
+            if (value != null)
+            {
+                value.World.NPCs.CollectionChanged += NpcsChanged;
+                value.World.PropertyChanged += WorldChanged;
+            }
+            RefreshPoints();
+        }
     }
 
-    private void SetTool(IMouseTool? tool)
-    {
-        // deactivate previous tool
-        if (ActiveTool != null) { ActiveTool.IsActive = false; }
+    public ObservableCollection<PointItem> Points { get; } = [];
+    [Reactive] private PointItem? _selectedPoint;
 
-        // activate new tool
-        if (tool != null)
+    private void NpcsChanged(object? sender, NotifyCollectionChangedEventArgs args) => RefreshPoints();
+
+    private void WorldChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(World.TeamBasedSpawnsSeed)) RefreshPoints();
+    }
+
+    private void RefreshPoints()
+    {
+        var selected = SelectedPoint?.Name;
+        Points.Clear();
+        Points.Add(new("Spawn", Language.tool_point_spawn));
+        Points.Add(new("Dungeon", Language.tool_point_dungeon));
+        if (Document is { } document)
         {
-            tool.IsActive = true;
-            ActiveTool = tool;
+            if (document.World.TeamBasedSpawnsSeed)
+            {
+                foreach (var team in World.TeamNames)
+                {
+                    var color = Language.ResourceManager.GetString("player_stats_team_" + team.ToLowerInvariant(), Language.Culture);
+                    Points.Add(new($"Team {team}", string.Format(Language.tool_point_team_format, color)));
+                }
+            }
+
+            foreach (var npc in document.World.NPCs)
+                Points.Add(new(npc.Name, WorldConfiguration.NpcById.TryGetValue(npc.SpriteId, out var item)
+                    ? item.LocalizedName : npc.Name));
         }
+
+        SelectedPoint = Points.FirstOrDefault(p => p.Name == selected) ?? Points[0];
+    }
+
+    public string ActiveToolName => ActiveTool == null ? string.Empty : ToolSlot.ToolName(ActiveTool);
+    public bool ShowPaint => ActiveToolName is "Brush" or "Pencil" or "Picker" or "Fill";
+    public bool ShowBrush => ActiveToolName is "Brush" or "Hammer" or "Morph";
+    public bool ShowMorph => ActiveToolName == "Morph";
+    public bool ShowPoint => ActiveToolName == "Point";
+
+    public bool ShowTargets => TilePicker.PaintMode == PaintMode.TileAndWall;
+    public bool ShowPaintAndCoating => ShowTargets || TilePicker.PaintMode == PaintMode.Sprites;
+    public bool ShowLiquid => TilePicker.PaintMode == PaintMode.Liquid;
+    public bool ShowWires => TilePicker.PaintMode == PaintMode.Wire;
+    public bool CanRoute => ActiveToolName is "Brush" or "Pencil";
+    public bool IsRouting => CanRoute && (ShowWires || ShowTrack || ShowPlatform) && !IsWireModeOff;
+    public WireRoutingMode? RoutingMode { get; private set; }
+    public bool? VerticalFirst { get; private set; }
+    public bool IsWireModeOff => RoutingMode == null;
+    public bool IsWireMode90 => RoutingMode == WireRoutingMode.Elbow90;
+    public bool IsWireMode45 => RoutingMode == WireRoutingMode.Miter45;
+    public bool IsRouteAuto => VerticalFirst == null;
+    public bool IsRouteHorizontal => VerticalFirst == false;
+    public bool IsRouteVertical => VerticalFirst == true;
+    [Reactive] private HashSet<Vector2Int32>? _wireTraceHighlight;
+    [Reactive] private int _wireTraceColor;
+
+    public void ClearWireTrace()
+    {
+        WireTraceHighlight = null;
+        WireTraceColor = 0;
+    }
+
+    internal void TraceWire(Vector2Int32 location)
+    {
+        if (Document is not { } doc) return;
+        (WireTraceHighlight, WireTraceColor) = WorldEditor.TraceWire(doc.World, TilePicker, location);
+    }
+
+    [Reactive] private bool _wireChainMode = true;
+    private Vector2Int32? _routeAnchor;
+    public Vector2Int32? RouteAnchor
+    {
+        get => _routeAnchor;
+        internal set => this.RaiseAndSetIfChanged(ref _routeAnchor, value);
+    }
+
+    public List<Vector2Int32> CalculateRoute(Vector2Int32 end)
+    {
+        if (!IsRouting || RouteAnchor is not { } anchor) return [];
+        bool vertical = VerticalFirst ?? WireRouter.DetectVerticalFirst(anchor, end);
+        if (ActiveTool is BrushTool)
+            return IsWireMode90
+                ? WireRouter.RouteBus90(anchor, end, Brush.Width, Brush.Height, vertical)
+                : WireRouter.RouteBusMiter(anchor, end, Brush.Width, Brush.Height, vertical);
+        if (IsWireMode90) return WireRouter.Route90(anchor, end, vertical);
+        return ShowTrack ? WireRouter.RouteMiterThin(anchor, end, vertical)
+            : WireRouter.RouteMiter(anchor, end, vertical);
+    }
+
+    public string DrawingModeText => IsRouting
+        ? (ActiveToolName == "Brush" ? Language.drawing_mode_bus + " " : string.Empty)
+            + (IsWireMode90 ? Language.drawing_mode_wire90 : Language.drawing_mode_wire45)
+            + (VerticalFirst switch { true => " ↓", false => " →", null => " ↔" })
+        : ShowWires && CanRoute ? Language.drawing_mode_wire : string.Empty;
+
+    public bool CancelRoute()
+    {
+        bool anchored = RouteAnchor != null;
+        RouteAnchor = null;
+        return anchored;
+    }
+
+    public void SetWireModeOff() => SetWireMode(null);
+    public void SetWireMode90() => SetWireMode(WireRoutingMode.Elbow90);
+    public void SetWireMode45() => SetWireMode(WireRoutingMode.Miter45);
+    public void CycleWireMode() => SetWireMode(RoutingMode switch
+    {
+        null => WireRoutingMode.Elbow90,
+        WireRoutingMode.Elbow90 => WireRoutingMode.Miter45,
+        _ => null
+    });
+
+    private void SetWireMode(WireRoutingMode? mode)
+    {
+        RoutingMode = mode;
+        if (mode == null) CancelRoute();
+        this.RaisePropertyChanged(nameof(RoutingMode));
+        this.RaisePropertyChanged(nameof(IsWireModeOff));
+        this.RaisePropertyChanged(nameof(IsWireMode90));
+        this.RaisePropertyChanged(nameof(IsWireMode45));
+        this.RaisePropertyChanged(nameof(IsRouting));
+        this.RaisePropertyChanged(nameof(DrawingModeText));
+    }
+
+    public void SetRouteAuto() => SetVerticalFirst(null);
+    public void SetRouteHorizontal() => SetVerticalFirst(false);
+    public void SetRouteVertical() => SetVerticalFirst(true);
+    public void ToggleVerticalFirst() => SetVerticalFirst(VerticalFirst switch
+    {
+        null => false, false => true, true => null
+    });
+
+    private void SetVerticalFirst(bool? value)
+    {
+        VerticalFirst = value;
+        this.RaisePropertyChanged(nameof(VerticalFirst));
+        this.RaisePropertyChanged(nameof(IsRouteAuto));
+        this.RaisePropertyChanged(nameof(IsRouteHorizontal));
+        this.RaisePropertyChanged(nameof(IsRouteVertical));
+        this.RaisePropertyChanged(nameof(DrawingModeText));
+    }
+    public bool ShowTrack => TilePicker.PaintMode == PaintMode.Track;
+    public bool ShowPlatform => TilePicker.PaintMode == PaintMode.Platform;
+    public bool ShowTunnel => TilePicker.TrackMode == TrackMode.Track;
+    public bool CanSwapTile => TilePicker.CanSwapTargetAndMask(MaskSettings, false);
+    public bool CanSwapWall => TilePicker.CanSwapTargetAndMask(MaskSettings, true);
+
+    public ToolSelectionViewModel(IEnumerable<IMouseTool> tools, TilePicker? tilePicker = null)
+    {
+        Tools = tools.ToList();
+        Slots = ToolSlot.Create(Tools);
+        TilePicker = tilePicker ?? new TilePicker();
+        SetToolCommand = ReactiveCommand.Create<IMouseTool>(SetTool);
+        SelectTool("Arrow");
+        RefreshPoints();
+
+        TilePicker.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(TilePicker.PaintMode))
+            {
+                CancelRoute();
+                this.RaisePropertyChanged(nameof(IsRouting));
+                this.RaisePropertyChanged(nameof(ShowTargets));
+                this.RaisePropertyChanged(nameof(ShowPaintAndCoating));
+                this.RaisePropertyChanged(nameof(ShowLiquid));
+                this.RaisePropertyChanged(nameof(ShowWires));
+                this.RaisePropertyChanged(nameof(DrawingModeText));
+                this.RaisePropertyChanged(nameof(ShowTrack));
+                this.RaisePropertyChanged(nameof(ShowPlatform));
+            }
+            if (args.PropertyName == nameof(TilePicker.TrackMode))
+                this.RaisePropertyChanged(nameof(ShowTunnel));
+            if (args.PropertyName is nameof(TilePicker.Tile) or nameof(TilePicker.Wall)
+                or nameof(TilePicker.IsEraser) or nameof(TilePicker.PaintMode))
+                RefreshSwaps();
+        };
+
+        MaskSettings.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName is nameof(MaskSettings.TileMaskMode) or nameof(MaskSettings.WallMaskMode)
+                or nameof(MaskSettings.TileMaskValue) or nameof(MaskSettings.WallMaskValue))
+                RefreshSwaps();
+        };
+    }
+
+    private void RefreshSwaps()
+    {
+        this.RaisePropertyChanged(nameof(CanSwapTile));
+        this.RaisePropertyChanged(nameof(CanSwapWall));
+    }
+
+    public void SwapTile() => TilePicker.TrySwapTargetAndMask(MaskSettings, false);
+    public void SwapWall() => TilePicker.TrySwapTargetAndMask(MaskSettings, true);
+    public void ClearMasks() => MaskSettings.ClearAll();
+
+    public void Deselect()
+    {
+        if (Selection?.IsActive != true || Document?.Operation != null) return;
+        if (Document is { } document && document.Selection == Selection)
+        {
+            var before = SelectionHistoryState.Capture(document.Selection);
+            document.Selection.IsActive = false;
+            document.UndoManager.RecordSelectionChange(document.Selection, before, TimeSpan.Zero);
+        }
+        else
+            Selection.IsActive = false;
+    }
+
+    public async Task<bool> ReplaceAsync(bool selectionOnly)
+    {
+        if (Document is not { } document || MaskSettings.AllMasksOff) return false;
+        if (selectionOnly)
+        {
+            // WorldEditor falls back to the full world when there is no active selection.
+            var area = document.Selection.SelectionArea;
+            if (!document.Selection.IsActive || area.Width <= 0 || area.Height <= 0 ||
+                area.Left < 0 || area.Top < 0 || area.Right > document.World.TilesWide ||
+                area.Bottom > document.World.TilesHigh)
+                return false;
+        }
+
+        var label = selectionOnly ? Language.palette_replace_selection : Language.palette_replace_all;
+        using var operation = document.TryBeginOperation(label);
+        if (operation == null) return false;
+        if (!document.WorldEditor.ReplaceAll(selectionOnly)) return false;
+        await document.UndoManager.SaveUndoAsync(label);
+        return true;
+    }
+
+
+    public bool SelectTool(string name)
+    {
+        var tool = Tools.FirstOrDefault(t => ToolSlot.ToolName(t) == name || t.Name == name);
+        if (tool == null) return false;
+        SetTool(tool);
+        return true;
+    }
+
+    internal void FinishGesture()
+    {
+        (_activeTool as DocumentTool)?.Finish();
+        (_activeTool as StrokeTool)?.ResetLine();
+    }
+
+    private void SetTool(IMouseTool tool)
+    {
+        if (tool is PasteTool)
+        {
+            Document?.StartPaste();
+            return;
+        }
+        Document?.Paste?.Cancel();
+        if (!Tools.Contains(tool) || ReferenceEquals(_activeTool, tool)) return;
+        FinishGesture();
+        CancelRoute();
+        ClearWireTrace();
+        if (_activeTool != null) _activeTool.IsActive = false;
+        tool.IsActive = true;
+        this.RaiseAndSetIfChanged(ref _activeTool, tool, nameof(ActiveTool));
+        this.RaisePropertyChanged(nameof(ActiveToolName));
+        this.RaisePropertyChanged(nameof(CanRoute));
+        this.RaisePropertyChanged(nameof(IsRouting));
+        this.RaisePropertyChanged(nameof(DrawingModeText));
+        this.RaisePropertyChanged(nameof(ShowPaint));
+        this.RaisePropertyChanged(nameof(ShowBrush));
+        this.RaisePropertyChanged(nameof(ShowMorph));
+        this.RaisePropertyChanged(nameof(ShowPoint));
+        if (tool is SpriteTool) Document?.OpenPanel(SidebarTab.Sprites);
     }
 }

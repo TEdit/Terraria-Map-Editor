@@ -1,0 +1,218 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TEdit5.ViewModels.Player"
+             xmlns:local="using:TEdit5.Views.Player"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:player="using:TEdit.Terraria.Player"
+             x:Class="TEdit5.Views.Player.PlayerEditorPanel"
+             x:DataType="vm:PlayerEditorViewModel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="AppearanceOption" x:DataType="vm:AppearanceChoice">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="3" ToolTip.Tip="{Binding Name}">
+                <local:PlayerPreview MaxWidth="24" MaxHeight="34"/>
+                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TabItem">
+            <Setter Property="Padding" Value="5,3"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinHeight" Value="26"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+        <Style Selector="NumericUpDown">
+            <Setter Property="ShowButtonSpinner" Value="False"/>
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="MinHeight" Value="24"/>
+            <Setter Property="Padding" Value="5,2"/>
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Margin" Value="1"/>
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="MinHeight" Value="26"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.icon">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="2"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Styles>
+    <DockPanel Margin="5">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static p:Language.player_editor_load}" FontWeight="SemiBold" Margin="2,0,2,4"/>
+        <DockPanel DockPanel.Dock="Top">
+            <Button Classes="icon" ToolTip.Tip="{x:Static p:Language.player_editor_load}" Click="OpenPlayer">
+                <PathIcon Data="{StaticResource FolderOpen20}" Width="15" Height="15"/>
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="{x:Static p:Language.player_editor_save}" Click="SavePlayer" IsEnabled="{Binding #Editor.IsVisible}">
+                <PathIcon Data="{StaticResource Save20}" Width="15" Height="15"/>
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="{x:Static p:Language.player_editor_save_as}" Click="SaveCopy" IsEnabled="{Binding #Editor.IsVisible}">
+                <PathIcon Data="{StaticResource SaveEdit20}" Width="15" Height="15"/>
+            </Button>
+            <TextBlock Margin="4,0" Text="{Binding FileDisplayName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FilePath}" Opacity="0.8"/>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" Margin="2,4" Text="{Binding Status}" TextTrimming="CharacterEllipsis" FontSize="10" Opacity="0.8"/>
+        <!-- Keep the slot list virtualized when the sidebar is shorter than the editor. -->
+        <ScrollViewer x:Name="PlayerViewport" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid x:Name="PlayerBody" RowDefinitions="Auto,*" RowSpacing="4" MinHeight="340" Height="{Binding #PlayerViewport.Viewport.Height}" Margin="0,0,6,0">
+                <StackPanel x:Name="Editor" IsVisible="False" Spacing="3">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <Border Background="#1AFFFFFF" CornerRadius="4" Padding="3"
+                                IsVisible="{Binding #Portrait.Source, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <StackPanel>
+                                <local:PlayerPreview x:Name="Portrait" Width="108" Height="151"
+                                                     RenderTransformOrigin="50%,50%" RenderTransform="scaleX(-1)"/>
+                                <CheckBox x:Name="ShowArmor" IsChecked="{Binding ShowArmorPreview, Mode=TwoWay}">
+                                    <TextBlock Text="{x:Static p:Language.player_stats_show_armor}" TextWrapping="Wrap" MaxWidth="86"/>
+                                </CheckBox>
+                            </StackPanel>
+                        </Border>
+                        <Grid Grid.Column="1" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto"
+                              ColumnSpacing="4" RowSpacing="3" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Static p:Language.player_editor_name}"/>
+                            <TextBox Grid.Column="1" x:Name="PlayerName" Text="{Binding Player.Name, Mode=TwoWay}" MaxLength="{x:Static player:PlayerConstants.MaxNameLength}"/>
+                            <TextBlock Grid.Row="1" Text="{x:Static p:Language.player_editor_difficulty}"/>
+                            <ComboBox Grid.Row="1" Grid.Column="1" SelectedIndex="{Binding Player.Difficulty, Mode=TwoWay}">
+                                <ComboBoxItem Content="{x:Static p:Language.player_difficulty_classic}"/>
+                                <ComboBoxItem Content="{x:Static p:Language.player_difficulty_mediumcore}"/>
+                                <ComboBoxItem Content="{x:Static p:Language.player_difficulty_hardcore}"/>
+                                <ComboBoxItem Content="{x:Static p:Language.player_difficulty_journey}"/>
+                            </ComboBox>
+                            <TextBlock Grid.Row="2" Text="{x:Static p:Language.player_editor_hair}"/>
+                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="HairPicker" ItemTemplate="{StaticResource AppearanceOption}" MaxDropDownHeight="400" ItemsSource="{Binding HairStyles}" SelectedIndex="{Binding Player.Appearance.Hair, Mode=TwoWay}"/>
+                            <TextBlock Grid.Row="3" Text="{x:Static p:Language.player_editor_skin}"/>
+                            <ComboBox Grid.Row="3" Grid.Column="1" x:Name="SkinPicker" ItemTemplate="{StaticResource AppearanceOption}" ItemsSource="{Binding SkinVariants}" SelectedIndex="{Binding Player.Appearance.SkinVariant, Mode=TwoWay}"/>
+                        </Grid>
+                    </Grid>
+                    <Expander Header="{x:Static p:Language.player_editor_appearance_colors}" HorizontalAlignment="Stretch" Padding="3">
+                        <ItemsControl ItemsSource="{Binding Colors}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PlayerColor">
+                                    <Grid ColumnDefinitions="16,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="2,4">
+                                        <TextBlock Grid.ColumnSpan="2" Text="{Binding Label}" FontWeight="SemiBold"/>
+                                        <TextBlock Grid.Row="1" Text="{x:Static vm:PlayerColor.HueLabel}"/>
+                                        <Slider Grid.Row="1" Grid.Column="1" Value="{Binding Hue, Mode=TwoWay}" Maximum="360"/>
+                                        <TextBlock Grid.Row="2" Text="{x:Static vm:PlayerColor.SaturationLabel}"/>
+                                        <Slider Grid.Row="2" Grid.Column="1" Value="{Binding Saturation, Mode=TwoWay}" Maximum="1" SmallChange="0.01"/>
+                                        <TextBlock Grid.Row="3" Text="{x:Static vm:PlayerColor.LightnessLabel}"/>
+                                        <Slider Grid.Row="3" Grid.Column="1" Value="{Binding Lightness, Mode=TwoWay}" Maximum="1" SmallChange="0.01"/>
+                                        <WrapPanel Grid.Row="4" Grid.ColumnSpan="2">
+                                            <Border Width="18" Height="20" Background="{Binding Preview}" Margin="0,0,2,0"/>
+                                            <TextBox Width="57" Text="{Binding Hex, Mode=TwoWay}" MaxLength="6" FontSize="11" Padding="3,0"/>
+                                            <Button Classes="icon" Click="ColorAction" Tag="Copy" ToolTip.Tip="{x:Static p:Language.menu_edit_copy}">
+                                                <PathIcon Data="{StaticResource Copy20}" Width="13" Height="13"/>
+                                            </Button>
+                                            <Button Classes="icon" Click="ColorAction" Tag="Paste" ToolTip.Tip="{x:Static p:Language.menu_edit_paste}">
+                                                <PathIcon Data="{StaticResource ClipboardPaste20}" Width="13" Height="13"/>
+                                            </Button>
+                                            <Button Classes="icon" Click="ColorAction" ToolTip.Tip="{x:Static p:Language.common_random}">
+                                                <PathIcon Data="{StaticResource ArrowShuffle20}" Width="13" Height="13"/>
+                                            </Button>
+                                        </WrapPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Expander>
+                </StackPanel>
+                <TabControl Grid.Row="1" x:Name="Tabs" IsEnabled="{Binding #Editor.IsVisible}" Padding="0,4,0,0">
+                    <TabControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                    </TabControl.ItemsPanel>
+                    <TabItem Header="{x:Static p:Language.player_editor_equipment}">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="0,0,0,4">
+                                <TextBlock Text="{x:Static p:Language.player_editor_loadout}"/>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding Loadouts}" SelectedIndex="{Binding LoadoutIndex, Mode=TwoWay}"/>
+                            </Grid>
+                            <local:PlayerSlotsPanel DataContext="{Binding Equipment}"/>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="{x:Static p:Language.player_editor_inventory}">
+                        <local:PlayerSlotsPanel DataContext="{Binding Inventory}"/>
+                    </TabItem>
+                    <TabItem Header="{x:Static p:Language.player_editor_banks}">
+                        <TabControl x:Name="BankTabs" SelectedIndex="{Binding BankIndex, Mode=TwoWay}" Padding="0,3,0,0">
+                            <TabControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </TabControl.ItemsPanel>
+                            <TabItem Header="{x:Static p:Language.player_editor_bank_piggy}">
+                                <local:PlayerSlotsPanel DataContext="{Binding Bank}"/>
+                            </TabItem>
+                            <TabItem Header="{x:Static p:Language.player_editor_bank_safe}">
+                                <local:PlayerSlotsPanel DataContext="{Binding Bank}"/>
+                            </TabItem>
+                            <TabItem Header="{x:Static p:Language.player_editor_bank_defender}">
+                                <local:PlayerSlotsPanel DataContext="{Binding Bank}"/>
+                            </TabItem>
+                            <TabItem Header="{x:Static p:Language.player_editor_bank_void}">
+                                <local:PlayerSlotsPanel DataContext="{Binding Bank}"/>
+                            </TabItem>
+                        </TabControl>
+                    </TabItem>
+                    <TabItem Header="{x:Static p:Language.player_editor_buffs}">
+                        <Grid RowDefinitions="*,Auto,Auto" RowSpacing="3">
+                            <ListBox ItemsSource="{Binding Player.Buffs}" SelectedItem="{Binding SelectedBuff, Mode=TwoWay}" Padding="0">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="player:PlayerBuff">
+                                        <Grid ColumnDefinitions="40,*,60,28" ColumnSpacing="5">
+                                            <TextBlock Text="{Binding Type}" TextAlignment="Right"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Type, StringFormat={x:Static vm:PlayerEditorViewModel.BuffFormat}}"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Time}" TextAlignment="Right" Opacity="0.75"/>
+                                            <Button Grid.Column="3" Classes="icon" ToolTip.Tip="{x:Static p:Language.player_buff_clear_tooltip}" Click="ClearBuff">
+                                                <PathIcon Data="{StaticResource Dismiss20}" Width="12" Height="12"/>
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Grid.Row="1" Text="{x:Static p:Language.player_buff_edit_selected}" FontWeight="Bold"/>
+                            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="5">
+                                <TextBlock Text="{x:Static p:Language.player_buff_label_type}"/>
+                                <NumericUpDown Grid.Column="1" Minimum="0" Maximum="400" Value="{Binding SelectedBuff.Type, Mode=TwoWay}"/>
+                                <TextBlock Grid.Column="2" Text="{x:Static p:Language.player_buff_label_time}"/>
+                                <NumericUpDown Grid.Column="3" Minimum="0" Maximum="2147483647" Value="{Binding SelectedBuff.Time, Mode=TwoWay}"/>
+                            </Grid>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="{x:Static p:Language.player_editor_stats}">
+                        <local:PlayerStatsPanel/>
+                    </TabItem>
+                    <TabItem Header="{x:Static p:Language.player_editor_journey}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{x:Static p:Language.player_journey_research_sacrifices}" FontWeight="SemiBold"/>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding ResearchTotal}" Margin="0,2,0,4"/>
+                            <ListBox ItemsSource="{Binding Research}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ResearchEntry">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Count}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

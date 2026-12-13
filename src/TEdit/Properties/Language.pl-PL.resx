@@ -4136,7 +4136,7 @@ Sprawdź, czy ten folder istnieje i czy TEdit ma do niego dostęp do odczytu.
     <value>Tryb filtrowania</value>
   </data>
   <data name="settings_filter_mode_desc" xml:space="preserve">
-    <value>Domyślny tryb filtrowania przy stosowaniu filtrów kafelków, ścian, cieczy i przewodów еибашьра</value>
+    <value>Domyślny tryb filtrowania przy stosowaniu filtrów kafelków, ścian, cieczy i przewodów</value>
   </data>
   <data name="settings_darken_amount" xml:space="preserve">
     <value>Stopień przyciemnienia</value>
@@ -5914,5 +5914,29 @@ Przed udostępnieniem sprawdź, czy w dziennikach nie ma ścieżek do plików an
   </data>
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
+  </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>Wersja zawartości</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>Filtruje listy wyboru i wyniki wyszukiwania dla tego świata. Świat i wersja jego zapisu pozostają bez zmian.</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>Najnowsza</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>Zablokuj na wersji świata</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>Konkretna wersja</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>Filtruj kafelki według wersji świata w światach bez modów</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>Filtruj kafelki według wersji świata w światach tModLoader</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>Automatycznie ogranicza listy wyboru i wyniki wyszukiwania do wczytanej wersji, chyba że ten świat ma własne ustawienie.</value>
   </data>
 </root>

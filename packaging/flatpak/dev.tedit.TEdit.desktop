@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TEdit
+GenericName=Terraria World Editor
+Comment=View and edit Terraria worlds
+Exec=tedit %f
+MimeType=application/x-terraria-world;
+Icon=dev.tedit.TEdit
+Terminal=false
+Categories=Utility;
+Keywords=Terraria;map;world;editor;

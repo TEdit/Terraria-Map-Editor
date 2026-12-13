@@ -1478,7 +1478,8 @@ public partial class World
     public static async Task SaveWinPhoneAsync(
         World world,
         string filename,
-        IProgress<ProgressChangedEventArgs>? progress = null)
+        IProgress<ProgressChangedEventArgs>? progress = null,
+        Action<byte[]>? publish = null)
     {
         await Task.Run(() =>
         {
@@ -1495,20 +1496,25 @@ public partial class World
                 }
                 else
                 {
-                    result = BuildWinPhoneConverted(world);
+                    // Conversion replaces native metadata arrays. Stage them on a
+                    // separate container until the host publishes the validated file.
+                    result = BuildWinPhoneConverted(publish == null ? world : (World)world.MemberwiseClone());
                 }
-                using (FileStream stream = new(temp, FileMode.Create))
-                    stream.Write(result);
-                File.Copy(temp, filename, true);
-                File.Delete(temp);
-                AdoptWinPhoneContainerState(world, result);
+                if (publish == null)
+                {
+                    using (FileStream stream = new(temp, FileMode.Create))
+                        stream.Write(result);
+                    File.Copy(temp, filename, true);
+                    File.Delete(temp);
+                }
+                AdoptWinPhoneContainerState(world, result, publish);
                 world.LastSave = File.GetLastWriteTimeUtc(filename);
                 progress?.Report(new ProgressChangedEventArgs(100, ProgressKeys.WorldSaveComplete));
             }
         });
     }
 
-    private static void AdoptWinPhoneContainerState(World world, byte[] source)
+    private static void AdoptWinPhoneContainerState(World world, byte[] source, Action<byte[]>? publish)
     {
         World parsed = new();
         using MemoryStream stream = new(source, writable: false);
@@ -1516,6 +1522,7 @@ public partial class World
         if (!TryLoadWinPhone(reader, parsed, headersOnly: false))
             throw new InvalidDataException("The converted Windows Phone world could not be reloaded.");
 
+        publish?.Invoke(source);
         world.IsWinPhone = true;
         world.Version = parsed.Version;
         world.RightWorld = parsed.RightWorld;

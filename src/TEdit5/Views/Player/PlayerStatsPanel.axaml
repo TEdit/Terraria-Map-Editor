@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TEdit5.ViewModels.Player"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:player="using:TEdit.Terraria.Player"
+             x:Class="TEdit5.Views.Player.PlayerStatsPanel"
+             x:DataType="vm:PlayerEditorViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="3" Margin="0,0,8,0">
+            <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="5" RowSpacing="3">
+                <TextBlock Grid.ColumnSpan="4" Text="{x:Static p:Language.player_stats_health}" FontWeight="Bold"/>
+                <TextBlock Grid.Row="1" Text="{x:Static p:Language.player_stats_hp}"/>
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="999" Value="{Binding Player.StatLife, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="{x:Static p:Language.player_stats_max}"/>
+                <NumericUpDown Grid.Row="1" Grid.Column="3" Minimum="1" Maximum="999" Value="{Binding Player.StatLifeMax, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="2" Grid.ColumnSpan="4" Text="{x:Static p:Language.player_stats_mana}" FontWeight="Bold"/>
+                <TextBlock Grid.Row="3" Text="{x:Static p:Language.player_stats_mp}"/>
+                <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="999" Value="{Binding Player.StatMana, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="3" Grid.Column="2" Text="{x:Static p:Language.player_stats_max}"/>
+                <NumericUpDown Grid.Row="3" Grid.Column="3" Minimum="0" Maximum="999" Value="{Binding Player.StatManaMax, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="4" Text="{x:Static p:Language.player_stats_team}"/>
+                <ComboBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" SelectedIndex="{Binding Player.Team, Mode=TwoWay}">
+                    <ComboBoxItem Content="{x:Static p:Language.player_stats_team_none}"/>
+                    <ComboBoxItem Content="{x:Static p:Language.player_stats_team_red}"/>
+                    <ComboBoxItem Content="{x:Static p:Language.player_stats_team_green}"/>
+                    <ComboBoxItem Content="{x:Static p:Language.player_stats_team_blue}"/>
+                    <ComboBoxItem Content="{x:Static p:Language.player_stats_team_yellow}"/>
+                    <ComboBoxItem Content="{x:Static p:Language.player_stats_team_pink}"/>
+                </ComboBox>
+            </Grid>
+            <TextBlock Text="{x:Static p:Language.player_stats_flags}" Margin="0,5,0,0" FontWeight="SemiBold"/>
+            <WrapPanel>
+                <CheckBox Content="{x:Static p:Language.player_stats_extra_accessory}" IsChecked="{Binding Player.ExtraAccessory, Mode=TwoWay}"/>
+                <CheckBox Content="{x:Static p:Language.player_stats_biome_torches_unlocked}" IsChecked="{Binding Player.UnlockedBiomeTorches, Mode=TwoWay}"/>
+                <CheckBox Content="{x:Static p:Language.player_stats_using_biome_torches}" IsChecked="{Binding Player.UsingBiomeTorches, Mode=TwoWay}"/>
+                <CheckBox Content="{x:Static p:Language.player_stats_ate_artisan_bread}" IsChecked="{Binding Player.AteArtisanBread, Mode=TwoWay}"/>
+                <CheckBox Content="{x:Static p:Language.player_stats_used_aegis_crystal}" IsChecked="{Binding Player.UsedAegisCrystal, Mode=TwoWay}"/>
+                <CheckBox Content="{x:Static p:Language.player_stats_used_aegis_fruit}" IsChecked="{Binding Player.UsedAegisFruit, Mode=TwoWay}"/>
+                <CheckBox Content="{x:Static p:Language.player_stats_used_arcane_crystal}" IsChecked="{Binding Player.UsedArcaneCrystal, Mode=TwoWay}"/>
+                <CheckBox Content="{x:Static p:Language.player_stats_used_galaxy_pearl}" IsChecked="{Binding Player.UsedGalaxyPearl, Mode=TwoWay}"/>
+                <CheckBox Content="{x:Static p:Language.player_stats_used_gummy_worm}" IsChecked="{Binding Player.UsedGummyWorm, Mode=TwoWay}"/>
+                <CheckBox Content="{x:Static p:Language.player_stats_used_ambrosia}" IsChecked="{Binding Player.UsedAmbrosia, Mode=TwoWay}"/>
+                <CheckBox Content="{x:Static p:Language.player_stats_super_cart_unlocked}" IsChecked="{Binding Player.UnlockedSuperCart, Mode=TwoWay}"/>
+                <CheckBox Content="{x:Static p:Language.player_stats_super_cart_enabled}" IsChecked="{Binding Player.EnabledSuperCart, Mode=TwoWay}"/>
+            </WrapPanel>
+            <TextBlock Text="{x:Static p:Language.player_stats_statistics}" Margin="0,5,0,0" FontWeight="SemiBold"/>
+            <Grid x:Name="Statistics" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="5" RowSpacing="2">
+                <TextBlock Grid.Row="0" Text="{x:Static p:Language.player_stats_tax_money}"/>
+                <NumericUpDown Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="2147483647" Value="{Binding Player.TaxMoney, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="1" Text="{x:Static p:Language.player_stats_deaths_pve}"/>
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="2147483647" Value="{Binding Player.NumberOfDeathsPVE, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="2" Text="{x:Static p:Language.player_stats_deaths_pvp}"/>
+                <NumericUpDown Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="2147483647" Value="{Binding Player.NumberOfDeathsPVP, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="3" Text="{x:Static p:Language.player_stats_angler_quests}"/>
+                <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="2147483647" Value="{Binding Player.AnglerQuestsFinished, Mode=TwoWay}"/>
+                <TextBlock Grid.Row="4" Text="{x:Static p:Language.player_stats_golfer_score}"/>
+                <NumericUpDown Grid.Row="4" Grid.Column="1" Minimum="0" Maximum="2147483647" Value="{Binding Player.GolferScoreAccumulated, Mode=TwoWay}"/>
+            </Grid>
+            <TextBlock Text="{x:Static p:Language.player_stats_spawn_points}" Margin="0,5,0,0" FontWeight="SemiBold"/>
+            <ItemsControl ItemsSource="{Binding Player.SpawnPoints}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="player:SpawnPoint">
+                        <TextBlock>
+                            <TextBlock.Text>
+                                <MultiBinding StringFormat="{}{0} ({1}, {2})">
+                                    <Binding Path="WorldName"/>
+                                    <Binding Path="X"/>
+                                    <Binding Path="Y"/>
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

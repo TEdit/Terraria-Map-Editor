@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:TEdit.Properties"
+             x:Class="TEdit5.Views.SponsorLinks">
+    <StackPanel Width="140" Margin="2" Spacing="5" VerticalAlignment="Center">
+      <TextBlock Text="{x:Static p:Language.global_enjoytedit}" TextAlignment="Center" TextWrapping="Wrap"/>
+      <Button Click="SupportClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="31">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <PathIcon Width="16" Height="16" Data="{StaticResource PatreonIconGeometry}" Foreground="#FF424D"/>
+          <TextBlock x:Name="Patreon" FontWeight="Bold" FontSize="13"/>
+        </StackPanel>
+      </Button>
+      <Button Click="DiscordClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <PathIcon Width="12" Height="12" Data="{StaticResource DiscordIconGeometry}"/>
+          <TextBlock x:Name="Discord" FontSize="11"/>
+        </StackPanel>
+      </Button>
+      <Button Click="GitHubClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <PathIcon Width="12" Height="12" Data="{StaticResource GitHubIconGeometry}"/>
+          <TextBlock x:Name="GitHub" FontSize="11"/>
+        </StackPanel>
+      </Button>
+    </StackPanel>
+</UserControl>

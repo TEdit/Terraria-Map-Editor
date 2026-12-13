@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             xmlns:vm="using:TEdit5.ViewModels"
+             xmlns:tools="using:TEdit5.Views.Tools"
+             xmlns:editor="using:TEdit.Editor"
+             xmlns:terraria="using:TEdit.Terraria"
+             xmlns:shared="using:TEdit.ViewModel"
+             xmlns:model="using:TEdit.Terraria.DataModel"
+             x:Class="TEdit5.Views.Tools.ContextStripView"
+             x:DataType="vm:ToolSelectionViewModel">
+    <UserControl.Styles>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Grid.brush > NumericUpDown, Grid.brush > Slider">
+            <Setter Property="Height" Value="25" />
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+    </UserControl.Styles>
+    <Grid ColumnDefinitions="*,Auto">
+        <ScrollViewer Name="StripScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" AllowAutoHide="False">
+        <Grid>
+        <ContentControl Content="{Binding Document.Paste}"
+                        IsVisible="{Binding Document.Paste, Converter={x:Static converters:ObjectConverters.IsNotNull}, FallbackValue=False}">
+            <ContentControl.ContentTemplate>
+                <DataTemplate>
+                    <tools:PasteStripView />
+                </DataTemplate>
+            </ContentControl.ContentTemplate>
+        </ContentControl>
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="4,3,6,2" VerticalAlignment="Top"
+                    IsVisible="{Binding Document.Paste, Converter={x:Static converters:ObjectConverters.IsNull}, FallbackValue=True}">
+            <StackPanel IsVisible="{Binding ShowPoint}" Width="200" Spacing="4">
+                <TextBlock Text="{x:Static p:Language.tool_point_title}" />
+                <ComboBox ItemsSource="{Binding Points}" SelectedItem="{Binding SelectedPoint, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="shared:PointItem">
+                            <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding ShowBrush}" Orientation="Horizontal" Spacing="10" Margin="0,0,3,0">
+                <Grid Classes="brush" RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto,Auto" RowSpacing="3" ColumnSpacing="5">
+                    <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="{x:Static p:Language.tool_brush_width_label}" />
+                    <NumericUpDown ShowButtonSpinner="False" Grid.Column="1" Grid.Row="0" Width="48" Minimum="1" Maximum="400" FormatString="0" Value="{Binding Brush.Width, Mode=TwoWay}" />
+                    <Slider Grid.Column="2" Grid.Row="0" Width="90" Minimum="1" Maximum="400"
+                            Value="{Binding Brush.Width, Mode=TwoWay}" TickFrequency="1" IsSnapToTickEnabled="True" />
+                    <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{x:Static p:Language.tool_brush_height_label}" />
+                    <NumericUpDown ShowButtonSpinner="False" Grid.Column="1" Grid.Row="1" Width="48" Minimum="1" Maximum="400" FormatString="0" Value="{Binding Brush.Height, Mode=TwoWay}" />
+                    <Slider Grid.Column="2" Grid.Row="1" Width="90" Minimum="1" Maximum="400"
+                            Value="{Binding Brush.Height, Mode=TwoWay}" TickFrequency="1" IsSnapToTickEnabled="True" />
+                    <ToggleButton Grid.Column="3" Grid.RowSpan="2" VerticalAlignment="Stretch" IsChecked="{Binding Brush.IsLocked, Mode=TwoWay}"
+                                  ToolTip.Tip="{x:Static p:Language.tool_brush_lock_ratio_tooltip}"
+                                  AutomationProperties.Name="{x:Static p:Language.tool_brush_lock_ratio_tooltip}">
+                        <PathIcon Width="14" Height="14" Data="{StaticResource LockClosed16}" />
+                    </ToggleButton>
+                    <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{x:Static p:Language.tool_brush_outline_label}" />
+                    <NumericUpDown ShowButtonSpinner="False" Grid.Column="1" Grid.Row="2" Width="48" Minimum="0" Maximum="{Binding Brush.MaxOutline}" FormatString="0" Value="{Binding Brush.Outline, Mode=TwoWay}" />
+                    <Slider Grid.Column="2" Grid.Row="2" Width="90" Minimum="0" Maximum="{Binding Brush.MaxOutline}"
+                            Value="{Binding Brush.Outline, Mode=TwoWay}" TickFrequency="1" IsSnapToTickEnabled="True" />
+                    <ToggleButton Grid.Column="3" Grid.Row="2" IsChecked="{Binding Brush.IsOutline, Mode=TwoWay}"
+                                  ToolTip.Tip="{x:Static p:Language.tool_brush_outline_tooltip}"
+                                  AutomationProperties.Name="{x:Static p:Language.tool_brush_outline_tooltip}">
+                        <PathIcon Width="14" Height="14" Data="{StaticResource Square20}" />
+                    </ToggleButton>
+                    <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{x:Static p:Language.tool_brush_shape_label}" />
+                    <tools:ToolOptions Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Options="{x:Type editor:BrushShape}" SelectedItem="{Binding Brush.Shape, Mode=TwoWay}" />
+                </Grid>
+                <Grid Classes="brush" RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto" RowSpacing="3" ColumnSpacing="5">
+                    <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="{x:Static p:Language.tool_brush_rotation_label}" />
+                    <NumericUpDown ShowButtonSpinner="False" Grid.Column="1" Grid.Row="0" Width="48" Minimum="0" Maximum="360" FormatString="0" Value="{Binding Brush.Rotation, Mode=TwoWay}" />
+                    <Slider Grid.Column="2" Grid.Row="0" Width="90" Minimum="0" Maximum="360"
+                            Value="{Binding Brush.Rotation, Mode=TwoWay}" TickFrequency="1" IsSnapToTickEnabled="True" />
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="4">
+                        <TextBlock VerticalAlignment="Center" Text="{x:Static p:Language.tool_brush_flip_label}" />
+                        <ToggleButton IsChecked="{Binding Brush.FlipHorizontal, Mode=TwoWay}"
+                                      ToolTip.Tip="{x:Static p:Language.tool_brush_flip_h_tooltip}"
+                                      AutomationProperties.Name="{x:Static p:Language.tool_brush_flip_h_tooltip}">
+                            <PathIcon Width="14" Height="14" Data="{StaticResource FlipHorizontal20}" />
+                        </ToggleButton>
+                        <ToggleButton IsChecked="{Binding Brush.FlipVertical, Mode=TwoWay}"
+                                      ToolTip.Tip="{x:Static p:Language.tool_brush_flip_v_tooltip}"
+                                      AutomationProperties.Name="{x:Static p:Language.tool_brush_flip_v_tooltip}">
+                            <PathIcon Width="14" Height="14" Data="{StaticResource FlipVertical20}" />
+                        </ToggleButton>
+                        <ToggleButton ToolTip.Tip="{x:Static p:Language.tool_brush_spray_tooltip}" IsChecked="{Binding Brush.IsSpray, Mode=TwoWay}"
+                                      AutomationProperties.Name="{x:Static p:Language.tool_brush_spray_tooltip}">
+                            <PathIcon Data="{StaticResource SprayCan16}" Width="16" Height="16" />
+                        </ToggleButton>
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" IsVisible="{Binding Brush.IsSpray}" VerticalAlignment="Center" Text="{x:Static p:Language.tool_brush_spray_density_label}" />
+                    <NumericUpDown ShowButtonSpinner="False" Grid.Column="1" Grid.Row="2" IsVisible="{Binding Brush.IsSpray}" Width="48" Minimum="1" Maximum="100" FormatString="0" Value="{Binding Brush.SprayDensity, Mode=TwoWay}" />
+                    <Slider Grid.Column="2" Grid.Row="2" IsVisible="{Binding Brush.IsSpray}" Width="90" Minimum="1" Maximum="100"
+                            Value="{Binding Brush.SprayDensity, Mode=TwoWay}" TickFrequency="1" IsSnapToTickEnabled="True" />
+                    <TextBlock Grid.Row="3" IsVisible="{Binding Brush.IsSpray}" VerticalAlignment="Center" Text="{x:Static p:Language.tool_brush_spray_speed_label}" />
+                    <NumericUpDown ShowButtonSpinner="False" Grid.Column="1" Grid.Row="3" IsVisible="{Binding Brush.IsSpray}" Width="48" Minimum="10" Maximum="100" FormatString="0" Value="{Binding Brush.SprayTickMs, Mode=TwoWay}" />
+                    <Slider Grid.Column="2" Grid.Row="3" IsVisible="{Binding Brush.IsSpray}" Width="90" Minimum="10" Maximum="100"
+                            Value="{Binding Brush.SprayTickMs, Mode=TwoWay}" TickFrequency="1" IsSnapToTickEnabled="True" />
+                </Grid>
+            </StackPanel>
+            <tools:PaintOptionsView Name="PaintOptions" IsVisible="{Binding ShowPaint}" />
+            <StackPanel IsVisible="{Binding ShowMorph}" Orientation="Horizontal" Spacing="8">
+                <StackPanel MinWidth="175" Spacing="1">
+                    <TextBlock Text="{x:Static p:Language.MorphBiome_Mode}" />
+                    <tools:ToolOptions Options="{x:Type model:MorphMode}" ToolTip.Tip="{Binding Morph.Mode, Converter={x:Static tools:ContextStripView.MorphTooltip}}" SelectedItem="{Binding Morph.Mode, Mode=TwoWay}" />
+                    <TextBlock Text="{x:Static p:Language.tool_morph_label}" />
+                    <ComboBox ItemsSource="{Binding Morph.TargetBiomes}" SelectedItem="{Binding Morph.TargetBiome, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{Binding Converter={x:Static tools:ContextStripView.BiomeLabel}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="{x:Static p:Language.tool_morph_moss_type}" />
+                    <tools:MaterialPicker Kind="Moss" SelectedId="{Binding Morph.MossType, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="{x:Static p:Language.tool_morph_options}" />
+                    <CheckBox MinHeight="20" Content="{x:Static p:Language.tool_morph_base_tiles}" IsChecked="{Binding Morph.EnableBaseTiles, Mode=TwoWay}" />
+                    <CheckBox MinHeight="20" Content="{x:Static p:Language.tool_morph_moss}" IsChecked="{Binding Morph.EnableMoss, Mode=TwoWay}" />
+                    <CheckBox MinHeight="20" Content="{x:Static p:Language.tool_morph_evil}" IsChecked="{Binding Morph.EnableEvilTiles, Mode=TwoWay}" />
+                    <CheckBox MinHeight="20" Content="{x:Static p:Language.tool_morph_decorations}" IsChecked="{Binding Morph.EnableSprites, Mode=TwoWay}" />
+                    <CheckBox MinHeight="20" Content="{x:Static p:Language.tool_morph_deco_sprites}" IsChecked="{Binding Morph.EnableDecoSprites, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Width="275" Spacing="3">
+                    <TextBlock ToolTip.Tip="{x:Static p:Language.tool_morph_excluded_tiles_tooltip}" Text="{x:Static p:Language.tool_morph_excluded_tiles}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Click="Exclude" Content="{x:Static p:Language.tool_morph_exclude_tile}" />
+                        <tools:MaterialPicker x:Name="ExcludedTile" Kind="Exclusion" Margin="0,0,4,0" />
+                    </DockPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Click="Remove" Content="{x:Static p:Language.common_remove}" />
+                        <ListBox x:Name="ExcludedList" ItemsSource="{Binding Morph.ExcludedTiles}" Height="65" Margin="0,0,4,0" />
+                    </DockPanel>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+        </Grid>
+        </ScrollViewer>
+        <Border Grid.Column="1" IsVisible="{Binding Document.Paste, Converter={x:Static converters:ObjectConverters.IsNull}, FallbackValue=True}">
+            <StackPanel Name="SelectionTools" VerticalAlignment="Center" Margin="4,0" IsVisible="{Binding Selection.IsActive, FallbackValue=False}" Spacing="5">
+                <Button Command="{Binding Deselect}" ToolTip.Tip="{x:Static p:Language.toolbar_deselect}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <PathIcon Width="16" Height="16" Data="{StaticResource DismissSquare20}" />
+                        <TextBlock Name="DeselectLabel" Text="{x:Static p:Language.toolbar_deselect}" />
+                    </StackPanel>
+                </Button>
+                <Button ToolTip.Tip="{x:Static p:Language.toolbar_export}" AutomationProperties.Name="{x:Static p:Language.toolbar_export}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <PathIcon Width="16" Height="16" Data="{StaticResource ArrowExportLtr20}" />
+                        <TextBlock Name="ExportLabel" Text="{x:Static p:Language.toolbar_export}" />
+                        <PathIcon Width="10" Height="10" Data="{StaticResource ChevronDown20}" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuItem Header="{x:Static p:Language.menu_edit_export_pixel_map}" Click="Export" Tag="1" />
+                            <MenuItem Header="{x:Static p:Language.menu_edit_export_quarter_texture}" Click="Export" Tag="4" />
+                            <MenuItem Header="{x:Static p:Language.menu_edit_export_half_texture}" Click="Export" Tag="8" />
+                            <MenuItem Header="{x:Static p:Language.menu_edit_export_full_texture}" Click="Export" Tag="16" />
+                            <Separator />
+                            <MenuItem Header="{x:Static p:Language.menu_edit_export_map_tiles}" Click="Export" Tag="0" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

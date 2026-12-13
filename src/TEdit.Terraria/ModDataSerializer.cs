@@ -520,10 +520,12 @@ public static class ModDataSerializer
         {
             var te = entities[i];
             bool hasEntityMod = te.ModItemData != null || te.ModGlobalData != null ||
-                                !string.IsNullOrEmpty(te.ModName);
+                                !string.IsNullOrEmpty(te.ModName) || !string.IsNullOrEmpty(te.ModPrefixMod);
             var modItems = BuildModItems(te.Items);
+            var modDyes = BuildModItems(te.Dyes);
+            var modMisc = BuildModItems(te.Misc);
 
-            if (!hasEntityMod && modItems.Count == 0) continue;
+            if (!hasEntityMod && modItems.Count == 0 && modDyes.Count == 0 && modMisc.Count == 0) continue;
 
             var entry = new TagCompound();
             entry.Set("idx", i);
@@ -535,6 +537,8 @@ public static class ModDataSerializer
             if (te.ModGlobalData != null)
                 entry.Set("gd", te.ModGlobalData.Select(t => t?.Clone()).Where(t => t != null).ToList());
             if (modItems.Count > 0) entry.Set("items", modItems);
+            if (modDyes.Count > 0) entry.Set("dyes", modDyes);
+            if (modMisc.Count > 0) entry.Set("misc", modMisc);
             result.Add(entry);
         }
         return result;
@@ -550,7 +554,7 @@ public static class ModDataSerializer
             var item = items[s];
             if (item == null) continue;
             bool hasMod = item.ModItemData != null || item.ModGlobalData != null ||
-                          !string.IsNullOrEmpty(item.ModName);
+                          !string.IsNullOrEmpty(item.ModName) || !string.IsNullOrEmpty(item.ModPrefixMod);
             if (!hasMod) continue;
 
             var tag = new TagCompound();
@@ -577,7 +581,7 @@ public static class ModDataSerializer
             var item = items[s];
             if (item == null) continue;
             bool hasMod = item.ModItemData != null || item.ModGlobalData != null ||
-                          !string.IsNullOrEmpty(item.ModName);
+                          !string.IsNullOrEmpty(item.ModName) || !string.IsNullOrEmpty(item.ModPrefixMod);
             if (!hasMod) continue;
 
             var tag = new TagCompound();
@@ -618,6 +622,8 @@ public static class ModDataSerializer
             if (em.ContainsKey("id")) te.ModItemData = em.GetCompound("id");
             if (em.ContainsKey("gd")) te.ModGlobalData = em.GetList<TagCompound>("gd").ToList();
             ApplyModItems(em.GetList<TagCompound>("items"), te.Items);
+            ApplyModItems(em.GetList<TagCompound>("dyes"), te.Dyes);
+            ApplyModItems(em.GetList<TagCompound>("misc"), te.Misc);
         }
     }
 

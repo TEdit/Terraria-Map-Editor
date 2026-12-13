@@ -1,0 +1,35 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <Style Selector="Button">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="2"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="MinHeight" Value="26"/>
+        <Setter Property="Padding" Value="4,3"/>
+    </Style>
+    <Style Selector="Button.column">
+        <Setter Property="Margin" Value="0,0,1,0"/>
+        <Setter Property="Padding" Value="2,2"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0,0,1,0"/>
+        <Setter Property="BorderBrush" Value="#333333"/>
+    </Style>
+    <Style Selector="Button.save">
+        <Setter Property="Background" Value="#4CAF50"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="Button.danger">
+        <Setter Property="Background" Value="#F44336"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="ListBox">
+        <Setter Property="Padding" Value="0,0,5,0"/>
+    </Style>
+    <Style Selector="ListBoxItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Padding" Value="4,1"/>
+        <Setter Property="MinHeight" Value="26"/>
+    </Style>
+</Styles>

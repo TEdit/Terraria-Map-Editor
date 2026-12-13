@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:vm="using:TEdit5.ViewModels"
+             xmlns:tools="using:TEdit5.Views.Tools"
+             xmlns:editor="using:TEdit.Editor"
+             xmlns:terraria="using:TEdit.Terraria"
+             xmlns:models="using:TEdit5.ViewModels.Tools"
+             x:Class="TEdit5.Views.Tools.ToolSelectorView"
+             x:DataType="vm:ToolSelectionViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.active">
+            <Setter Property="Background" Value="#444" />
+            <Setter Property="BorderBrush" Value="#3CC83C" />
+        </Style>
+    </UserControl.Styles>
+    <ItemsControl ItemsSource="{Binding Slots}">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <WrapPanel Orientation="Vertical" />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="models:ToolSlot">
+                <Button Width="32" Height="32" Margin="1" Padding="3"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        Classes.active="{Binding Tool.IsActive, FallbackValue=False}"
+                        IsEnabled="{Binding IsAvailable}"
+                        Command="{Binding $parent[ItemsControl].((vm:ToolSelectionViewModel)DataContext).SetToolCommand}"
+                        CommandParameter="{Binding Tool}"
+                        ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Title}" AutomationProperties.Name="{Binding Title}">
+                    <PathIcon Width="20" Height="20" Data="{Binding Name, Converter={x:Static tools:ToolSelectorView.Icon}}" />
+                </Button>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

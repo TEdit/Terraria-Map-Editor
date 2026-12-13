@@ -4,6 +4,12 @@ using TEdit.UI.Xaml.XnaContentHost;
 
 namespace TEdit.UI;
 
+public partial class MouseTile
+{
+    [ReactiveUI.SourceGenerators.Reactive]
+    private TileMouseState _mouseState = new TileMouseState();
+}
+
 public class TileMouseState
 {
     public MouseButtonState LeftButton { get; set; }

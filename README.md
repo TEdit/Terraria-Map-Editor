@@ -19,6 +19,10 @@ TEdit - Terraria Map Editor is a stand alone, open source map editor for Terrari
 - [GitHub Releases](https://github.com/TEdit/Terraria-Map-Editor/releases)
 - [Change Log](http://github.com/TEdit/Terraria-Map-Editor/commits/master)
 
+## Build from source
+
+Install the latest [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) and Git LFS. From the repository root, run `git lfs pull` to fetch textures and test worlds, then `dotnet run --project src/TEdit5` for Avalonia. On Windows, run `dotnet run --project src/TEdit` for WPF. See [desktop packaging](docs/architecture/avalonia-ui-migration.md#desktop-packaging) for self-contained ZIPs, the Windows installer and Linux Flatpak.
+
 ## Languages
 
 Help update TEdit language support on crowdin https://crowdin.com/project/tedit/invite?h=9c3543b1a29200f5f240fc426a928b1b2694868

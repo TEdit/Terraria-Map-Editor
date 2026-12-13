@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:t="using:TEdit.Terraria"
+             xmlns:vm="using:TEdit5.ViewModels.WorldPanels"
+             x:Class="TEdit5.Views.WorldPanels.CreativePowersPanel"
+             x:DataType="vm:CreativePowersViewModel">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://TEdit5/Views/WorldPanels/WorldPanelStyles.axaml"/>
+        <Style Selector="CheckBox">
+            <Setter Property="Padding" Value="5,0"/>
+            <Setter Property="Height" Value="24"/>
+        </Style>
+    </UserControl.Styles>
+    <DockPanel Margin="4">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static p:Language.editor_tabs_creative}" Margin="4,2,4,6" FontWeight="SemiBold"/>
+        <UniformGrid DockPanel.Dock="Top" Margin="0,0,0,2" Columns="2">
+            <Button Click="Load">
+                <TextBlock Text="{x:Static p:Language.bestiary_load}" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Button>
+            <Button Classes="save" Click="Save" IsEnabled="{Binding CanSave}">
+                <TextBlock Text="{x:Static p:Language.bestiary_save}" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Button>
+        </UniformGrid>
+        <ScrollViewer HorizontalScrollBarVisibility="Auto">
+            <StackPanel Spacing="0" Margin="0,4" IsEnabled="{Binding CanSave}">
+                <UniformGrid Columns="2">
+                    <TextBlock Text="{x:Static p:Language.tool_creative_power}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{x:Static p:Language.tool_creative_value}" HorizontalAlignment="Center"/>
+                </UniformGrid>
+                <Separator/>
+                <CheckBox Content="{x:Static p:Language.tool_creative_timefrozen}" IsChecked="{Binding TimeFrozen}"/>
+                <CheckBox Content="{x:Static p:Language.tool_creative_rainfrozen}" IsChecked="{Binding RainFrozen}"/>
+                <CheckBox Content="{x:Static p:Language.tool_creative_windfrozen}" IsChecked="{Binding WindFrozen}"/>
+                <CheckBox Content="{x:Static p:Language.tool_creative_biomespread}" IsChecked="{Binding BiomeSpreadFrozen}"/>
+                <Separator/>
+                <Grid ColumnDefinitions="Auto,*,38" RowDefinitions="Auto,Auto" ColumnSpacing="6">
+                    <CheckBox Content="{x:Static p:Language.tool_creative_difficulty}" IsChecked="{Binding EnableDifficulty}"/>
+                    <Slider Grid.Column="1" Minimum="0" Maximum="1" MinWidth="80" SmallChange="0.3333333"
+                            Value="{Binding Difficulty, Mode=TwoWay}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding DifficultyMultiplier, StringFormat={}{0:0.0}}" VerticalAlignment="Center"/>
+                    <CheckBox Grid.Row="1" Content="{x:Static p:Language.tool_creative_time_speed}" IsChecked="{Binding EnableTimeSpeed}"/>
+                    <Slider Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="1" SmallChange="0.3333333"
+                            Value="{Binding TimeSpeed, Mode=TwoWay}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding TimeMultiplier}" VerticalAlignment="Center"/>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

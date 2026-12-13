@@ -16,7 +16,7 @@ The theme is licensed under the Microsoft Public License (Ms-PL) and uses dynami
 
 Microsoft added a native Fluent theme in .NET 9 with Windows 11 aesthetics, integrated light/dark modes, and system accent color support.
 
-**Availability:** Both TEdit WPF (net10.0-windows) and TEdit5/Avalonia (net10.0) can use modern Fluent theming.
+**Availability:** Both TEdit WPF (net11.0-windows) and TEdit5/Avalonia (net11.0) can use modern Fluent theming.
 
 **Reference:** [WPF .NET 9 Fluent Theme](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/whats-new/net90)
 
@@ -53,8 +53,8 @@ Many projects use both together for the best of both worlds:
 
 | Target | Recommended Option |
 |--------|-------------------|
-| TEdit WPF (net10.0-windows) | Built-in Fluent Theme, MahApps.Metro, or Material Design |
-| TEdit5 (Avalonia, net10.0) | Built-in Avalonia Fluent themes |
+| TEdit WPF (net11.0-windows) | Built-in Fluent Theme, MahApps.Metro, or Material Design |
+| TEdit5 (Avalonia, net11.0) | Built-in Avalonia Fluent themes |
 
 ## Additional Resources
 

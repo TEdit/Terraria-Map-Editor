@@ -46,6 +46,7 @@ public static class PixelMap
         return Overlay(background.A, background.R, background.B, background.G,
                           color.A, color.R, color.B, color.G);
     }
+#if WINDOWS
     public static Color Overlay(this Color background, System.Windows.Media.Color color)
     {
         return Overlay(background.A, background.R, background.B, background.G,
@@ -61,6 +62,7 @@ public static class PixelMap
         return Overlay(background.A, background.R, background.B, background.G,
                           color.A, color.R, color.B, color.G);
     }
+#endif
     public static Color Overlay(byte a1, byte r1, byte b1, byte g1, byte a2, byte r2, byte b2, byte g2)
     {
         return Color.FromNonPremultiplied(
@@ -76,6 +78,7 @@ public static class PixelMap
         return VividLight(background.A, background.R, background.B, background.G,
                           color.A, color.R, color.B, color.G);
     }
+#if WINDOWS
     public static Color VividLight(this Color background, System.Windows.Media.Color color)
     {
         return VividLight(background.A, background.R, background.B, background.G,
@@ -91,6 +94,7 @@ public static class PixelMap
         return VividLight(background.A, background.R, background.B, background.G,
                           color.A, color.R, color.B, color.G);
     }
+#endif
     public static Color VividLight(byte a1, byte r1, byte b1, byte g1, byte a2, byte r2, byte b2, byte g2)
     {
         return Color.FromNonPremultiplied(
@@ -105,6 +109,7 @@ public static class PixelMap
         return LinearLight(background.A, background.R, background.B, background.G,
                           color.A, color.R, color.B, color.G);
     }
+#if WINDOWS
     public static Color LinearLight(this Color background, System.Windows.Media.Color color)
     {
         return LinearLight(background.A, background.R, background.B, background.G,
@@ -120,6 +125,7 @@ public static class PixelMap
         return LinearLight(background.A, background.R, background.B, background.G,
                           color.A, color.R, color.B, color.G);
     }
+#endif
     public static Color LinearLight(byte a1, byte r1, byte b1, byte g1, byte a2, byte r2, byte b2, byte g2)
     {
         return Color.FromNonPremultiplied(

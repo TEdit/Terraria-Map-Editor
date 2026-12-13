@@ -5,130 +5,55 @@ using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using SkiaSharp;
 using System;
+using System.Runtime.InteropServices;
 using TEdit.Common;
 using TEdit.Terraria;
 
 namespace TEdit5.Controls.WorldRenderEngine.Layers;
 
-public class MinimapPixelsCustomDrawOp : ICustomDrawOperation
+public class MinimapPixelsCustomDrawOp(Rect bounds, World world, bool showBackground,
+    TEdit.Render.PixelMap.Palette? palette = null) : ICustomDrawOperation
 {
-    private readonly World? World;
-
-    public MinimapPixelsCustomDrawOp(
-        Rect bounds,
-        World? world)
-    {
-        Bounds = bounds;
-        World = world;
-    }
-
-    public void Dispose() { }
-    public Rect Bounds { get; }
+    private SKImage? _image;
+    public Rect Bounds { get; } = bounds;
     public bool HitTest(Point p) => false;
-    public bool Equals(ICustomDrawOperation other) => false;
+    public bool Equals(ICustomDrawOperation? other) => false;
+    public void Dispose() => _image?.Dispose();
 
     public void Render(ImmediateDrawingContext context)
     {
-        if (World == null) { return; }
-
+        if (world.TilesWide <= 0 || world.TilesHigh <= 0) return;
         var leaseFeature = context.TryGetFeature<ISkiaSharpApiLeaseFeature>();
-        if (leaseFeature == null) { return; }
+        if (leaseFeature == null) return;
 
         using var lease = leaseFeature.Lease();
-
-        var canvas = lease.SkCanvas;
-        DrawWorldPixelTiles(canvas);
+        // Avalonia can replay this operation for unrelated viewport frames.
+        _image ??= CreateImage();
+        var destination = SKRect.Create((float)Bounds.Width, (float)Bounds.Height);
+        lease.SkCanvas.DrawImage(_image, destination, new SKSamplingOptions(SKFilterMode.Nearest));
     }
 
-    public TEditColor GetBackgroundColor(int y)
+    private SKImage CreateImage()
     {
-        if (World == null) { return TEditColor.White; }
-        if (y < 80)
-            return WorldConfiguration.GlobalColors["Space"];
-        else if (y > World.TilesHigh - 192)
-            return WorldConfiguration.GlobalColors["Hell"];
-        else if (y > World.RockLevel)
-            return WorldConfiguration.GlobalColors["Rock"];
-        else if (y > World.GroundLevel)
-            return WorldConfiguration.GlobalColors["Earth"];
-        else
-            return WorldConfiguration.GlobalColors["Sky"];
-    }
-
-    private SKBitmap CreateBitmapTile()
-    {
-        var world = World;
-
-        int worldWidth = world.TilesWide;
-        int worldHeight = world.TilesHigh;
-
-        int resolution = (int)Math.Ceiling(Math.Max(worldHeight / Bounds.Height, worldWidth / Bounds.Width));
-
-        int bmpWidth = (int)(world.TilesWide / resolution);
-        int bmpHeight = (int)(world.TilesHigh / resolution);
-
-        var blocks = world.Tiles;
-
-        var bmp = new SKBitmap(bmpWidth, bmpHeight, SKImageInfo.PlatformColorType, SKAlphaType.Premul);
-
-        for (int x = 0; x * resolution < worldWidth && x < bmpWidth; x++)
+        // Sample using the same full-control coordinates as minimap clicks.
+        int width = Math.Clamp((int)Math.Ceiling(Bounds.Width), 1, world.TilesWide);
+        int height = Math.Clamp((int)Math.Ceiling(Bounds.Height), 1, world.TilesHigh);
+        using var bitmap = new SKBitmap(width, height, SKColorType.Bgra8888, SKAlphaType.Opaque);
+        var pixels = MemoryMarshal.Cast<byte, SKColor>(bitmap.GetPixelSpan());
+        for (int y = 0; y < height; y++)
         {
-            for (int y = 0; y * resolution < worldHeight && y < bmpHeight; y++)
+            int worldY = y * world.TilesHigh / height;
+            var background = showBackground ? WorldPixelChunks.Background(world, worldY) : TEditColor.Black;
+            for (int x = 0; x < width; x++)
             {
-                int worldX = x * resolution;
-                int worldY = y * resolution;
-
-                var block = blocks[worldX, worldY];
-                //if (block.IsActive)
-                {
-                    var bgColor = GetBackgroundColor(worldY);
-                    var tileColor = PixelMap.GetTileColor(block, bgColor).ToSKColor().WithAlpha(255);
-
-                    bmp.SetPixel(
-                        x,
-                        y,
-                        tileColor);
-                }
+                int worldX = x * world.TilesWide / width;
+                var tile = world.Tiles[worldX, worldY];
+                var color = WorldPixelChunks.TileColor(tile, background, palette: palette);
+                pixels[y * width + x] = new SKColor(color.R, color.G, color.B);
             }
         }
 
-        bmp.SetImmutable();
-
-        return bmp;
-    }
-
-    private void DrawWorldPixelTiles(SKCanvas canvas)
-    {
-        if (World == null) { return; }
-
-        canvas.Save();
-
-        using var paint = new SKPaint
-        {
-            IsAntialias = true,
-            IsDither = false,
-            Color = SKColors.White,
-            Style = SKPaintStyle.Fill,
-            BlendMode = SKBlendMode.SrcOver,
-        };
-
-        var tile = CreateBitmapTile();
-
-        if (tile != null)
-        {
-            double xOffset = (Bounds.Width - tile.Width) / 2;
-            double yOffset = (Bounds.Height - tile.Height) / 2;
-            double width = Math.Min(tile.Width, Bounds.Width);
-            double height = Math.Min(tile.Height, Bounds.Height);
-
-
-            canvas.DrawBitmap(
-                tile,
-                new SKRect(0, 0, tile.Width, tile.Height),
-                new SKRect((int)xOffset, (int)yOffset, (int)width, (int)height)
-                );
-        }
-
-        canvas.Restore();
+        bitmap.SetImmutable();
+        return SKImage.FromBitmap(bitmap);
     }
 }

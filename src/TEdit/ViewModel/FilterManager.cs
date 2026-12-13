@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using System.Globalization;
+#if WINDOWS
 using System.Windows.Data;
+#endif
 using TEdit.Terraria;
 using System;
 using ReactiveUI;
@@ -316,6 +318,7 @@ namespace TEdit.ViewModel
         #endregion
     }
 
+#if WINDOWS
     /// <summary>
     /// Represents an item (such as a tile, wall, liquid, or wire) that can be filtered
     /// in the TEdit filter popup window. Each item has an ID, a display name, and a
@@ -354,4 +357,5 @@ namespace TEdit.ViewModel
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
             => (value is bool b && b) ? Enum.Parse(targetType, parameter.ToString()) : Binding.DoNothing;
     }
+#endif
 }

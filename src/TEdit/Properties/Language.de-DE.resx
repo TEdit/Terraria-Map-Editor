@@ -5915,4 +5915,28 @@ Der Fehler lautet:
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
   </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>Inhaltsversion</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>Filtert Auswahllisten und Suchergebnisse für diese Welt. Die Welt und ihre Speicherversion bleiben unverändert.</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>Neueste</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>An Weltversion binden</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>Bestimmte Version</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>Kacheln in Vanilla-Welten nach Weltversion filtern</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>Kacheln in tModLoader-Welten nach Weltversion filtern</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>Bindet Auswahllisten und Suchergebnisse automatisch an die geladene Weltversion, sofern für diese Welt keine eigene Einstellung festgelegt ist.</value>
+  </data>
 </root>

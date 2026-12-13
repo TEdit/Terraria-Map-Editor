@@ -5915,4 +5915,28 @@ TEdit の最大ワールドサイズ: {1}
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
   </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>コンテンツのバージョン</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>このワールドの選択リストと検索結果を絞り込みます。ワールドや保存バージョンは変更されません。</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>最新版</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>ワールドのバージョンに固定</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>バージョンを指定</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>通常のワールドでバージョンに応じてタイルを絞り込む</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>tModLoader のワールドでバージョンに応じてタイルを絞り込む</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>ワールドごとの設定がない場合、選択リストと検索結果を読み込んだワールドのバージョンに自動的に固定します。</value>
+  </data>
 </root>

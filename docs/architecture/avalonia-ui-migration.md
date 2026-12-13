@@ -1,0 +1,217 @@
+# TEdit 5 desktop UI migration
+
+Use the WPF application in [src/TEdit](../../src/TEdit) as the reference for the Avalonia desktop application in [src/TEdit5](../../src/TEdit5). The screen inventory below describes the WPF target. The core acceptance path is **open a world, paint a tile, undo, redo, save a copy and reopen it**.
+
+- goal: require 1:1 workflow and feature parity with WPF for beta. Keep the same items, commands, shortcuts, focus, visibility rules and file workflows on Windows, Linux and macOS. Avalonia can improve layout and interaction while retaining the visual density of the WPF editor.
+- anti: ship clipped, squished, misaligned or badly spaced controls. Every action must remain reachable in compact windows, with translated labels and at fractional display scales.
+- anti: preserve the prototype's document tabs, file manager, property grid, test styling or layout. Start with one active world per window, as in WPF.
+- goal: allow the shell and game view to develop independently and work together through a small explicit interface.
+- anti: implement rendering, camera math, texture loading or the game-view panel in the shell. Keep WPF working throughout the migration and retain the existing file formats.
+
+## Current implementation
+
+The desktop shell uses one active world, a collapsible rail with all 17 sidebar entries, a custom World Properties form and contextual tools. The two apps share the panel catalog, world generation and resize logic, tile editing helpers, paste settings, color mode, editable frame model and version sorting. The Avalonia project links WPF language resources and portable source files. Run [Sync-AvaloniaIcons.ps1](../../scripts/Sync-AvaloniaIcons.ps1) after WPF symbol changes to refresh the Fluent and custom icon paths.
+
+The Content Version menu after Help uses the [shared WPF filter](../../src/TEdit/Configuration/ContentVersionFilter.cs) to limit picker and search results. Locking uses the loaded world's version. Unlocking restores the last manual release or Latest. Settings → Filter & Search controls the defaults independently for vanilla worlds (unlocked) and tModLoader worlds (locked). Mod IDs remain available. The choice leaves world data, save format and scripting catalogs intact.
+
+Avalonia stores per-path overrides alongside camera position in its own `TEdit5/worldViewState.json` under application data. Path keys are case insensitive on Windows and case sensitive elsewhere. A preference without a camera position leaves the initial view at spawn. New, cropped and expanded worlds inherit the defaults and keep changes in memory until first save. Save As carries the active choice to the destination. Script loads and saves use the same document lifecycle.
+
+Keyboard, pointer and wheel bindings use WPF action IDs and apply on Settings Save. The game host scopes pointer gestures so they do not steal input from sidebar lists or dialogs. Hold-to-pan requires a key or button. World edits use per-document history. Crop and Expand return a new unsaved document with a fresh history and require Save As. They reject unsupported modded and Windows Phone worlds. The UV editor stages changes until confirmation and records one undo entry. Sprite sheet metadata can be exported to a new JSON file.
+
+The sprite browser, sheet editor, material buttons and search rows use [SpritePreviews](../../src/TEdit5/Services/SpritePreviews.cs) through the renderer's [AppTextures](../../src/TEdit5/Services/AppTextures.cs) service. Texture availability is independent of the installed directory shown in About. A source change invalidates the cache, refreshes attached controls and rejects results from earlier generations. Thumbnail requests decode sheets asynchronously. Recycled rows cancel pending requests and dispose their own bitmaps. The cache retains up to 4,096 crops within 16 MiB and one active sheet up to 8 MiB. The editor owns its open sheet separately. Both views map world UVs to texture coordinates for wrapped sheets. The editor supports zoom and selection, uses the WPF frame grid and detection algorithms, and can edit metadata when a texture is unavailable.
+
+The shell owns selection PNG and Leaflet export destinations, progress and cancellation. The viewport supplies the export functions. Pencil and Brush support routed wires, and Fill, Hammer, Morph and Sprite use document history and dirty-region notifications. The status line reserves a fixed height at each window width to keep hover text from moving the centered viewport. Selection actions stay outside the horizontally scrolling tool options.
+
+Loading validates the candidate before replacing the session. Interactive loads ask for confirmation when required. Unattended loads return a result without opening a dialog. Autosave tracks separate property and undo checkpoints so a recovery copy cannot clear the manual-save indicator. Backup and autosave sources require Save As. Local JavaScript and Lua commands share WPF engines, while MCP uses its own permissions and remains disabled by default. The desktop application starts its optional services only in standalone mode.
+
+Local scripts use the WPF JavaScript and Lua syntax definitions. File operations validate replacement and overwrite decisions and rebind to the new document on load. Sprite APIs use the current world's unfiltered sheets. The interactive save prompt identifies the changed file in a world and its companion pair, including a deleted companion.
+
+Compact horizontal sliders center their tracks after excluding the two unused Fluent tick rows. Regression checks measure thumb bounds at 100%, 125% and 150%. Settings sliders keep their value readouts and snap intervals. Saving a changed texture path switches the catalog. Settings → Paths can also request a rescan of the current Terraria and mod archives. Mod preview cache entries use archive, category and asset names because virtual IDs can change across worlds.
+
+Diagnostic ZIPs reuse the WPF session writer and include a bounded session log of event codes and exception types. MCP clients can dismiss the consent or load confirmation without accepting either. With the default deployment, the privacy prompt records local interest only. A standalone Release deployment may supply the runtime configuration property `TEdit5.ApplicationInsightsKey`. A valid routing key requires a separate user decision tied to that destination and the current data policy. Legacy interest cannot enable delivery. Disabling reporting in Settings → Privacy and saving disposes the transport. The adapter makes a single bounded HTTPS attempt for an unhandled exception with an allowlisted category, numeric version, OS family and UTC time. It has no disk queue, retry or redirect support. Tests inject an in-memory handler. Deployment approval, regional ingestion compatibility and retention review remain open.
+
+The bundled texture pack serves previews without an installed game. A partial installation can override individual sheets while the rest come from the pack. Vanilla and mod readiness each refresh attached previews. The selected world's mod maps supply the material picker entries. A missing mod asset leaves its preview empty. The player file model currently supplies vanilla item IDs only.
+
+The player editor asks for confirmation when the open player file has changed or disappeared, or when Save As targets an existing file. Chest editing supports multiple selected slots, bulk actions and clipboard shortcuts. The visible editor publishes its selected chest for the viewport. Collapsing the panel clears the open-chest frame and keeps the draft for reopening. The object editor can focus its target in the NBT explorer. Local scripts use the same filtered selection copy helper as the editor clipboard.
+
+Headless tests use the bundled pack by default. Set `TEDIT_TEST_CONTENT` to a Terraria Content directory for installed texture coverage. The test host creates a separate cache under its output directory. The modded round-trip test needs both Git LFS fixtures in `src/TEdit.Tests/WorldFiles`, `CalamitySmall.wld.zip` and `CalamitySmall.twld`.
+
+The remaining parity review includes platform-specific settings, mod assets, optional reporting infrastructure and native startup, file and update dialogs. Verify the inventory below with the integrated renderer before marking beta ready.
+
+## Main screen
+
+Reference [MainWindow.xaml](../../src/TEdit/MainWindow.xaml), [code-behind](../../src/TEdit/MainWindow.xaml.cs), [App.xaml](../../src/TEdit/App.xaml) and [GlobalStyles.xaml](../../src/TEdit/Themes/GlobalStyles.xaml). Compare the same world and window size in both apps. Start at 1600 × 900 logical units.
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ TEdit icon · world / application title                       Window controls │
+│ File   Edit   Layers   Plugins   Debug   Help                                │
+├──────┬────────────────────────────────────────┬──────────────────┬───────────┤
+│ File │ Context controls, horizontally         │ Minimap          │ Sponsor   │
+│ Zoom │ scrollable as one strip                │ 300 × 130        │ 140 wide  │
+│ Edit ├────────────────────────────────────────┴─┬─┬──────────────┴────┬──────┤
+│      │                                          │ │ Panel title       │ Rail │
+│ Tool │ Game-view host                           │ │ and content       │  ⋮   │
+│ list │                                          │ │                   │      │
+│      │                                          │ │ or panel picker   │ More │
+│      │                                          │ │                   │ All  │
+├──────┴──────────────────────────────────────────┴─┴───────────────────┴──────┤
+│ Position · Depth · Tile · Wall · Extras · Frame · Paint · Size · Mode    Job │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Theme and geometry.** Base Avalonia Fluent styles on WPF's dark resources. Start with 12-unit type, 24-high title bar and compact text inputs, #2D2D2D controls, #181818 sidebar, #CCCCCC text and #3CC83C accents. Match custom vector icons, hover, pressed, focus and disabled states. Respect native window controls, placement and scaling.
+- **Menus.** File covers New, Open, save variants, language, Settings, map export, update indicator and Exit. Edit covers history, clipboard, delete and selection export. Layers covers texture and color modes, grid, backgrounds, walls, tiles, coatings, glow and intensity, liquids, actuators, wires and transparency, points, radii, minimap, borders and zoom thresholds. Bind Plugins to registered actions. Debug toggles NBT overlay. Help opens wiki, log, diagnostics export and About.
+- **Left rail.** Use 32 × 32 buttons with 20-unit icons and vertical wrapping. Start with New, Open, Save, Zoom In/Out, Undo/Redo, Delete, Crop, Expand and Copy. Follow the [tool registration order](../../src/TEdit/ViewModel/ViewModelLocator.cs) with Paste, Arrow (default), Selection, Picker, Pencil, Brush, Hammer, Fill, Point, Sprite2 and Morph. Reflect the active tool and configured shortcuts in buttons and tooltips.
+- **Status and overlays.** Show hover details, selection dimensions, drawing mode and progress. Clicking Frame with an active selection opens the UV editor. Place notifications, owned dialogs and operation cancellation above the shell. Block conflicting commands and world edits while busy. Keep progress, cancellation when supported and viewport presentation alive.
+
+### Context strip
+
+Activating Sprite2 opens the Sprites sidebar. Arrow inspects the tile at secondary-button release, so dragging can change the target without moving the sidebar during the gesture. Losing capture cancels inspection.
+
+The [WPF tool test](../../src/TEdit.Tests/Mcp/WpfToolbarMcpTests.cs) and [Avalonia toolbar test](../../src/TEdit5.Tests/Tools/ToolbarMcpTests.cs) use isolated worlds and temporary read-only MCP profiles. They compare selection bounds, spawn coordinates, tile and wall changes, slopes and sprite frames. They inspect Picker and Arrow state directly and check the backing tiles remain unchanged. Avalonia uses headless button clicks and a unit-scale pointer surface. WPF dispatches the editor's tool and tile mouse events. The viewport tests cover camera transforms and rendering separately.
+
+Evaluate the [six views](../../src/TEdit/View/TopPanel) independently, in this order. Keep the minimap and sponsor area pinned at the right. When space runs out, scroll the controls. Test a brush with a selection and a floating paste with a selection.
+
+| View | Visible when | Controls |
+|---|---|---|
+| NPC selector | Point | Point or NPC target |
+| Brush settings | Brush-type tool, including Hammer, or Morph | Dimensions, outline, shape, rotation, flip and spray |
+| Paint mode | Brush, Pencil, Picker or Fill | Tile/wall, liquids, paint, coating, extras, wire routing and replacement, track and platform options |
+| Morph biome | Morph | Safe/destructive conversion, biome, moss, affected types and excluded tiles |
+| Paste layer | Paste is floating | Position, size, flip, rotate, accept and cancel |
+| Selection toolbar | Selection is active | Deselect, PNG scale choices and map tile export |
+
+### Right sidebar
+
+The table follows [default display order](../../src/TEdit.Editor/SidebarDefinition.cs). Keep [SidebarTab IDs](../../src/TEdit.Editor/SidebarTab.cs) stable through reorder, hiding, localization and overflow. The WPF XAML declares tabs in ID order. Using that order for the rail would put History last.
+
+| Group | Panel and ID | Main interactions | Step |
+|---|---|---|---|
+| World | World Properties (0) | Identity, seed, spawn/dungeon, time, weather, heights, difficulty, progression, events, ores, trees and background previews | 2, 5 |
+| Edit | Palette (1) | Tiles and Masks tabs, shared pickers, mask presets, replace all or selection | 3 |
+| Edit | Special Tiles (2) | Arrow secondary action opens the matching object editor | 5 |
+| Edit | Sprites (3) | Vanilla/mod search, tile/style grids, size, biome, auto selection and sheet editor | 4 |
+| Edit | Clipboard (4) | Schematic list, previews, import/export, layer options, transforms, instant and floating paste | 4 |
+| Edit | History (16) | Undo/redo counts, current and undone states, jump to start or entry | 3 |
+| Inspect | Find (12) | Chest contents, tiles, walls, sprites, selection scope, result list and navigation | 5 |
+| Inspect | Filter (11) | Tile, wall, liquid, wire and sprite filters, hide, darken, desaturate, background, clipboard and apply/clear | 5 |
+| Inspect | Analysis (6) | Run analysis, view report and save | 5 |
+| Inspect | Tile Entities (9) | Inspect entity data, item slots, stack, prefix and logic state | 5 |
+| Inspect | NBT Explorer (14) | Requires `HasTwldData`. Search/refresh tags, edit supported values, zoom and open related editor | 6 |
+| Characters | NPCs (5) | Add/remove, rename, variants, shimmer, party and go to NPC | 5 |
+| Characters | Bestiary (7) | Search, load, clear, complete, save and update kill tally | 5 |
+| Characters | Banners (8) | Import, filter, view kills, edit claimable counts, max, reset and save | 5 |
+| Creative | Creative Powers (10) | Load, edit and save world powers | 5 |
+| Creative | Player Editor (15) | Requires `EnablePlayerEditor`. Separate player file, appearance and preview, equipment, inventory, banks, buffs, stats and Journey | 6 |
+| Scripts | Scripting (13) | Script and engine selection, editor, completion, API reference, run/stop, progress and output | 6 |
+
+Start at 440 wide including the rightmost rail, with a 5-unit splitter and 600 maximum. Use 36-high shortcuts with 18-unit icons through 1080 window height and 48-high shortcuts with 24-unit icons above it. Clicking the active shortcut collapses to 50 and disables the splitter. Restore the previous width on expansion, with a 300 minimum for Find, Filter, NBT and History and a 408 minimum for paired controls. Selecting another panel or opening the picker expands it.
+
+Port [shortcut handling](../../src/TEdit/UI/Xaml/SidebarTabControl.cs) and [overflow behavior](../../src/TEdit/UI/Xaml/OverflowTabPanel.cs). Reserve the bottom button for the grouped panel picker. Overflow lists shortcuts that no longer fit. Hidden shortcuts remain accessible through the picker. Unavailable panels cannot open. Share visibility and ordering with Settings, including hold-and-drag, move up/down and reset. World Properties, Sprites and Clipboard cannot be hidden. Preserve panel state on switches and route automatic navigation by ID, including Sprite2 → Sprites and Copy → Clipboard.
+
+## Other screens and entry points
+
+| Entry | Screen or dialog | Step |
+|---|---|---|
+| Launch | Optional splash, missing content path, texture notice and telemetry choice. Complete prompts before loading a command-line file or opening World Explorer | 2 |
+| Open or startup without a path | World Explorer with vanilla/tModLoader switch, search, favorites, metadata, cloud/corrupt/backup indicators, backup actions, preview, browse, reveal, refresh, clear cache and New. File drop uses the same load path | 2 |
+| New | World properties and expandable generation options for hills, caves, underworld and ores | 2 |
+| Load or reload | Confirmation for newer, legacy, modded and invalid worlds. Keep the current session until a replacement loads successfully | 2 |
+| Save, replace world or exit | Native file pickers, Save As Version with preservation option, backup and overwrite handling, unsaved changes, failure and cancellation. Track autosave separately so the title and close prompt still reflect changes since the last manual save | 2 |
+| File → Settings | Searchable groups, paths, privacy, experimental features, layers, rendering, filters, scripting and panel picker. Capture keyboard, mouse and wheel gestures, remove and reset bindings. Stage MCP preferences until Save and keep live profile actions separate | 1, 2, 6 |
+| Help and application services | About, wiki/log opening, diagnostics save, crash report choice and update prompts | 2, 7 |
+| Selection, File or Edit | Crop confirmation, Expand World, UV editor, selection PNG at 1/4/8/16 pixels per tile, whole-world or selection map export | 4 |
+| Sprites → Edit | Sprite Sheet Editor with selection and preview | 4 |
+| Special Tiles | Instructions, sign, chest, item frame, Dead Cells jar, plate, mannequin, hat rack, weapon rack, kite, critter and Christmas tree views. Reuse the item editor in player and entity screens | 5 |
+| Plugins | Block Shuffle, House Gen, Image to Pixel Art, Randomizer, Remove Tile With, Replay recorder/player, Simple Ore Generator and Text Statue windows | 7 |
+| Other registered plugin actions | Cleanse World, Player Map Renderer, both chest removal actions, Sand Settle, Sprite Debugger, Unlock All Chests and debug-only Texture Export. Preserve prompts, file pickers and results | 7 |
+
+Use [popups](../../src/TEdit/View/Popups), [sidebar views](../../src/TEdit/View/Sidebar) and [plugins](../../src/TEdit/Editor/Plugins) reachable from the application. Exclude the test window, old chest/sign popups and standalone Mask and Kill Tally views unless a live entry point emerges. Their active workflows belong in Special Tiles, Palette and Bestiary.
+
+## Game-view integration
+
+[MainWindow](../../src/TEdit5/Views/MainWindow.axaml) exposes one stretching `ContentControl` named `GameHost` bound to `SelectedDocument`. Its replaceable `ContentTemplate` creates a `DocumentView` with the [DesktopGL viewport](desktop-sprite-viewport.md). Tests substitute a control with no graphics device. `MainWindowViewModel.ReplaceDocument` switches sessions. `DocumentViewModel` supplies `Layers`, selection, paste state and `TilesChanged(x, y, height, width)`. The view registers focus and zoom handlers. Toolbar zoom uses the view center and keyboard zoom passes the keyboard flag so the viewport can apply the chosen cursor anchoring. Keep Skia for Avalonia composition and the minimap.
+
+| Direction | Responsibility |
+|---|---|
+| Shell → game view | Supply host bounds and active session, request zoom, focus or pan to a tile, send layer/filter and interaction state, provide selection, tool preview and changed regions, request exports |
+| Game view → shell | Report ready/error, supported features, zoom, hover tile or pointer exit, and tile-space pointer actions with buttons and modifiers. Return export progress and completion |
+| Game-view owner | Implement the control, input capture and coordinate conversion, camera, drawing, overlays, minimap projection and renderer-backed preview/export services |
+| UI owner | Own layout, commands, shortcut routing, dialogs, file destinations, status text, tool settings, edit dispatch and history. Host minimap and thumbnails and consume the owner's outputs |
+
+Use world tile coordinates across the boundary. Attach once per active world, release subscriptions on replacement and ignore stale results. Route captured input once and end gestures on capture loss. Text fields, script editor and modal dialogs take priority over editor shortcuts. The test host can emit tile events and record requests without a GPU. Verify real minimap clicks, overlays, resizing and exports with the integrated control.
+
+## Desktop packaging
+
+Use PowerShell 7.3 or later and the latest stable .NET 11 SDK for local self-contained Release ZIPs. The Windows WPF build uses `build.ps1` and the same Velopack CLI as the Avalonia installer.
+
+```powershell
+./build-avalonia.ps1 -RuntimeIdentifier win-x64,linux-x64,osx-x64,osx-arm64
+```
+
+The default release is TEdit 5.3-beta0. ZIP and Flatpak filenames use `5.3-beta0`. The .NET product version and Velopack packages use `5.3.0-beta.0` so beta numbers sort numerically. Use `-VersionSuffix beta1` for the next beta or just `-VersionPrefix 5.3.0` for a stable build.
+
+Outputs go to `release/` by default. Use `-ReleasePath` to choose another directory and `-Force` to replace same-name outputs. Release packaging requires the half-resolution `Content/Vanilla.tpack` and rejects full and quarter packs. Only `-Preflight` permits a missing pack, with distinct `*-preflight-*.zip` names.
+
+### GitHub Actions
+
+[Avalonia desktop CI](../../.github/workflows/avalonia.yml) runs on pushes to `main` and `avalonia_v5`, pull requests and manual dispatch. The default version stays at `5.3-beta0` across reruns. A manual run accepts `X.Y-betaN`, `X.Y.Z-beta.N` or `X.Y.Z-beta.N.M` and preserves that spelling in filenames. Choose a higher version than the installed beta to exercise an update.
+
+The Linux job tests the bundled pack, cache and headless editor in Release. Git LFS supplies the `CalamitySmall.wld.zip` and `CalamitySmall.twld` fixtures. Fork pull requests stop after these tests. Other runs repeat the tests on Windows and both Mac architectures, then build ZIPs on their native runners. Headless tests do not exercise the desktop compositor or GPU.
+
+Before packaging, the Windows job also runs `WpfDesktopParityTests` and `WpfToolbarMcpTests` against temporary loopback servers. These checks compare inspect-only and editing clients across desktop hosts and exercise all eleven WPF toolbar tools. They require no external MCP endpoint or credentials.
+
+The workflow keeps artifacts for seven days. Each `portable-<rid>` artifact contains `TEditAvalonia-<version>-<rid>.zip`. The Windows and Linux packaging jobs consume their corresponding ZIPs and produce `installer-win-x64-beta` and `flatpak-linux-x64`. The workflow has read-only repository permissions and creates no tags, releases or public feeds.
+
+The [desktop release workflow](../../.github/workflows/cut-release.yml) runs on a pushed tag. Short beta tags such as `5.3-beta0` call the same Avalonia workflow and include all four ZIPs, the Flatpak, the Windows installer and its full update package and feed alongside WPF in one GitHub prerelease. Existing three-part WPF tags such as `5.2.6-beta10` and `5.2.5` keep the WPF-only path. Only the final publication job has repository write access. It checks for missing or duplicate filenames, verifies each feed against its package and marks beta releases as prereleases before publication.
+
+### Windows installer and updates
+
+On Windows, use a fresh output directory for each installer build.
+
+```powershell
+dotnet tool install --global vpk --version 1.2.161 --allow-roll-forward
+./build-avalonia-installer.ps1 -ArchivePath release/TEditAvalonia-5.3-beta0-win-x64.zip -ReleasePath release/installer -Channel beta
+```
+
+The result contains an unsigned Setup executable for new installations, a full `.nupkg` and Velopack indexes. An installed client defaults to its manifest channel unless the user has saved a preference. Windows beta updates use `releases.avalonia-win-x64-beta.json` and its exact referenced `.nupkg` on a public GitHub prerelease in `TEdit/Terraria-Map-Editor`. Avalonia uses package ID `TEditAvalonia.win-x64`. WPF keeps `TEdit` and `releases.beta.json`. Portable builds skip automatic update checks and open the releases page from File → Update.
+
+### Linux Flatpak
+
+On Ubuntu 24.04, packaging uses `flatpak`, `ostree`, `appstream`, `appstream-compose`, `desktop-file-utils` and `python3`. Use the matching Linux x64 ZIP and version.
+
+```bash
+version=5.3-beta0
+zip="release/TEditAvalonia-$version-linux-x64.zip"
+bash packaging/flatpak/build.sh "$zip" "${zip%.zip}.flatpak" "$version"
+```
+
+The script imports the beta bundle into a temporary OSTree repository and compares the exported files against the staged payload. Building requires no Flatpak SDK or configured remote. Running requires Freedesktop Platform 25.08.
+
+Launch with `flatpak run dev.tedit.TEdit` or open a `.wld` file using the desktop entry. The launcher uses X11 or XWayland when available, including on older WSLg. For native Wayland on a compositor supporting `xdg_wm_base` v3, use `flatpak run dev.tedit.TEdit --wayland`. The launcher selects Wayland automatically in a Wayland-only session, including when opening a world file.
+
+The sandbox can edit the default Terraria data folder and the Steam Flatpak's Terraria data folder. It reads Terraria Content and tModLoader Workshop 1281930 in the usual Steam libraries. A single-file picker grant can omit a neighboring `.twld` or prevent creating temporary files and backups. To edit worlds elsewhere, grant access to the containing folder for that session with `flatpak run --filesystem="/absolute/path/to/worlds" dev.tedit.TEdit`. For alternate installations, use `--filesystem="/absolute/path/to/Content:ro"` and select that directory in TEdit settings. Network access supports optional MCP connections and online features.
+
+## Implementation sequence and acceptance
+
+| Step | Build in this order | Evidence to move on |
+|---|---|---|
+| 0 · Baseline and host | Capture WPF reference states. Agree on the host boundary, create the test host and decouple the preview as described above | Preview still opens a world. The shell can swap worlds and resize without a concrete renderer |
+| 1 · Shell | Theme, icons, localization, command registry, dialog service, status and busy states, rails, panel picker, shortcuts and Settings frame | Compare expanded, collapsed, overflowing and reordered rails. A hidden shortcut opens by ID. Settings and the picker agree after restart |
+| 2 · World lifecycle | Startup, Explorer, New, Open, Save, close, Settings, basic World Properties and read-only game view | Load from startup, drop and Explorer. Change a title, save a copy and reopen. Cancel a load, reject a bad file and verify the previous world survives |
+| 3 · First edit | Implement undo and dirty-region reporting first. Add Arrow, Selection, Pencil, Palette and History, then Brush, Picker, Fill, Hammer and Morph with their strips | Paint, undo, redo, save and reopen. A stroke produces one history entry. Verify masking and keyboard focus with the real game view |
+| 4 · Area and sprite editing | Clipboard, cut/copy/delete, Paste, selection actions, Sprites, sheet and UV editors, crop, expand and exports | Copy a selection with a chest, transform and cancel, then paste, undo and reopen. Check exported dimensions and sprite placement |
+| 5 · Inspect and edit | Complete World Properties and Point. Build common search, item and sprite pickers, then Special Tiles, Find, Filter, Analysis, Tile Entities, character panels and Creative Powers | Find and navigate to an object, edit it, save and reload. Clear filters without changing world data. Verify linked panel navigation after reorder |
+| 6 · Specialized editors | NBT, player files, scripting and MCP settings. Integrate the editor, preview and host services separately | Test vanilla and modded gates, player save to a copy, script completion and cancellation, and Settings Save versus Cancel |
+| 7 · Plugins and release comparison | Port plugin windows and actions, finish diagnostics/update flows and run full desktop comparisons | Exercise every registered action in the applicable build. Verify no placeholder actions, stale data or dependency on the test host in shipping builds |
+
+Steps 1 and 2 can progress against the test host while rendering evolves. Build the property forms and reusable pickers alongside step 3. Player editing depends on the item editor, NBT navigation on object editors, and scripting and plugins on the shared operation and undo path. Defer only renderer-dependent checks until integration.
+
+### Implementation and verification notes
+
+- Use compiled Avalonia bindings and ReactiveUI in TEdit5. Share translated [language resources](../../src/TEdit/Properties) and action IDs. Keep platform dialogs, shortcuts, clipboard access and icons in UI adapters. Avoid referencing the Windows desktop assembly from TEdit5.
+- Keep window layout, shortcut bindings and user preferences at application scope. Give each world session its own selection, edit history, dirty state, operation lifecycle and panel data. Bind menus, tools and panels to the same commands and shared picker state.
+- Reuse [TEdit.Editor](../../src/TEdit.Editor) and [TEdit.Terraria](../../src/TEdit.Terraria). Extract portable logic from the WPF tool, undo, clipboard and operation implementations as needed. Each [document](../../src/TEdit5/ViewModels/DocumentViewModel.cs) owns an undo manager built from the WPF sources. Changes flow through the region callback to the viewport and minimap. Save checkpoints use history entry identity to distinguish a new edit after undo.
+- Test panel order and availability, command enablement, focus, shortcut conflicts, tool-strip combinations, busy/cancel and world replacement without graphics. Use the existing [sidebar](../../src/TEdit.Tests/Configuration/SidebarPanelTests.cs), [undo](../../src/TEdit.Tests/Undo), [clipboard](../../src/TEdit.Tests/Clipboard) and [operation](../../src/TEdit.Tests/Scripting/WorldOperationCoordinatorTests.cs) tests as behavioral references.
+- Compare WPF and Avalonia at 1600 × 900 and 1280 × 720, at 100% and 150% scaling. Include long translations, Arabic, keyboard-only navigation, missing textures, large lists, repeated open/close and monitor changes. Mask the game surface for shell screenshot comparisons. Check the combined application separately on Windows, Linux and macOS with temporary copies of vanilla, backup and modded worlds.

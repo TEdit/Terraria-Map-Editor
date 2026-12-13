@@ -306,8 +306,10 @@ class BlendRules
     }
 
     //This function resets the UV state for the specified tile locations (as well as nearby tiles) such that the UV cache must be re-evaluated
+#if WINDOWS
     public static void ResetUVCache(WorldViewModel _wvm, int tileStartX, int tileStartY, int regionWidth, int regionHeight) =>
         ResetUVCache(_wvm.CurrentWorld, _wvm.TilePicker, tileStartX, tileStartY, regionWidth, regionHeight);
+#endif
 
     public static void ResetUVCache(World world, IReadOnlyList<Vector2Int32> tiles)
     {

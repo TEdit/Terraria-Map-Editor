@@ -17,7 +17,19 @@
   <Project Path="TEdit.ModScraper/TEdit.ModScraper.csproj">
     <Build Project="false" />
   </Project>
+  <Project Path="TEdit.TexturePacks/TEdit.TexturePacks.csproj">
+    <Build Project="false" />
+  </Project>
+  <Project Path="TEdit.TexturePacks.Tests/TEdit.TexturePacks.Tests.csproj">
+    <Build Project="false" />
+  </Project>
+  <Project Path="TEdit.TexturePacker/TEdit.TexturePacker.csproj">
+    <Build Project="false" />
+  </Project>
   <Project Path="TEdit5/TEdit5.csproj">
+    <Build Project="false" />
+  </Project>
+  <Project Path="TEdit5.Tests/TEdit5.Tests.csproj">
     <Build Project="false" />
   </Project>
   <Properties Name="TestCaseManagementSettings" Scope="PostLoad">

@@ -1,0 +1,289 @@
+using System;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Templates;
+using Avalonia.Layout;
+using Avalonia.Media;
+using TEdit.Geometry;
+using TEdit.Properties;
+using TEdit.ViewModel;
+using TEdit5.ViewModels;
+using TEdit5.ViewModels.Inspect;
+using static TEdit5.Views.Inspect.InspectPanelFactory;
+
+namespace TEdit5.Views.Inspect;
+
+internal static class QueryPanels
+{
+    private static Button IconButton(string label, string icon)
+    {
+        var button = Button(label);
+        button.Content = Row("Auto,Auto", EditorIcons.Create(icon, 14), Label(label));
+        button.Padding = new Thickness(8, 3);
+        AutomationProperties.SetName(button, label);
+        return button;
+    }
+
+    private static Control WithPicker(string title, QueryPickerViewModel picker, StackPanel options)
+    {
+        var actions = new ScrollViewer { Content = options };
+        var panel = Panel(title, new QueryPicker { DataContext = picker }, bottom: actions);
+        panel.SizeChanged += (_, e) => actions.MaxHeight = Math.Max(72, e.NewSize.Height - (e.NewSize.Width < 260 ? 195 : 165));
+        return panel;
+    }
+
+    private static TextBlock Summary(QueryPickerViewModel picker)
+    {
+        var text = Label(Language.find_no_selection);
+        void Update() => text.Text = picker.Count == 0 ? Language.find_no_selection :
+            string.Format(Language.find_selection_summary, picker.Count);
+        void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName == nameof(picker.Count)) Update();
+        }
+        text.AttachedToVisualTree += (_, _) => { picker.PropertyChanged += Changed; Update(); };
+        text.DetachedFromVisualTree += (_, _) => picker.PropertyChanged -= Changed;
+        return text;
+    }
+
+    public static Control Find(DocumentViewModel document)
+    {
+        var state = document.Inspection;
+        var picker = state.FindPicker;
+        var distance = new CheckBox { Content = Language.find_calculate_distance };
+        var autoZoom = new CheckBox { Content = Language.find_auto_zoom };
+        ToolTip.SetTip(autoZoom, Language.find_auto_zoom_tooltip);
+        var selection = new CheckBox { Content = Language.statusbar_selection_label };
+        var search = IconButton(Language.find_search_world, "Search20");
+        search.Background = SolidColorBrush.Parse("#5CCA5C");
+        search.Foreground = Brushes.Black;
+        search.MinHeight = 32;
+        var clear = IconButton(Language.common_clear, "Dismiss20");
+        var summary = Label("");
+        summary.TextAlignment = TextAlignment.Center;
+        var results = new ListBox
+        {
+            Height = 150, Padding = new Thickness(0),
+            ItemTemplate = new FuncDataTemplate<WorldMatch>((match, _) =>
+            {
+                if (match == null) return null;
+                var text = RowLabel(match.ToString());
+                if (match.Choice is not { HasPreview: true } choice) return text;
+                return Row("Auto,*", new TilePreview { Width = 22, Height = 22, Kind = choice.PreviewKind,
+                    Id = choice.Id, U = choice.U, V = choice.V }, text);
+            })
+        };
+        var prev = Button(Language.find_prev);
+        var next = Button(Language.find_next);
+        prev.MinWidth = next.MinWidth = 52;
+        var edit = Button(Language.common_edit);
+        var focus = Button(Language.nbt_zoom_to_tile_tooltip);
+        focus.Content = EditorIcons.Create("ZoomIn20", 15);
+        AutomationProperties.SetName(focus, Language.nbt_zoom_to_tile_tooltip);
+        ToolTip.SetTip(focus, Language.nbt_zoom_to_tile_tooltip);
+
+        void Update()
+        {
+            summary.Text = state.Results.Summary(results.SelectedIndex);
+            prev.IsEnabled = next.IsEnabled = state.Results.Rows.Count > 1;
+            edit.IsVisible = state.CurrentResult?.Source != null;
+            focus.IsVisible = document.CanFocus && state.CurrentResult != null;
+        }
+
+        void Show(SearchResults data, WorldMatch? selected = null)
+        {
+            state.CurrentResult = null;
+            results.ItemsSource = data.Rows;
+            if (selected != null) results.SelectedItem = selected;
+            else results.SelectedIndex = data.Rows.Count > 0 ? 0 : -1;
+            Update();
+        }
+
+        void Focus()
+        {
+            if (document.CanFocus && state.CurrentResult is { } current)
+            {
+                if (autoZoom.IsChecked == true)
+                    document.Zoom = Math.Clamp(Math.Max(100, document.Zoom), document.MinZoom, document.MaxZoom);
+                document.RequestFocus(current.X, current.Y);
+            }
+        }
+
+        void Move(int delta)
+        {
+            int count = state.Results.Rows.Count;
+            if (count == 0) return;
+            results.SelectedIndex = (results.SelectedIndex + delta + count) % count;
+            results.ScrollIntoView(results.SelectedIndex);
+        }
+
+        prev.Click += (_, _) => Move(-1);
+        next.Click += (_, _) => Move(1);
+        focus.Click += (_, _) => Focus();
+        results.SelectionChanged += (_, _) =>
+        {
+            state.CurrentResult = results.SelectedItem as WorldMatch;
+            Update();
+            Focus();
+        };
+        edit.Click += (_, _) =>
+        {
+            if (state.CurrentResult?.Source is not { } source) return;
+            state.OpenObject(source);
+            document.OpenPanel(SidebarTab.SpecialTiles);
+        };
+        search.Click += async (_, _) =>
+        {
+            if (picker.Count == 0 || (selection.IsChecked == true && !document.Selection.IsActive))
+            {
+                summary.Text = Language.find_no_selection;
+                return;
+            }
+            using var operation = document.TryBeginOperation(Language.find_search_world);
+            if (operation == null) return;
+            try
+            {
+                var query = picker.Snapshot();
+                bool sort = distance.IsChecked == true;
+                RectangleInt32? area = selection.IsChecked == true ? document.Selection.SelectionArea : null;
+                var results = await Task.Run(() => query.Find(document.World, sort, area));
+                if (query.ForContentVersion() == query) state.Results = results;
+            }
+            catch (Exception error) { summary.Text = error.Message; }
+        };
+        clear.Click += (_, _) =>
+        {
+            picker.Clear();
+            state.Results = new([], 0);
+        };
+
+        // Scripts and version changes can invalidate a search even while the panel is detached.
+        void OnResultsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName == nameof(state.Results)) Show(state.Results);
+        }
+        results.AttachedToVisualTree += (_, _) =>
+        {
+            state.PropertyChanged += OnResultsChanged;
+            if (!ReferenceEquals(results.ItemsSource, state.Results.Rows))
+                Show(state.Results, state.CurrentResult);
+            else if (state.CurrentResult != null && results.SelectedItem != state.CurrentResult)
+                results.SelectedItem = state.CurrentResult;
+        };
+        results.DetachedFromVisualTree += (_, _) => state.PropertyChanged -= OnResultsChanged;
+        var controls = new StackPanel
+        {
+            Spacing = 6,
+            Children =
+            {
+                Summary(picker), new WrapPanel { ItemSpacing = 5, Children = { distance, autoZoom, selection } },
+                Row("*,Auto", search, clear), Row("Auto,*,Auto", prev, summary, next),
+                results, Row("Auto,*", focus, edit)
+            }
+        };
+        return WithPicker(Language.sidebar_find_title, picker, controls);
+    }
+
+    public static Control Filter(DocumentViewModel document)
+    {
+        var state = document.Inspection;
+        var picker = state.FilterPicker;
+        var hide = new CheckBox { Content = Language.menu_filter_hide,
+            IsChecked = document.Layers.FilterMode == TEdit.ViewModel.FilterManager.FilterMode.Hide };
+        var darken = new Slider { Maximum = 100, Value = document.Layers.FilterDarkenAmount };
+        void OnSettingsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName == nameof(document.Layers.FilterMode))
+                hide.IsChecked = document.Layers.FilterMode == TEdit.ViewModel.FilterManager.FilterMode.Hide;
+            if (args.PropertyName == nameof(document.Layers.FilterDarkenAmount))
+                darken.Value = document.Layers.FilterDarkenAmount;
+        }
+        var desaturate = new Slider { Maximum = 100, Value = 75 };
+        var clipboard = new CheckBox { Content = Language.menu_filter_filterclipboard };
+        var background = new ComboBox
+        {
+            ItemsSource = new[] { Language.menu_filter_normal, Language.menu_filter_transparent, Language.menu_filter_custom },
+            SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+        var color = new TextBox { Text = Colors.Lime.ToString(), IsVisible = false };
+        ToolTip.SetTip(color, Language.menu_filter_custom_tooltip);
+        var enabled = new CheckBox { Content = Language.common_enabled, IsChecked = state.IsFilterEnabled };
+        var clear = IconButton(Language.common_clear, "Dismiss20");
+        var apply = Button(Language.menu_filter_apply);
+        apply.Background = SolidColorBrush.Parse("#5CCA5C");
+        apply.Foreground = Brushes.Black;
+        var status = Label("");
+
+        hide.IsCheckedChanged += (_, _) => darken.IsEnabled = desaturate.IsEnabled = hide.IsChecked != true;
+        background.SelectionChanged += (_, _) => color.IsVisible = background.SelectedIndex == (int)FilterBackground.Custom;
+        enabled.IsCheckedChanged += (_, _) => state.IsFilterEnabled = enabled.IsChecked == true;
+        clear.Click += (_, _) =>
+        {
+            picker.Clear();
+            enabled.IsChecked = false;
+            state.Filter = null;
+            status.Text = "";
+        };
+        apply.Click += async (_, _) =>
+        {
+            if (picker.Count == 0)
+            {
+                status.Text = Language.find_no_selection;
+                return;
+            }
+            var custom = Colors.Lime;
+            if (color.IsVisible && !Color.TryParse(color.Text, out custom))
+            {
+                status.Text = string.Format(Language.plugin_pixelart_error_color_filter_invalid, color.Text);
+                return;
+            }
+            using var operation = document.TryBeginOperation(Language.menu_filter);
+            if (operation == null) return;
+            try
+            {
+                var options = new FilterOptions(picker.Snapshot(), hide.IsChecked == true, darken.Value / 100,
+                    desaturate.Value / 100, (FilterBackground)background.SelectedIndex, custom.ToUInt32(), clipboard.IsChecked == true);
+                var count = await Task.Run(() => options.Query.CountMatches(document.World));
+                if (options.Query.ForContentVersion() != options.Query) return;
+                state.Filter = options;
+                enabled.IsChecked = true;
+                status.Text = string.Format(Language.find_selected_tiles, count);
+            }
+            catch (Exception error) { status.Text = error.Message; }
+        };
+
+        var controls = new StackPanel
+        {
+            Spacing = 5,
+            Children =
+            {
+                Summary(picker), hide,
+                Row("115,*", Label(Language.menu_filter_darken), darken),
+                Row("115,*", Label(Language.menu_filter_desaturate_label), desaturate),
+                Row("115,*", Label(Language.menu_filter_backgroundmode), background), color,
+                new WrapPanel { ItemSpacing = 6, Children = { clipboard, enabled } },
+                Row("*,*", clear, apply), status
+            }
+        };
+        var panel = WithPicker(Language.menu_filter, picker, controls);
+        void OnFilterChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName == nameof(state.Filter)) status.Text = "";
+            if (args.PropertyName == nameof(state.IsFilterEnabled)) enabled.IsChecked = state.IsFilterEnabled;
+        }
+        panel.AttachedToVisualTree += (_, _) =>
+        {
+            document.Layers.PropertyChanged += OnSettingsChanged;
+            state.PropertyChanged += OnFilterChanged;
+            enabled.IsChecked = state.IsFilterEnabled;
+        };
+        panel.DetachedFromVisualTree += (_, _) =>
+        {
+            document.Layers.PropertyChanged -= OnSettingsChanged;
+            state.PropertyChanged -= OnFilterChanged;
+        };
+        return panel;
+    }
+}

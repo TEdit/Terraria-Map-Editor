@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:TEdit5.Views"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:t="using:TEdit.Terraria"
+             xmlns:vm="using:TEdit5.ViewModels.WorldPanels"
+             x:Class="TEdit5.Views.WorldPanels.BestiaryPanel"
+             x:DataType="vm:BestiaryViewModel">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://TEdit5/Views/WorldPanels/WorldPanelStyles.axaml"/>
+    </UserControl.Styles>
+    <DockPanel Margin="4">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static p:Language.tool_bestiary_title}" Margin="4,2,4,6" FontWeight="SemiBold"/>
+        <UniformGrid DockPanel.Dock="Top" Margin="0,0,0,2" Columns="5" IsEnabled="{Binding CanSave}">
+            <Button Click="Load">
+                <TextBlock Text="{x:Static p:Language.bestiary_load}" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Button>
+            <Button Click="Reset">
+                <TextBlock Text="{x:Static p:Language.bestiary_clear}" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Button>
+            <Button Click="Complete">
+                <TextBlock Text="{x:Static p:Language.bestiary_complete}" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Button>
+            <Button Classes="save" Click="Save">
+                <TextBlock Text="{x:Static p:Language.bestiary_save}" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Button>
+            <Button Classes="danger" Click="Tally">
+                <TextBlock Text="{x:Static p:Language.bestiary_tally}" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Button>
+        </UniformGrid>
+        <Grid DockPanel.Dock="Top" Margin="2,2,4,5" ColumnDefinitions="Auto,*" ColumnSpacing="4">
+            <TextBlock Text="{x:Static p:Language.banner_filter}" VerticalAlignment="Center"/>
+            <TextBox Grid.Column="1" Text="{Binding Filter, Mode=TwoWay}"/>
+        </Grid>
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <DockPanel MinWidth="350">
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="24,24,30,32,*,56,36,36" Margin="4,2,6,4">
+                    <Button Classes="column" Grid.Column="1" Tag="{x:Static vm:NpcColumn.Stars}" Click="Sort" Content="★"/>
+                    <Button Classes="column" Grid.Column="2" Tag="{x:Static vm:NpcColumn.Id}" Click="Sort" Content="{x:Static vm:NpcSort.IdHeader}"/>
+                    <Button Classes="column" Grid.Column="3" Tag="{x:Static vm:NpcColumn.BestiaryIndex}" Click="Sort" Content="{x:Static vm:NpcSort.IndexHeader}"/>
+                    <Button Classes="column" Grid.Column="4" Tag="{x:Static vm:NpcColumn.Name}" Click="Sort" Content="{x:Static p:Language.bestiary_name}"/>
+                    <TextBlock Grid.Column="5" Text="{x:Static p:Language.bestiary_defeated}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="6" Text="{x:Static p:Language.bestiary_near}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="7" Text="{x:Static p:Language.bestiary_chat}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Grid>
+                <ListBox ItemsSource="{Binding Results}" IsEnabled="{Binding CanSave}" Padding="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BestiaryEntry">
+                            <Grid ColumnDefinitions="24,24,30,32,*,56,36,36">
+                                <views:TilePreview Width="22" Height="22" Kind="Npc" Id="{Binding Npc.Id}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Npc.BestiaryStars}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Npc.Id}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Npc.BestiaryDisplayIndex}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="4" Text="{Binding Npc.LocalizedName}" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Npc.LocalizedName}"/>
+                                <NumericUpDown Grid.Column="5" IsVisible="{Binding Npc.IsKillCredit}" ShowButtonSpinner="False"
+                                               Minimum="0" Maximum="2147483647" Value="{Binding Kills, Mode=TwoWay}"/>
+                                <CheckBox Grid.Column="6" HorizontalAlignment="Center" IsVisible="{Binding Npc.IsCritter}"
+                                          IsChecked="{Binding Near}" AutomationProperties.Name="{x:Static p:Language.bestiary_near}"/>
+                                <CheckBox Grid.Column="7" HorizontalAlignment="Center" IsVisible="{Binding Npc.CanTalk}"
+                                          IsChecked="{Binding Talked}" AutomationProperties.Name="{x:Static p:Language.bestiary_chat}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

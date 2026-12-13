@@ -1,18 +1,24 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using System;
-using System.Linq;
+using System.ComponentModel;
+using System.Threading;
 using TEdit5.Controls.WorldRenderEngine.Layers;
+using TEdit5.Controls.WorldRenderEngine;
+using TEdit5.ViewModels;
 using TEdit.Terraria;
 
 namespace TEdit5.Controls;
 
 public class SkiaMinimapRenderBox : Control
 {
-    private readonly GlyphRun _noSkia;
+    private readonly GlyphRun _noSkia = NoSkiaCustomDrawOp.CreateMessage();
+    private DocumentViewModel? _document;
+    private int _refreshPending;
 
     static SkiaMinimapRenderBox()
     {
@@ -26,23 +32,87 @@ public class SkiaMinimapRenderBox : Control
     {
         RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
         ClipToBounds = true;
+        AttachedToVisualTree += (_, _) => Observe(DataContext as DocumentViewModel);
+        DetachedFromVisualTree += (_, _) => Observe(null);
+        DataContextChanged += (_, _) =>
+        {
+            if (VisualRoot != null) Observe(DataContext as DocumentViewModel);
+        };
+    }
 
-        // "No Skia" text for unsupported platforms
-        var text = "Current rendering API is not Skia";
-        var glyphs = text.Select(ch => Typeface.Default.GlyphTypeface.CharacterToGlyphMap.GetGlyph(ch)).ToArray();
-        _noSkia = new GlyphRun(Typeface.Default.GlyphTypeface, 12, text.AsMemory(), glyphs);
+    private void Observe(DocumentViewModel? document)
+    {
+        if (_document == document) return;
+        if (_document != null)
+        {
+            _document.TilesChanged -= OnTilesChanged;
+            _document.World.PropertyChanged -= OnWorldChanged;
+            _document.Layers.PropertyChanged -= OnWorldChanged;
+            WorldPalettes.Changed -= RequestRefresh;
+        }
+        _document = document;
+        if (_document != null)
+        {
+            _document.TilesChanged += OnTilesChanged;
+            _document.World.PropertyChanged += OnWorldChanged;
+            _document.Layers.PropertyChanged += OnWorldChanged;
+            WorldPalettes.Changed += RequestRefresh;
+            InvalidateVisual();
+        }
+    }
+
+    private void OnWorldChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is null or "" or nameof(World.GroundLevel) or nameof(World.RockLevel)
+            or nameof(LayerSettings.MinimapBackground) or nameof(LayerSettings.ColorMode))
+            RequestRefresh();
+    }
+
+    private void OnTilesChanged(int x, int y, int height, int width) => RequestRefresh();
+
+    private void RequestRefresh()
+    {
+        // A bulk edit can notify once per tile, including from a worker thread.
+        if (Interlocked.Exchange(ref _refreshPending, 1) != 0) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            Interlocked.Exchange(ref _refreshPending, 0);
+            if (_document != null) InvalidateVisual();
+        }, DispatcherPriority.Render);
     }
 
     public override void Render(DrawingContext context)
     {
         base.Render(context);
 
-        var viewport = Bounds;
+        var viewport = new Rect(Bounds.Size);
         context.Custom(new NoSkiaCustomDrawOp(viewport, _noSkia));
         context.Custom(new BackgroundGridCustomDrawOp(viewport, 4));
-        context.Custom(new MinimapPixelsCustomDrawOp(viewport, World));
+        if (World != null && viewport.Width > 0 && viewport.Height > 0)
+            context.Custom(new MinimapPixelsCustomDrawOp(viewport, World, _document?.Layers.MinimapBackground ?? true,
+                WorldPalettes.Get(_document?.Layers.ColorMode ?? default)));
+    }
 
-        Dispatcher.UIThread.InvokeAsync(InvalidateVisual, DispatcherPriority.Background);
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) e.Pointer.Capture(this);
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (e.Pointer.Captured != this || _document is not { } doc ||
+            Bounds.Width <= 0 || Bounds.Height <= 0) return;
+        var p = e.GetPosition(this);
+        doc.RequestFocus(Math.Clamp((int)(p.X / Bounds.Width * doc.World.TilesWide), 0, doc.World.TilesWide - 1),
+            Math.Clamp((int)(p.Y / Bounds.Height * doc.World.TilesHigh), 0, doc.World.TilesHigh - 1));
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (e.Pointer.Captured == this) e.Pointer.Capture(null);
     }
 
     /// <summary>

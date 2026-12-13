@@ -1,17 +1,24 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using TEdit.Editor;
 using TEdit.Editor.Undo;
 using TEdit.Scripting.Engine;
 using TEdit.Terraria;
+using TEdit.Terraria.Objects;
+#if !TEDIT_AVALONIA
 using TEdit.ViewModel;
+#endif
 
 namespace TEdit.Scripting.Api;
 
 public class ScriptApi : IDisposable
 {
+#if !TEDIT_AVALONIA
     private readonly WorldViewModel? _wvm;
-    private readonly IUndoManager _undo;
+#endif
+    private IUndoManager _undo;
     private readonly Func<Task>? _render;
     private int _apiCallDepth;
 
@@ -25,52 +32,46 @@ public class ScriptApi : IDisposable
     public MetadataApi Metadata { get; private set; }
     public LogApi Log { get; private set; }
     public BatchApi Batch { get; private set; }
-    public ToolsApi? Tools { get; private set; }
+    public ToolsApi? Tools { get; internal set; }
     public FinderApi Finder { get; private set; }
     public SpriteApi Sprites { get; private set; }
     public DrawApi Draw { get; private set; }
     public TileEntityApi TileEntities { get; private set; }
     public GenerateApi Generate { get; private set; }
 
+#if !TEDIT_AVALONIA
     public ScriptApi(WorldViewModel wvm, ScriptExecutionContext context)
+        : this(wvm.CurrentWorld, wvm.UndoManager, wvm.Selection, context)
     {
         _wvm = wvm;
-        _undo = wvm.UndoManager;
-        BindWorld(wvm, context);
-        Tools = new ToolsApi(wvm, () => _apiCallDepth <= 1, () => BindWorld(wvm, context), context.CancellationToken);
+        Tools = new ToolsApi(wvm, () => CanLoad,
+            () => BindWorld(wvm.CurrentWorld, wvm.UndoManager, wvm.Selection, context), context.CancellationToken);
     }
-
-    private void BindWorld(WorldViewModel wvm, ScriptExecutionContext context)
-    {
-        var world = wvm.CurrentWorld;
-
-        Tile = new TileApi(world, wvm.UndoManager);
-        Geometry = new GeometryApi(world, wvm.UndoManager);
-        Chests = new ChestApi(world);
-        Signs = new SignApi(world);
-        TileEntities = new TileEntityApi(world);
-        Npcs = new NpcApi(world);
-        World = new WorldInfoApi(world);
-        Selection ??= new SelectionApi(wvm.Selection);
-        Metadata ??= new MetadataApi();
-        Log ??= new LogApi(context);
-        Batch = new BatchApi(world, wvm.Selection, wvm.UndoManager, context);
-
-        Finder ??= new FinderApi(context);
-        Sprites = new SpriteApi(world, wvm.UndoManager);
-        Draw = new DrawApi(world, wvm.UndoManager, wvm.Selection, context.CancellationToken);
-        Generate = new GenerateApi(world, wvm.UndoManager, wvm.Selection);
-    }
+#endif
 
     /// <summary>
-    /// Test constructor - creates ScriptApi without WorldViewModel dependency.
+    /// Creates the API for a captured world without a WPF view model.
     /// </summary>
-    public ScriptApi(World world, IUndoManager undo, ISelection selection, ScriptExecutionContext context, Func<Task>? render = null)
+    public ScriptApi(World world, IUndoManager undo, ISelection selection, ScriptExecutionContext context,
+        Func<Task>? render = null, IReadOnlyList<SpriteSheet>? sheets = null)
     {
-        _wvm = null;
-        _undo = undo;
         _render = render;
+        Metadata = new MetadataApi();
+        Log = new LogApi(context);
+        Finder = new FinderApi(context);
+        BindWorld(world, undo, selection, context, sheets);
+    }
 
+    // Both engines resolve module methods on every call. Do not replace a world
+    // inside a batch callback: the outer method is still iterating the old world.
+    internal bool CanLoad => _apiCallDepth <= 1;
+
+    [MemberNotNull(nameof(_undo), nameof(Tile), nameof(Geometry), nameof(Chests), nameof(Signs), nameof(TileEntities),
+        nameof(Npcs), nameof(World), nameof(Selection), nameof(Batch), nameof(Sprites), nameof(Draw), nameof(Generate))]
+    internal void BindWorld(World world, IUndoManager undo, ISelection selection, ScriptExecutionContext context,
+        IReadOnlyList<SpriteSheet>? sheets = null)
+    {
+        _undo = undo;
         Tile = new TileApi(world, undo);
         Geometry = new GeometryApi(world, undo);
         Chests = new ChestApi(world);
@@ -79,13 +80,9 @@ public class ScriptApi : IDisposable
         Npcs = new NpcApi(world);
         World = new WorldInfoApi(world);
         Selection = new SelectionApi(selection);
-        Metadata = new MetadataApi();
-        Log = new LogApi(context);
         Batch = new BatchApi(world, selection, undo, context);
-        Tools = null;
-        Finder = new FinderApi(context);
-        Sprites = new SpriteApi(world, undo);
-        Draw = new DrawApi(world, undo, selection, context.CancellationToken);
+        Sprites = new SpriteApi(world, undo, sheets);
+        Draw = new DrawApi(world, undo, selection, context.CancellationToken, Sprites);
         Generate = new GenerateApi(world, undo, selection);
     }
 
@@ -99,15 +96,15 @@ public class ScriptApi : IDisposable
 
     public async Task EndExecutionAsync()
     {
+#if !TEDIT_AVALONIA
         if (_wvm != null)
         {
             await _wvm.FinalizeScriptExecutionAsync();
+            return;
         }
-        else
-        {
-            await _undo.SaveUndoAsync();
-            if (_render != null) await _render();
-        }
+#endif
+        await _undo.SaveUndoAsync();
+        if (_render != null) await _render();
     }
 
     public void Dispose()

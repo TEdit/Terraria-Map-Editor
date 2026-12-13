@@ -4,6 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
+#if TEDIT_AVALONIA
+using ErrorLogging = TEdit.Mcp.ProfileLog;
+#endif
 
 namespace TEdit.Mcp;
 
@@ -48,7 +51,14 @@ internal sealed class McpProfiles(string directory)
 
     private static Entry ReadEntry(string path)
     {
-        var clear = ProtectedData.Unprotect(File.ReadAllBytes(path), null, DataProtectionScope.CurrentUser);
+        var encrypted = File.ReadAllBytes(path);
+#if TEDIT_AVALONIA
+        var clear = OperatingSystem.IsWindows()
+            ? ProtectedData.Unprotect(encrypted, null, DataProtectionScope.CurrentUser)
+            : UnixProfileProtector.Create(Path.GetDirectoryName(path)!).Unprotect(encrypted);
+#else
+        var clear = ProtectedData.Unprotect(encrypted, null, DataProtectionScope.CurrentUser);
+#endif
         try
         {
             var entry = JsonSerializer.Deserialize<Entry>(clear);
@@ -88,7 +98,13 @@ internal sealed class McpProfiles(string directory)
             var clear = JsonSerializer.SerializeToUtf8Bytes(entry);
             try
             {
+#if TEDIT_AVALONIA
+                var encrypted = OperatingSystem.IsWindows()
+                    ? ProtectedData.Protect(clear, null, DataProtectionScope.CurrentUser)
+                    : UnixProfileProtector.Create(directory).Protect(clear);
+#else
                 var encrypted = ProtectedData.Protect(clear, null, DataProtectionScope.CurrentUser);
+#endif
                 var path = Path.Combine(directory, id + ".profile");
                 File.WriteAllBytes(path + ".tmp", encrypted);
                 File.Move(path + ".tmp", path);

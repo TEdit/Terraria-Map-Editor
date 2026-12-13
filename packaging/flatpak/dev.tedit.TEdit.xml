@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-terraria-world">
+    <comment>Terraria world</comment>
+    <glob pattern="*.wld" weight="40"/>
+  </mime-type>
+</mime-info>

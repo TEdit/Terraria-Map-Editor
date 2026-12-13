@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.tedit.TEdit</id>
+  <name>TEdit</name>
+  <summary>View and edit Terraria worlds</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MS-PL</project_license>
+  <developer id="dev.tedit"><name>TEdit contributors</name></developer>
+  <description>
+    <p>Explore Terraria maps, paint tiles and walls, and edit chests, signs and world properties. Save a copy to try changes before opening your world in the game.</p>
+    <p>For modded worlds, keep the world file and its matching sidecar in the same folder so TEdit can load and save both together.</p>
+  </description>
+  <launchable type="desktop-id">dev.tedit.TEdit.desktop</launchable>
+  <provides><binary>tedit</binary></provides>
+  <url type="homepage">https://github.com/TEdit/Terraria-Map-Editor</url>
+  <url type="help">https://docs.tedit.dev/</url>
+  <url type="bugtracker">https://github.com/TEdit/Terraria-Map-Editor/issues</url>
+  <url type="vcs-browser">https://github.com/TEdit/Terraria-Map-Editor</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@" type="development"/>
+  </releases>
+</component>

@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using TEdit.Properties;
-using TEdit.Utility;
+using TEdit.Common;
 
 namespace TEdit.ViewModel;
 
@@ -36,6 +36,6 @@ public class BackupEntryViewModel
         Language.backup_type_generic;
 
     public string TimestampText => Timestamp.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
-    public string SizeText => FileMaintenance.FormatFileSize(FileSizeBytes);
+    public string SizeText => FilePathUtility.FormatFileSize(FileSizeBytes);
     public string DisplayText => $"{TimestampText} [{TypeLabel}] {SizeText}";
 }

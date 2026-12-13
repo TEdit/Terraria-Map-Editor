@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TEdit5.ViewModels.Player"
+             xmlns:views="using:TEdit5.Views"
+             xmlns:p="using:TEdit.Properties"
+             x:Class="TEdit5.Views.Player.PlayerSlotsPanel"
+             x:DataType="vm:PlayerSlotsViewModel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="ItemPreview" x:DataType="vm:ItemChoice">
+            <Grid ColumnDefinitions="24,*" ColumnSpacing="3">
+                <views:TilePreview Width="22" Height="22" Kind="Item" Id="{Binding Id}"/>
+                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid RowDefinitions="*,Auto,Auto,Auto,Auto" RowSpacing="3">
+        <ListBox x:Name="SlotList" ItemsSource="{Binding Slots}" SelectionMode="Multiple" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}" Padding="0,0,6,0">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PlayerSlot">
+                    <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="1">
+                        <TextBlock Grid.ColumnSpan="8" IsVisible="{Binding Heading, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                   Text="{Binding Heading}" FontWeight="Bold" Margin="2,4"/>
+                        <TextBlock Grid.Row="1" IsVisible="{Binding IsStorage}" Text="{Binding Label}" Width="18" Opacity="0.75"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Width="31" TextAlignment="Right" IsVisible="{Binding IsStorage}" Text="{Binding Item.StackSize}"/>
+                        <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="24,58" IsVisible="{Binding !IsStorage}">
+                            <CheckBox IsVisible="{Binding CanToggleVisibility}" IsChecked="{Binding Visible, Mode=TwoWay}"
+                                      ToolTip.Tip="{x:Static p:Language.player_equip_toggle_visibility_tooltip}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}"/>
+                        </Grid>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Width="44" TextTrimming="CharacterEllipsis" Text="{Binding Item.PrefixName}" ToolTip.Tip="{Binding Item.PrefixName}"/>
+                        <Grid Grid.Row="1" Grid.Column="3" ColumnDefinitions="Auto,22,*" ColumnSpacing="3">
+                            <views:TilePreview IsVisible="{Binding !IsStorage}" Width="18" Height="18" Kind="Item" Id="{Binding Dye.NetId}"/>
+                            <views:TilePreview Grid.Column="1" Width="22" Height="22" Kind="Item" Id="{Binding Item.NetId}"/>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Item.Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Item.Name}"/>
+                                <TextBlock IsVisible="{Binding !IsStorage}" Text="{Binding Dye.Name}" FontSize="10" Opacity="0.7" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Grid>
+                        <Button Grid.Row="1" Grid.Column="4" Classes="icon" Click="CopyItem" ToolTip.Tip="{x:Static p:Language.menu_edit_copy}">
+                            <PathIcon Data="{StaticResource Copy20}" Width="13" Height="13"/>
+                        </Button>
+                        <Button Grid.Row="1" Grid.Column="5" Classes="icon" Click="PasteItem" ToolTip.Tip="{x:Static p:Language.menu_edit_paste}">
+                            <PathIcon Data="{StaticResource ClipboardPaste20}" Width="13" Height="13"/>
+                        </Button>
+                        <Button Grid.Row="1" Grid.Column="6" Classes="icon" Click="MaxStack" IsVisible="{Binding IsStorage}" ToolTip.Tip="{x:Static p:Language.chest_max_stack}">
+                            <PathIcon Data="{StaticResource ArrowExpand20}" Width="13" Height="13"/>
+                        </Button>
+                        <Button Grid.Row="1" Grid.Column="7" Classes="icon" Click="ClearItem" ToolTip.Tip="{x:Static p:Language.player_editor_clear_slot}">
+                            <PathIcon Data="{StaticResource Delete20}" Width="13" Height="13"/>
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="1" Spacing="3">
+            <StackPanel IsVisible="{Binding !Stackable}" Spacing="3">
+                <TextBlock Text="{x:Static p:Language.player_equip_label_dye}" FontWeight="Bold"/>
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="3">
+                    <AutoCompleteBox x:Name="DyePicker" ItemsSource="{Binding DyeChoices}" ItemTemplate="{StaticResource ItemPreview}" FilterMode="Contains"
+                                     MinimumPrefixLength="1" PlaceholderText="{x:Static p:Language.picker_search_items_placeholder}"/>
+                    <Button Grid.Column="1" Content="{x:Static p:Language.common_apply}" Click="ApplyDye"/>
+                    <Button Grid.Column="2" Content="{x:Static p:Language.common_clear}" Click="ClearDye"/>
+                </Grid>
+            </StackPanel>
+            <TextBlock Text="{Binding EditLabel}" FontWeight="Bold"/>
+        </StackPanel>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+            <AutoCompleteBox x:Name="ItemPicker" ItemsSource="{Binding Choices}" ItemTemplate="{StaticResource ItemPreview}" FilterMode="Contains"
+                             MinimumPrefixLength="1" PlaceholderText="{x:Static p:Language.picker_search_items_placeholder}"/>
+            <Button Grid.Column="1" Content="{x:Static p:Language.common_apply}" Click="ApplyItem"/>
+        </Grid>
+        <Grid Grid.Row="3" ColumnDefinitions="Auto,78,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="2">
+            <TextBlock Text="{x:Static p:Language.tileentity_prefix}"/>
+            <NumericUpDown Grid.Column="1" Minimum="0" Maximum="255" Value="{Binding Selected.Item.Prefix, Mode=TwoWay}"/>
+            <ComboBox x:Name="PrefixPicker" Grid.Column="2" ItemsSource="{Binding Editor.Prefixes}"
+                      SelectedValueBinding="{CompiledBinding Id, DataType={x:Type vm:PrefixChoice}}"
+                      SelectedValue="{Binding Selected.Item.Prefix, Mode=TwoWay}"/>
+            <TextBlock Grid.Row="1" IsVisible="{Binding Stackable}" Text="{x:Static p:Language.tileentity_stack}"/>
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="32767" IsVisible="{Binding Stackable}"
+                           Value="{Binding Selected.Item.StackSize, Mode=TwoWay}"/>
+            <Button Grid.Row="1" Grid.Column="2" Click="MaxStack" IsVisible="{Binding Stackable}" Content="{x:Static p:Language.chest_max_stack}"/>
+        </Grid>
+        <WrapPanel Grid.Row="4">
+            <CheckBox IsVisible="{Binding Selected.CanFavorite}" IsChecked="{Binding Selected.Item.Favorited, Mode=TwoWay}"
+                      Content="{x:Static p:Language.world_explorer_toggle_favorite_tooltip}"/>
+        </WrapPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,211 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:vm="using:TEdit5.ViewModels"
+             xmlns:tools="using:TEdit5.Views.Tools"
+             xmlns:editor="using:TEdit.Editor"
+             xmlns:terraria="using:TEdit.Terraria"
+             x:Class="TEdit5.Views.Tools.PaletteView"
+             x:DataType="vm:ToolSelectionViewModel">
+    <UserControl.Styles>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,6,0,1" />
+        </Style>
+        <Style Selector="ToggleSwitch">
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="tools|TabbedMaterialPicker">
+            <Setter Property="Background" Value="#242424" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel Margin="6">
+        <TextBlock DockPanel.Dock="Top" Margin="2,0,0,4" FontWeight="SemiBold" FontSize="14" Text="{x:Static p:Language.palette_title}" />
+        <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6">
+            <Button Classes="accent" Click="ReplaceAll" Margin="3" Padding="10,4" Content="{x:Static p:Language.palette_replace_all}"
+                    ToolTip.Tip="{x:Static p:Language.palette_replace_all_tooltip}" />
+            <Button Click="ReplaceSelection" Margin="3" Padding="10,4" Content="{x:Static p:Language.palette_replace_selection}"
+                    ToolTip.Tip="{x:Static p:Language.palette_replace_selection_tooltip}"
+                    IsEnabled="{Binding Selection.IsActive, FallbackValue=False}" />
+        </WrapPanel>
+        <TabControl Padding="0">
+            <TabItem Header="{x:Static p:Language.palette_tile_section}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" SizeChanged="FitLists">
+                    <StackPanel Classes="groups" Spacing="5" Margin="0,5,6,6" MinWidth="0">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                            <TextBlock Text="{x:Static p:Language.tool_paint_mode}" VerticalAlignment="Center" />
+                            <tools:ToolOptions Grid.Column="1" Options="{x:Type editor:PaintMode}" SelectedItem="{Binding TilePicker.PaintMode, Mode=TwoWay}" />
+                            <ToggleButton Grid.Column="2" ToolTip.Tip="{x:Static p:Language.tool_paint_eraser_tooltip}" IsChecked="{Binding TilePicker.IsEraser, Mode=TwoWay}">
+                                <PathIcon Data="{StaticResource Eraser24}" Width="16" Height="16" />
+                            </ToggleButton>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="5">
+                            <ToggleSwitch Grid.Column="0" OnContent="{x:Static p:Language.tool_paint_tile_title}" OffContent="{x:Static p:Language.tool_paint_tile_title}" IsChecked="{Binding TilePicker.TileStyleActive, Mode=TwoWay}" />
+                            <tools:TabbedMaterialPicker Grid.Column="0" Grid.Row="1" Kind="Tile" SelectedId="{Binding TilePicker.Tile, Mode=TwoWay}" />
+                            <ToggleSwitch Grid.Column="1" OnContent="{x:Static p:Language.tool_paint_wall_title}" OffContent="{x:Static p:Language.tool_paint_wall_title}" IsChecked="{Binding TilePicker.WallStyleActive, Mode=TwoWay}" />
+                            <tools:TabbedMaterialPicker Grid.Column="1" Grid.Row="1" Kind="Wall" SelectedId="{Binding TilePicker.Wall, Mode=TwoWay}" />
+                        </Grid>
+                        <TextBlock Classes="section" Text="{x:Static p:Language.tool_paint_brickstyle}" />
+                        <Grid ColumnDefinitions="Auto,*,*" ColumnSpacing="4">
+                            <ToggleSwitch OnContent="" OffContent="" IsChecked="{Binding TilePicker.BrickStyleActive, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.tool_paint_brickstyle}" />
+                            <tools:ToolOptions Grid.Column="1" Options="{x:Type terraria:BrickStyle}" SelectedItem="{Binding TilePicker.BrickStyle, Mode=TwoWay}" />
+                        </Grid>
+                        <TextBlock Classes="section" Text="{x:Static p:Language.tool_paint_paint_header}" />
+                        <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="4">
+                            <ToggleSwitch Grid.Column="0" OnContent="" OffContent="" IsChecked="{Binding TilePicker.TilePaintActive, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.tool_paint_tile_title}" />
+                            <tools:MaterialPicker Grid.Column="1" Kind="Paint" SelectedId="{Binding TilePicker.TileColor, Mode=TwoWay}" IsEnabled="{Binding TilePicker.TilePaintActive}" />
+                            <ToggleSwitch Grid.Column="2" OnContent="" OffContent="" IsChecked="{Binding TilePicker.WallPaintActive, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.tool_paint_wall_title}" />
+                            <tools:MaterialPicker Grid.Column="3" Kind="Paint" SelectedId="{Binding TilePicker.WallColor, Mode=TwoWay}" IsEnabled="{Binding TilePicker.WallPaintActive}" />
+                        </Grid>
+                        <TextBlock Classes="section" Text="{x:Static p:Language.tool_paint_coating}" />
+                        <UniformGrid Columns="2">
+                            <StackPanel>
+                                <ToggleSwitch OnContent="{x:Static p:Language.tool_paint_tile_title}" OffContent="{x:Static p:Language.tool_paint_tile_title}" IsChecked="{Binding TilePicker.EnableTileCoating, Mode=TwoWay}" />
+                                <ToggleSwitch Margin="12,0,0,0" OnContent="{x:Static p:Language.tool_paint_illuminantcoating}" OffContent="{x:Static p:Language.tool_paint_illuminantcoating}" IsEnabled="{Binding TilePicker.EnableTileCoating}" IsChecked="{Binding TilePicker.TileCoatingIlluminant, Mode=TwoWay}" />
+                                <ToggleSwitch Margin="12,0,0,0" OnContent="{x:Static p:Language.tool_paint_echocoating}" OffContent="{x:Static p:Language.tool_paint_echocoating}" IsEnabled="{Binding TilePicker.EnableTileCoating}" IsChecked="{Binding TilePicker.TileCoatingEcho, Mode=TwoWay}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <ToggleSwitch OnContent="{x:Static p:Language.tool_paint_wall_title}" OffContent="{x:Static p:Language.tool_paint_wall_title}" IsChecked="{Binding TilePicker.EnableWallCoating, Mode=TwoWay}" />
+                                <ToggleSwitch Margin="12,0,0,0" OnContent="{x:Static p:Language.tool_paint_illuminantcoating}" OffContent="{x:Static p:Language.tool_paint_illuminantcoating}" IsEnabled="{Binding TilePicker.EnableWallCoating}" IsChecked="{Binding TilePicker.WallCoatingIlluminant, Mode=TwoWay}" />
+                                <ToggleSwitch Margin="12,0,0,0" OnContent="{x:Static p:Language.tool_paint_echocoating}" OffContent="{x:Static p:Language.tool_paint_echocoating}" IsEnabled="{Binding TilePicker.EnableWallCoating}" IsChecked="{Binding TilePicker.WallCoatingEcho, Mode=TwoWay}" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <WrapPanel>
+                            <ToggleSwitch Margin="0,0,6,0" OnContent="{x:Static p:Language.tool_paint_extras}" OffContent="{x:Static p:Language.tool_paint_extras}" IsChecked="{Binding TilePicker.ExtrasActive, Mode=TwoWay}" />
+                            <ToggleSwitch Margin="0,0,6,0" OnContent="{x:Static p:Language.tool_paint_actuator}" OffContent="{x:Static p:Language.tool_paint_actuator}" IsEnabled="{Binding TilePicker.ExtrasActive}" IsChecked="{Binding TilePicker.Actuator, Mode=TwoWay}" />
+                            <ToggleSwitch Margin="0,0,6,0" OnContent="{x:Static p:Language.tool_paint_inactive}" OffContent="{x:Static p:Language.tool_paint_inactive}" IsEnabled="{Binding TilePicker.ExtrasActive}" IsChecked="{Binding TilePicker.ActuatorInActive, Mode=TwoWay}" />
+                        </WrapPanel>
+                        <TextBlock Classes="section" Text="{x:Static p:Language.tool_paint_wire_header}" />
+                        <UniformGrid Columns="2">
+                            <ToggleSwitch OnContent="{x:Static p:Language.tool_paint_wire_red}" OffContent="{x:Static p:Language.tool_paint_wire_red}" IsChecked="{Binding TilePicker.RedWireActive, Mode=TwoWay}" />
+                            <ToggleSwitch OnContent="{x:Static p:Language.tool_paint_wire_blue}" OffContent="{x:Static p:Language.tool_paint_wire_blue}" IsChecked="{Binding TilePicker.BlueWireActive, Mode=TwoWay}" />
+                            <ToggleSwitch OnContent="{x:Static p:Language.tool_paint_wire_green}" OffContent="{x:Static p:Language.tool_paint_wire_green}" IsChecked="{Binding TilePicker.GreenWireActive, Mode=TwoWay}" />
+                            <ToggleSwitch OnContent="{x:Static p:Language.tool_paint_wire_yellow}" OffContent="{x:Static p:Language.tool_paint_wire_yellow}" IsChecked="{Binding TilePicker.YellowWireActive, Mode=TwoWay}" />
+                        </UniformGrid>
+                        <TextBlock Classes="section" Text="{x:Static p:Language.tool_paint_liquid_header}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                            <tools:ToolOptions Options="{x:Type terraria:LiquidType}" SelectedItem="{Binding TilePicker.LiquidType, Mode=TwoWay}" />
+                            <tools:ToolOptions Grid.Column="1" Options="{x:Type editor:LiquidAmountMode}" SelectedItem="{Binding TilePicker.LiquidAmountMode, Mode=TwoWay}" />
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{x:Static p:Language.palette_mask_section}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,3,4,6">
+                        <Button DockPanel.Dock="Right" Command="{Binding ClearMasks}" Margin="4,0,0,0"
+                                Content="{x:Static p:Language.mask_clear_all}" />
+                        <ListBox ItemsSource="{x:Static tools:PaletteView.Presets}" SelectedItem="{Binding MaskSettings.MaskPreset, Mode=TwoWay}"
+                                 AutomationProperties.Name="{x:Static p:Language.mask_preset}" Background="Transparent" BorderThickness="0">
+                            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="editor:MaskPreset">
+                                    <TextBlock FontSize="11" Text="{Binding Converter={x:Static tools:PaletteView.PresetLabel}}" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" SizeChanged="FitLists">
+                        <StackPanel Spacing="5" Margin="0,5,6,6" MinWidth="0">
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="3">
+                                <DockPanel Grid.Column="0">
+                                    <Button DockPanel.Dock="Right" Command="{Binding SwapTile}" IsEnabled="{Binding CanSwapTile}" ToolTip.ShowOnDisabled="True"
+                                            ToolTip.Tip="{x:Static p:Language.palette_swap_tile_target_mask}" AutomationProperties.Name="{x:Static p:Language.palette_swap_tile_target_mask}">
+                                        <PathIcon Width="16" Height="16" Data="{StaticResource ArrowSwap20}" />
+                                    </Button>
+                                    <TextBlock Classes="section" Text="{x:Static p:Language.mask_section_tile}" />
+                                </DockPanel>
+                                <tools:ToolOptions Grid.Column="0" Grid.Row="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.TileMaskMode, Mode=TwoWay}" />
+                                <tools:TabbedMaterialPicker Grid.Column="0" Grid.Row="2" Kind="TileMask" SelectedId="{Binding MaskSettings.TileMaskValue, Mode=TwoWay}" />
+                                <DockPanel Grid.Column="1">
+                                    <Button DockPanel.Dock="Right" Command="{Binding SwapWall}" IsEnabled="{Binding CanSwapWall}" ToolTip.ShowOnDisabled="True"
+                                            ToolTip.Tip="{x:Static p:Language.palette_swap_wall_target_mask}" AutomationProperties.Name="{x:Static p:Language.palette_swap_wall_target_mask}">
+                                        <PathIcon Width="16" Height="16" Data="{StaticResource ArrowSwap20}" />
+                                    </Button>
+                                    <TextBlock Classes="section" Text="{x:Static p:Language.mask_section_wall}" />
+                                </DockPanel>
+                                <tools:ToolOptions Grid.Column="1" Grid.Row="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WallMaskMode, Mode=TwoWay}" />
+                                <tools:TabbedMaterialPicker Grid.Column="1" Grid.Row="2" Kind="WallMask" SelectedId="{Binding MaskSettings.WallMaskValue, Mode=TwoWay}" />
+                            </Grid>
+                            <TextBlock Classes="section" Text="{x:Static p:Language.mask_section_brickstyle}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                                <tools:ToolOptions Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.BrickStyleMaskMode, Mode=TwoWay}" />
+                                <tools:ToolOptions Grid.Column="1" Options="{x:Type terraria:BrickStyle}" SelectedItem="{Binding MaskSettings.BrickStyleMaskValue, Mode=TwoWay}" />
+                            </Grid>
+                            <TextBlock Classes="section" Text="{x:Static p:Language.tool_paint_paint_header}" />
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="2">
+                                <tools:ToolOptions Grid.Column="0" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.TilePaintMaskMode, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.mask_section_tile_paint}" />
+                                <tools:MaterialPicker Grid.Column="0" Grid.Row="1" Kind="Paint" SelectedId="{Binding MaskSettings.TilePaintMaskValue, Mode=TwoWay}" />
+                                <tools:ToolOptions Grid.Column="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WallPaintMaskMode, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.mask_section_wall_paint}" />
+                                <tools:MaterialPicker Grid.Column="1" Grid.Row="1" Kind="Paint" SelectedId="{Binding MaskSettings.WallPaintMaskValue, Mode=TwoWay}" />
+                            </Grid>
+                            <TextBlock Classes="section" Text="{x:Static p:Language.tool_paint_coating}" />
+                            <UniformGrid Columns="2">
+                                <DockPanel Margin="0,2,5,2">
+                                    <TextBlock DockPanel.Dock="Top" VerticalAlignment="Center" Margin="1,0,0,3" Text="{x:Static p:Language.mask_echo}" />
+                                    <tools:ToolOptions Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.TileEchoMaskMode, Mode=TwoWay}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,2,5,2">
+                                    <TextBlock DockPanel.Dock="Top" VerticalAlignment="Center" Margin="1,0,0,3" Text="{x:Static p:Language.mask_echo}" />
+                                    <tools:ToolOptions Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WallEchoMaskMode, Mode=TwoWay}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,2,5,2">
+                                    <TextBlock DockPanel.Dock="Top" VerticalAlignment="Center" Margin="1,0,0,3" Text="{x:Static p:Language.mask_illuminant}" />
+                                    <tools:ToolOptions Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.TileIlluminantMaskMode, Mode=TwoWay}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,2,5,2">
+                                    <TextBlock DockPanel.Dock="Top" VerticalAlignment="Center" Margin="1,0,0,3" Text="{x:Static p:Language.mask_illuminant}" />
+                                    <tools:ToolOptions Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WallIlluminantMaskMode, Mode=TwoWay}" />
+                                </DockPanel>
+                            </UniformGrid>
+                            <TextBlock Classes="section" Text="{x:Static p:Language.tool_paint_extras}" />
+                            <UniformGrid Columns="2">
+                                <DockPanel Margin="0,2,5,2">
+                                    <TextBlock DockPanel.Dock="Top" VerticalAlignment="Center" Margin="1,0,0,3" Text="{x:Static p:Language.mask_section_actuator}" />
+                                    <tools:ToolOptions Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.ActuatorMaskMode, Mode=TwoWay}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,2,5,2">
+                                    <TextBlock DockPanel.Dock="Top" VerticalAlignment="Center" Margin="1,0,0,3" Text="{x:Static p:Language.mask_section_inactive}" />
+                                    <tools:ToolOptions Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.ActuatorInActiveMaskMode, Mode=TwoWay}" />
+                                </DockPanel>
+                            </UniformGrid>
+                            <TextBlock Classes="section" Text="{x:Static p:Language.mask_section_wires}" />
+                            <UniformGrid Columns="2">
+                                <DockPanel Margin="0,2,5,2">
+                                    <TextBlock DockPanel.Dock="Top" VerticalAlignment="Center" Margin="1,0,0,3" Text="{x:Static p:Language.tool_paint_wire_red}" />
+                                    <tools:ToolOptions Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WireRedMaskMode, Mode=TwoWay}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,2,5,2">
+                                    <TextBlock DockPanel.Dock="Top" VerticalAlignment="Center" Margin="1,0,0,3" Text="{x:Static p:Language.tool_paint_wire_blue}" />
+                                    <tools:ToolOptions Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WireBlueMaskMode, Mode=TwoWay}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,2,5,2">
+                                    <TextBlock DockPanel.Dock="Top" VerticalAlignment="Center" Margin="1,0,0,3" Text="{x:Static p:Language.tool_paint_wire_green}" />
+                                    <tools:ToolOptions Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WireGreenMaskMode, Mode=TwoWay}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,2,5,2">
+                                    <TextBlock DockPanel.Dock="Top" VerticalAlignment="Center" Margin="1,0,0,3" Text="{x:Static p:Language.tool_paint_wire_yellow}" />
+                                    <tools:ToolOptions Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WireYellowMaskMode, Mode=TwoWay}" />
+                                </DockPanel>
+                            </UniformGrid>
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="4" RowSpacing="3">
+                                <TextBlock Classes="section" Text="{x:Static p:Language.mask_section_liquid_type}" />
+                                <TextBlock Grid.Column="1" Classes="section" Text="{x:Static p:Language.mask_section_liquid_level}" />
+                                <tools:ToolOptions Grid.Row="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.LiquidTypeMaskMode, Mode=TwoWay}" />
+                                <tools:ToolOptions Grid.Row="1" Grid.Column="1" Options="{x:Type editor:LiquidLevelMaskMode}" SelectedItem="{Binding MaskSettings.LiquidLevelMaskMode, Mode=TwoWay}" />
+                                <tools:ToolOptions Grid.Row="2" Options="{x:Type terraria:LiquidType}" SelectedItem="{Binding MaskSettings.LiquidTypeMaskValue, Mode=TwoWay}" />
+                                <NumericUpDown Grid.Row="2" Grid.Column="1" ShowButtonSpinner="False" Minimum="0" Maximum="255" FormatString="0" Value="{Binding MaskSettings.LiquidLevelMaskValue, Mode=TwoWay}" />
+                            </Grid>
+                            <Slider Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MaskSettings.LiquidLevelMaskValue, Mode=TwoWay}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

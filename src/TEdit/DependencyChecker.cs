@@ -9,7 +9,7 @@ using TEdit.Configuration;
 
 namespace TEdit;
 
-public static class DependencyChecker
+public static partial class DependencyChecker
 {
     public const string REGISTRY_DOTNET = @"SOFTWARE\Microsoft\.NETFramework\policy\v4.0";
     public const string REGISTRY_XNA = @"Software\Microsoft\XNA\Framework\v4.0";
@@ -252,56 +252,7 @@ public static class DependencyChecker
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"My Games\Terraria\Worlds");
     }
 
-    /// <summary>
-    /// Returns the Steam installation path from the registry, or null if not found.
-    /// </summary>
-    public static string GetSteamPath()
-    {
-        using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam"))
-        {
-            if (key != null)
-            {
-                string steamPath = key.GetValue("SteamPath") as string;
-                if (!string.IsNullOrEmpty(steamPath))
-                    return steamPath.Replace("/", "\\");
-            }
-        }
 
-        // Fallback: Program Files (x86)\Steam
-        string fallback = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam");
-        return Directory.Exists(fallback) ? fallback : null;
-    }
-
-    /// <summary>
-    /// Enumerates all Steam user IDs that have Terraria cloud world files.
-    /// Returns (steamUserId, worldsFolderPath) pairs.
-    /// </summary>
-    public static List<(string UserId, string WorldsPath)> GetAllSteamCloudWorldPaths()
-    {
-        var results = new List<(string, string)>();
-        string steamPath = GetSteamPath();
-        if (string.IsNullOrEmpty(steamPath)) return results;
-
-        string userDataPath = Path.Combine(steamPath, "userdata");
-        if (!Directory.Exists(userDataPath)) return results;
-
-        foreach (var userDir in Directory.GetDirectories(userDataPath))
-        {
-            string userId = Path.GetFileName(userDir);
-            // Skip non-numeric folders (e.g. "anonymous")
-            if (!int.TryParse(userId, out _)) continue;
-
-            string worldsDir = Path.Combine(userDir, "105600", "remote", "worlds");
-            if (Directory.Exists(worldsDir) &&
-                Directory.GetFiles(worldsDir, "*.wld").Length > 0)
-            {
-                results.Add((userId, worldsDir));
-            }
-        }
-
-        return results;
-    }
 
     /// <summary>
     /// Returns the local (My Documents) Terraria worlds path.
@@ -350,63 +301,6 @@ public static class DependencyChecker
         return "";
     }
 
-    /// <summary>
-    /// Reads Steam's libraryfolders.vdf to find all Steam library paths.
-    /// Falls back to registry SteamPath if vdf is not found.
-    /// </summary>
-    private static List<string> GetSteamLibraryPaths()
-    {
-        var paths = new List<string>();
-
-        string steamPath = GetSteamPath();
-        if (string.IsNullOrEmpty(steamPath))
-            return paths;
-
-        paths.Add(steamPath);
-
-        // Parse libraryfolders.vdf for additional library locations
-        string vdfPath = Path.Combine(steamPath, "steamapps", "libraryfolders.vdf");
-        if (File.Exists(vdfPath))
-        {
-            try
-            {
-                string content = File.ReadAllText(vdfPath);
-                // Match "path" entries: "path"		"C:\\SteamLibrary"
-                foreach (System.Text.RegularExpressions.Match match in
-                    System.Text.RegularExpressions.Regex.Matches(content, "\"path\"\\s+\"([^\"]+)\""))
-                {
-                    string libPath = match.Groups[1].Value.Replace("\\\\", "\\");
-                    if (Directory.Exists(libPath) && !paths.Any(p => string.Equals(p, libPath, StringComparison.OrdinalIgnoreCase)))
-                        paths.Add(libPath);
-                }
-            }
-            catch (Exception ex)
-            {
-                ErrorLogging.LogWarn($"Failed to parse libraryfolders.vdf: {ex.Message}");
-            }
-        }
-
-        return paths;
-    }
-
-    /// <summary>
-    /// Validates that the given path is (or contains) a Terraria Content folder
-    /// by checking for known Terraria assets like Images/Tiles_0.xnb.
-    /// </summary>
-    public static bool DirectoryHasContentFolder(string path)
-    {
-        if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
-            return false;
-
-        // Check if path itself is a Content folder with Terraria assets
-        if (File.Exists(Path.Combine(path, "Images", "Tiles_0.xnb")))
-            return true;
-
-        // Check if path contains a Content subfolder with Terraria assets
-        var contentSub = Path.Combine(path, "Content");
-        return Directory.Exists(contentSub) &&
-               File.Exists(Path.Combine(contentSub, "Images", "Tiles_0.xnb"));
-    }
 
     private static string BrowseForTerraria()
     {

@@ -6,7 +6,7 @@ using System.Linq;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using TEdit.Terraria;
-using TEdit.Utility;
+using TEdit.Common;
 
 namespace TEdit.ViewModel;
 
@@ -235,7 +235,7 @@ public partial class WorldEntryViewModel : IComparable<WorldEntryViewModel>
 
     public string DimensionText => IsMissing ? "" : IsLoaded ? $"{TilesWide}x{TilesHigh} - {LocalizedSizeCategory}" : "";
     public string VersionText => IsMissing ? "" : IsLoaded ? TerrariaVersionText ?? $"v{Version}" : "";
-    public string SizeText => IsMissing ? "" : FileMaintenance.FormatFileSize(FileSizeBytes);
+    public string SizeText => IsMissing ? "" : FilePathUtility.FormatFileSize(FileSizeBytes);
 
     public string LastModifiedText
     {
