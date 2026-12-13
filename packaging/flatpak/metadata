@@ -1,0 +1,13 @@
+[Application]
+name=dev.tedit.TEdit
+runtime=org.freedesktop.Platform/x86_64/25.08
+sdk=org.freedesktop.Sdk/x86_64/25.08
+command=tedit
+
+[Context]
+# X11/XWayland by default, native Wayland on request. Network supports MCP and update checks.
+shared=ipc;network;
+sockets=x11;wayland;
+devices=dri;
+# World saves need sibling .twld, backup and temporary files. Steam content is read-only.
+filesystems=xdg-data/Terraria;~/.var/app/com.valvesoftware.Steam/.local/share/Terraria;~/.local/share/Terraria/tModLoader/Mods:ro;~/.local/share/Steam/steamapps/common/Terraria/Content:ro;~/.local/share/Steam/steamapps/workshop/content/1281930:ro;~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Terraria/Content:ro;~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/workshop/content/1281930:ro;
