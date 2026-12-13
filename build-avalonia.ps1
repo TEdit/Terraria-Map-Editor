@@ -8,7 +8,7 @@ temporary folder. By default the script checks all listed runtimes and writes
 ZIPs under release beside this script. Use -RuntimeIdentifier for a subset,
 -ReleasePath for another directory and -Force to replace matching ZIPs.
 A failed runtime stops the build without replacing its existing archive.
-The default is TEdit 5.3-beta3. Set only -VersionPrefix for a stable build.
+The default is TEdit 5.3-beta4. Set only -VersionPrefix for a stable build.
 
 Normal builds require Content/Vanilla.tpack. The -Preflight switch permits
 its absence and marks archives with -preflight. Debug texture packs are
@@ -40,7 +40,7 @@ Set-StrictMode -Version 3
 $ErrorActionPreference = 'Stop'
 $project = Join-Path $PSScriptRoot 'src/TEdit5/TEdit5.csproj'
 if (!$PSBoundParameters.ContainsKey('VersionPrefix') -and !$PSBoundParameters.ContainsKey('VersionSuffix')) {
-    $VersionSuffix = 'beta3'
+    $VersionSuffix = 'beta4'
 }
 # Keep explicit dotted versions intact. Short beta labels use a numeric SemVer identifier for updates.
 $version = if ($VersionSuffix) { "$VersionPrefix-$VersionSuffix" } else { $VersionPrefix }

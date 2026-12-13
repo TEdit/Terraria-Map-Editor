@@ -10,15 +10,15 @@ Use the WPF application in [src/TEdit](../../src/TEdit) as the reference for the
 
 ## Current implementation
 
-World Explorer combines local and tModLoader worlds, the configured Steam Cloud location, detected Steam accounts and up to 20 recent paths. Explicit roots win over autodetection. External paths are opened individually, so unrelated files from the same folder stay out of the list. Recovery copies and versioned backups do not enter recent history. The desktop profile stores these choices separately from WPF.
+World Explorer combines local and tModLoader worlds, the configured Steam Cloud location, detected Steam accounts and up to 20 recent paths. Explicit roots win over autodetection. Listing and preview follow linked home directories such as `/home` pointing to `/var/home`, preserving the displayed world path. Explorer still skips file links and rejects linked ancestors for backup writes, deletion and cache cleanup. External paths are opened individually, so unrelated files from the same folder stay out of the list. Recovery copies and versioned backups do not enter recent history. The desktop profile stores these choices separately from WPF.
 
 House Generator reads named rooms and roofs from the JSON next to a `.TEditHGSch` template. Generate picks independent room variants and synchronizes roofs by default. The zero-based controls edit the preview. Re-enabling synchronization applies the first roof's current variant to all roofs. Copy takes a snapshot. Save and Save As write the generated tiles to a regular `.TEditSch` file. Removing an entry from the list leaves the source files intact.
 
 Find stores a bit per world tile independently of the first 1,000 result rows. It includes full sprite and container footprints. The viewport gives this mask priority over the display filter until a new search replaces it or the user clears it. Find, Filter and material pickers resolve virtual IDs against the active world. Applying a filter remembers its mode and darkening amount. The custom background accepts a typed color or RGB sliders. Editor and local script clipboard operations honor the selected sprite styles.
 
-Paint preferences include independent Pencil and Brush routing. Escape cancels an active route before leaving routing mode. Instant Paste follows the pointer and keeps the source available until cancelled. Each stamp is separately undoable. History displays the latest entries first. Special Tiles supports prefix search and clearing tree decorations. The NBT panel follows document edits.
+Paint preferences include independent Pencil and Brush routing. Escape cancels an active route before leaving routing mode. Instant Paste follows the pointer and keeps the source available until cancelled. Each stamp is separately undoable. History lists edits newest first and keeps Open at position zero. Choosing Open undoes every edit and leaves the redo branch available until the next edit. Special Tiles supports item and prefix search and clearing tree decorations. The item picker shows the same preview, rarity tint, localized name and ID in the selected value and the results. Navigation preserves the draft until a click or Enter confirms the choice. The object list and inventory scroll independently so browsing slots keeps the chest name, selected item controls and Save and Cancel in place. The NBT panel follows document edits.
 
-The sprite editor loads bundled and user overrides, supports drag selection, zoom and frame editing, and refreshes the current browser after save or reset. Desktop overrides use the shared mod configuration format in the Avalonia profile. Embedded sessions without a profile directory keep edits in memory. WPF and Avalonia share [special preview configuration](../../src/TEdit.Editor/SpritePreviewConfiguration.cs). Biome previews follow the cursor or a manual variant. Remove Tile With and Text Statues use the full sheet catalog, independent of the visible content version.
+The sprite browser uses separate virtualized wrapping grids for sheets and styles. Both lay out cells from frame metadata and request thumbnails for visible cells. The sprite editor loads bundled and user overrides, supports drag selection, zoom and frame editing, and refreshes the current browser after save or reset. Desktop overrides use the shared mod configuration format in the Avalonia profile. Embedded sessions without a profile directory keep edits in memory. WPF and Avalonia share [special preview configuration](../../src/TEdit.Editor/SpritePreviewConfiguration.cs). Biome previews follow the cursor or a manual variant. Remove Tile With and Text Statues use the full sheet catalog, independent of the visible content version.
 
 Replay checks for unsaved frames before replacing a document or closing. Failed saves keep the recording available for retry. Opening a new Pixel Art image clears the preceding conversion. Settings folder pickers prefer the configured directory. Language changes offer a restart in the standalone editor after the normal unsaved-work checks. The dismissible texture notice is visible only while startup work remains. A satellite test checks the shared labels and formatting placeholders in every supported locale.
 
@@ -40,7 +40,7 @@ Local scripts use the WPF JavaScript and Lua syntax definitions. File operations
 
 Compact horizontal sliders center their tracks after excluding the two unused Fluent tick rows. Regression checks measure thumb bounds at 100%, 125% and 150%. Settings sliders keep their value readouts and snap intervals. Saving a changed texture path switches the catalog. Settings → Paths can also request a rescan of the current Terraria and mod archives. Mod preview cache entries use archive, category and asset names because virtual IDs can change across worlds.
 
-Diagnostic ZIPs reuse the WPF session writer and include a bounded session log of event codes and exception types. MCP clients can dismiss the consent or load confirmation without accepting either. With the default deployment, the privacy prompt records local interest only. A standalone Release deployment may supply the runtime configuration property `TEdit5.ApplicationInsightsKey`. A valid routing key requires a separate user decision tied to that destination and the current data policy. Legacy interest cannot enable delivery. Disabling reporting in Settings → Privacy and saving disposes the transport. The adapter makes a single bounded HTTPS attempt for an unhandled exception with an allowlisted category, numeric version, OS family and UTC time. It has no disk queue, retry or redirect support. Tests inject an in-memory handler. Deployment approval, regional ingestion compatibility and retention review remain open.
+Diagnostic ZIPs reuse the WPF session writer and include a bounded session log of event codes and exception types. MCP clients can dismiss the consent or load confirmation without accepting either. The localized consent dialog renders the bundled privacy policy on expansion without a network request. In the default deployment, Yes records local interest only and never authorizes transmission. A standalone Release deployment may supply the runtime configuration property `TEdit5.ApplicationInsightsKey`. A valid routing key requires a separate user decision tied to that destination and the current data policy. Legacy interest cannot enable delivery. Disabling reporting in Settings → Privacy and saving disposes the transport. The adapter makes a single bounded HTTPS attempt for an unhandled exception with an allowlisted category, numeric version, OS family and UTC time. It has no disk queue, retry or redirect support. Tests inject an in-memory handler. Deployment approval, regional ingestion compatibility and retention review remain open.
 
 The bundled texture pack serves previews without an installed game. A partial installation can override individual sheets while the rest come from the pack. Vanilla and mod readiness each refresh attached previews. The selected world's mod maps supply the material picker entries. A missing mod asset leaves its preview empty. The player file model currently supplies vanilla item IDs only.
 
@@ -162,13 +162,13 @@ Use PowerShell 7.3 or later and the latest stable .NET 11 SDK for local self-con
 ./build-avalonia.ps1 -RuntimeIdentifier win-x64,linux-x64,osx-x64,osx-arm64
 ```
 
-The default release is TEdit 5.3-beta3. ZIP and Flatpak filenames use `5.3-beta3`. The .NET product version and Velopack packages use `5.3.0-beta.3` so beta numbers sort numerically. Use `-VersionSuffix beta4` for the next beta or just `-VersionPrefix 5.3.0` for a stable build.
+The default release is TEdit 5.3-beta4. ZIP and Flatpak filenames use `5.3-beta4`. The .NET product version and Velopack packages use `5.3.0-beta.4` so beta numbers sort numerically. Use `-VersionSuffix beta5` for the next beta or just `-VersionPrefix 5.3.0` for a stable build.
 
 Outputs go to `release/` by default. Use `-ReleasePath` to choose another directory and `-Force` to replace same-name outputs. Release packaging requires the half-resolution `Content/Vanilla.tpack` and rejects full and quarter packs. Only `-Preflight` permits a missing pack, with distinct `*-preflight-*.zip` names.
 
 ### GitHub Actions
 
-[Avalonia desktop CI](../../.github/workflows/avalonia.yml) runs on pushes to `main` and `avalonia_v5`, pull requests and manual dispatch. The default version stays at `5.3-beta3` across reruns. A manual run accepts `X.Y-betaN`, `X.Y.Z-beta.N` or `X.Y.Z-beta.N.M` and preserves that spelling in filenames. Choose a higher version than the installed beta to exercise an update.
+[Avalonia desktop CI](../../.github/workflows/avalonia.yml) runs on pushes to `main` and `avalonia_v5`, pull requests and manual dispatch. The default version stays at `5.3-beta4` across reruns. A manual run accepts `X.Y-betaN`, `X.Y.Z-beta.N` or `X.Y.Z-beta.N.M` and preserves that spelling in filenames. Choose a higher version than the installed beta to exercise an update.
 
 The Linux job tests the bundled pack, cache and headless editor in Release. Git LFS supplies the `CalamitySmall.wld.zip` and `CalamitySmall.twld` fixtures. Fork pull requests stop after these tests. Other runs repeat the tests on Windows and both Mac architectures, then build ZIPs on their native runners. Headless tests do not exercise the desktop compositor or GPU.
 
@@ -178,7 +178,7 @@ The workflow keeps artifacts for seven days. Each `portable-<rid>` artifact cont
 
 The [desktop release workflow](../../.github/workflows/cut-release.yml) runs on a pushed tag. Before packaging, it checks that the tagged commit is the tip of `origin/main` or an ancestor of that tip. A missing `origin/main` or a commit outside its history stops the release.
 
-Short beta tags such as `5.3-beta3` call the same Avalonia workflow and include all four ZIPs, the Flatpak, Windows Setup and Linux AppImage alongside WPF in one GitHub prerelease. Signed macOS installers are optional. Each managed distribution includes its own full update package and feed. Existing three-part WPF tags such as `5.2.6-beta10` and `5.2.5` keep the WPF-only path. Only the final publication job has repository write access. It checks for missing or duplicate filenames, verifies each feed against its package and marks beta releases as prereleases before publication.
+Short beta tags such as `5.3-beta4` call the same Avalonia workflow and include all four ZIPs, the Flatpak, Windows Setup and Linux AppImage alongside WPF in one GitHub prerelease. Signed macOS installers are optional. Each managed distribution includes its own full update package and feed. Existing three-part WPF tags such as `5.2.6-beta10` and `5.2.5` keep the WPF-only path. Only the final publication job has repository write access. It checks for missing or duplicate filenames, verifies each feed against its package and marks beta releases as prereleases before publication.
 
 ### Windows installer and updates
 
@@ -186,7 +186,7 @@ All managed package builds use the Velopack CLI version pinned in CI. Use a fres
 
 ```powershell
 dotnet tool install --global vpk --version 1.2.161 --allow-roll-forward
-./build-avalonia-installer.ps1 -ArchivePath release/TEditAvalonia-5.3-beta3-win-x64.zip -ReleasePath release/installer -Channel beta
+./build-avalonia-installer.ps1 -ArchivePath release/TEditAvalonia-5.3-beta4-win-x64.zip -ReleasePath release/installer -Channel beta
 ```
 
 The result contains an unsigned Setup executable, a full `.nupkg` and Velopack indexes. Windows beta updates use `releases.avalonia-win-x64-beta.json` and its exact referenced `.nupkg` on a public GitHub prerelease in `TEdit/Terraria-Map-Editor`. Avalonia uses package ID `TEditAvalonia.win-x64`. WPF keeps `TEdit` and `releases.beta.json`.
@@ -196,7 +196,7 @@ The result contains an unsigned Setup executable, a full `.nupkg` and Velopack i
 Use Linux x64 with the same Velopack CLI and `squashfs-tools`. The build extracts the image without launching it and checks the updater, icon, manifest, assets and update package against the ZIP.
 
 ```powershell
-./build-avalonia-linux.ps1 -ArchivePath release/TEditAvalonia-5.3-beta3-linux-x64.zip -ReleasePath release/linux -Channel beta
+./build-avalonia-linux.ps1 -ArchivePath release/TEditAvalonia-5.3-beta4-linux-x64.zip -ReleasePath release/linux -Channel beta
 ```
 
 Save the AppImage in a directory you can write to, such as `~/Applications`. From that directory run `chmod +x TEditAvalonia.linux-x64-avalonia-linux-x64-beta.AppImage` and launch the file. The runtime needs FUSE. Updates replace the AppImage at its original path.
@@ -206,7 +206,7 @@ Save the AppImage in a directory you can write to, such as `~/Applications`. Fro
 Use a Mac matching the ZIP architecture, Xcode command-line tools and the same Velopack CLI. Substitute `osx-x64` for Intel. Both Unix scripts accept `-Preflight` on any host to inspect an existing complete ZIP offline, without packaging or credentials.
 
 ```powershell
-./build-avalonia-macos.ps1 -ArchivePath release/TEditAvalonia-5.3-beta3-osx-arm64.zip -ReleasePath release/osx-arm64 -Channel beta
+./build-avalonia-macos.ps1 -ArchivePath release/TEditAvalonia-5.3-beta4-osx-arm64.zip -ReleasePath release/osx-arm64 -Channel beta
 ```
 
 This produces an unsigned QA installer for `/Applications/TEdit.app` and a matching full update and feed. Native libraries sit beside `TEdit5` under `Contents/MacOS`. Relative links to `Contents/Resources` preserve asset lookup paths. The script expands the installer without running it and compares the bundle with the update payload.
@@ -224,7 +224,7 @@ The protected job imports the identities into a temporary keychain and creates a
 On Ubuntu 24.04, packaging uses `flatpak`, `ostree`, `appstream`, `appstream-compose`, `desktop-file-utils` and `python3`. Use the matching Linux x64 ZIP and version.
 
 ```bash
-version=5.3-beta3
+version=5.3-beta4
 zip="release/TEditAvalonia-$version-linux-x64.zip"
 bash packaging/flatpak/build.sh "$zip" "${zip%.zip}.flatpak" "$version"
 ```

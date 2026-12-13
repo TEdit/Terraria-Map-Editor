@@ -9,7 +9,7 @@ update package and Velopack indexes. No network deployment or installer launch.
 The ZIP stays portable. Installed clients look for releases.avalonia-win-x64-<channel>.json
 and the referenced .nupkg together on a public TEdit GitHub release.
 .EXAMPLE
-./build-avalonia-installer.ps1 -ArchivePath release/TEditAvalonia-5.3-beta3-win-x64.zip -Channel beta
+./build-avalonia-installer.ps1 -ArchivePath release/TEditAvalonia-5.3-beta4-win-x64.zip -Channel beta
 #>
 [CmdletBinding()]
 param(

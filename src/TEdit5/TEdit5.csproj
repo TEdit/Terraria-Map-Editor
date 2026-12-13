@@ -2,13 +2,14 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <Product>TEdit</Product>
-    <VersionSuffix Condition="'$(Version)' == '' and '$(VersionPrefix)' == '' and '$(VersionSuffix)' == ''">beta.3</VersionSuffix>
+    <VersionSuffix Condition="'$(Version)' == '' and '$(VersionPrefix)' == '' and '$(VersionSuffix)' == ''">beta.4</VersionSuffix>
     <VersionPrefix Condition="'$(VersionPrefix)' == ''">5.3.0</VersionPrefix>
     <TargetFramework>net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <DefineConstants>$(DefineConstants);TEDIT_AVALONIA</DefineConstants>
     <Nullable>enable</Nullable>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationIcon>..\TEdit\Images\te.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -69,7 +70,7 @@
                       ManifestResourceName="TEdit.Properties.%(Filename)" />
     <Compile Include="..\TEdit\UiLabelResolver.cs;..\TEdit\ProgressLocalization.cs" Link="Localization\%(Filename)%(Extension)" />
     <Compile Include="..\TEdit\ViewModel\NpcListItem.cs;..\TEdit\ViewModel\NbtNodeViewModel.cs" Link="ViewModels\Shared\%(Filename)%(Extension)" />
-    <AvaloniaResource Include="..\TEdit\Images\te.ico" Link="Assets\te.ico" />
+    <AvaloniaResource Include="$(ApplicationIcon)" Link="Assets\te.ico" />
     <AvaloniaResource Include="..\TEdit\Images\te5-logo.png" Link="Assets\te5-logo.png" />
     <Compile Include="..\TEdit\Editor\Undo\UndoManager.cs;..\TEdit\Editor\Undo\UndoHistoryEntry.cs" Link="Editor\Undo\%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="TEdit5.Tests" />

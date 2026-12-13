@@ -19,6 +19,9 @@
             </FluentTheme.Palettes>
         </FluentTheme>
         <StyleInclude Source="avares://TEdit5/Views/CompactTheme.axaml" />
+        <Style Selector=":is(Window)">
+            <Setter Property="Icon" Value="/Assets/te.ico" />
+        </Style>
     </Application.Styles>
 
 </Application>
