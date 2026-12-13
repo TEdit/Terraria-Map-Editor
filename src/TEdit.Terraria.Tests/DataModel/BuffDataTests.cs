@@ -6,7 +6,7 @@ namespace TEdit.Terraria.Tests.DataModel;
 /// <summary>
 /// Tests to verify buff radius data is loaded correctly from tiles.json for passive buff tiles.
 /// </summary>
-[Collection("SharedState")]
+[NotInParallel]
 public class BuffDataTests : IDisposable
 {
     public BuffDataTests()
@@ -22,15 +22,15 @@ public class BuffDataTests : IDisposable
         TerrariaDataStore.Reset();
     }
 
-    [Theory]
-    [InlineData(27, "Happy!")]           // Sunflower
-    [InlineData(49, "Water Candle")]      // Water Candle
-    [InlineData(215, "Cozy Fire")]        // Campfires
-    [InlineData(372, "Peace Candle")]     // Peace Candle
-    [InlineData(405, "Cozy Fire")]        // Fireplace
-    [InlineData(506, "Bast Defense")]     // Bast Statue
-    [InlineData(567, "Luck")]            // Garden Gnome
-    [InlineData(646, "Shadow Candle")]    // Shadow Candle
+    [Test]
+    [Arguments(27, "Happy!")]           // Sunflower
+    [Arguments(49, "Water Candle")]      // Water Candle
+    [Arguments(215, "Cozy Fire")]        // Campfires
+    [Arguments(372, "Peace Candle")]     // Peace Candle
+    [Arguments(405, "Cozy Fire")]        // Fireplace
+    [Arguments(506, "Bast Defense")]     // Bast Statue
+    [Arguments(567, "Luck")]            // Garden Gnome
+    [Arguments(646, "Shadow Candle")]    // Shadow Candle
     public void TileLevelBuffTiles_HaveValidBuffRadius(int tileId, string expectedBuffName)
     {
         var tile = WorldConfiguration.TileProperties[tileId];
@@ -41,7 +41,7 @@ public class BuffDataTests : IDisposable
         tile.BuffColor.ShouldNotBeNull();
     }
 
-    [Fact]
+    [Test]
     public void Tile42_HeartLanternOn_HasFrameLevelBuff()
     {
         var tile = WorldConfiguration.TileProperties[42];
@@ -53,7 +53,7 @@ public class BuffDataTests : IDisposable
         heartLanternOn.BuffColor.ShouldNotBeNull();
     }
 
-    [Fact]
+    [Test]
     public void Tile42_HeartLanternOff_HasNoFrameLevelBuff()
     {
         var tile = WorldConfiguration.TileProperties[42];
@@ -62,7 +62,7 @@ public class BuffDataTests : IDisposable
         heartLanternOff.BuffRadius.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void Tile42_StarInABottleOn_HasFrameLevelBuff()
     {
         var tile = WorldConfiguration.TileProperties[42];
@@ -74,7 +74,7 @@ public class BuffDataTests : IDisposable
         starOn.BuffColor.ShouldNotBeNull();
     }
 
-    [Fact]
+    [Test]
     public void Tile42_StarInABottleOff_HasNoFrameLevelBuff()
     {
         var tile = WorldConfiguration.TileProperties[42];
@@ -83,7 +83,7 @@ public class BuffDataTests : IDisposable
         starOff.BuffRadius.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void Tile42_OtherLanterns_HaveNoTileLevelBuff()
     {
         var tile = WorldConfiguration.TileProperties[42];
@@ -92,11 +92,11 @@ public class BuffDataTests : IDisposable
         tile.BuffRadius.ShouldBeNull();
     }
 
-    [Theory]
-    [InlineData(0)]   // Dirt
-    [InlineData(1)]   // Stone
-    [InlineData(2)]   // Grass
-    [InlineData(30)]  // Wood
+    [Test]
+    [Arguments(0)]   // Dirt
+    [Arguments(1)]   // Stone
+    [Arguments(2)]   // Grass
+    [Arguments(30)]  // Wood
     public void NonBuffTiles_HaveNullBuffRadius(int tileId)
     {
         var tile = WorldConfiguration.TileProperties[tileId];

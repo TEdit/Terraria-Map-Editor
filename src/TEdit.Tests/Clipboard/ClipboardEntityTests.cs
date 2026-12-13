@@ -1,5 +1,4 @@
-using Xunit;
-using Xunit.Abstractions;
+using Shouldly;
 using TEdit.Terraria;
 using TEdit.Geometry;
 using System.IO;
@@ -8,17 +7,12 @@ namespace TEdit.Editor.Clipboard.Tests;
 
 public class ClipboardEntityTests
 {
-    private readonly ITestOutputHelper _output;
     private const string TestWorldFile = ".\\WorldFiles\\test-entity-world.wld";
 
     // Known test region with entities: (64,56) to (79,87)
     private static readonly RectangleInt32 TestRegion = new(64, 56, 16, 32);
     private const int PasteOffsetX = 75; // Paste 75 tiles to the right to avoid overlap with original
 
-    public ClipboardEntityTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     /// <summary>
     /// Checks if a .wld file is a valid binary world file (not a Git LFS pointer).
@@ -36,22 +30,22 @@ public class ClipboardEntityTests
         return !header.StartsWith("version ");
     }
 
-    [Fact]
+    [Test]
     public void CopyPaste_ChestWithItems_PreservesContents()
     {
         if (!IsValidWorldFile(TestWorldFile)) return;
 
         // Arrange - Load world
         var (world, error) = World.LoadWorld(TestWorldFile);
-        Assert.Null(error);
-        Assert.NotNull(world);
+        error.ShouldBeNull();
+        world.ShouldNotBeNull();
 
         // Find chest in test region
         var chestInfo = FindChestInRegion(world, TestRegion);
-        Assert.NotNull(chestInfo.chest);
+        chestInfo.chest.ShouldNotBeNull();
 
         var (chestX, chestY, originalChest) = chestInfo;
-        _output.WriteLine($"Found chest at ({chestX}, {chestY}) with {originalChest!.Items.Count(i => i.NetId != 0)} items");
+        TestContext.Current!.OutputWriter.WriteLine($"Found chest at ({chestX}, {chestY}) with {originalChest!.Items.Count(i => i.NetId != 0)} items");
 
         // Act - Copy the test region
         var buffer = ClipboardBuffer.GetSelectionBuffer(world, TestRegion);
@@ -60,8 +54,8 @@ public class ClipboardEntityTests
         int bufferChestX = chestX - TestRegion.X;
         int bufferChestY = chestY - TestRegion.Y;
         var bufferChest = buffer.GetChestAtTile(bufferChestX, bufferChestY);
-        Assert.NotNull(bufferChest);
-        _output.WriteLine($"Buffer chest at ({bufferChestX}, {bufferChestY})");
+        bufferChest.ShouldNotBeNull();
+        TestContext.Current!.OutputWriter.WriteLine($"Buffer chest at ({bufferChestX}, {bufferChestY})");
 
         // Act - Paste 100 tiles to the right
         var pasteAnchor = new Vector2Int32(TestRegion.X + PasteOffsetX, TestRegion.Y);
@@ -70,30 +64,30 @@ public class ClipboardEntityTests
         // Assert - Find pasted chest at new location
         int pastedChestX = chestX + PasteOffsetX;
         var pastedChest = world.GetChestAtTile(pastedChestX, chestY);
-        Assert.NotNull(pastedChest);
-        _output.WriteLine($"Pasted chest at ({pastedChest.X}, {pastedChest.Y})");
+        pastedChest.ShouldNotBeNull();
+        TestContext.Current!.OutputWriter.WriteLine($"Pasted chest at ({pastedChest.X}, {pastedChest.Y})");
 
         // Verify position
-        Assert.Equal(pastedChestX, pastedChest.X);
-        Assert.Equal(chestY, pastedChest.Y);
+        pastedChest.X.ShouldBe(pastedChestX);
+        pastedChest.Y.ShouldBe(chestY);
 
         // Verify items match
         AssertChestItemsEqual(originalChest, pastedChest);
-        _output.WriteLine("All items verified successfully");
+        TestContext.Current!.OutputWriter.WriteLine("All items verified successfully");
     }
 
-    [Fact]
+    [Test]
     public void CopyPaste_Sign_PreservesText()
     {
         if (!IsValidWorldFile(TestWorldFile)) return;
 
         // Arrange
         var (world, error) = World.LoadWorld(TestWorldFile);
-        Assert.Null(error);
-        Assert.NotNull(world);
+        error.ShouldBeNull();
+        world.ShouldNotBeNull();
 
         var signInfo = FindSignInRegion(world, TestRegion);
-        Assert.NotNull(signInfo.sign);
+        signInfo.sign.ShouldNotBeNull();
 
         var (signX, signY, originalSign) = signInfo;
 
@@ -104,7 +98,7 @@ public class ClipboardEntityTests
         int bufferSignX = signX - TestRegion.X;
         int bufferSignY = signY - TestRegion.Y;
         var bufferSign = buffer.GetSignAtTile(bufferSignX, bufferSignY);
-        Assert.NotNull(bufferSign);
+        bufferSign.ShouldNotBeNull();
 
         // Act - Paste
         var pasteAnchor = new Vector2Int32(TestRegion.X + PasteOffsetX, TestRegion.Y);
@@ -113,26 +107,26 @@ public class ClipboardEntityTests
         // Assert - Find pasted sign
         int pastedSignX = signX + PasteOffsetX;
         var pastedSign = world.GetSignAtTile(pastedSignX, signY);
-        Assert.NotNull(pastedSign);
+        pastedSign.ShouldNotBeNull();
 
         // Verify position and text
-        Assert.Equal(pastedSignX, pastedSign.X);
-        Assert.Equal(signY, pastedSign.Y);
-        Assert.Equal(originalSign!.Text, pastedSign.Text);
+        pastedSign.X.ShouldBe(pastedSignX);
+        pastedSign.Y.ShouldBe(signY);
+        pastedSign.Text.ShouldBe(originalSign!.Text);
     }
 
-    [Fact]
+    [Test]
     public void CopyPaste_TileEntity_PreservesData()
     {
         if (!IsValidWorldFile(TestWorldFile)) return;
 
         // Arrange
         var (world, error) = World.LoadWorld(TestWorldFile);
-        Assert.Null(error);
-        Assert.NotNull(world);
+        error.ShouldBeNull();
+        world.ShouldNotBeNull();
 
         var entityInfo = FindTileEntityInRegion(world, TestRegion);
-        Assert.NotNull(entityInfo.entity);
+        entityInfo.entity.ShouldNotBeNull();
 
         var (entityX, entityY, originalEntity) = entityInfo;
 
@@ -143,7 +137,7 @@ public class ClipboardEntityTests
         int bufferEntityX = entityX - TestRegion.X;
         int bufferEntityY = entityY - TestRegion.Y;
         var bufferEntity = buffer.GetTileEntityAtTile(bufferEntityX, bufferEntityY);
-        Assert.NotNull(bufferEntity);
+        bufferEntity.ShouldNotBeNull();
 
         // Act - Paste
         var pasteAnchor = new Vector2Int32(TestRegion.X + PasteOffsetX, TestRegion.Y);
@@ -152,12 +146,12 @@ public class ClipboardEntityTests
         // Assert - Find pasted entity
         int pastedEntityX = entityX + PasteOffsetX;
         var pastedEntity = world.GetTileEntityAtTile(pastedEntityX, entityY);
-        Assert.NotNull(pastedEntity);
+        pastedEntity.ShouldNotBeNull();
 
         // Verify position and type
-        Assert.Equal(pastedEntityX, pastedEntity.PosX);
-        Assert.Equal(entityY, pastedEntity.PosY);
-        Assert.Equal(originalEntity!.Type, pastedEntity.Type);
+        ((int)pastedEntity.PosX).ShouldBe(pastedEntityX);
+        ((int)pastedEntity.PosY).ShouldBe(entityY);
+        pastedEntity.Type.ShouldBe(originalEntity!.Type);
 
         // Verify entity-specific data based on type
         AssertTileEntityDataEqual(originalEntity, pastedEntity);
@@ -239,48 +233,48 @@ public class ClipboardEntityTests
 
     private static void AssertChestItemsEqual(Chest expected, Chest actual)
     {
-        Assert.Equal(expected.Items.Count, actual.Items.Count);
+        actual.Items.Count.ShouldBe(expected.Items.Count);
 
         for (int i = 0; i < expected.Items.Count; i++)
         {
-            Assert.Equal(expected.Items[i].NetId, actual.Items[i].NetId);
-            Assert.Equal(expected.Items[i].StackSize, actual.Items[i].StackSize);
-            Assert.Equal(expected.Items[i].Prefix, actual.Items[i].Prefix);
+            actual.Items[i].NetId.ShouldBe(expected.Items[i].NetId);
+            actual.Items[i].StackSize.ShouldBe(expected.Items[i].StackSize);
+            actual.Items[i].Prefix.ShouldBe(expected.Items[i].Prefix);
         }
     }
 
     private static void AssertTileEntityDataEqual(TileEntity expected, TileEntity actual)
     {
         // Common properties
-        Assert.Equal(expected.Type, actual.Type);
+        actual.Type.ShouldBe(expected.Type);
 
         // Type-specific properties
-        Assert.Equal(expected.NetId, actual.NetId);
-        Assert.Equal(expected.StackSize, actual.StackSize);
-        Assert.Equal(expected.Prefix, actual.Prefix);
-        Assert.Equal(expected.Npc, actual.Npc);
+        actual.NetId.ShouldBe(expected.NetId);
+        actual.StackSize.ShouldBe(expected.StackSize);
+        actual.Prefix.ShouldBe(expected.Prefix);
+        actual.Npc.ShouldBe(expected.Npc);
 
         // Items collection (for DisplayDoll, HatRack, etc.)
         if (expected.Items != null && actual.Items != null)
         {
-            Assert.Equal(expected.Items.Count, actual.Items.Count);
+            actual.Items.Count.ShouldBe(expected.Items.Count);
             for (int i = 0; i < expected.Items.Count; i++)
             {
-                Assert.Equal(expected.Items[i].Id, actual.Items[i].Id);
-                Assert.Equal(expected.Items[i].StackSize, actual.Items[i].StackSize);
-                Assert.Equal(expected.Items[i].Prefix, actual.Items[i].Prefix);
+                actual.Items[i].Id.ShouldBe(expected.Items[i].Id);
+                actual.Items[i].StackSize.ShouldBe(expected.Items[i].StackSize);
+                actual.Items[i].Prefix.ShouldBe(expected.Items[i].Prefix);
             }
         }
 
         // Dyes collection
         if (expected.Dyes != null && actual.Dyes != null)
         {
-            Assert.Equal(expected.Dyes.Count, actual.Dyes.Count);
+            actual.Dyes.Count.ShouldBe(expected.Dyes.Count);
             for (int i = 0; i < expected.Dyes.Count; i++)
             {
-                Assert.Equal(expected.Dyes[i].Id, actual.Dyes[i].Id);
-                Assert.Equal(expected.Dyes[i].StackSize, actual.Dyes[i].StackSize);
-                Assert.Equal(expected.Dyes[i].Prefix, actual.Dyes[i].Prefix);
+                actual.Dyes[i].Id.ShouldBe(expected.Dyes[i].Id);
+                actual.Dyes[i].StackSize.ShouldBe(expected.Dyes[i].StackSize);
+                actual.Dyes[i].Prefix.ShouldBe(expected.Dyes[i].Prefix);
             }
         }
     }

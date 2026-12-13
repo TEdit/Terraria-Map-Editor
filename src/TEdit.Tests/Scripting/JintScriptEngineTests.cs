@@ -3,7 +3,6 @@ using TEdit.Editor;
 using TEdit.Scripting.Api;
 using TEdit.Scripting.Engine;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
@@ -31,7 +30,7 @@ public class JintScriptEngineTests
         return (api, world, logs, context);
     }
 
-    [Fact]
+    [Test]
     public void Execute_SimpleScript_Succeeds()
     {
         var (api, _, logs, context) = CreateTestContext();
@@ -42,7 +41,7 @@ public class JintScriptEngineTests
         logs.ShouldContain("Hello from JavaScript!");
     }
 
-    [Fact]
+    [Test]
     public void Execute_ReadWorldInfo_Succeeds()
     {
         var (api, _, logs, context) = CreateTestContext();
@@ -57,7 +56,7 @@ public class JintScriptEngineTests
         logs.ShouldContain("Size: 100x100");
     }
 
-    [Fact]
+    [Test]
     public void Execute_ModifyTile_ChangesWorld()
     {
         var (api, world, logs, context) = CreateTestContext();
@@ -73,7 +72,7 @@ public class JintScriptEngineTests
         logs.ShouldContain("Type: 1");
     }
 
-    [Fact]
+    [Test]
     public void Execute_BatchReplace_ChangesMultipleTiles()
     {
         var (api, world, logs, context) = CreateTestContext();
@@ -93,7 +92,7 @@ public class JintScriptEngineTests
                     world.Tiles[x, y].Type.ShouldNotBe((ushort)1);
     }
 
-    [Fact]
+    [Test]
     public void Execute_SyntaxError_ReturnsFailure()
     {
         var (api, _, _, context) = CreateTestContext();
@@ -104,7 +103,7 @@ public class JintScriptEngineTests
         result.Error.ShouldNotBeNull();
     }
 
-    [Fact]
+    [Test]
     public void Execute_InfiniteLoop_TimesOut()
     {
         var (api, _, _, _) = CreateTestContext();
@@ -120,7 +119,7 @@ public class JintScriptEngineTests
         result.Error.ShouldBe(string.Format(Properties.Language.scripting_timeout, 500));
     }
 
-    [Fact]
+    [Test]
     public void Execute_Cancellation_StopsScript()
     {
         var (api, _, _, _) = CreateTestContext();
@@ -137,7 +136,7 @@ public class JintScriptEngineTests
         result.Error.ShouldBe(Properties.Language.scripting_cancel);
     }
 
-    [Fact]
+    [Test]
     public void Execute_FindTiles_ReturnsResults()
     {
         var (api, _, logs, context) = CreateTestContext();
@@ -153,7 +152,7 @@ public class JintScriptEngineTests
         logs.ShouldContain(l => l.StartsWith("Found:") && l != "Found: 0");
     }
 
-    [Fact]
+    [Test]
     public void Execute_GeometryFillRect_CreatesCoordinates()
     {
         var (api, _, logs, context) = CreateTestContext();
@@ -167,7 +166,7 @@ public class JintScriptEngineTests
         logs.ShouldContain("Coords: 9");
     }
 
-    [Fact]
+    [Test]
     public void Execute_SetAndReadLiquid()
     {
         var (api, world, logs, context) = CreateTestContext();
@@ -183,7 +182,7 @@ public class JintScriptEngineTests
         logs.ShouldContain("Type: 1");
     }
 
-    [Fact]
+    [Test]
     public void Execute_SetAndReadWires()
     {
         var (api, _, logs, context) = CreateTestContext();
@@ -202,7 +201,7 @@ public class JintScriptEngineTests
         logs.ShouldContain("Blue: false");
     }
 
-    [Fact]
+    [Test]
     public void Execute_ClearTile_ResetsTile()
     {
         var (api, world, _, context) = CreateTestContext();
@@ -219,7 +218,7 @@ public class JintScriptEngineTests
         world.Tiles[5, 5].WireRed.ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void Execute_OutOfBoundsAccess_ReturnsError()
     {
         var (api, _, _, context) = CreateTestContext();
@@ -227,10 +226,10 @@ public class JintScriptEngineTests
         var result = _engine.Execute("tile.getTileType(999, 999)", api, context);
 
         result.Success.ShouldBeFalse();
-        result.Error.ShouldContain("out of bounds");
+        result.Error.ShouldNotBeNull().ShouldContain("out of bounds", Case.Sensitive);
     }
 
-    [Fact]
+    [Test]
     public void Execute_WriteAndReadTitle_Succeeds()
     {
         var (api, world, logs, context) = CreateTestContext();
@@ -245,7 +244,7 @@ public class JintScriptEngineTests
         logs.ShouldContain("Title: Renamed World");
     }
 
-    [Fact]
+    [Test]
     public void Execute_WriteAndReadSpawnCoordinates_Succeeds()
     {
         var (api, world, logs, context) = CreateTestContext();
@@ -262,7 +261,7 @@ public class JintScriptEngineTests
         logs.ShouldContain("Spawn: 42,99");
     }
 
-    [Fact]
+    [Test]
     public void Execute_WriteAndReadBossFlags_Succeeds()
     {
         var (api, world, logs, context) = CreateTestContext();
@@ -285,7 +284,7 @@ public class JintScriptEngineTests
         logs.ShouldContain("Plant: true");
     }
 
-    [Fact]
+    [Test]
     public void Execute_WriteAndReadHardMode_Succeeds()
     {
         var (api, world, logs, context) = CreateTestContext();
@@ -300,7 +299,7 @@ public class JintScriptEngineTests
         logs.ShouldContain("Hard: true");
     }
 
-    [Fact]
+    [Test]
     public void Execute_DownedMechBossAny_ComputedCorrectly()
     {
         var (api, world, logs, context) = CreateTestContext();
@@ -316,7 +315,7 @@ public class JintScriptEngineTests
         logs.ShouldContain("After: true");
     }
 
-    [Fact]
+    [Test]
     public void Execute_WriteAndReadOreTiers_Succeeds()
     {
         var (api, world, _, context) = CreateTestContext();
@@ -333,7 +332,7 @@ public class JintScriptEngineTests
         world.IsCrimson.ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void Execute_WriteAndReadWorldSeeds_Succeeds()
     {
         var (api, world, logs, context) = CreateTestContext();
@@ -352,7 +351,7 @@ public class JintScriptEngineTests
         logs.ShouldContain("Zenith: true");
     }
 
-    [Fact]
+    [Test]
     public void Execute_WidthAndHeight_AreReadOnly()
     {
         var (api, world, _, context) = CreateTestContext();
@@ -367,7 +366,7 @@ public class JintScriptEngineTests
 
     // ── Draw API Tests ───────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public void Execute_DrawSetTilePencil_PlacesTilesAlongLine()
     {
         var (api, world, _, context) = CreateTestContext();
@@ -386,7 +385,7 @@ public class JintScriptEngineTests
         }
     }
 
-    [Fact]
+    [Test]
     public void Execute_DrawSetBrushAndBrush_FillsAreaAlongLine()
     {
         var (api, world, _, context) = CreateTestContext();
@@ -406,7 +405,7 @@ public class JintScriptEngineTests
         world.Tiles[15, 11].IsActive.ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void Execute_DrawErasePencil_ClearsTiles()
     {
         var (api, world, _, context) = CreateTestContext();
@@ -428,7 +427,7 @@ public class JintScriptEngineTests
         }
     }
 
-    [Fact]
+    [Test]
     public void Execute_DrawHammer_AppliesSlopes()
     {
         var (api, world, _, context) = CreateTestContext();
@@ -458,7 +457,7 @@ public class JintScriptEngineTests
         // This test verifies the hammer runs without error.
     }
 
-    [Fact]
+    [Test]
     public void Execute_DrawReset_ClearsSettings()
     {
         var (api, world, _, context) = CreateTestContext();
@@ -477,7 +476,7 @@ public class JintScriptEngineTests
         world.Tiles[10, 10].IsActive.ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void Execute_DrawSetWallPencil_SetsWalls()
     {
         var (api, world, _, context) = CreateTestContext();
@@ -494,7 +493,7 @@ public class JintScriptEngineTests
         }
     }
 
-    [Fact]
+    [Test]
     public void Execute_DrawFill_FloodFillsRegion()
     {
         var (api, world, _, context) = CreateTestContext();

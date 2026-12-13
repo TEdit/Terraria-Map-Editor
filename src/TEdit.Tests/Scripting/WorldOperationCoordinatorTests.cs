@@ -1,14 +1,13 @@
 using Shouldly;
 using TEdit.Scripting.Execution;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
 public class WorldOperationCoordinatorTests
 {
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void FailedAcquisitionNotificationReleasesGate(bool failIdleNotification)
     {
         var gate = new WorldOperationCoordinator();
@@ -25,14 +24,14 @@ public class WorldOperationCoordinatorTests
 
         gate.StateChanged += ObserveState;
         WorldOperationCoordinator.Lease? failedLease = null;
-        var error = Record.Exception(() => { gate.TryAcquire(true, null, out failedLease); });
+        var error = Should.Throw<Exception>(() => { gate.TryAcquire(true, null, out failedLease); });
 
         if (failIdleNotification)
-            Assert.Equal(new[] { acquireError, releaseError }, Assert.IsType<AggregateException>(error).InnerExceptions);
+            error.ShouldBeOfType<AggregateException>().InnerExceptions.ShouldBe(new[] { acquireError, releaseError });
         else
-            Assert.Same(acquireError, error);
-        Assert.Equal(new[] { true, false }, notifications);
-        Assert.Null(failedLease);
+            error.ShouldBeSameAs(acquireError);
+        notifications.ShouldBe(new[] { true, false });
+        failedLease.ShouldBeNull();
         gate.IsBusy.ShouldBeFalse();
         gate.ActiveCancellation.CanBeCanceled.ShouldBeFalse();
 
@@ -41,7 +40,7 @@ public class WorldOperationCoordinatorTests
         next!.Dispose();
     }
 
-    [Fact]
+    [Test]
     public async Task ChildOperationRetainsGateAfterParentReturns()
     {
         var gate = new WorldOperationCoordinator();
@@ -63,7 +62,7 @@ public class WorldOperationCoordinatorTests
         gate.GetRevision(world)!.Value.Revision.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void NestedReadCannotPromoteToWriteAndStaleNestedRequestIsRejected()
     {
         var gate = new WorldOperationCoordinator();
@@ -80,7 +79,7 @@ public class WorldOperationCoordinatorTests
         }
     }
 
-    [Fact]
+    [Test]
     public void NestedReadDoesNotInheritMutationAuthority()
     {
         var gate = new WorldOperationCoordinator();
@@ -101,7 +100,7 @@ public class WorldOperationCoordinatorTests
         }
     }
 
-    [Fact]
+    [Test]
     public void MissingWorldAndStaleRequestsAreRejected()
     {
         var gate = new WorldOperationCoordinator();
@@ -115,7 +114,7 @@ public class WorldOperationCoordinatorTests
         gate.TryAcquire(true, before, out _).ShouldBe(OperationRejection.StaleWorld);
     }
 
-    [Fact]
+    [Test]
     public void ReadersWritersAndWorldReplacementExcludeOneAnother()
     {
         var gate = new WorldOperationCoordinator();
@@ -133,7 +132,7 @@ public class WorldOperationCoordinatorTests
         write!.Dispose();
     }
 
-    [Fact]
+    [Test]
     public void ReplacementChangesIdentityAndDoubleDisposeDoesNotInvalidateNewLease()
     {
         var gate = new WorldOperationCoordinator();
@@ -158,7 +157,7 @@ public class WorldOperationCoordinatorTests
         gate.GetRevision(world).ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public async Task ConcurrentAcquisitionHasExactlyOneOwner()
     {
         var gate = new WorldOperationCoordinator();

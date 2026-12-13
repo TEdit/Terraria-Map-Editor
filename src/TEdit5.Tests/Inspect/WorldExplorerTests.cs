@@ -1,6 +1,6 @@
+using TUnit.Assertions.Enums;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -44,7 +44,7 @@ public class WorldExplorerTests : IDisposable
         return path;
     }
 
-    [Fact]
+    [Test]
     public async Task CacheDiscoverySeparatesModdedPairsAndFindsPhoneAndOrphanWorlds()
     {
         string phone = Fixture(Worlds, "a.b.world");
@@ -58,30 +58,30 @@ public class WorldExplorerTests : IDisposable
         var missing = Fixture(Autosaves, "newworld-301.autosave");
         var explorer = Explore(Worlds);
         await explorer.RefreshAsync(default);
-        Assert.Null(explorer.Error);
-        Assert.True(explorer.HasCache);
-        Assert.Equal(2, explorer.Visible.Length);
+        await Assert.That(explorer.Error).IsNull();
+        await Assert.That(explorer.HasCache).IsTrue();
+        await Assert.That(explorer.Visible.Length).IsEqualTo(2);
         var local = explorer.Visible.Single(w => !w.IsMissing);
-        Assert.Equal(phone, local.FilePath);
-        Assert.Equal(3, local.Backups.Count);
-        Assert.Contains(local.Backups, b => b.FilePath == cached);
-        Assert.Contains(local.Backups, b => b.FilePath == autosave && b.IsAutosave);
+        await Assert.That(local.FilePath).IsEqualTo(phone);
+        await Assert.That(local.Backups.Count).IsEqualTo(3);
+        await Assert.That(local.Backups).Contains(b => b.FilePath == cached);
+        await Assert.That(local.Backups).Contains(b => b.FilePath == autosave && b.IsAutosave);
         var orphan = explorer.Visible.Single(w => w.IsMissing);
-        Assert.Equal(missing, Assert.Single(orphan.Backups).FilePath);
+        await Assert.That(orphan.Backups.ShouldHaveSingleItem().FilePath).IsEqualTo(missing);
         explorer.Modded = true;
-        var modded = Assert.Single(explorer.Visible);
-        var backup = Assert.Single(modded.Backups);
-        Assert.Equal(manual, backup.FilePath);
-        Assert.Contains(DocumentService.SidecarPath(manual), explorer.BackupPrompt(backup));
+        var modded = explorer.Visible.ShouldHaveSingleItem();
+        var backup = modded.Backups.ShouldHaveSingleItem();
+        await Assert.That(backup.FilePath).IsEqualTo(manual);
+        await Assert.That(explorer.BackupPrompt(backup)).Contains(DocumentService.SidecarPath(manual));
         explorer.SelectedWorld = modded;
         explorer.DeleteConfirmedBackup(backup);
-        Assert.False(File.Exists(manual));
-        Assert.False(File.Exists(DocumentService.SidecarPath(manual)));
-        Assert.True(File.Exists(cached));
-        Assert.True(File.Exists(Path.Combine(Mods, "a.b.twld")));
+        await Assert.That(File.Exists(manual)).IsFalse();
+        await Assert.That(File.Exists(DocumentService.SidecarPath(manual))).IsFalse();
+        await Assert.That(File.Exists(cached)).IsTrue();
+        await Assert.That(File.Exists(Path.Combine(Mods, "a.b.twld"))).IsTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task CacheCleanupRequiresLocalizedConfirmationAndOnlyRemovesGeneratedFiles()
     {
         string[] generated =
@@ -109,23 +109,23 @@ public class WorldExplorerTests : IDisposable
         explorer.ToggleFavorite(explorer.Visible.First(w => !w.IsMissing));
         var favorites = File.ReadAllBytes(Favorites);
         string? prompt = null;
-        Assert.Null(await explorer.ClearCacheAsync(message => { prompt = message; return Task.FromResult(false); }, default));
+        await Assert.That(await explorer.ClearCacheAsync(message => { prompt = message; return Task.FromResult(false); }, default)).IsNull();
         var expected = string.Format(Language.ResourceManager.GetString("dialog_clear_desktop_cache_prompt", Language.Culture)!,
             generated.Length, FilePathUtility.FormatFileSize(15));
-        Assert.Equal(expected, prompt);
-        Assert.All(generated, p => Assert.True(File.Exists(p)));
-        Assert.Null(await explorer.ClearCacheAsync(_ => Task.FromResult(true), new CancellationToken(true)));
-        Assert.All(generated, p => Assert.True(File.Exists(p)));
+        await Assert.That(prompt).IsEqualTo(expected);
+        foreach (var p in generated) File.Exists(p).ShouldBeTrue();
+        await Assert.That(await explorer.ClearCacheAsync(_ => Task.FromResult(true), new CancellationToken(true))).IsNull();
+        foreach (var p in generated) File.Exists(p).ShouldBeTrue();
         var result = await explorer.ClearCacheAsync(_ => Task.FromResult(true), default);
-        Assert.Equal(string.Format(Language.dialog_cache_cleared_result, generated.Length, FilePathUtility.FormatFileSize(15)), result);
-        Assert.All(generated, p => Assert.False(File.Exists(p)));
-        Assert.All(kept, p => Assert.Equal(new byte[] { 1, 2, 3 }, File.ReadAllBytes(p)));
-        Assert.Equal(favorites, File.ReadAllBytes(Favorites));
-        Assert.False(explorer.HasCache);
-        Assert.False(explorer.IsLoading);
+        await Assert.That(result).IsEqualTo(string.Format(Language.dialog_cache_cleared_result, generated.Length, FilePathUtility.FormatFileSize(15)));
+        foreach (var p in generated) File.Exists(p).ShouldBeFalse();
+        foreach (var p in kept) File.ReadAllBytes(p).ShouldBe(new byte[] { 1, 2, 3 });
+        await Assert.That(File.ReadAllBytes(Favorites).AsSpan().SequenceEqual(favorites)).IsTrue();
+        await Assert.That(explorer.HasCache).IsFalse();
+        await Assert.That(explorer.IsLoading).IsFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task ChangesDuringConfirmationPreserveTheEntireAffectedPairAndNewFiles()
     {
         var autosave = Fixture(Autosaves, "pair.autosave");
@@ -138,14 +138,14 @@ public class WorldExplorerTests : IDisposable
             Fixture(Autosaves, "added.autosave");
             return Task.FromResult(true);
         }, default);
-        Assert.Contains(string.Format(Language.dialog_cache_cleared_failed, 2), result);
-        Assert.True(File.Exists(autosave));
-        Assert.True(File.Exists(sidecar));
-        Assert.True(File.Exists(Path.Combine(Autosaves, "added.autosave")));
-        Assert.True(explorer.HasCache);
+        await Assert.That(result).Contains(string.Format(Language.dialog_cache_cleared_failed, 2));
+        await Assert.That(File.Exists(autosave)).IsTrue();
+        await Assert.That(File.Exists(sidecar)).IsTrue();
+        await Assert.That(File.Exists(Path.Combine(Autosaves, "added.autosave"))).IsTrue();
+        await Assert.That(explorer.HasCache).IsTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task SymlinksInCacheFilesAndDirectoryAncestorsAreExcluded()
     {
         string real = Fixture(Worlds, "protected.autosave");
@@ -158,25 +158,25 @@ public class WorldExplorerTests : IDisposable
         }
         catch (UnauthorizedAccessException)
         {
-            Assert.Skip("The test user cannot create symbolic links.");
+            Skip.Test("The test user cannot create symbolic links.");
         }
         var directory = Directory.CreateDirectory(Path.Combine(Worlds, "folder"));
         var nested = Fixture(directory.FullName, "nested.autosave");
         var alias = new DirectoryInfo(Path.Combine(linkedFolder, "folder"));
-        Assert.Empty(new WorldCache(Backups, alias.FullName).Scan(default));
+        await Assert.That(new WorldCache(Backups, alias.FullName).Scan(default)).IsEmpty();
         var physical = PhysicalDirectory(alias);
-        var entry = Assert.Single(new WorldCache(Backups, physical.FullName).Scan(default));
-        Assert.Equal(nested, entry.World.Path, ignoreCase: OperatingSystem.IsWindows());
+        var entry = new WorldCache(Backups, physical.FullName).Scan(default).ShouldHaveSingleItem();
+        await Assert.That(entry.World.Path).IsEqualTo(nested, OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         var explorer = Explore(Worlds);
         await explorer.RefreshAsync(default);
-        Assert.False(explorer.HasCache);
-        Assert.Null(await explorer.ClearCacheAsync(_ => throw new Xunit.Sdk.XunitException("Empty cache prompted"), default));
-        Assert.True(File.Exists(real));
-        Assert.True(File.Exists(nested));
-        Assert.NotNull(new FileInfo(link).LinkTarget);
+        await Assert.That(explorer.HasCache).IsFalse();
+        await Assert.That(await explorer.ClearCacheAsync(_ => throw new InvalidOperationException("Empty cache prompted"), default)).IsNull();
+        await Assert.That(File.Exists(real)).IsTrue();
+        await Assert.That(File.Exists(nested)).IsTrue();
+        await Assert.That(new FileInfo(link).LinkTarget).IsNotNull();
     }
 
-    [Fact]
+    [Test]
     public async Task ManualBackupPreservesPairedModDataAndDeletesOnlyTheConfirmedGeneration()
     {
         var file = Fixture(Mods, "mod.wld");
@@ -184,23 +184,23 @@ public class WorldExplorerTests : IDisposable
         File.AppendAllText(sidecar, "sidecar");
         var explorer = Explore(Mods);
         await explorer.RefreshAsync(default);
-        var world = Assert.Single(explorer.Visible);
+        var world = explorer.Visible.ShouldHaveSingleItem();
         await explorer.CreateBackupAsync(world);
-        Assert.Null(explorer.Error);
-        Assert.Equal(2, world.Backups.Count);
+        await Assert.That(explorer.Error).IsNull();
+        await Assert.That(world.Backups.Count).IsEqualTo(2);
         foreach (var backup in world.Backups)
         {
-            Assert.Equal(File.ReadAllBytes(sidecar), File.ReadAllBytes(DocumentService.SidecarPath(backup.FilePath)));
-            Assert.Contains(DocumentService.SidecarPath(backup.FilePath), explorer.BackupPrompt(backup));
+            await Assert.That(File.ReadAllBytes(DocumentService.SidecarPath(backup.FilePath)).AsSpan().SequenceEqual(File.ReadAllBytes(sidecar))).IsTrue();
+            await Assert.That(explorer.BackupPrompt(backup)).Contains(DocumentService.SidecarPath(backup.FilePath));
         }
         explorer.DeleteConfirmedBackup(world.Backups.Single(b => b.IsTEditBackup));
-        Assert.False(File.Exists(sidecar + ".TEdit"));
-        Assert.True(File.Exists(sidecar + ".bak"));
-        Assert.True(File.Exists(file));
-        Assert.True(File.Exists(sidecar));
+        await Assert.That(File.Exists(sidecar + ".TEdit")).IsFalse();
+        await Assert.That(File.Exists(sidecar + ".bak")).IsTrue();
+        await Assert.That(File.Exists(file)).IsTrue();
+        await Assert.That(File.Exists(sidecar)).IsTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task ReadsHeadersAndKeepsFavoritesSeparateFromWorldSaves()
     {
         var model = new NewWorldViewModel();
@@ -224,37 +224,37 @@ public class WorldExplorerTests : IDisposable
 
         var explorer = Explore(Worlds);
         await explorer.RefreshAsync(CancellationToken.None);
-        Assert.Null(explorer.Error);
-        Assert.Equal(2, explorer.Visible.Length);
-        Assert.Single(explorer.Visible, w => w.IsCorrupt);
+        await Assert.That(explorer.Error).IsNull();
+        await Assert.That(explorer.Visible.Length).IsEqualTo(2);
+        await Assert.That(explorer.Visible).HasSingleItem(w => w.IsCorrupt);
         explorer.Search = "ExploRer teSt";
-        var entry = Assert.Single(explorer.Visible);
-        Assert.Equal("Explorer test", entry.Title);
-        Assert.False(entry.IsCorrupt);
-        Assert.Equal((200, 450), (entry.TilesWide, entry.TilesHigh));
-        Assert.Equal(world.Version, entry.Version);
-        Assert.Equal(modified, entry.LastModified);
-        Assert.Equal(original.LongLength, entry.FileSizeBytes);
-        Assert.False(entry.IsFavorite);
+        var entry = explorer.Visible.ShouldHaveSingleItem();
+        await Assert.That(entry.Title).IsEqualTo("Explorer test");
+        await Assert.That(entry.IsCorrupt).IsFalse();
+        await Assert.That((entry.TilesWide, entry.TilesHigh)).IsEqualTo((200, 450));
+        await Assert.That(entry.Version).IsEqualTo(world.Version);
+        await Assert.That(entry.LastModified).IsEqualTo(modified);
+        await Assert.That(entry.FileSizeBytes).IsEqualTo(original.LongLength);
+        await Assert.That(entry.IsFavorite).IsFalse();
         explorer.ToggleFavorite(entry);
-        Assert.True(entry.IsFavorite);
-        Assert.True(File.Exists(Favorites));
-        Assert.Equal(original, File.ReadAllBytes(path));
-        Assert.Equal(modified, File.GetLastWriteTimeUtc(path));
+        await Assert.That(entry.IsFavorite).IsTrue();
+        await Assert.That(File.Exists(Favorites)).IsTrue();
+        await Assert.That(File.ReadAllBytes(path).AsSpan().SequenceEqual(original)).IsTrue();
+        await Assert.That(File.GetLastWriteTimeUtc(path)).IsEqualTo(modified);
 
         explorer = Explore(Mods);
         await explorer.RefreshAsync(CancellationToken.None);
-        Assert.True(explorer.Modded);
-        Assert.Equal(2, explorer.Visible.Length);
+        await Assert.That(explorer.Modded).IsTrue();
+        await Assert.That(explorer.Visible.Length).IsEqualTo(2);
         explorer.Search = "test-SAVE";
-        Assert.False(Assert.Single(explorer.Visible).IsFavorite);
+        await Assert.That(explorer.Visible.ShouldHaveSingleItem().IsFavorite).IsFalse();
         explorer.Modded = false;
         explorer.Search = "";
-        Assert.True(explorer.Visible[0].IsFavorite);
-        Assert.Equal(path, explorer.Visible[0].FilePath);
+        await Assert.That(explorer.Visible[0].IsFavorite).IsTrue();
+        await Assert.That(explorer.Visible[0].FilePath).IsEqualTo(path);
     }
 
-    [Fact]
+    [Test]
     public async Task AssociatesOnlyWorldBackupsFromTheSameFolderAndSurvivesCancellation()
     {
         var file = Path.Combine(Mods, "orphan.wld");
@@ -262,51 +262,51 @@ public class WorldExplorerTests : IDisposable
             File.WriteAllBytes(file + suffix, [1]);
         var explorer = Explore(Worlds);
         await explorer.RefreshAsync(new CancellationToken(canceled: true));
-        Assert.False(explorer.IsLoading);
-        Assert.True(explorer.IsEmpty);
+        await Assert.That(explorer.IsLoading).IsFalse();
+        await Assert.That(explorer.IsEmpty).IsTrue();
         await explorer.RefreshAsync(CancellationToken.None);
-        Assert.True(explorer.Modded);
-        var orphan = Assert.Single(explorer.Visible);
-        Assert.True(orphan.IsMissing);
-        Assert.Equal(5, orphan.Backups.Count);
-        Assert.All(orphan.Backups, b => Assert.NotEqual(".wld", Path.GetExtension(b.FilePath)));
-        Assert.Single(orphan.Backups, b => b.IsAutosave);
+        await Assert.That(explorer.Modded).IsTrue();
+        var orphan = explorer.Visible.ShouldHaveSingleItem();
+        await Assert.That(orphan.IsMissing).IsTrue();
+        await Assert.That(orphan.Backups.Count).IsEqualTo(5);
+        foreach (var b in orphan.Backups) Path.GetExtension(b.FilePath).ShouldNotBe(".wld");
+        await Assert.That(orphan.Backups).HasSingleItem(b => b.IsAutosave);
         explorer.ToggleFavorite(orphan);
-        Assert.False(File.Exists(Favorites));
+        await Assert.That(File.Exists(Favorites)).IsFalse();
         File.WriteAllBytes(Path.Combine(Worlds, "orphan.wld.bak"), [2]);
         await explorer.RefreshAsync(CancellationToken.None);
         explorer.Modded = false;
-        Assert.Single(Assert.Single(explorer.Visible).Backups);
+        await Assert.That(explorer.Visible.ShouldHaveSingleItem().Backups).HasSingleItem();
     }
 
-    [Fact]
+    [Test]
     public async Task ManualBackupsAreNewCopiesAndDeletionRequiresAnUnchangedListedBackup()
     {
         var file = Path.Combine(Worlds, "sample.wld");
         File.WriteAllBytes(file, [7, 8]);
         var explorer = Explore(Worlds);
         await explorer.RefreshAsync(CancellationToken.None);
-        var entry = Assert.Single(explorer.Visible);
+        var entry = explorer.Visible.ShouldHaveSingleItem();
         await explorer.CreateBackupAsync(entry);
-        Assert.Same(entry, explorer.SelectedWorld);
-        Assert.Equal(2, entry.Backups.Count);
-        foreach (var backup in entry.Backups) Assert.Equal(File.ReadAllBytes(file), File.ReadAllBytes(backup.FilePath));
+        await Assert.That(explorer.SelectedWorld).IsSameReferenceAs(entry);
+        await Assert.That(entry.Backups.Count).IsEqualTo(2);
+        foreach (var backup in entry.Backups) await Assert.That(File.ReadAllBytes(backup.FilePath).AsSpan().SequenceEqual(File.ReadAllBytes(file))).IsTrue();
         explorer.DeleteConfirmedBackup(new TEdit.ViewModel.BackupEntryViewModel(file));
-        Assert.True(File.Exists(file));
+        await Assert.That(File.Exists(file)).IsTrue();
         var bak = entry.Backups.Single(b => b.IsTerrariaBackup);
         File.WriteAllBytes(bak.FilePath, [1]);
         await explorer.CreateBackupAsync(entry);
         explorer.DeleteConfirmedBackup(bak);
-        Assert.Equal(new byte[] { 1 }, File.ReadAllBytes(bak.FilePath));
+        await Assert.That(File.ReadAllBytes(bak.FilePath)).IsEquivalentTo(new byte[] { 1 }, CollectionOrdering.Matching);
         explorer.DeleteConfirmedBackup(entry.Backups.Single(b => b.IsTEditBackup));
-        Assert.Same(bak, Assert.Single(entry.Backups));
-        Assert.False(File.Exists(file + ".TEdit"));
-        Assert.True(File.Exists(file));
+        await Assert.That(entry.Backups.ShouldHaveSingleItem()).IsSameReferenceAs(bak);
+        await Assert.That(File.Exists(file + ".TEdit")).IsFalse();
+        await Assert.That(File.Exists(file)).IsTrue();
     }
 
-    [AvaloniaTheory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task ClearButtonShowsTheExactScopeAndOnlyDeletesAfterConfirmation(bool confirm)
     {
         string file = Fixture(Autosaves, "queued.autosave");
@@ -322,36 +322,36 @@ public class WorldExplorerTests : IDisposable
             dialog.Show();
             await WaitUntil(() => !explorer.IsLoading && explorer.HasCache);
             var clear = dialog.FindControl<Button>("ClearCacheButton")!;
-            Assert.True(clear.IsEffectivelyEnabled);
+            await Assert.That(clear.IsEffectivelyEnabled).IsTrue();
             clear.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await WaitUntil(() => dialog.OwnedWindows.Any());
-            var prompt = Assert.Single(dialog.OwnedWindows);
-            Assert.Equal(Language.dialog_clear_cache_title, prompt.Title);
+            var prompt = dialog.OwnedWindows.ShouldHaveSingleItem();
+            await Assert.That(prompt.Title).IsEqualTo(Language.dialog_clear_cache_title);
             var expected = string.Format(Language.ResourceManager.GetString("dialog_clear_desktop_cache_prompt", Language.Culture)!,
                 1, FilePathUtility.FormatFileSize(3));
-            Assert.Contains(prompt.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == expected);
-            Assert.True(File.Exists(file));
+            await Assert.That(prompt.GetVisualDescendants().OfType<TextBlock>()).Contains(text => text.Text == expected);
+            await Assert.That(File.Exists(file)).IsTrue();
             var action = confirm ? Language.dialog_clear_cache_button : Language.common_cancel;
             prompt.GetVisualDescendants().OfType<Button>().Single(b => Equals(action, b.Content))
                 .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await WaitUntil(() => !explorer.IsLoading);
-            Assert.Equal(!confirm, File.Exists(file));
-            Assert.Equal(!confirm, explorer.HasCache);
+            await Assert.That(File.Exists(file)).IsEqualTo(!confirm);
+            await Assert.That(explorer.HasCache).IsEqualTo(!confirm);
             if (confirm)
             {
                 await WaitUntil(() => dialog.OwnedWindows.Any());
-                var result = Assert.Single(dialog.OwnedWindows);
-                Assert.Equal(Language.dialog_cache_cleared_title, result.Title);
+                var result = dialog.OwnedWindows.ShouldHaveSingleItem();
+                await Assert.That(result.Title).IsEqualTo(Language.dialog_cache_cleared_title);
                 result.Close();
             }
-            else Assert.Empty(dialog.OwnedWindows);
+            else await Assert.That(dialog.OwnedWindows).IsEmpty();
         }
         finally { dialog.Close(); }
     }
 
-    [AvaloniaTheory]
-    [InlineData(680, 370)]
-    [InlineData(970, 630)]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(680, 370)]
+    [Arguments(970, 630)]
     public async Task WorldAndBackupPreviewRemainReachableAndCloseWithoutOpeningADocument(int width, int height)
     {
         var model = new NewWorldViewModel();
@@ -377,14 +377,14 @@ public class WorldExplorerTests : IDisposable
         };
         void CheckBounds(Control control)
         {
-            Assert.True(control.IsEffectivelyVisible);
-            Assert.True(control.Bounds.Width > 0 && control.Bounds.Height > 0);
+            control.IsEffectivelyVisible.ShouldBeTrue();
+            (control.Bounds.Width > 0 && control.Bounds.Height > 0).ShouldBeTrue();
             var origin = control.TranslatePoint(default, dialog)!.Value;
             var corner = control.TranslatePoint(new Point(control.Bounds.Width, control.Bounds.Height), dialog)!.Value;
-            Assert.InRange(origin.X, 0, width);
-            Assert.InRange(origin.Y, 0, height);
-            Assert.InRange(corner.X, 0, width);
-            Assert.InRange(corner.Y, 0, height);
+            origin.X.ShouldBeInRange(0, width);
+            origin.Y.ShouldBeInRange(0, height);
+            corner.X.ShouldBeInRange(0, width);
+            corner.Y.ShouldBeInRange(0, height);
         }
         try
         {
@@ -402,10 +402,10 @@ public class WorldExplorerTests : IDisposable
             {
                 Dispatcher.UIThread.RunJobs();
                 dialog.UpdateLayout();
-                var preview = Assert.Single(dialog.GetVisualDescendants().OfType<Button>(), b => Equals(ToolTip.GetTip(b), key));
+                var preview = dialog.GetVisualDescendants().OfType<Button>().Where(b => Equals(ToolTip.GetTip(b), key)).ShouldHaveSingleItem();
                 CheckBounds(preview);
                 CheckBounds(clear);
-                Assert.True(clear.IsEnabled);
+                await Assert.That(clear.IsEnabled).IsTrue();
                 var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 explorer.PropertyChanged += (_, e) =>
                 {
@@ -415,25 +415,25 @@ public class WorldExplorerTests : IDisposable
                 await ready.Task.WaitAsync(TimeSpan.FromSeconds(10));
                 Dispatcher.UIThread.RunJobs();
                 dialog.UpdateLayout();
-                Assert.Equal(string.Format(Language.world_explorer_preview_format, Path.GetFileName(expected)), explorer.PreviewTitle);
-                Assert.Equal("Preview", map.World?.Title);
-                Assert.Equal(expected, dialog.FindControl<TextBlock>("Message")!.Text);
+                await Assert.That(explorer.PreviewTitle).IsEqualTo(string.Format(Language.world_explorer_preview_format, Path.GetFileName(expected)));
+                await Assert.That(map.World?.Title).IsEqualTo("Preview");
+                await Assert.That(dialog.FindControl<TextBlock>("Message")!.Text).IsEqualTo(expected);
                 CheckBounds(map);
                 CheckBounds(close);
                 CheckBounds(clear);
                 close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                Assert.False(explorer.ShowPreviewPanel);
-                Assert.Null(explorer.PreviewWorld);
+                await Assert.That(explorer.ShowPreviewPanel).IsFalse();
+                await Assert.That(explorer.PreviewWorld).IsNull();
             }
         }
         finally { dialog.Close(); }
     }
 
-    [AvaloniaTheory]
-    [InlineData("new")]
-    [InlineData("cancel")]
-    [InlineData("world")]
-    [InlineData("backup")]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments("new")]
+    [Arguments("cancel")]
+    [Arguments("world")]
+    [Arguments("backup")]
     public async Task DialogReturnsRequestedActionOrExactPath(string choice)
     {
         string world = Path.Combine(Worlds, "local.wld");
@@ -456,17 +456,17 @@ public class WorldExplorerTests : IDisposable
             Dispatcher.UIThread.RunJobs();
             var modes = dialog.GetVisualDescendants().OfType<RadioButton>().ToArray();
             modes.Single(b => Equals(b.Content, Language.world_explorer_tab_tmodloader)).IsChecked = true;
-            Assert.True(explorer.IsEmpty);
+            await Assert.That(explorer.IsEmpty).IsTrue();
             modes.Single(b => Equals(b.Content, Language.world_explorer_tab_vanilla)).IsChecked = true;
-            Assert.False(explorer.IsEmpty);
+            await Assert.That(explorer.IsEmpty).IsFalse();
             var list = dialog.FindControl<ListBox>("WorldList")!;
             var backups = dialog.FindControl<ListBox>("BackupList")!;
             var button = dialog.FindControl<Button>("OpenButton")!;
-            Assert.False(button.IsEnabled);
+            await Assert.That(button.IsEnabled).IsFalse();
             if (choice is "backup" or "world")
             {
                 list.SelectedIndex = 0;
-                Assert.Single(backups.Items);
+                await Assert.That(backups.Items).HasSingleItem();
                 if (choice == "backup") backups.SelectedIndex = 0;
             }
             else
@@ -474,9 +474,9 @@ public class WorldExplorerTests : IDisposable
                 string label = choice == "new" ? Language.menu_file_new : Language.common_cancel;
                 button = dialog.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, label));
             }
-            Assert.True(button.IsEnabled);
+            await Assert.That(button.IsEnabled).IsTrue();
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert.Equal(choice switch { "new" => "", "world" => world, "backup" => backup, _ => null }, await result);
+            await Assert.That(await result).IsEqualTo(choice switch { "new" => "", "world" => world, "backup" => backup, _ => null });
         }
         finally
         {

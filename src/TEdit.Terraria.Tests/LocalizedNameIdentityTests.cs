@@ -7,7 +7,7 @@ namespace TEdit.Terraria.Tests;
 /// Guards the identity/display split: under a non-English locale, Name stays the English
 /// identity (used by saves, scripts and lookups) and only LocalizedName changes.
 /// </summary>
-[Collection("SharedState")]
+[NotInParallel]
 public class LocalizedNameIdentityTests : IDisposable
 {
     public LocalizedNameIdentityTests() => TerrariaDataStore.Reset();
@@ -18,7 +18,7 @@ public class LocalizedNameIdentityTests : IDisposable
         LocalizationUiLabels.Resolver = null;
     }
 
-    [Fact]
+    [Test]
     public void NonEnglishLocale_KeepsEnglishItemIdentity()
     {
         var store = TerrariaDataStore.Initialize(locale: "ja-JP");
@@ -29,7 +29,7 @@ public class LocalizedNameIdentityTests : IDisposable
         pickaxe.LocalizedName.ShouldNotBeNullOrWhiteSpace();
     }
 
-    [Fact]
+    [Test]
     public void NonEnglishLocale_KeepsEnglishNpcLookups()
     {
         var store = TerrariaDataStore.Initialize(locale: "ja-JP");
@@ -38,7 +38,7 @@ public class LocalizedNameIdentityTests : IDisposable
         store.NpcNameById[store.NpcIdByName["Guide"]].ShouldBe("Guide");
     }
 
-    [Fact]
+    [Test]
     public void NonEnglishLocale_KeepsEnglishTileAndWallIdentity()
     {
         var store = TerrariaDataStore.Initialize(locale: "ja-JP");
@@ -47,12 +47,12 @@ public class LocalizedNameIdentityTests : IDisposable
         store.Walls.First(w => w.Id == 0).Name.ShouldBe("Sky");
     }
 
-    [Theory]
-    [InlineData(2)]   // Grass
-    [InlineData(3)]   // Forest short plants
-    [InlineData(19)]  // Platforms
-    [InlineData(82)]  // Herbs
-    [InlineData(104)] // Clocks
+    [Test]
+    [Arguments(2)]   // Grass
+    [Arguments(3)]   // Forest short plants
+    [Arguments(19)]  // Platforms
+    [Arguments(82)]  // Herbs
+    [Arguments(104)] // Clocks
     public void CategoryTiles_DoNotTakeAPlacingItemName(int tileId)
     {
         var store = TerrariaDataStore.Initialize(locale: "ja-JP");
@@ -62,7 +62,7 @@ public class LocalizedNameIdentityTests : IDisposable
         tile.LocalizedName.ShouldNotBe(store.ItemById[placingItemId].LocalizedName);
     }
 
-    [Fact]
+    [Test]
     public void UiLabels_SupplyWallMarkersAndAnchors()
     {
         LocalizationUiLabels.Resolver = key => key switch
@@ -83,7 +83,7 @@ public class LocalizedNameIdentityTests : IDisposable
             .ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void UiLabels_BadFormatFallsBackToEnglishName()
     {
         LocalizationUiLabels.Resolver = key => key switch
@@ -98,7 +98,7 @@ public class LocalizedNameIdentityTests : IDisposable
             .ShouldAllBe(w => !w.LocalizedName.Contains("broken"));
     }
 
-    [Fact]
+    [Test]
     public void AnglerQuests_MatchGameQuestItems()
     {
         var store = TerrariaDataStore.Initialize();
@@ -110,7 +110,7 @@ public class LocalizedNameIdentityTests : IDisposable
         store.AnglerQuests.Select(q => q.QuestId).ShouldBe(Enumerable.Range(0, 41));
     }
 
-    [Fact]
+    [Test]
     public void XmasDecorations_MatchGameItemOffsets()
     {
         var store = TerrariaDataStore.Initialize();
@@ -125,7 +125,7 @@ public class LocalizedNameIdentityTests : IDisposable
         store.XmasLights[0].ItemId.ShouldBe(1895);
     }
 
-    [Fact]
+    [Test]
     public void Paints_KeepLegacyIlluminantPaint()
     {
         var store = TerrariaDataStore.Initialize();
@@ -133,7 +133,7 @@ public class LocalizedNameIdentityTests : IDisposable
         store.Paints.ShouldContain(p => p.Id == 31);
     }
 
-    [Fact]
+    [Test]
     public void EmbeddedLocalization_HasNoSeparateTranslationLayer()
     {
         var names = typeof(TerrariaDataStore).Assembly.GetManifestResourceNames();

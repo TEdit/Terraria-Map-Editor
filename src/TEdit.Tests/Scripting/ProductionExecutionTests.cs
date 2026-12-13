@@ -7,14 +7,10 @@ using TEdit.Render;
 using TEdit.Scripting.Engine;
 using TEdit.Scripting.Execution;
 using TEdit.ViewModel;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
-[CollectionDefinition("Production editor", DisableParallelization = true)]
-public class ProductionEditorCollection { }
-
-[Collection("Production editor")]
+[NotInParallel]
 public class ProductionExecutionTests
 {
     internal static readonly Lazy<Dispatcher> Ui = new(() =>
@@ -32,11 +28,11 @@ public class ProductionExecutionTests
         return ready.Task.WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
     });
 
-    [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    [InlineData(true, true)]
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
     public async Task RealHostCommitsPartialEditsRendersAndSupportsUndoRedo(bool lua, bool fail)
     {
         await Ui.Value.InvokeAsync(async () =>
@@ -87,7 +83,7 @@ public class ProductionExecutionTests
         }).Task.Unwrap().WaitAsync(TimeSpan.FromSeconds(30));
     }
 
-    [Fact]
+    [Test]
     public async Task BusyScriptRejectsManualUndoPropertiesAndReplacementThenCancellationFinalizes()
     {
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -185,7 +181,7 @@ public class ProductionExecutionTests
         }
     }
 
-    [Fact]
+    [Test]
     public async Task ManualStrokeAllowsOwnedRenderingAndReleasesOnFocusLoss()
     {
         await Ui.Value.InvokeAsync(async () =>
@@ -218,7 +214,7 @@ public class ProductionExecutionTests
         }).Task.Unwrap().WaitAsync(TimeSpan.FromSeconds(30));
     }
 
-    [Fact]
+    [Test]
     public async Task AsyncPluginRetainsOwnershipAndSavedWorldContainsCompletedEdits()
     {
         var directory = Path.Combine(Path.GetTempPath(), "tedit-production-tests", Guid.NewGuid().ToString("N"));
@@ -269,9 +265,9 @@ public class ProductionExecutionTests
         }
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task ManualToolCommitsOnFocusLossAndRecoversFromFailure(bool fail)
     {
         await Ui.Value.InvokeAsync(async () =>
@@ -308,9 +304,9 @@ public class ProductionExecutionTests
         }
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task LocalLoadRebindsSavedModuleAndMethodReferences(bool lua)
     {
         var directory = Path.Combine(Path.GetTempPath(), "tedit-load-tests", Guid.NewGuid().ToString("N"));

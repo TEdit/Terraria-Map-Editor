@@ -2,8 +2,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using Xunit;
-using Xunit.Abstractions;
 using Shouldly;
 using TEdit.Common.IO;
 using TEdit.Editor.Clipboard;
@@ -18,17 +16,13 @@ namespace TEdit.Tests.Clipboard;
 /// associated entity NBT data (chests with mod items, tile entities
 /// with ModItemData/ModGlobalData).
 /// </summary>
+[NotInParallel(nameof(ModTileCopyPasteTests))]
 public class ModTileCopyPasteTests
 {
-    private readonly ITestOutputHelper _output;
 
     // Virtual ID beyond vanilla range — treated as mod tile
     private static ushort ModTileId => (ushort)(WorldConfiguration.TileCount + 10);
 
-    public ModTileCopyPasteTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     private static TagCompound CreateModItemData(string name = "Murasama", int damage = 9999)
     {
@@ -49,7 +43,7 @@ public class ModTileCopyPasteTests
 
     #region Virtual ID Preservation
 
-    [Fact]
+    [Test]
     public void CopyPaste_ModTile_PreservesVirtualId()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -79,7 +73,7 @@ public class ModTileCopyPasteTests
         world.Tiles[pasteX, srcY].V.ShouldBe((short)36);
     }
 
-    [Fact]
+    [Test]
     public void CopyPaste_MixedVanillaAndModTiles_PreservesBothTypes()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -104,7 +98,7 @@ public class ModTileCopyPasteTests
         world.Tiles[pasteX + 1, 40].Type.ShouldBe(ModTileId);
     }
 
-    [Fact]
+    [Test]
     public void CopyPaste_ModTileRegion_PreservesAllTilesInGrid()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -143,7 +137,7 @@ public class ModTileCopyPasteTests
 
     #region Mod Chest Item Preservation
 
-    [Fact]
+    [Test]
     public void CopyPaste_ModTileWithChest_PreservesModItems()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -185,7 +179,7 @@ public class ModTileCopyPasteTests
         pastedChest.Items[0].ModGlobalData!.Count.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void CopyPaste_ModTileChest_DeepCopiesModData()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -221,7 +215,7 @@ public class ModTileCopyPasteTests
 
     #region Mod TileEntity Preservation
 
-    [Fact]
+    [Test]
     public void CopyPaste_ModTileWithTileEntity_PreservesNbt()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -264,7 +258,7 @@ public class ModTileCopyPasteTests
         pastedEntity.ModGlobalData!.Count.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void CopyPaste_ModTileEntity_WithModItems_PreservesAll()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -301,7 +295,7 @@ public class ModTileCopyPasteTests
         pastedEntity.Items[0].ModItemData.GetInt("damage").ShouldBe(500);
     }
 
-    [Fact]
+    [Test]
     public void CopyPaste_ModTileEntity_DeepCopiesNbt()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -338,7 +332,7 @@ public class ModTileCopyPasteTests
 
     #region Undo Integration
 
-    [Fact]
+    [Test]
     public void CopyPaste_WithUndo_SavesTilesBeforePaste()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -372,7 +366,7 @@ public class ModTileCopyPasteTests
 
     #region Chest Deduplication
 
-    [Fact]
+    [Test]
     public void ClipboardFixture_ModloaderChest_OldFile_HasDuplicateChests()
     {
         // Negative test: this fixture was saved with the bug that duplicated chest
@@ -384,17 +378,17 @@ public class ModTileCopyPasteTests
         var buffer = ClipboardBuffer.Load(fixturePath);
         buffer.ShouldNotBeNull();
 
-        _output.WriteLine($"Buffer size: {buffer!.Size.X}x{buffer.Size.Y}");
-        _output.WriteLine($"Chest count: {buffer.Chests.Count}");
+        TestContext.Current!.OutputWriter.WriteLine($"Buffer size: {buffer!.Size.X}x{buffer.Size.Y}");
+        TestContext.Current!.OutputWriter.WriteLine($"Chest count: {buffer.Chests.Count}");
         foreach (var c in buffer.Chests)
-            _output.WriteLine($"  Chest at ({c.X},{c.Y})");
+            TestContext.Current!.OutputWriter.WriteLine($"  Chest at ({c.X},{c.Y})");
 
         // Old file has 4 chests (one per tile of the 2x2 mod chest) — this is the bug
         buffer.Chests.Count.ShouldBeGreaterThan(1,
             "Old fixture should demonstrate the duplicate chest bug");
     }
 
-    [Fact]
+    [Test]
     public void ClipboardFixture_ModloaderChestFixed_HasExactlyOneChest()
     {
         // Positive test: fixture exported after the deduplication fix
@@ -404,16 +398,16 @@ public class ModTileCopyPasteTests
         var buffer = ClipboardBuffer.Load(fixturePath);
         buffer.ShouldNotBeNull();
 
-        _output.WriteLine($"Buffer size: {buffer!.Size.X}x{buffer.Size.Y}");
-        _output.WriteLine($"Chest count: {buffer.Chests.Count}");
+        TestContext.Current!.OutputWriter.WriteLine($"Buffer size: {buffer!.Size.X}x{buffer.Size.Y}");
+        TestContext.Current!.OutputWriter.WriteLine($"Chest count: {buffer.Chests.Count}");
         foreach (var c in buffer.Chests)
-            _output.WriteLine($"  Chest at ({c.X},{c.Y})");
+            TestContext.Current!.OutputWriter.WriteLine($"  Chest at ({c.X},{c.Y})");
 
         buffer.Chests.Count.ShouldBe(1,
             "Fixed fixture should have exactly 1 chest entry for a single mod chest");
     }
 
-    [Fact]
+    [Test]
     public void ClipboardFixture_ModloaderChestFixed_RoundTrip_PreservesSingleChest()
     {
         var fixturePath = Path.Combine(
@@ -444,7 +438,7 @@ public class ModTileCopyPasteTests
         }
     }
 
-    [Fact]
+    [Test]
     public void GetSelectionBuffer_MultiTileModChest_ProducesExactlyOneChestEntry()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -487,7 +481,7 @@ public class ModTileCopyPasteTests
 
     #region Clipboard File Serialization
 
-    [Fact]
+    [Test]
     public void ClipboardFile_RoundTrip_ModTilePreservesVirtualId()
     {
         var tempFile = Path.Combine(Path.GetTempPath(), $"TEdit_ClipTest_{Guid.NewGuid():N}.TEditSch");
@@ -516,7 +510,7 @@ public class ModTileCopyPasteTests
         }
     }
 
-    [Fact]
+    [Test]
     public void ClipboardFile_RoundTrip_ModChestAndEntityPreservesNbt()
     {
         var tempFile = Path.Combine(Path.GetTempPath(), $"TEdit_ClipTest_{Guid.NewGuid():N}.TEditSch");

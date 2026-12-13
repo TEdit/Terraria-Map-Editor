@@ -1,6 +1,6 @@
 using System.Windows.Input;
 using TEdit.Input;
-using Xunit;
+using Shouldly;
 using InputBinding = TEdit.Input.InputBinding;
 using InputScope = TEdit.Input.InputScope;
 
@@ -25,7 +25,7 @@ public class InputBindingRegistryTests
         };
     }
 
-    [Fact]
+    [Test]
     public void RegisterAction_AddsAction()
     {
         var registry = CreateRegistry();
@@ -33,19 +33,19 @@ public class InputBindingRegistryTests
 
         registry.RegisterAction(action);
 
-        Assert.NotNull(registry.GetAction("test.action"));
-        Assert.Single(registry.GetBindings("test.action"));
+        registry.GetAction("test.action").ShouldNotBeNull();
+        registry.GetBindings("test.action").ShouldHaveSingleItem();
     }
 
-    [Fact]
+    [Test]
     public void GetAction_UnknownId_ReturnsNull()
     {
         var registry = CreateRegistry();
 
-        Assert.Null(registry.GetAction("unknown"));
+        registry.GetAction("unknown").ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void GetBindings_ReturnsDefaultBindings()
     {
         var registry = CreateRegistry();
@@ -56,22 +56,22 @@ public class InputBindingRegistryTests
         registry.RegisterAction(action);
 
         var bindings = registry.GetBindings("edit.undo");
-        Assert.Equal(2, bindings.Count);
-        Assert.Contains(binding1, bindings);
-        Assert.Contains(binding2, bindings);
+        bindings.Count.ShouldBe(2);
+        bindings.ShouldContain(binding1);
+        bindings.ShouldContain(binding2);
     }
 
-    [Fact]
+    [Test]
     public void GetBindings_UnknownAction_ReturnsEmpty()
     {
         var registry = CreateRegistry();
 
         var bindings = registry.GetBindings("unknown.action");
 
-        Assert.Empty(bindings);
+        bindings.ShouldBeEmpty();
     }
 
-    [Fact]
+    [Test]
     public void ResolveInput_FindsMatchingAction()
     {
         var registry = CreateRegistry();
@@ -81,11 +81,11 @@ public class InputBindingRegistryTests
         registry.RegisterAction(action);
 
         var actions = registry.ResolveInput(binding, InputScope.Application);
-        Assert.Single(actions);
-        Assert.Contains("edit.copy", actions);
+        actions.ShouldHaveSingleItem();
+        actions.ShouldContain("edit.copy");
     }
 
-    [Fact]
+    [Test]
     public void ResolveInput_FiltersOnScope()
     {
         var registry = CreateRegistry();
@@ -97,15 +97,15 @@ public class InputBindingRegistryTests
         registry.RegisterAction(editorAction);
 
         var appActions = registry.ResolveInput(binding, InputScope.Application);
-        Assert.Single(appActions);
-        Assert.Contains("app.action", appActions);
+        appActions.ShouldHaveSingleItem();
+        appActions.ShouldContain("app.action");
 
         var editorActions = registry.ResolveInput(binding, InputScope.Editor);
-        Assert.Single(editorActions);
-        Assert.Contains("editor.action", editorActions);
+        editorActions.ShouldHaveSingleItem();
+        editorActions.ShouldContain("editor.action");
     }
 
-    [Fact]
+    [Test]
     public void ResolveInput_NoScope_ReturnsAllMatches()
     {
         var registry = CreateRegistry();
@@ -117,12 +117,12 @@ public class InputBindingRegistryTests
         registry.RegisterAction(editorAction);
 
         var actions = registry.ResolveInput(binding);
-        Assert.Equal(2, actions.Count);
-        Assert.Contains("app.action", actions);
-        Assert.Contains("editor.action", actions);
+        actions.Count.ShouldBe(2);
+        actions.ShouldContain("app.action");
+        actions.ShouldContain("editor.action");
     }
 
-    [Fact]
+    [Test]
     public void ResolveInput_NoMatch_ReturnsEmpty()
     {
         var registry = CreateRegistry();
@@ -130,10 +130,10 @@ public class InputBindingRegistryTests
 
         var actions = registry.ResolveInput(binding, InputScope.Application);
 
-        Assert.Empty(actions);
+        actions.ShouldBeEmpty();
     }
 
-    [Fact]
+    [Test]
     public void SetUserBindings_OverridesDefaults()
     {
         var registry = CreateRegistry();
@@ -145,12 +145,12 @@ public class InputBindingRegistryTests
         registry.SetUserBindings("edit.undo", new List<InputBinding> { userBinding });
 
         var bindings = registry.GetBindings("edit.undo");
-        Assert.Single(bindings);
-        Assert.Contains(userBinding, bindings);
-        Assert.DoesNotContain(defaultBinding, bindings);
+        bindings.ShouldHaveSingleItem();
+        bindings.ShouldContain(userBinding);
+        bindings.ShouldNotContain(defaultBinding);
     }
 
-    [Fact]
+    [Test]
     public void SetUserBindings_UpdatesReverseLookup()
     {
         var registry = CreateRegistry();
@@ -163,15 +163,15 @@ public class InputBindingRegistryTests
 
         // Old binding should not resolve
         var oldActions = registry.ResolveInput(defaultBinding, InputScope.Application);
-        Assert.Empty(oldActions);
+        oldActions.ShouldBeEmpty();
 
         // New binding should resolve
         var newActions = registry.ResolveInput(userBinding, InputScope.Application);
-        Assert.Single(newActions);
-        Assert.Contains("edit.undo", newActions);
+        newActions.ShouldHaveSingleItem();
+        newActions.ShouldContain("edit.undo");
     }
 
-    [Fact]
+    [Test]
     public void ResetToDefaults_RestoresOriginalBindings()
     {
         var registry = CreateRegistry();
@@ -184,11 +184,11 @@ public class InputBindingRegistryTests
         registry.ResetToDefaults("edit.undo");
 
         var bindings = registry.GetBindings("edit.undo");
-        Assert.Single(bindings);
-        Assert.Contains(defaultBinding, bindings);
+        bindings.ShouldHaveSingleItem();
+        bindings.ShouldContain(defaultBinding);
     }
 
-    [Fact]
+    [Test]
     public void ResetToDefaults_RestoresReverseLookup()
     {
         var registry = CreateRegistry();
@@ -202,15 +202,15 @@ public class InputBindingRegistryTests
 
         // Default binding should resolve again
         var defaultActions = registry.ResolveInput(defaultBinding, InputScope.Application);
-        Assert.Single(defaultActions);
-        Assert.Contains("edit.undo", defaultActions);
+        defaultActions.ShouldHaveSingleItem();
+        defaultActions.ShouldContain("edit.undo");
 
         // User binding should not resolve
         var userActions = registry.ResolveInput(userBinding, InputScope.Application);
-        Assert.Empty(userActions);
+        userActions.ShouldBeEmpty();
     }
 
-    [Fact]
+    [Test]
     public void ResetAllToDefaults_ResetsAllCustomizations()
     {
         var registry = CreateRegistry();
@@ -224,11 +224,11 @@ public class InputBindingRegistryTests
 
         registry.ResetAllToDefaults();
 
-        Assert.False(registry.IsCustomized("action1"));
-        Assert.False(registry.IsCustomized("action2"));
+        registry.IsCustomized("action1").ShouldBeFalse();
+        registry.IsCustomized("action2").ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void IsCustomized_ReturnsCorrectState()
     {
         var registry = CreateRegistry();
@@ -236,14 +236,14 @@ public class InputBindingRegistryTests
 
         registry.RegisterAction(action);
 
-        Assert.False(registry.IsCustomized("test.action"));
+        registry.IsCustomized("test.action").ShouldBeFalse();
 
         registry.SetUserBindings("test.action", new List<InputBinding> { InputBinding.Keyboard(Key.X) });
 
-        Assert.True(registry.IsCustomized("test.action"));
+        registry.IsCustomized("test.action").ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void GetUserCustomizations_ReturnsOnlyCustomized()
     {
         var registry = CreateRegistry();
@@ -256,12 +256,12 @@ public class InputBindingRegistryTests
 
         var customizations = registry.GetUserCustomizations();
 
-        Assert.Single(customizations);
-        Assert.True(customizations.ContainsKey("action1"));
-        Assert.False(customizations.ContainsKey("action2"));
+        customizations.ShouldHaveSingleItem();
+        customizations.ContainsKey("action1").ShouldBeTrue();
+        customizations.ContainsKey("action2").ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void LoadUserCustomizations_AppliesStoredBindings()
     {
         var registry = CreateRegistry();
@@ -275,11 +275,11 @@ public class InputBindingRegistryTests
         });
 
         var bindings = registry.GetBindings("edit.copy");
-        Assert.Single(bindings);
-        Assert.Contains(customBinding, bindings);
+        bindings.ShouldHaveSingleItem();
+        bindings.ShouldContain(customBinding);
     }
 
-    [Fact]
+    [Test]
     public void LoadUserCustomizations_IgnoresUnknownActions()
     {
         var registry = CreateRegistry();
@@ -293,10 +293,10 @@ public class InputBindingRegistryTests
 
         // Should not throw and known action should be unchanged
         var bindings = registry.GetBindings("known.action");
-        Assert.Single(bindings);
+        bindings.ShouldHaveSingleItem();
     }
 
-    [Fact]
+    [Test]
     public void DetectConflicts_FindsConflictsInSameScope()
     {
         var registry = CreateRegistry();
@@ -309,12 +309,12 @@ public class InputBindingRegistryTests
 
         var conflicts = registry.DetectConflicts();
 
-        Assert.Single(conflicts);
-        Assert.Equal(binding, conflicts[0].Binding);
-        Assert.Equal(InputScope.Application, conflicts[0].Scope);
+        conflicts.ShouldHaveSingleItem();
+        conflicts[0].Binding.ShouldBe(binding);
+        conflicts[0].Scope.ShouldBe(InputScope.Application);
     }
 
-    [Fact]
+    [Test]
     public void DetectConflicts_NoConflictAcrossScopes()
     {
         var registry = CreateRegistry();
@@ -327,10 +327,10 @@ public class InputBindingRegistryTests
 
         var conflicts = registry.DetectConflicts();
 
-        Assert.Empty(conflicts);
+        conflicts.ShouldBeEmpty();
     }
 
-    [Fact]
+    [Test]
     public void DetectConflicts_NoConflictWhenDifferentBindings()
     {
         var registry = CreateRegistry();
@@ -342,10 +342,10 @@ public class InputBindingRegistryTests
 
         var conflicts = registry.DetectConflicts();
 
-        Assert.Empty(conflicts);
+        conflicts.ShouldBeEmpty();
     }
 
-    [Fact]
+    [Test]
     public void GetActionsByCategory_GroupsCorrectly()
     {
         var registry = CreateRegistry();
@@ -359,12 +359,12 @@ public class InputBindingRegistryTests
 
         var byCategory = registry.GetActionsByCategory();
 
-        Assert.Equal(2, byCategory.Count);
-        Assert.Equal(2, byCategory["File"].Count);
-        Assert.Single(byCategory["Edit"]);
+        byCategory.Count.ShouldBe(2);
+        byCategory["File"].Count.ShouldBe(2);
+        byCategory["Edit"].ShouldHaveSingleItem();
     }
 
-    [Fact]
+    [Test]
     public void MultipleBindingsPerAction_AllResolve()
     {
         var registry = CreateRegistry();
@@ -377,13 +377,13 @@ public class InputBindingRegistryTests
         var actions1 = registry.ResolveInput(binding1, InputScope.Application);
         var actions2 = registry.ResolveInput(binding2, InputScope.Application);
 
-        Assert.Single(actions1);
-        Assert.Single(actions2);
-        Assert.Contains("edit.copy", actions1);
-        Assert.Contains("edit.copy", actions2);
+        actions1.ShouldHaveSingleItem();
+        actions2.ShouldHaveSingleItem();
+        actions1.ShouldContain("edit.copy");
+        actions2.ShouldContain("edit.copy");
     }
 
-    [Fact]
+    [Test]
     public void MouseBindings_ResolveCorrectly()
     {
         var registry = CreateRegistry();
@@ -394,11 +394,11 @@ public class InputBindingRegistryTests
 
         var actions = registry.ResolveInput(binding, InputScope.Editor);
 
-        Assert.Single(actions);
-        Assert.Contains("editor.draw.constrain", actions);
+        actions.ShouldHaveSingleItem();
+        actions.ShouldContain("editor.draw.constrain");
     }
 
-    [Fact]
+    [Test]
     public void WheelBindings_ResolveCorrectly()
     {
         var registry = CreateRegistry();
@@ -409,7 +409,7 @@ public class InputBindingRegistryTests
 
         var actions = registry.ResolveInput(binding, InputScope.Editor);
 
-        Assert.Single(actions);
-        Assert.Contains("view.zoom.in", actions);
+        actions.ShouldHaveSingleItem();
+        actions.ShouldContain("view.zoom.in");
     }
 }

@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using TEdit.Mcp;
 using TEdit.Tests.Mcp;
 using TEdit5.Services;
@@ -9,11 +8,11 @@ using TEdit5.ViewModels;
 
 namespace TEdit5.Tests.Mcp;
 
-public sealed class AvaloniaDesktopParityTests(ITestOutputHelper output)
+public sealed class AvaloniaDesktopParityTests
 {
-    [AvaloniaTheory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task DesktopParityOverLoopback(bool allowEdits)
     {
         var folder = Directory.CreateTempSubdirectory("tedit-parity-");
@@ -31,7 +30,7 @@ public sealed class AvaloniaDesktopParityTests(ITestOutputHelper output)
             int port = ((IPEndPoint)socket.LocalEndpoint).Port;
             socket.Stop();
             await host.ApplyAsync(new(true, port, AllowEdits: allowEdits, AllowScripts: allowEdits));
-            Assert.Equal(HostState.Running, host.State);
+            await Assert.That(host.State).IsEqualTo(HostState.Running);
             var profile = Guid.ParseExact(host.Profiles.Issue("parity")[..32], "N");
             await using var client = await AgentBridge.ConnectAsync(host.Endpoint, profile, folder.FullName, deadline.Token);
             Task<bool>? closing = null;
@@ -51,7 +50,7 @@ public sealed class AvaloniaDesktopParityTests(ITestOutputHelper output)
                 var doc = model.SelectedDocument!;
                 int index = doc.UndoManager.CurrentIndex;
                 doc.NavigateHistory(index - 1);
-                Assert.Equal(index - 1, doc.UndoManager.CurrentIndex);
+                doc.UndoManager.CurrentIndex.ShouldBe(index - 1);
                 return Task.CompletedTask;
             }
             Task Paste(bool active)
@@ -61,16 +60,16 @@ public sealed class AvaloniaDesktopParityTests(ITestOutputHelper output)
                 {
                     doc.SelectedSchematic = new(new(2, 2));
                     doc.StartPaste();
-                    Assert.NotNull(doc.Paste);
+                    doc.Paste.ShouldNotBeNull();
                 }
                 else doc.Paste!.Cancel();
                 return Task.CompletedTask;
             }
-            var suite = new DesktopParity(client, deadline.Token, output.WriteLine);
+            var suite = new DesktopParity(client, deadline.Token, TestContext.Current!.OutputWriter.WriteLine);
             if (allowEdits)
             {
                 await suite.ExerciseAsync(folder, ShowPrompt, Select, Undo, Paste);
-                Assert.False(await closing!.WaitAsync(deadline.Token));
+                await Assert.That(await closing!.WaitAsync(deadline.Token)).IsFalse();
             }
             else await suite.InspectOnlyAsync();
             await host.RevokeAsync(profile);

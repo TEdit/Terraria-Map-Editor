@@ -1,7 +1,7 @@
+using TUnit.Assertions.Enums;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using TEdit.Editor.Clipboard;
@@ -25,21 +25,21 @@ public class ClipboardPanelTests
         return new DocumentViewModel(world, tools, tools.TilePicker);
     }
 
-    [AvaloniaFact]
-    public void PreviewBoundsBothAxesAndCancels()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task PreviewBoundsBothAxesAndCancels()
     {
         var buffer = new ClipboardBuffer(new(1024, 80));
         buffer.Tiles[0, 0] = new Tile { IsActive = true, Type = 1 };
         var image = SchematicPreview.Sample(buffer, default);
-        Assert.Equal(new PixelSize(256, 20), image.Size);
-        Assert.Equal(5120, image.Pixels.Length);
-        Assert.NotEqual(image.Pixels[0], image.Pixels[1]);
+        await Assert.That(image.Size).IsEqualTo(new PixelSize(256, 20));
+        await Assert.That(image.Pixels.Length).IsEqualTo(5120);
+        await Assert.That(image.Pixels[1]).IsNotEqualTo(image.Pixels[0]);
         var narrow = new ClipboardBuffer(new(1, 2000));
-        Assert.Equal(new PixelSize(1, 256), SchematicPreview.Sample(narrow, default).Size);
-        Assert.Throws<OperationCanceledException>(() => SchematicPreview.Sample(buffer, new CancellationToken(true)));
+        await Assert.That(SchematicPreview.Sample(narrow, default).Size).IsEqualTo(new PixelSize(1, 256));
+        await Assert.That(() => SchematicPreview.Sample(buffer, new CancellationToken(true))).ThrowsExactly<OperationCanceledException>();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task MultiImportKeepsOrderAndContinuesPastUnreadableFile()
     {
         using var doc = Create();
@@ -55,18 +55,18 @@ public class ClipboardPanelTests
             item.Save(paths[2], doc.World.Version);
             var errors = new List<string>();
             await panel.ImportAsync(paths, error => { errors.Add(error); return Task.CompletedTask; });
-            Assert.Contains("bad.TEditSch", Assert.Single(errors));
-            Assert.Equal(new[] { "first", "last" }, doc.Schematics.Select(s => s.Name));
-            Assert.Equal(1, doc.Schematics[1].Tiles[1, 1].Type);
-            Assert.Same(doc.Schematics[1], doc.SelectedSchematic);
-            Assert.Null(doc.Operation);
-            Assert.False(doc.IsModified);
+            await Assert.That(errors.ShouldHaveSingleItem()).Contains("bad.TEditSch");
+            await Assert.That(doc.Schematics.Select(s => s.Name)).IsEquivalentTo(new[] { "first", "last" }, CollectionOrdering.Matching);
+            await Assert.That(doc.Schematics[1].Tiles[1, 1].Type).IsEqualTo(1);
+            await Assert.That(doc.SelectedSchematic).IsSameReferenceAs(doc.Schematics[1]);
+            await Assert.That(doc.Operation).IsNull();
+            await Assert.That(doc.IsModified).IsFalse();
         }
         finally { folder.Delete(true); }
     }
 
-    [AvaloniaFact]
-    public void FilterRemovesOnlyUnselectedLayersWithoutChangingSource()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task FilterRemovesOnlyUnselectedLayersWithoutChangingSource()
     {
         using var doc = Create();
         var original = new Tile { IsActive = true, Type = 1, Wall = 3, WireYellow = true, WireGreen = true,
@@ -75,20 +75,20 @@ public class ClipboardPanelTests
         doc.Selection.SetRectangle(new(10, 5), new(10, 5));
         var query = new WorldQuery([new(QueryCategory.Walls, 3, "wall"), new(QueryCategory.Wires, 4, "yellow")]);
         doc.Inspection.Filter = new(query, false, 0, 0, FilterBackground.Normal, 0, true);
-        Assert.Equal(original, ClipboardPanel.CopySelection(doc).Tiles[0, 0]);
+        await Assert.That(ClipboardPanel.CopySelection(doc).Tiles[0, 0]).IsEqualTo(original);
         doc.Inspection.IsFilterEnabled = true;
         var tile = ClipboardPanel.CopySelection(doc).Tiles[0, 0];
-        Assert.False(tile.IsActive);
-        Assert.Equal(0, tile.LiquidAmount);
-        Assert.True(tile.WireYellow);
-        Assert.False(tile.WireGreen);
-        Assert.Equal(3, tile.Wall);
-        Assert.Equal(original, doc.World.Tiles[10, 5]);
+        await Assert.That(tile.IsActive).IsFalse();
+        await Assert.That(tile.LiquidAmount).IsEqualTo(0);
+        await Assert.That(tile.WireYellow).IsTrue();
+        await Assert.That(tile.WireGreen).IsFalse();
+        await Assert.That(tile.Wall).IsEqualTo(3);
+        await Assert.That(doc.World.Tiles[10, 5]).IsEqualTo(original);
         doc.Inspection.Filter = doc.Inspection.Filter with { FilterClipboard = false };
-        Assert.Equal(original, ClipboardPanel.CopySelection(doc).Tiles[0, 0]);
+        await Assert.That(ClipboardPanel.CopySelection(doc).Tiles[0, 0]).IsEqualTo(original);
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task CompactRowKeepsAllActionsVisibleAndReleasesImageOnReplacement()
     {
         using var doc = Create();
@@ -101,30 +101,30 @@ public class ClipboardPanelTests
         {
             owner.Show();
             owner.UpdateLayout();
-            var preview = Assert.Single(panel.GetVisualDescendants().OfType<SchematicPreview>());
+            var preview = panel.GetVisualDescendants().OfType<SchematicPreview>().ShouldHaveSingleItem();
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
             while (preview.Source == null) await Task.Delay(10, timeout.Token);
             var buttons = preview.FindAncestorOfType<ListBoxItem>()!.GetVisualDescendants()
                 .OfType<Button>().Where(button => button.Content is PathIcon).ToArray();
-            Assert.Equal(6, buttons.Length);
-            Assert.All(buttons, button =>
+            await Assert.That(buttons.Length).IsEqualTo(6);
+            foreach (var button in buttons)
             {
                 var point = button.TranslatePoint(default, owner)!.Value;
-                Assert.True(point.X >= 0 && point.X + button.Bounds.Width <= owner.Bounds.Width);
-                Assert.True(point.Y >= 0 && point.Y + button.Bounds.Height <= owner.Bounds.Height);
-                Assert.True(button.Bounds.Width >= 30);
-            });
+                (point.X >= 0 && point.X + button.Bounds.Width <= owner.Bounds.Width).ShouldBeTrue();
+                (point.Y >= 0 && point.Y + button.Bounds.Height <= owner.Bounds.Height).ShouldBeTrue();
+                (button.Bounds.Width >= 30).ShouldBeTrue();
+            }
             var rotate = buttons.Single(b => AutomationProperties.GetName(b) == Language.tool_clipboard_rotate);
             rotate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             owner.UpdateLayout();
-            Assert.Null(preview.Source);
-            Assert.Equal(4, doc.SelectedSchematic!.Size.X);
-            Assert.Equal(8, doc.SelectedSchematic.Size.Y);
-            Assert.Equal(item.Name, doc.SelectedSchematic.Name);
+            await Assert.That(preview.Source).IsNull();
+            await Assert.That(doc.SelectedSchematic!.Size.X).IsEqualTo(4);
+            await Assert.That(doc.SelectedSchematic.Size.Y).IsEqualTo(8);
+            await Assert.That(doc.SelectedSchematic.Name).IsEqualTo(item.Name);
             var paste = panel.GetVisualDescendants().OfType<Button>()
                 .Single(b => AutomationProperties.GetName(b) == Language.tool_clipboard_paste);
             paste.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert.NotNull(doc.Paste);
+            await Assert.That(doc.Paste).IsNotNull();
         }
         finally { owner.Close(); }
     }

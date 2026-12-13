@@ -2,15 +2,14 @@ using Shouldly;
 using TEdit.Editor;
 using TEdit.Terraria;
 using TEdit.Tests.Scripting;
-using Xunit;
 
 namespace TEdit.Tests.Editor;
 
 public class TargetMaskSwapTests
 {
-    [Theory]
-    [InlineData(MaskMode.Match)]
-    [InlineData(MaskMode.NotMatching)]
+    [Test]
+    [Arguments(MaskMode.Match)]
+    [Arguments(MaskMode.NotMatching)]
     public void SwapTile_ExchangesValuesAndKeepsOtherSettings(MaskMode mode)
     {
         var picker = new TilePicker { PaintMode = PaintMode.TileAndWall, Tile = 1, Wall = 2, TilePaintActive = true };
@@ -41,9 +40,9 @@ public class TargetMaskSwapTests
         mask.TileMaskValue.ShouldBe(0);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void SwappingAnExactSample_UsesCustomAndKeepsTheOtherCriteria(bool wall)
     {
         var picker = new TilePicker { PaintMode = PaintMode.TileAndWall, Tile = 1, Wall = 2 };
@@ -76,7 +75,7 @@ public class TargetMaskSwapTests
         mask.Passes(sample).ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void IdenticalTargetAndMask_KeepTheExactSample()
     {
         var picker = new TilePicker { PaintMode = PaintMode.TileAndWall, Tile = 1 };
@@ -88,10 +87,10 @@ public class TargetMaskSwapTests
         mask.MaskPreset.ShouldBe(MaskPreset.ExactMatch);
     }
 
-    [Theory]
-    [InlineData(MaskMode.Off, 0)]
-    [InlineData(MaskMode.Empty, -1)]
-    [InlineData(MaskMode.Match, (int)TileType.Chest)]
+    [Test]
+    [Arguments(MaskMode.Off, 0)]
+    [Arguments(MaskMode.Empty, -1)]
+    [Arguments(MaskMode.Match, (int)TileType.Chest)]
     public void SwapTile_SkipsAnUnusedOrUnpaintableMaskValue(MaskMode mode, int tile)
     {
         var picker = new TilePicker { PaintMode = PaintMode.TileAndWall, Tile = 1 };
@@ -104,9 +103,9 @@ public class TargetMaskSwapTests
         mask.TileMaskMode.ShouldBe(mode);
     }
 
-    [Theory]
-    [InlineData(PaintMode.TileAndWall, true)]
-    [InlineData(PaintMode.Liquid, false)]
+    [Test]
+    [Arguments(PaintMode.TileAndWall, true)]
+    [Arguments(PaintMode.Liquid, false)]
     public void SwapWall_SkipsAModeThatIgnoresThePaintTarget(PaintMode paintMode, bool erasing)
     {
         var picker = new TilePicker { PaintMode = paintMode, IsEraser = erasing, Wall = 2 };
@@ -118,11 +117,11 @@ public class TargetMaskSwapTests
         mask.WallMaskValue.ShouldBe(3);
     }
 
-    [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
     public void SwappingExplicitEmpty_ClearsOnlyTheSelectedMaterial(bool wall, bool replaceAll)
     {
         var picker = new TilePicker

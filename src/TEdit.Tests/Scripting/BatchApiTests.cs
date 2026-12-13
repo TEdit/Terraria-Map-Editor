@@ -3,11 +3,10 @@ using TEdit.Editor;
 using TEdit.Scripting.Api;
 using TEdit.Scripting.Engine;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
-public class BatchApiTests
+public class BatchApiTests : IDisposable
 {
     private readonly World _world;
     private readonly NoOpUndoManager _undo;
@@ -26,7 +25,9 @@ public class BatchApiTests
         _api = new BatchApi(_world, selection, _undo, _context);
     }
 
-    [Fact]
+    public void Dispose() => _undo.Dispose();
+
+    [Test]
     public void ReplaceTile_ReplacesMatchingTiles()
     {
         // Count stone tiles before
@@ -50,7 +51,7 @@ public class BatchApiTests
                     _world.Tiles[x, y].Type.ShouldNotBe((ushort)1);
     }
 
-    [Fact]
+    [Test]
     public void ReplaceWall_ReplacesMatchingWalls()
     {
         // Replace dirt wall (2) with stone wall (1)
@@ -64,7 +65,7 @@ public class BatchApiTests
                 _world.Tiles[x, y].Wall.ShouldNotBe((ushort)2);
     }
 
-    [Fact]
+    [Test]
     public void FindTiles_FindsMatchingTiles()
     {
         var results = _api.FindTiles((x, y) =>
@@ -77,7 +78,7 @@ public class BatchApiTests
         }
     }
 
-    [Fact]
+    [Test]
     public void ForEachTile_IteratesAllTiles()
     {
         int count = 0;
@@ -86,7 +87,7 @@ public class BatchApiTests
         count.ShouldBe(_world.TilesWide * _world.TilesHigh);
     }
 
-    [Fact]
+    [Test]
     public void ReplaceTile_SavesUndoForEachModifiedTile()
     {
         _undo.SavedTiles.Clear();

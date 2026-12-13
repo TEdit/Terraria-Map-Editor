@@ -1,6 +1,5 @@
 using Shouldly;
 using TEdit.Geometry;
-using Xunit;
 
 namespace TEdit.Terraria.Tests.Geometry;
 
@@ -63,7 +62,7 @@ public class WireRouterTests
 
     #region Route90 Tests
 
-    [Fact]
+    [Test]
     public void Route90_SamePoint_ReturnsSingleTile()
     {
         var start = new Vector2Int32(5, 5);
@@ -72,9 +71,9 @@ public class WireRouterTests
         result[0].ShouldBe(start);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void Route90_HorizontalLine_ProducesCorrectPath(bool verticalFirst)
     {
         var start = new Vector2Int32(0, 5);
@@ -83,9 +82,9 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void Route90_VerticalLine_ProducesCorrectPath(bool verticalFirst)
     {
         var start = new Vector2Int32(5, 0);
@@ -94,9 +93,9 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void Route90_LShape_IsFourConnected(bool verticalFirst)
     {
         var start = new Vector2Int32(0, 0);
@@ -105,7 +104,7 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Fact]
+    [Test]
     public void Route90_NegativeDirection_Works()
     {
         var start = new Vector2Int32(10, 10);
@@ -114,11 +113,11 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Theory]
-    [InlineData(0, 0, 10, 5)]   // Quadrant I: right-down
-    [InlineData(10, 0, 0, 5)]   // Quadrant II: left-down
-    [InlineData(10, 10, 0, 5)]  // Quadrant III: left-up
-    [InlineData(0, 10, 10, 5)]  // Quadrant IV: right-up
+    [Test]
+    [Arguments(0, 0, 10, 5)]   // Quadrant I: right-down
+    [Arguments(10, 0, 0, 5)]   // Quadrant II: left-down
+    [Arguments(10, 10, 0, 5)]  // Quadrant III: left-up
+    [Arguments(0, 10, 10, 5)]  // Quadrant IV: right-up
     public void Route90_AllQuadrants_HorizontalFirst(int sx, int sy, int ex, int ey)
     {
         var start = new Vector2Int32(sx, sy);
@@ -127,11 +126,11 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Theory]
-    [InlineData(0, 0, 10, 5)]
-    [InlineData(10, 0, 0, 5)]
-    [InlineData(10, 10, 0, 5)]
-    [InlineData(0, 10, 10, 5)]
+    [Test]
+    [Arguments(0, 0, 10, 5)]
+    [Arguments(10, 0, 0, 5)]
+    [Arguments(10, 10, 0, 5)]
+    [Arguments(0, 10, 10, 5)]
     public void Route90_AllQuadrants_VerticalFirst(int sx, int sy, int ex, int ey)
     {
         var start = new Vector2Int32(sx, sy);
@@ -140,7 +139,7 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Fact]
+    [Test]
     public void Route90_HorizontalFirst_HasCorrectCorner()
     {
         var start = new Vector2Int32(0, 0);
@@ -154,7 +153,7 @@ public class WireRouterTests
         result[1].Y.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void Route90_VerticalFirst_HasCorrectCorner()
     {
         var start = new Vector2Int32(0, 0);
@@ -168,7 +167,7 @@ public class WireRouterTests
         result[1].X.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void Route90_AdjacentTile_Horizontal()
     {
         var start = new Vector2Int32(5, 5);
@@ -178,7 +177,7 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Fact]
+    [Test]
     public void Route90_AdjacentTile_Diagonal()
     {
         var start = new Vector2Int32(5, 5);
@@ -189,7 +188,7 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Fact]
+    [Test]
     public void Route90_LargePath_Performance()
     {
         var start = new Vector2Int32(0, 0);
@@ -203,7 +202,7 @@ public class WireRouterTests
 
     #region RouteMiter Tests
 
-    [Fact]
+    [Test]
     public void RouteMiter_SamePoint_ReturnsSingleTile()
     {
         var start = new Vector2Int32(5, 5);
@@ -212,9 +211,9 @@ public class WireRouterTests
         result[0].ShouldBe(start);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void RouteMiter_StraightLine_ProducesCorrectPath(bool verticalFirst)
     {
         var start = new Vector2Int32(0, 5);
@@ -223,9 +222,9 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void RouteMiter_VerticalStraightLine(bool verticalFirst)
     {
         var start = new Vector2Int32(5, 0);
@@ -234,9 +233,9 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void RouteMiter_Diagonal_IsFourConnected(bool verticalFirst)
     {
         var start = new Vector2Int32(0, 0);
@@ -245,9 +244,9 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void RouteMiter_WithStraightAndDiagonal_IsFourConnected(bool verticalFirst)
     {
         var start = new Vector2Int32(0, 0);
@@ -256,7 +255,7 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Fact]
+    [Test]
     public void RouteMiter_NegativeDirection_Works()
     {
         var start = new Vector2Int32(10, 10);
@@ -265,14 +264,14 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Theory]
-    [InlineData(0, 0, 10, 5)]   // right-down, wider
-    [InlineData(0, 0, 5, 10)]   // right-down, taller
-    [InlineData(10, 0, 0, 5)]   // left-down
-    [InlineData(10, 10, 0, 5)]  // left-up
-    [InlineData(0, 10, 10, 5)]  // right-up
-    [InlineData(0, 0, 3, 7)]    // steep
-    [InlineData(0, 0, 7, 3)]    // shallow
+    [Test]
+    [Arguments(0, 0, 10, 5)]   // right-down, wider
+    [Arguments(0, 0, 5, 10)]   // right-down, taller
+    [Arguments(10, 0, 0, 5)]   // left-down
+    [Arguments(10, 10, 0, 5)]  // left-up
+    [Arguments(0, 10, 10, 5)]  // right-up
+    [Arguments(0, 0, 3, 7)]    // steep
+    [Arguments(0, 0, 7, 3)]    // shallow
     public void RouteMiter_AllQuadrants_BothModes(int sx, int sy, int ex, int ey)
     {
         var start = new Vector2Int32(sx, sy);
@@ -285,7 +284,7 @@ public class WireRouterTests
         AssertValidPath(resultV, start, end);
     }
 
-    [Fact]
+    [Test]
     public void RouteMiter_PureDiagonal_StaircasePattern()
     {
         var start = new Vector2Int32(0, 0);
@@ -298,7 +297,7 @@ public class WireRouterTests
         result.Count.ShouldBe(7);
     }
 
-    [Fact]
+    [Test]
     public void RouteMiter_AdjacentDiagonal_IsFourConnected()
     {
         var start = new Vector2Int32(5, 5);
@@ -308,7 +307,7 @@ public class WireRouterTests
         result.Count.ShouldBe(3); // (5,5) → (6,5) → (6,6)
     }
 
-    [Fact]
+    [Test]
     public void RouteMiter_LargePath_Performance()
     {
         var start = new Vector2Int32(0, 0);
@@ -318,7 +317,7 @@ public class WireRouterTests
         result.Count.ShouldBe(1501);
     }
 
-    [Fact]
+    [Test]
     public void RouteMiter_StaircaseNeverDiagonallyAdjacent()
     {
         // Verify that in the staircase portion, tiles never connect diagonally
@@ -353,32 +352,32 @@ public class WireRouterTests
 
     #region DetectVerticalFirst Tests
 
-    [Fact]
+    [Test]
     public void DetectVerticalFirst_HorizontalBias()
     {
         WireRouter.DetectVerticalFirst(new Vector2Int32(0, 0), new Vector2Int32(10, 3)).ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void DetectVerticalFirst_VerticalBias()
     {
         WireRouter.DetectVerticalFirst(new Vector2Int32(0, 0), new Vector2Int32(3, 10)).ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void DetectVerticalFirst_Equal_ReturnsHorizontal()
     {
         // |dy| == |dx| → not strictly greater, so false (horizontal first)
         WireRouter.DetectVerticalFirst(new Vector2Int32(0, 0), new Vector2Int32(5, 5)).ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void DetectVerticalFirst_SamePoint_ReturnsFalse()
     {
         WireRouter.DetectVerticalFirst(new Vector2Int32(5, 5), new Vector2Int32(5, 5)).ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void DetectVerticalFirst_NegativeCoordinates()
     {
         WireRouter.DetectVerticalFirst(new Vector2Int32(10, 10), new Vector2Int32(3, 0)).ShouldBeTrue();
@@ -389,7 +388,7 @@ public class WireRouterTests
 
     #region Edge Cases
 
-    [Fact]
+    [Test]
     public void Route90_OnePixelDifference_X()
     {
         var start = new Vector2Int32(5, 5);
@@ -398,7 +397,7 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Fact]
+    [Test]
     public void Route90_OnePixelDifference_Y()
     {
         var start = new Vector2Int32(5, 5);
@@ -407,7 +406,7 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Fact]
+    [Test]
     public void RouteMiter_OnePixelDifference_X()
     {
         var start = new Vector2Int32(5, 5);
@@ -416,7 +415,7 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Fact]
+    [Test]
     public void RouteMiter_OnePixelDifference_Y()
     {
         var start = new Vector2Int32(5, 5);
@@ -425,11 +424,11 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Theory]
-    [InlineData(0, 0, 100, 1)]   // nearly horizontal
-    [InlineData(0, 0, 1, 100)]   // nearly vertical
-    [InlineData(0, 0, 50, 50)]   // exact diagonal
-    [InlineData(0, 0, 100, 99)]  // near-diagonal
+    [Test]
+    [Arguments(0, 0, 100, 1)]   // nearly horizontal
+    [Arguments(0, 0, 1, 100)]   // nearly vertical
+    [Arguments(0, 0, 50, 50)]   // exact diagonal
+    [Arguments(0, 0, 100, 99)]  // near-diagonal
     public void Route90_ExtremeAspectRatios(int sx, int sy, int ex, int ey)
     {
         var start = new Vector2Int32(sx, sy);
@@ -438,11 +437,11 @@ public class WireRouterTests
         AssertValidPath(result, start, end);
     }
 
-    [Theory]
-    [InlineData(0, 0, 100, 1)]
-    [InlineData(0, 0, 1, 100)]
-    [InlineData(0, 0, 50, 50)]
-    [InlineData(0, 0, 100, 99)]
+    [Test]
+    [Arguments(0, 0, 100, 1)]
+    [Arguments(0, 0, 1, 100)]
+    [Arguments(0, 0, 50, 50)]
+    [Arguments(0, 0, 100, 99)]
     public void RouteMiter_ExtremeAspectRatios(int sx, int sy, int ex, int ey)
     {
         var start = new Vector2Int32(sx, sy);
@@ -501,7 +500,7 @@ public class WireRouterTests
         return wires;
     }
 
-    [Fact]
+    [Test]
     public void ComputeWireOffsets_Width1_SingleWire()
     {
         var offsets = WireRouter.ComputeWireOffsets(1, 2);
@@ -509,7 +508,7 @@ public class WireRouterTests
         offsets[0].ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void ComputeWireOffsets_Width3_Spacing2_TwoWires()
     {
         var offsets = WireRouter.ComputeWireOffsets(3, 2);
@@ -518,7 +517,7 @@ public class WireRouterTests
         offsets[1].ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void ComputeWireOffsets_Width5_Spacing2_ThreeWires()
     {
         var offsets = WireRouter.ComputeWireOffsets(5, 2);
@@ -528,7 +527,7 @@ public class WireRouterTests
         offsets[2].ShouldBe(2);
     }
 
-    [Fact]
+    [Test]
     public void ComputeWireOffsets_Width5_Spacing3_TwoWires()
     {
         var offsets = WireRouter.ComputeWireOffsets(5, 3);
@@ -538,7 +537,7 @@ public class WireRouterTests
         offsets[1].ShouldBe(2);
     }
 
-    [Fact]
+    [Test]
     public void ComputeWireOffsets_Width7_Spacing3_ThreeWires()
     {
         var offsets = WireRouter.ComputeWireOffsets(7, 3);
@@ -548,7 +547,7 @@ public class WireRouterTests
         offsets[2].ShouldBe(3);
     }
 
-    [Fact]
+    [Test]
     public void RouteBus90_1x1_MatchesSingleWire()
     {
         var anchor = new Vector2Int32(10, 10);
@@ -563,7 +562,7 @@ public class WireRouterTests
         }
     }
 
-    [Fact]
+    [Test]
     public void RouteBusMiter_1x1_MatchesSingleWire()
     {
         var anchor = new Vector2Int32(10, 10);
@@ -578,13 +577,13 @@ public class WireRouterTests
         }
     }
 
-    [Theory]
-    [InlineData(3, 3, false)]
-    [InlineData(5, 5, false)]
-    [InlineData(5, 3, false)]
-    [InlineData(3, 5, false)]
-    [InlineData(3, 3, true)]
-    [InlineData(5, 5, true)]
+    [Test]
+    [Arguments(3, 3, false)]
+    [Arguments(5, 5, false)]
+    [Arguments(5, 3, false)]
+    [Arguments(3, 5, false)]
+    [Arguments(3, 3, true)]
+    [Arguments(5, 5, true)]
     public void RouteBus90_EachWireIs4Connected(int w, int h, bool verticalFirst)
     {
         var anchor = new Vector2Int32(10, 10);
@@ -596,13 +595,13 @@ public class WireRouterTests
             AssertFourConnected(wire);
     }
 
-    [Theory]
-    [InlineData(5, 5, false)]
-    [InlineData(7, 7, false)]
-    [InlineData(7, 5, false)]
-    [InlineData(5, 7, false)]
-    [InlineData(5, 5, true)]
-    [InlineData(7, 7, true)]
+    [Test]
+    [Arguments(5, 5, false)]
+    [Arguments(7, 7, false)]
+    [Arguments(7, 5, false)]
+    [Arguments(5, 7, false)]
+    [Arguments(5, 5, true)]
+    [Arguments(7, 7, true)]
     public void RouteBusMiter_EachWireIs4Connected(int w, int h, bool verticalFirst)
     {
         var anchor = new Vector2Int32(10, 10);
@@ -614,11 +613,11 @@ public class WireRouterTests
             AssertFourConnected(wire);
     }
 
-    [Theory]
-    [InlineData(10, 10, 20, 15)]  // right+down
-    [InlineData(20, 15, 10, 10)]  // left+up
-    [InlineData(10, 15, 20, 10)]  // right+up
-    [InlineData(20, 10, 10, 15)]  // left+down
+    [Test]
+    [Arguments(10, 10, 20, 15)]  // right+down
+    [Arguments(20, 15, 10, 10)]  // left+up
+    [Arguments(10, 15, 20, 10)]  // right+up
+    [Arguments(20, 10, 10, 15)]  // left+down
     public void RouteBus90_AllQuadrants(int ax, int ay, int cx, int cy)
     {
         var anchor = new Vector2Int32(ax, ay);
@@ -631,11 +630,11 @@ public class WireRouterTests
             AssertFourConnected(wire);
     }
 
-    [Theory]
-    [InlineData(10, 10, 20, 15)]
-    [InlineData(20, 15, 10, 10)]
-    [InlineData(10, 15, 20, 10)]
-    [InlineData(20, 10, 10, 15)]
+    [Test]
+    [Arguments(10, 10, 20, 15)]
+    [Arguments(20, 15, 10, 10)]
+    [Arguments(10, 15, 20, 10)]
+    [Arguments(20, 10, 10, 15)]
     public void RouteBusMiter_AllQuadrants(int ax, int ay, int cx, int cy)
     {
         var anchor = new Vector2Int32(ax, ay);
@@ -648,7 +647,7 @@ public class WireRouterTests
             AssertFourConnected(wire);
     }
 
-    [Fact]
+    [Test]
     public void RouteBus90_OppositeEdgeStart_HorizontalFirst_MovingRight()
     {
         var anchor = new Vector2Int32(10, 10);
@@ -660,7 +659,7 @@ public class WireRouterTests
             wire[0].X.ShouldBe(8);
     }
 
-    [Fact]
+    [Test]
     public void RouteBus90_OppositeEdgeStart_VerticalFirst_MovingDown()
     {
         var anchor = new Vector2Int32(10, 10);
@@ -672,7 +671,7 @@ public class WireRouterTests
             wire[0].Y.ShouldBe(8);
     }
 
-    [Fact]
+    [Test]
     public void RouteBus90_LimitedBySmallerDimension()
     {
         // Brush 5x3 with spacing=2: wiresFromW=3, wiresFromH=2, so numWires=2
@@ -682,7 +681,7 @@ public class WireRouterTests
         wires.Count.ShouldBe(2);
     }
 
-    [Fact]
+    [Test]
     public void RouteBusMiter_LimitedBySmallerDimension()
     {
         // Brush 7x5 with spacing=3: wiresFromW=3, wiresFromH=2, so numWires=2
@@ -692,7 +691,7 @@ public class WireRouterTests
         wires.Count.ShouldBe(2);
     }
 
-    [Fact]
+    [Test]
     public void RouteBus90_Width2_SingleWire()
     {
         // Brush 2x2 with spacing=2: ceil(2/2)=1 wire
@@ -702,13 +701,13 @@ public class WireRouterTests
         bus.Count.ShouldBeGreaterThan(0);
     }
 
-    [Theory]
-    [InlineData(3, 3, false)]
-    [InlineData(5, 5, false)]
-    [InlineData(5, 3, false)]
-    [InlineData(3, 5, false)]
-    [InlineData(3, 3, true)]
-    [InlineData(5, 5, true)]
+    [Test]
+    [Arguments(3, 3, false)]
+    [Arguments(5, 5, false)]
+    [Arguments(5, 3, false)]
+    [Arguments(3, 5, false)]
+    [Arguments(3, 3, true)]
+    [Arguments(5, 5, true)]
     public void RouteBus90_NoOverlapBetweenWires(int w, int h, bool verticalFirst)
     {
         var anchor = new Vector2Int32(10, 10);
@@ -731,11 +730,11 @@ public class WireRouterTests
         }
     }
 
-    [Theory]
-    [InlineData(10, 10, 25, 20)]  // right+down
-    [InlineData(25, 20, 10, 10)]  // left+up
-    [InlineData(10, 20, 25, 10)]  // right+up
-    [InlineData(25, 10, 10, 20)]  // left+down
+    [Test]
+    [Arguments(10, 10, 25, 20)]  // right+down
+    [Arguments(25, 20, 10, 10)]  // left+up
+    [Arguments(10, 20, 25, 10)]  // right+up
+    [Arguments(25, 10, 10, 20)]  // left+down
     public void RouteBus90_NoOverlapAllQuadrants(int ax, int ay, int cx, int cy)
     {
         var anchor = new Vector2Int32(ax, ay);
@@ -756,7 +755,7 @@ public class WireRouterTests
         }
     }
 
-    [Fact]
+    [Test]
     public void RouteBus90_NoGlobalDuplicates()
     {
         var anchor = new Vector2Int32(10, 10);
@@ -765,9 +764,9 @@ public class WireRouterTests
         AssertNoGlobalDuplicates(bus);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void RouteBus90_EndSpreadPerpendicularToSecondLeg(bool verticalFirst)
     {
         var anchor = new Vector2Int32(10, 10);

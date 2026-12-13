@@ -11,7 +11,7 @@ public class TilePropertyTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void Serialize_NonFramedTile_ProducesExpectedJson()
     {
         var tile = new TileProperty
@@ -31,7 +31,7 @@ public class TilePropertyTests
         json.ShouldNotContain("\"isFramed\""); // false is default, omitted
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_NonFramedTile_PreservesAllProperties()
     {
         var original = new TileProperty
@@ -62,7 +62,7 @@ public class TilePropertyTests
         restored.Frames.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_FramedTileWithFrames_PreservesFrameData()
     {
         var original = new TileProperty
@@ -92,7 +92,7 @@ public class TilePropertyTests
         restored.Frames[1].Anchor.ShouldBe(FrameAnchor.Left);
     }
 
-    [Fact]
+    [Test]
     public void HasSlopes_IsSolidOrSaveSlope()
     {
         new TileProperty { IsSolid = true }.HasSlopes.ShouldBe(true);
@@ -100,7 +100,7 @@ public class TilePropertyTests
         new TileProperty().HasSlopes.ShouldBe(false);
     }
 
-    [Fact]
+    [Test]
     public void Placement_SerializesAsString()
     {
         var tile = new TileProperty { Placement = FramePlacement.Floor | FramePlacement.Surface };

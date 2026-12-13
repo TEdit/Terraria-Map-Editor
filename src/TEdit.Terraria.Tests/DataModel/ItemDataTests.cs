@@ -9,7 +9,7 @@ public class ItemPropertyTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void RoundTrip_FullItem_PreservesAllProperties()
     {
         var original = new ItemProperty
@@ -39,7 +39,7 @@ public class ItemPropertyTests
         restored.Head.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_ArmorItem_PreservesSlots()
     {
         var original = new ItemProperty
@@ -59,7 +59,7 @@ public class ItemPropertyTests
         restored.Legs.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void CategoryFlags_SerializeCorrectly()
     {
         var item = new ItemProperty
@@ -76,7 +76,7 @@ public class ItemPropertyTests
         json.ShouldContain("\"isCritter\": true");
     }
 
-    [Fact]
+    [Test]
     public void Defaults_AreCorrect()
     {
         var item = new ItemProperty();

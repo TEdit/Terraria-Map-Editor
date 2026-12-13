@@ -9,7 +9,7 @@ public class PlayerFileTests
         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
         "my games", "Terraria", "Players");
 
-    [Fact]
+    [Test]
     public void EncryptDecrypt_RoundTrip()
     {
         byte[] original = new byte[256];
@@ -23,7 +23,7 @@ public class PlayerFileTests
         decrypted.AsSpan(0, original.Length).SequenceEqual(original).ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void SerializeDeserialize_RoundTrip_InMemory()
     {
         var original = CreateTestCharacter();
@@ -39,25 +39,25 @@ public class PlayerFileTests
         AssertCharactersEqual(original, loaded);
     }
 
-    public static IEnumerable<object[]> GetPlrFiles()
+    public static IEnumerable<string> GetPlrFiles()
     {
         if (!Directory.Exists(PlayersDir))
             yield break;
 
         foreach (var file in Directory.GetFiles(PlayersDir, "*.plr"))
-            yield return [file];
+            yield return file;
     }
 
-    [Theory]
-    [MemberData(nameof(GetPlrFiles))]
+    [Test]
+    [MethodDataSource(nameof(GetPlrFiles), SkipIfEmpty = true)]
     public void Load_RealPlrFile_DoesNotThrow(string path)
     {
         var player = PlayerFile.Load(path);
         player.Name.ShouldNotBeNullOrEmpty();
     }
 
-    [Theory]
-    [MemberData(nameof(GetPlrFiles))]
+    [Test]
+    [MethodDataSource(nameof(GetPlrFiles), SkipIfEmpty = true)]
     public void RoundTrip_RealPlrFile_PreservesData(string path)
     {
         var original = PlayerFile.Load(path);
@@ -72,8 +72,8 @@ public class PlayerFileTests
         AssertCharactersEqual(original, reloaded);
     }
 
-    [Theory]
-    [MemberData(nameof(GetPlrFiles))]
+    [Test]
+    [MethodDataSource(nameof(GetPlrFiles), SkipIfEmpty = true)]
     public void RoundTrip_RealPlrFile_ByteLevel(string path)
     {
         // Decrypt original to check version
@@ -104,7 +104,7 @@ public class PlayerFileTests
         {
             if (originalSpan[i] != savedSpan[i])
             {
-                Assert.Fail($"Byte mismatch at offset {metadataEnd + i} (data offset {i}): " +
+                throw new ShouldAssertException($"Byte mismatch at offset {metadataEnd + i} (data offset {i}): " +
                            $"original=0x{originalSpan[i]:X2}, saved=0x{savedSpan[i]:X2}. " +
                            $"File: {Path.GetFileName(path)}, version: {originalVersion}");
             }

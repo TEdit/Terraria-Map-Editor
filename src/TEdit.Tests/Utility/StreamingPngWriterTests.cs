@@ -2,13 +2,12 @@ using System.IO;
 using System.Windows.Media.Imaging;
 using Shouldly;
 using TEdit.Png;
-using Xunit;
 
 namespace TEdit.Tests.Utility;
 
 public class StreamingPngWriterTests
 {
-    [Fact]
+    [Test]
     public void SinglePixelRedPng_IsValidAndCorrect()
     {
         var ms = new MemoryStream();
@@ -36,7 +35,7 @@ public class StreamingPngWriterTests
         pixels[3].ShouldBe((byte)255); // A
     }
 
-    [Fact]
+    [Test]
     public void SmallImage_RoundTripsCorrectly()
     {
         const int width = 10;
@@ -86,7 +85,7 @@ public class StreamingPngWriterTests
         pixels[offset + 3].ShouldBe((byte)255); // A
     }
 
-    [Fact]
+    [Test]
     public void TransparentPixels_PreserveAlpha()
     {
         var ms = new MemoryStream();
@@ -115,7 +114,7 @@ public class StreamingPngWriterTests
         pixels[7].ShouldBe((byte)0); // A
     }
 
-    [Fact]
+    [Test]
     public void LargeImage_ExceedsIdatChunkSize()
     {
         // Force multiple IDAT chunks by writing a large-ish image
@@ -161,7 +160,7 @@ public class StreamingPngWriterTests
         pixels[offset + 3].ShouldBe((byte)255); // A
     }
 
-    [Fact]
+    [Test]
     public void Finish_ThrowsIfRowCountMismatch()
     {
         var ms = new MemoryStream();
@@ -173,7 +172,7 @@ public class StreamingPngWriterTests
         Should.Throw<InvalidOperationException>(() => writer.Finish());
     }
 
-    [Fact]
+    [Test]
     public void WriteScanline_ThrowsIfWrongLength()
     {
         var ms = new MemoryStream();
@@ -183,7 +182,7 @@ public class StreamingPngWriterTests
         Should.Throw<ArgumentException>(() => writer.WriteScanline(new byte[8]));
     }
 
-    [Fact]
+    [Test]
     public void WriteScanline_ThrowsIfTooManyRows()
     {
         var ms = new MemoryStream();
@@ -194,7 +193,7 @@ public class StreamingPngWriterTests
         Should.Throw<InvalidOperationException>(() => writer.WriteScanline(new byte[4]));
     }
 
-    [Fact]
+    [Test]
     public void Constructor_ThrowsForInvalidDimensions()
     {
         Should.Throw<ArgumentOutOfRangeException>(() => new StreamingPngWriter(new MemoryStream(), 0, 1));
@@ -203,7 +202,7 @@ public class StreamingPngWriterTests
         Should.Throw<ArgumentNullException>(() => new StreamingPngWriter(null!, 1, 1));
     }
 
-    [Fact]
+    [Test]
     public void WriteScanline_AfterFinish_Throws()
     {
         var ms = new MemoryStream();
@@ -215,7 +214,7 @@ public class StreamingPngWriterTests
         Should.Throw<InvalidOperationException>(() => writer.WriteScanline(new byte[4]));
     }
 
-    [Fact]
+    [Test]
     public void OutputStartsWithPngSignature()
     {
         var ms = new MemoryStream();
@@ -232,7 +231,7 @@ public class StreamingPngWriterTests
         sig.ShouldBe(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
     }
 
-    [Fact]
+    [Test]
     public void FileOutput_ProducesReadablePng()
     {
         var tempPath = Path.Combine(Path.GetTempPath(), $"streaming_png_test_{Guid.NewGuid()}.png");

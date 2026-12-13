@@ -1,6 +1,6 @@
+using TUnit.Assertions.Enums;
 using System.Reflection;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using TEdit.Properties;
 using TEdit.ViewModel;
 using TEdit5.Editor;
@@ -56,9 +56,9 @@ public class DesktopStartupTests
         }
     }
 
-    [Theory]
-    [InlineData("5.3.0-beta.0", "5.3.0-beta.1")]
-    [InlineData("5.3.0-beta.9", "5.3.0-beta.10")]
+    [Test]
+    [Arguments("5.3.0-beta.0", "5.3.0-beta.1")]
+    [Arguments("5.3.0-beta.9", "5.3.0-beta.10")]
     public async Task InstalledBetaAcceptsNewerBetasAndStableButRejectsRepeatedAndOlderOffers(string installed, string newer)
     {
         var settings = new EditorPreferences { UpdateChannel = UpdateChannel.Beta, UpdateMode = UpdateMode.AutoDownload };
@@ -66,50 +66,50 @@ public class DesktopStartupTests
         host.Offer("5.2.6");
         host.Offer(installed, "beta");
         await RunUpdateAsync(host, settings, "linux-x64", false, default);
-        Assert.False(host.Badge);
-        Assert.DoesNotContain(host.Events, e => e.StartsWith("download "));
+        await Assert.That(host.Badge).IsFalse();
+        await Assert.That(host.Events).DoesNotContain(e => e.StartsWith("download "));
         host.Offer(newer, "beta");
         await RunUpdateAsync(host, settings, "linux-x64", false, default);
-        Assert.Contains("download " + newer, host.Events);
+        await Assert.That(host.Events).Contains("download " + newer);
         host.Events.Clear();
         host.Offer("5.3.0");
         await RunUpdateAsync(host, settings, "linux-x64", false, default);
-        Assert.Contains("download 5.3.0", host.Events);
-        Assert.DoesNotContain("download " + newer, host.Events);
+        await Assert.That(host.Events).Contains("download 5.3.0");
+        await Assert.That(host.Events).DoesNotContain("download " + newer);
     }
 
-    [Theory]
-    [InlineData("5.3.0-beta.0+5e8021", "5.3-beta0")]
-    [InlineData("5.3.0-beta.10", "5.3-beta10")]
-    [InlineData("5.3.0-beta0+5e8021", "5.3-beta0")]
-    [InlineData("5.3.0-beta10", "5.3-beta10")]
-    [InlineData("5.3.0-beta01", "5.3.0-beta01")]
-    [InlineData("5.3.0-beta.1.7", "5.3.0-beta.1.7")]
-    [InlineData("5.3.1-beta0", "5.3.1-beta0")]
-    [InlineData("5.3.0+release", "5.3.0")]
-    [InlineData("6.0.0-rc.1+custom", "6.0.0-rc.1")]
-    public void DisplayVersionUsesReleaseLabelsWithoutChangingManualOverrides(string version, string label)
+    [Test]
+    [Arguments("5.3.0-beta.0+5e8021", "5.3-beta0")]
+    [Arguments("5.3.0-beta.10", "5.3-beta10")]
+    [Arguments("5.3.0-beta0+5e8021", "5.3-beta0")]
+    [Arguments("5.3.0-beta10", "5.3-beta10")]
+    [Arguments("5.3.0-beta01", "5.3.0-beta01")]
+    [Arguments("5.3.0-beta.1.7", "5.3.0-beta.1.7")]
+    [Arguments("5.3.1-beta0", "5.3.1-beta0")]
+    [Arguments("5.3.0+release", "5.3.0")]
+    [Arguments("6.0.0-rc.1+custom", "6.0.0-rc.1")]
+    public async Task DisplayVersionUsesReleaseLabelsWithoutChangingManualOverrides(string version, string label)
     {
-        Assert.Equal(label, MainWindowViewModel.FormatVersion(version));
+        await Assert.That(MainWindowViewModel.FormatVersion(version)).IsEqualTo(label);
     }
 
-    [AvaloniaFact]
-    public void WindowAndAboutShowTheSameBuildIncludingItsPrerelease()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task WindowAndAboutShowTheSameBuildIncludingItsPrerelease()
     {
         var version = typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
         var title = $"TEdit {MainWindowViewModel.FormatVersion(version)}";
         using var model = new MainWindowViewModel(new DocumentService(), new ToolSelectionViewModel([new ArrowTool()]));
-        Assert.Equal(title, model.WindowTitle);
+        await Assert.That(model.WindowTitle).IsEqualTo(title);
         var about = new AboutWindow();
-        try { Assert.StartsWith(title + Environment.NewLine, about.FindControl<SelectableTextBlock>("Info")!.Text); }
+        try { await Assert.That(about.FindControl<SelectableTextBlock>("Info")!.Text).StartsWith(title + Environment.NewLine); }
         finally { about.Close(); }
         var world = new TEdit.Terraria.World(80, 100, "Example") { Tiles = new TEdit.Terraria.Tile[100, 80] };
         model.ReplaceDocument(new(world, model.ToolSelection, model.ToolSelection.TilePicker));
-        Assert.Equal($"Example — {title}", model.WindowTitle);
+        await Assert.That(model.WindowTitle).IsEqualTo($"Example — {title}");
     }
 
-    [Fact]
-    public void OnlyCompatibleInstalledPackagesChooseTheInitialChannel()
+    [Test]
+    public async Task OnlyCompatibleInstalledPackagesChooseTheInitialChannel()
     {
         const string id = "TEditAvalonia.win-x64";
         const string channel = "avalonia-win-x64-beta";
@@ -117,47 +117,47 @@ public class DesktopStartupTests
             InstallationChannel(new Velopack.Locators.TestVelopackLocator(
                 package, "5.2.6-beta.1.1", "packages", "app", "root", "Update.exe", feed), "win-x64");
 
-        Assert.Equal(UpdateChannel.Beta, Installed(id, channel));
-        Assert.Equal(UpdateChannel.Alpha, Installed(id, "avalonia-win-x64-alpha"));
-        Assert.Equal(UpdateChannel.Stable, Installed(id, "avalonia-win-arm64-beta"));
-        Assert.Equal(UpdateChannel.Stable, Installed(id, null));
-        Assert.Equal(UpdateChannel.Stable, Installed("TEdit", channel));
-        Assert.Equal(UpdateChannel.Stable, Installed("TEditAvalonia.win-arm64", channel));
-        Assert.Equal(UpdateChannel.Stable, InstallationChannel(null, "win-x64"));
-        Assert.Equal(UpdateChannel.Stable, new EditorPreferences().UpdateChannel);
+        await Assert.That(Installed(id, channel)).IsEqualTo(UpdateChannel.Beta);
+        await Assert.That(Installed(id, "avalonia-win-x64-alpha")).IsEqualTo(UpdateChannel.Alpha);
+        await Assert.That(Installed(id, "avalonia-win-arm64-beta")).IsEqualTo(UpdateChannel.Stable);
+        await Assert.That(Installed(id, null)).IsEqualTo(UpdateChannel.Stable);
+        await Assert.That(Installed("TEdit", channel)).IsEqualTo(UpdateChannel.Stable);
+        await Assert.That(Installed("TEditAvalonia.win-arm64", channel)).IsEqualTo(UpdateChannel.Stable);
+        await Assert.That(InstallationChannel(null, "win-x64")).IsEqualTo(UpdateChannel.Stable);
+        await Assert.That(new EditorPreferences().UpdateChannel).IsEqualTo(UpdateChannel.Stable);
         foreach (var choice in Enum.GetValues<UpdateChannel>())
         {
             var json = System.Text.Json.JsonSerializer.Serialize(new EditorPreferences { UpdateChannel = choice });
-            Assert.Equal(choice, System.Text.Json.JsonSerializer.Deserialize<EditorPreferences>(json)!.UpdateChannel);
+            await Assert.That(System.Text.Json.JsonSerializer.Deserialize<EditorPreferences>(json)!.UpdateChannel).IsEqualTo(choice);
         }
     }
 
-    [Theory]
-    [InlineData("--veloapp-install")]
-    [InlineData("--veloapp-updated")]
-    [InlineData("--squirrel-install")]
-    [InlineData("--squirrel-updated")]
-    public void InstallerCallbacksBypassCommandWorkers(string command)
+    [Test]
+    [Arguments("--veloapp-install")]
+    [Arguments("--veloapp-updated")]
+    [Arguments("--squirrel-install")]
+    [Arguments("--squirrel-updated")]
+    public async Task InstallerCallbacksBypassCommandWorkers(string command)
     {
-        Assert.False(TEdit.Mcp.McpServerService.TryRunCommand([command, "5.2.6-beta.1.1"], out _));
+        await Assert.That(TEdit.Mcp.McpServerService.TryRunCommand([command, "5.2.6-beta.1.1"], out _)).IsFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task PortableAndForeignInstallationsNeverUsePackageFeeds()
     {
         var settings = new EditorPreferences();
         var host = new LocalHost { InstalledPackage = null };
         await RunUpdateAsync(host, settings, "linux-x64", false, default);
-        Assert.Empty(host.Events);
+        await Assert.That(host.Events).IsEmpty();
         await RunUpdateAsync(host, settings, "linux-x64", true, default);
-        Assert.Equal(new[] { "open releases" }, host.Events);
+        await Assert.That(host.Events).IsEquivalentTo(new[] { "open releases" }, CollectionOrdering.Matching);
         host.Events.Clear();
         host.InstalledPackage = "TEdit";
         await RunUpdateAsync(host, settings, "linux-x64", true, default);
-        Assert.Equal(new[] { Language.update_check_failed }, host.Events);
+        await Assert.That(host.Events).IsEquivalentTo(new[] { Language.update_check_failed }, CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task HighestEligibleCompatibleVersionWinsEvenIfAnotherFeedFails()
     {
         var settings = new EditorPreferences { UpdateChannel = UpdateChannel.Alpha, UpdateMode = UpdateMode.AutoInstall };
@@ -166,80 +166,80 @@ public class DesktopStartupTests
         host.Offer("5.2.0-beta.2", "beta");
         host.Offer("5.3.0-alpha.1", "alpha", "TEdit");
         await RunUpdateAsync(host, settings, "linux-x64", false, default);
-        Assert.Equal(new[] { "avalonia-linux-x64-stable False", "avalonia-linux-x64-beta True",
-            "avalonia-linux-x64-alpha True", "download 5.2.0-beta.2", "confirm", "restart 5.2.0-beta.2" }, host.Events);
-        Assert.True(host.Badge);
+        await Assert.That(host.Events).IsEquivalentTo(new[] { "avalonia-linux-x64-stable False", "avalonia-linux-x64-beta True",
+            "avalonia-linux-x64-alpha True", "download 5.2.0-beta.2", "confirm", "restart 5.2.0-beta.2" }, CollectionOrdering.Matching);
+        await Assert.That(host.Badge).IsTrue();
         host.Events.Clear();
         host.Feeds["avalonia-linux-x64-beta"] = () => throw new IOException();
         await RunUpdateAsync(host, settings, "linux-x64", false, default);
-        Assert.Contains("restart 5.1.0", host.Events);
-        Assert.Single(host.Errors);
+        await Assert.That(host.Events).Contains("restart 5.1.0");
+        await Assert.That(host.Errors).HasSingleItem();
     }
 
-    [Fact]
+    [Test]
     public async Task NotifyOnlyAndAutoDownloadHaveDifferentSideEffectsAndRespectDisabled()
     {
         var settings = new EditorPreferences { UpdateMode = UpdateMode.NotifyOnly };
         var host = new LocalHost();
         host.Offer("5.1.0");
         await RunUpdateAsync(host, settings, "linux-x64", false, default);
-        Assert.Equal(new[] { "avalonia-linux-x64-stable False", Language.update_available_notify }, host.Events);
-        Assert.True(host.Badge);
+        await Assert.That(host.Events).IsEquivalentTo(new[] { "avalonia-linux-x64-stable False", Language.update_available_notify }, CollectionOrdering.Matching);
+        await Assert.That(host.Badge).IsTrue();
         host.Events.Clear();
         settings.UpdateMode = UpdateMode.AutoDownload;
         await RunUpdateAsync(host, settings, "linux-x64", false, default);
-        Assert.Equal(new[] { "avalonia-linux-x64-stable False", "download 5.1.0", Language.update_downloaded_toast }, host.Events);
+        await Assert.That(host.Events).IsEquivalentTo(new[] { "avalonia-linux-x64-stable False", "download 5.1.0", Language.update_downloaded_toast }, CollectionOrdering.Matching);
         host.Events.Clear();
         settings.UpdateMode = UpdateMode.Disabled;
         await RunUpdateAsync(host, settings, "linux-x64", false, default);
-        Assert.Empty(host.Events);
+        await Assert.That(host.Events).IsEmpty();
         await RunUpdateAsync(host, settings, "linux-x64", true, default);
-        Assert.Equal(new[] { Language.update_checking, "avalonia-linux-x64-stable False", "download 5.1.0", "confirm" }, host.Events);
+        await Assert.That(host.Events).IsEquivalentTo(new[] { Language.update_checking, "avalonia-linux-x64-stable False", "download 5.1.0", "confirm" }, CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task FailuresCannotAnnounceSuccessOrRestart()
     {
         var settings = new EditorPreferences();
         var host = new LocalHost { Consents = true };
         host.Feeds["avalonia-linux-x64-stable"] = () => throw new IOException();
         await RunUpdateAsync(host, settings, "linux-x64", true, default);
-        Assert.Equal(Language.update_check_failed, host.Events.Last());
+        await Assert.That(host.Events.Last()).IsEqualTo(Language.update_check_failed);
         host.Offer("5.1.0");
         host.OnDownload = _ => throw new InvalidDataException();
         await RunUpdateAsync(host, settings, "linux-x64", true, default);
-        Assert.Equal(Language.update_check_failed, host.Events.Last());
-        Assert.Null(host.Badge);
-        Assert.DoesNotContain("confirm", host.Events);
-        Assert.Equal(2, host.Errors.Count);
+        await Assert.That(host.Events.Last()).IsEqualTo(Language.update_check_failed);
+        await Assert.That(host.Badge).IsNull();
+        await Assert.That(host.Events).DoesNotContain("confirm");
+        await Assert.That(host.Errors.Count).IsEqualTo(2);
         host.Feeds.Clear();
         await RunUpdateAsync(host, settings, "linux-x64", true, default);
-        Assert.Equal(Language.update_up_to_date, host.Events.Last());
-        Assert.False(host.Badge);
+        await Assert.That(host.Events.Last()).IsEqualTo(Language.update_up_to_date);
+        await Assert.That(host.Badge).IsFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task BusyEditorOrCancelledDownloadSuppressesRestart()
     {
         var settings = new EditorPreferences { UpdateMode = UpdateMode.AutoInstall };
         var host = new LocalHost { Consents = true, CanRestart = false };
         host.Offer("5.1.0");
         await RunUpdateAsync(host, settings, "linux-x64", false, default);
-        Assert.Equal(Language.update_downloaded_toast, host.Events.Last());
-        Assert.DoesNotContain("confirm", host.Events);
+        await Assert.That(host.Events.Last()).IsEqualTo(Language.update_downloaded_toast);
+        await Assert.That(host.Events).DoesNotContain("confirm");
         host.CanRestart = true;
         host.Events.Clear();
         using var lifetime = new CancellationTokenSource();
         host.OnDownload = token => { lifetime.Cancel(); return Task.FromCanceled(token); };
         await RunUpdateAsync(host, settings, "linux-x64", true, lifetime.Token);
-        Assert.Equal("download 5.1.0", host.Events.Last());
-        Assert.Empty(host.Errors);
+        await Assert.That(host.Events.Last()).IsEqualTo("download 5.1.0");
+        await Assert.That(host.Errors).IsEmpty();
         host.OnDownload = _ => { settings.UpdateMode = UpdateMode.Disabled; return Task.CompletedTask; };
         await RunUpdateAsync(host, settings, "linux-x64", false, default);
-        Assert.DoesNotContain("confirm", host.Events);
+        await Assert.That(host.Events).DoesNotContain("confirm");
     }
 
-    [Fact]
+    [Test]
     public async Task ManualRequestIsSerializedBehindAutomaticCheck()
     {
         var settings = new EditorPreferences { UpdateMode = UpdateMode.NotifyOnly };
@@ -248,43 +248,41 @@ public class DesktopStartupTests
         host.Feeds["avalonia-linux-x64-stable"] = () => ready.Task;
         var first = RunUpdateAsync(host, settings, "linux-x64", false, default);
         var second = RunUpdateAsync(host, settings, "linux-x64", true, default);
-        Assert.False(second.IsCompleted);
+        await Assert.That(second.IsCompleted).IsFalse();
         ready.SetResult(null);
         await Task.WhenAll(first, second);
-        Assert.Equal(new[] { "avalonia-linux-x64-stable False", Language.update_checking,
-            "avalonia-linux-x64-stable False", Language.update_up_to_date }, host.Events);
+        await Assert.That(host.Events).IsEquivalentTo(new[] { "avalonia-linux-x64-stable False", Language.update_checking,
+            "avalonia-linux-x64-stable False", Language.update_up_to_date }, CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void AutomaticActionsRespectModeAndPortablePreference()
+    [Test]
+    public async Task AutomaticActionsRespectModeAndPortablePreference()
     {
         foreach (var mode in Enum.GetValues<UpdateMode>())
         {
-            Assert.Equal(UpdateAction.None, ActionFor(false, false, mode));
-            Assert.Equal(UpdateAction.ReleasePage, ActionFor(true, false, mode));
-            Assert.Equal(UpdateAction.Prompt, ActionFor(true, true, mode));
+            await Assert.That(ActionFor(false, false, mode)).IsEqualTo(UpdateAction.None);
+            await Assert.That(ActionFor(true, false, mode)).IsEqualTo(UpdateAction.ReleasePage);
+            await Assert.That(ActionFor(true, true, mode)).IsEqualTo(UpdateAction.Prompt);
         }
-        Assert.Equal(UpdateAction.None, ActionFor(false, true, UpdateMode.Disabled));
-        Assert.Equal(UpdateAction.Notify, ActionFor(false, true, UpdateMode.NotifyOnly));
-        Assert.Equal(UpdateAction.Download, ActionFor(false, true, UpdateMode.AutoDownload));
-        Assert.Equal(UpdateAction.Prompt, ActionFor(false, true, UpdateMode.AutoInstall));
+        await Assert.That(ActionFor(false, true, UpdateMode.Disabled)).IsEqualTo(UpdateAction.None);
+        await Assert.That(ActionFor(false, true, UpdateMode.NotifyOnly)).IsEqualTo(UpdateAction.Notify);
+        await Assert.That(ActionFor(false, true, UpdateMode.AutoDownload)).IsEqualTo(UpdateAction.Download);
+        await Assert.That(ActionFor(false, true, UpdateMode.AutoInstall)).IsEqualTo(UpdateAction.Prompt);
     }
 
-    [Fact]
-    public void UpdateFeedsAreScopedByFrameworkAndPlatform()
+    [Test]
+    public async Task UpdateFeedsAreScopedByFrameworkAndPlatform()
     {
-        Assert.Equal(new[] { "avalonia-win-x64-stable" }, Channels(UpdateChannel.Stable, "win-x64"));
-        Assert.Equal(new[] { "avalonia-linux-x64-stable", "avalonia-linux-x64-beta" },
-            Channels(UpdateChannel.Beta, "linux-x64"));
-        Assert.Equal(new[] { "avalonia-osx-arm64-stable", "avalonia-osx-arm64-beta", "avalonia-osx-arm64-alpha" },
-            Channels(UpdateChannel.Alpha, "osx-arm64"));
-        Assert.True(Compatible("TEditAvalonia.osx-arm64", "osx-arm64"));
-        Assert.False(Compatible("TEdit", "win-x64"));
-        Assert.False(Compatible("TEditAvalonia.win-arm64", "win-x64"));
-        Assert.False(Compatible("TEditAvalonia.win-x64", "linux-x64"));
+        await Assert.That(Channels(UpdateChannel.Stable, "win-x64")).IsEquivalentTo(new[] { "avalonia-win-x64-stable" }, CollectionOrdering.Matching);
+        await Assert.That(Channels(UpdateChannel.Beta, "linux-x64")).IsEquivalentTo(new[] { "avalonia-linux-x64-stable", "avalonia-linux-x64-beta" }, CollectionOrdering.Matching);
+        await Assert.That(Channels(UpdateChannel.Alpha, "osx-arm64")).IsEquivalentTo(new[] { "avalonia-osx-arm64-stable", "avalonia-osx-arm64-beta", "avalonia-osx-arm64-alpha" }, CollectionOrdering.Matching);
+        await Assert.That(Compatible("TEditAvalonia.osx-arm64", "osx-arm64")).IsTrue();
+        await Assert.That(Compatible("TEdit", "win-x64")).IsFalse();
+        await Assert.That(Compatible("TEditAvalonia.win-arm64", "win-x64")).IsFalse();
+        await Assert.That(Compatible("TEditAvalonia.win-x64", "linux-x64")).IsFalse();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task EmbeddedHostsNeverShowSplashOrStartUpdateOperations()
     {
         using var model = new MainWindowViewModel(new DocumentService(),
@@ -293,10 +291,10 @@ public class DesktopStartupTests
         try
         {
             model.Preferences.ShowSplashScreen = true;
-            Assert.Null(ShowSplash(model.Preferences));
+            await Assert.That(ShowSplash(model.Preferences)).IsNull();
             await StartAsync(window, model);
             await CheckForUpdatesAsync(window, model);
-            Assert.False(window.IsVisible);
+            await Assert.That(window.IsVisible).IsFalse();
         }
         finally { window.Close(); }
     }

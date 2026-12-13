@@ -5,7 +5,7 @@ namespace TEdit.Terraria.Tests.Player;
 
 public class PlayerItemTests
 {
-    [Fact]
+    [Test]
     public void DefaultConstructor_CreatesEmptyItem()
     {
         var item = new PlayerItem();
@@ -15,7 +15,7 @@ public class PlayerItemTests
         item.Favorited.ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void Constructor_WithValues_SetsProperties()
     {
         var item = new PlayerItem(100, 50, 5, true);
@@ -25,7 +25,7 @@ public class PlayerItemTests
         item.Favorited.ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void Constructor_ZeroStack_SetsNetIdToZero()
     {
         var item = new PlayerItem(100, 0);
@@ -33,7 +33,7 @@ public class PlayerItemTests
         item.StackSize.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void Copy_CreatesIdenticalItem()
     {
         var original = new PlayerItem(100, 50, 5, true);
@@ -44,7 +44,7 @@ public class PlayerItemTests
         copy.Favorited.ShouldBe(original.Favorited);
     }
 
-    [Fact]
+    [Test]
     public void Copy_IsIndependentOfOriginal()
     {
         var original = new PlayerItem(100, 50, 5, true);
@@ -53,7 +53,7 @@ public class PlayerItemTests
         original.Favorited.ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void ToItem_ConvertsCorrectly()
     {
         var playerItem = new PlayerItem(100, 50, 5);
@@ -63,7 +63,7 @@ public class PlayerItemTests
         item.Prefix.ShouldBe((byte)5);
     }
 
-    [Fact]
+    [Test]
     public void FromItem_ConvertsCorrectly()
     {
         var item = new Item(50, 100, 5);
@@ -73,7 +73,7 @@ public class PlayerItemTests
         playerItem.Prefix.ShouldBe((byte)5);
     }
 
-    [Fact]
+    [Test]
     public void StackSize_ClampsNegativeToZero()
     {
         var item = new PlayerItem();

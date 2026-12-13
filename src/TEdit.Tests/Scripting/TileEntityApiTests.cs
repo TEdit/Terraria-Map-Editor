@@ -3,7 +3,6 @@ using System.Linq;
 using Shouldly;
 using TEdit.Scripting.Api;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
@@ -18,43 +17,43 @@ public class TileEntityApiTests
         _api = new TileEntityApi(_world);
     }
 
-    [Fact]
+    [Test]
     public void Count_ReturnsTotalEntityCount()
     {
         _api.Count.ShouldBe(5);
     }
 
-    [Fact]
+    [Test]
     public void MannequinCount_ReturnsDisplayDollCount()
     {
         _api.MannequinCount.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void WeaponRackCount_ReturnsCorrectCount()
     {
         _api.WeaponRackCount.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void HatRackCount_ReturnsCorrectCount()
     {
         _api.HatRackCount.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void ItemFrameCount_ReturnsCorrectCount()
     {
         _api.ItemFrameCount.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void FoodPlatterCount_ReturnsCorrectCount()
     {
         _api.FoodPlatterCount.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void GetAt_ReturnsMannequin()
     {
         var result = _api.GetAt(10, 50);
@@ -63,13 +62,13 @@ public class TileEntityApiTests
         result["pose"].ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void GetAt_ReturnsNullForEmpty()
     {
         _api.GetAt(0, 0).ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void GetAllMannequins_ReturnsOnlyDisplayDolls()
     {
         var mannequins = _api.GetAllMannequins();
@@ -77,7 +76,7 @@ public class TileEntityApiTests
         mannequins[0]["type"].ShouldBe("DisplayDoll");
     }
 
-    [Fact]
+    [Test]
     public void GetAllByType_ReturnsFilteredEntities()
     {
         var racks = _api.GetAllByType("WeaponRack");
@@ -86,7 +85,7 @@ public class TileEntityApiTests
 
     // --- Mannequin Equipment ---
 
-    [Fact]
+    [Test]
     public void SetEquipment_SetsItemOnMannequin()
     {
         _api.SetEquipment(10, 50, 0, 123, 5);
@@ -98,7 +97,7 @@ public class TileEntityApiTests
         entity.Items[0].StackSize.ShouldBe((short)1);
     }
 
-    [Fact]
+    [Test]
     public void ClearEquipment_ClearsSlot()
     {
         _api.SetEquipment(10, 50, 0, 123);
@@ -108,13 +107,13 @@ public class TileEntityApiTests
         entity!.Items[0].Id.ShouldBe((short)0);
     }
 
-    [Fact]
+    [Test]
     public void SetEquipment_ThrowsForInvalidSlot()
     {
         Should.Throw<System.ArgumentException>(() => _api.SetEquipment(10, 50, 99, 123));
     }
 
-    [Fact]
+    [Test]
     public void SetEquipment_ThrowsForWrongEntityType()
     {
         Should.Throw<System.ArgumentException>(() => _api.SetEquipment(20, 50, 0, 123));
@@ -122,7 +121,7 @@ public class TileEntityApiTests
 
     // --- Mannequin Dyes ---
 
-    [Fact]
+    [Test]
     public void SetDye_SetsDyeOnMannequin()
     {
         _api.SetDye(10, 50, 0, 264);
@@ -131,7 +130,7 @@ public class TileEntityApiTests
         entity!.Dyes[0].Id.ShouldBe((short)264);
     }
 
-    [Fact]
+    [Test]
     public void ClearDye_ClearsDyeSlot()
     {
         _api.SetDye(10, 50, 0, 264);
@@ -143,7 +142,7 @@ public class TileEntityApiTests
 
     // --- Mannequin Weapon ---
 
-    [Fact]
+    [Test]
     public void SetWeapon_SetsWeaponOnMannequin()
     {
         _api.SetWeapon(10, 50, 456, 2);
@@ -153,7 +152,7 @@ public class TileEntityApiTests
         entity.Misc[0].Prefix.ShouldBe((byte)2);
     }
 
-    [Fact]
+    [Test]
     public void ClearWeapon_ClearsWeaponSlot()
     {
         _api.SetWeapon(10, 50, 456);
@@ -165,14 +164,14 @@ public class TileEntityApiTests
 
     // --- Mannequin Pose ---
 
-    [Fact]
+    [Test]
     public void SetPose_ChangesPose()
     {
         _api.SetPose(10, 50, 3);
         _api.GetPose(10, 50).ShouldBe(3);
     }
 
-    [Fact]
+    [Test]
     public void SetPose_ThrowsForInvalidPose()
     {
         Should.Throw<System.ArgumentException>(() => _api.SetPose(10, 50, 99));
@@ -180,7 +179,7 @@ public class TileEntityApiTests
 
     // --- Hat Rack ---
 
-    [Fact]
+    [Test]
     public void SetHatRackItem_SetsItem()
     {
         _api.SetHatRackItem(30, 50, 0, 100);
@@ -189,7 +188,7 @@ public class TileEntityApiTests
         entity!.Items[0].Id.ShouldBe((short)100);
     }
 
-    [Fact]
+    [Test]
     public void ClearHatRackItem_ClearsSlot()
     {
         _api.SetHatRackItem(30, 50, 0, 100);
@@ -199,7 +198,7 @@ public class TileEntityApiTests
         entity!.Items[0].Id.ShouldBe((short)0);
     }
 
-    [Fact]
+    [Test]
     public void SetHatRackDye_SetsDye()
     {
         _api.SetHatRackDye(30, 50, 0, 264);
@@ -210,7 +209,7 @@ public class TileEntityApiTests
 
     // --- Single-Item Entities (WeaponRack, ItemFrame, FoodPlatter) ---
 
-    [Fact]
+    [Test]
     public void SetItem_SetsWeaponRackItem()
     {
         _api.SetItem(20, 50, 789, 3, 1);
@@ -220,7 +219,7 @@ public class TileEntityApiTests
         entity.Prefix.ShouldBe((byte)3);
     }
 
-    [Fact]
+    [Test]
     public void ClearItem_ClearsWeaponRackItem()
     {
         _api.SetItem(20, 50, 789);
@@ -230,7 +229,7 @@ public class TileEntityApiTests
         entity!.NetId.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void SetItem_WorksForItemFrame()
     {
         _api.SetItem(40, 50, 500, 0, 1);
@@ -239,7 +238,7 @@ public class TileEntityApiTests
         entity!.NetId.ShouldBe(500);
     }
 
-    [Fact]
+    [Test]
     public void SetItem_WorksForFoodPlatter()
     {
         _api.SetItem(50, 50, 357, 0, 1);
@@ -248,7 +247,7 @@ public class TileEntityApiTests
         entity!.NetId.ShouldBe(357);
     }
 
-    [Fact]
+    [Test]
     public void SetItem_ThrowsForMannequin()
     {
         Should.Throw<System.InvalidOperationException>(() => _api.SetItem(10, 50, 123));
@@ -256,7 +255,7 @@ public class TileEntityApiTests
 
     // --- FindByItem ---
 
-    [Fact]
+    [Test]
     public void FindByItem_FindsWeaponRackWithItem()
     {
         _api.SetItem(20, 50, 789);
@@ -266,7 +265,7 @@ public class TileEntityApiTests
         results[0]["type"].ShouldBe("WeaponRack");
     }
 
-    [Fact]
+    [Test]
     public void FindByItem_FindsMannequinEquipment()
     {
         _api.SetEquipment(10, 50, 0, 123);
@@ -276,7 +275,7 @@ public class TileEntityApiTests
         results[0]["type"].ShouldBe("DisplayDoll");
     }
 
-    [Fact]
+    [Test]
     public void FindByItem_NoResults()
     {
         _api.FindByItem(9999).Count.ShouldBe(0);
@@ -284,14 +283,14 @@ public class TileEntityApiTests
 
     // --- GetAll ---
 
-    [Fact]
+    [Test]
     public void GetAll_ReturnsAllEntities()
     {
         var all = _api.GetAll();
         all.Count.ShouldBe(5);
     }
 
-    [Fact]
+    [Test]
     public void GetAt_MannequinEquipmentIncludesAllSlots()
     {
         var result = _api.GetAt(10, 50);
@@ -301,7 +300,7 @@ public class TileEntityApiTests
         equipment.Count.ShouldBe(9); // All 9 equipment slots present
     }
 
-    [Fact]
+    [Test]
     public void GetAt_EmptySlotsShowEmptyName()
     {
         var result = _api.GetAt(10, 50);

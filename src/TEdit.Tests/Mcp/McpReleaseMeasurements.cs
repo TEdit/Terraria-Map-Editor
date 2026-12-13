@@ -4,26 +4,17 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Windows.Threading;
-using Xunit;
-using Xunit.Abstractions;
+using Shouldly;
 
 namespace TEdit.Tests.Mcp;
 
-[Collection("Production editor")]
-public class McpReleaseMeasurements(ITestOutputHelper output)
+[NotInParallel]
+public class McpReleaseMeasurements
 {
-    private sealed class MeasurementFactAttribute : FactAttribute
-    {
-        public MeasurementFactAttribute()
-        {
-            if (Environment.GetEnvironmentVariable("TEDIT_MCP_MEASURE") is not ("small" or "large"))
-                Skip = "Run each world size in a fresh test process with TEDIT_MCP_MEASURE=small or large.";
-        }
-    }
-
-    [MeasurementFact]
+    [Test]
     public async Task MeasureLoadedEditor()
     {
+        Skip.Unless(Environment.GetEnvironmentVariable("TEDIT_MCP_MEASURE") is "small" or "large", "Run each world size in a fresh test process with TEDIT_MCP_MEASURE=small or large.");
         bool large = Environment.GetEnvironmentVariable("TEDIT_MCP_MEASURE") == "large";
         var (width, height) = large ? (8400, 2400) : (4200, 1200);
         await using var editor = new McpEditorSession(width, height);
@@ -54,7 +45,7 @@ public class McpReleaseMeasurements(ITestOutputHelper output)
             }, 65536);
             var region = await editor.Writer.CallToolAsync("read_region", new Dictionary<string, object?>
             { ["x"] = 0, ["y"] = 0, ["width"] = 8, ["height"] = 8 }, cancellationToken: editor.Deadline.Token);
-            Assert.False(region.IsError);
+            region.IsError.ShouldBe((bool?)false);
             resultBytes = Encoding.UTF8.GetByteCount(region.StructuredContent!.Value.GetRawText());
 
             // Wait for an actual write before canceling. Keep the worker busy with bounded reads.
@@ -75,8 +66,8 @@ public class McpReleaseMeasurements(ITestOutputHelper output)
                 await editor.Call(editor.Observer, "cancel_operation", new() { ["operationId"] = id });
                 var op = await editor.Finish(id);
                 cancelMs = clock.Elapsed.TotalMilliseconds;
-                Assert.Equal("canceled", op.GetProperty("status").GetString());
-                Assert.True(op.GetProperty("partialChanges").GetBoolean());
+                op.GetProperty("status").GetString().ShouldBe("canceled");
+                op.GetProperty("partialChanges").GetBoolean().ShouldBeTrue();
             }
             finally { await editor.Ui.InvokeAsync(timer.Stop); }
         }
@@ -90,8 +81,8 @@ public class McpReleaseMeasurements(ITestOutputHelper output)
         var shutdown = Stopwatch.StartNew();
         await editor.Host.ApplyAsync(new());
         shutdown.Stop();
-        Assert.False(editor.Vm.WorldOperations.IsBusy);
-        Assert.False(File.Exists(Path.Combine(editor.Temp.FullName, "endpoint.json")));
+        editor.Vm.WorldOperations.IsBusy.ShouldBeFalse();
+        File.Exists(Path.Combine(editor.Temp.FullName, "endpoint.json")).ShouldBeFalse();
         using var probe = new TcpListener(IPAddress.Loopback, port);
         probe.Start();
         using var ownership = File.Open(Path.Combine(editor.Temp.FullName, "host.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
@@ -99,12 +90,12 @@ public class McpReleaseMeasurements(ITestOutputHelper output)
         using var process = Process.GetCurrentProcess();
         double peakMiB = process.PeakWorkingSet64 / 1048576.0;
         delays.Sort();
-        Assert.NotEmpty(delays);
-        output.WriteLine($"World {width}x{height}, samples {delays.Count}, input p95 {delays[(int)Math.Ceiling(.95 * delays.Count) - 1]:F2} ms, max {delays[^1]:F2} ms, peak editor {peakMiB:F1} MiB, result {resultBytes} bytes, cancel {cancelMs:F2} ms, shutdown {shutdown.Elapsed.TotalMilliseconds:F2} ms.");
-        Assert.InRange(delays[^1], 0, 1000);
-        Assert.InRange(peakMiB, 1, large ? 6144 : 4096);
-        Assert.InRange(resultBytes, 1, 16384);
-        Assert.InRange(cancelMs, 0, 2500);
-        Assert.InRange(shutdown.Elapsed.TotalMilliseconds, 0, 5000);
+        delays.ShouldNotBeEmpty();
+        TestContext.Current!.OutputWriter.WriteLine($"World {width}x{height}, samples {delays.Count}, input p95 {delays[(int)Math.Ceiling(.95 * delays.Count) - 1]:F2} ms, max {delays[^1]:F2} ms, peak editor {peakMiB:F1} MiB, result {resultBytes} bytes, cancel {cancelMs:F2} ms, shutdown {shutdown.Elapsed.TotalMilliseconds:F2} ms.");
+        delays[^1].ShouldBeInRange(0, 1000);
+        peakMiB.ShouldBeInRange(1, large ? 6144 : 4096);
+        resultBytes.ShouldBeInRange(1, 16384);
+        cancelMs.ShouldBeInRange(0, 2500);
+        shutdown.Elapsed.TotalMilliseconds.ShouldBeInRange(0, 5000);
     }
 }

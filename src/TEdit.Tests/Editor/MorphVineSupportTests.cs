@@ -1,21 +1,20 @@
 using Shouldly;
 using TEdit.Editor;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Terraria.Tests.Editor;
 
 public class MorphVineSupportTests
 {
-    [Theory]
-    [InlineData(52)]
-    [InlineData(62)]
-    [InlineData(115)]
-    [InlineData(205)]
-    [InlineData(382)]
-    [InlineData(528)]
-    [InlineData(636)]
-    [InlineData(638)]
+    [Test]
+    [Arguments(52)]
+    [Arguments(62)]
+    [Arguments(115)]
+    [Arguments(205)]
+    [Arguments(382)]
+    [Arguments(528)]
+    [Arguments(636)]
+    [Arguments(638)]
     public void AirBelow_TreatsVinesAsUnsupportedSpace(ushort vineTileId)
     {
         WorldConfiguration.TileProperties[vineTileId].IsSolid.ShouldBeFalse();

@@ -47,6 +47,6 @@ Run from the repository root with a complete vanilla installation.
 dotnet run --project src/TEdit.TexturePacker -c Release -- "C:\Program Files (x86)\Steam\steamapps\common\Terraria\Content" src/TEdit.TexturePacks/Content
 ```
 
-The packer verifies every decoded sheet's dimensions and alpha against the source. Release builds and published outputs include only the checked-in half-resolution `Content/Vanilla.tpack`. The same command regenerates the optional local `Vanilla.full.tpack` and `Vanilla.quarter.tpack` comparison files. Debug builds copy these files when present. Run `dotnet test src/TEdit.TexturePacks.Tests -c Debug` to check the bundled pack and compare any regenerated samples.
+The packer verifies every decoded sheet's dimensions and alpha against the source. Release builds and published outputs include only the checked-in half-resolution `Content/Vanilla.tpack`. The same command regenerates the optional local `Vanilla.full.tpack` and `Vanilla.quarter.tpack` comparison files. Debug builds copy these files when present. Run `dotnet test --project src/TEdit.TexturePacks.Tests -c Debug --minimum-expected-tests 1` to check the bundled pack and compare any regenerated samples.
 
 For a forced Debug launch, set `TEDIT_TEXTURE_SAMPLE` to `full`, `half` or `quarter`. These modes bypass the vanilla installation and runtime cache for comparison. Clear it for automatic loading.

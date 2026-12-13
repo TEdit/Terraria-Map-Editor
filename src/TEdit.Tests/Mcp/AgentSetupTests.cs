@@ -5,14 +5,14 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using ModelContextProtocol.Client;
 using TEdit.Mcp;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Mcp;
 
-[Collection("Production editor")]
+[NotInParallel]
 public class AgentSetupTests
 {
-    [Fact]
+    [Test]
     public void ClientExportsUseTheirOwnKeysAndKeepCredentialsOutOfThePreview()
     {
         const string exe = @"C:\TEdit user's folder 地图🌎\TEdit.exe";
@@ -22,30 +22,29 @@ public class AgentSetupTests
         foreach (bool workspace in AgentSetup.SupportsWorkspace(product) ? new[] { true, false } : [false])
         {
             var setup = AgentSetup.Create(product, workspace, url, exe, id);
-            Assert.DoesNotContain("Bearer", setup.Preview);
-            Assert.Contains(url, setup.Preview);
+            setup.Preview.ShouldNotContain("Bearer", Case.Sensitive);
+            setup.Preview.ShouldContain(url, Case.Sensitive);
             if (setup.Extension == "ps1")
             {
-                Assert.Contains("--scope user", setup.Preview);
-                Assert.Contains("user''s folder", setup.Preview);
+                setup.Preview.ShouldContain("--scope user", Case.Sensitive);
+                setup.Preview.ShouldContain("user''s folder", Case.Sensitive);
                 continue;
             }
             if (setup.Extension == "toml")
             {
-                Assert.StartsWith("[mcp_servers.tedit]", setup.Preview);
-                Assert.Contains("地图🌎", setup.Preview);
+                setup.Preview.ShouldStartWith("[mcp_servers.tedit]", Case.Sensitive);
+                setup.Preview.ShouldContain("地图🌎", Case.Sensitive);
                 continue;
             }
             using var parsed = JsonDocument.Parse(setup.Preview);
             var entry = product == AgentProduct.Generic ? parsed.RootElement : parsed.RootElement
                 .GetProperty(product == AgentProduct.VsCode ? "servers" : "mcpServers").GetProperty("tedit");
-            Assert.Equal(exe, entry.GetProperty("command").GetString());
-            Assert.Equal(new[] { "--mcp-stdio", url, "--profile", id.ToString("N") },
-                entry.GetProperty("args").EnumerateArray().Select(a => a.GetString()));
+            entry.GetProperty("command").GetString().ShouldBe(exe);
+            entry.GetProperty("args").EnumerateArray().Select(a => a.GetString()).ShouldBe(new[] { "--mcp-stdio", url, "--profile", id.ToString("N") });
         }
     }
 
-    [Fact]
+    [Test]
     public void ExportOnlyCreatesNewFiles()
     {
         var folder = Directory.CreateTempSubdirectory("tedit-agent-");
@@ -54,16 +53,16 @@ public class AgentSetupTests
             var target = Path.Combine(folder.FullName, "mcp.json");
             File.WriteAllText(target, """{"servers":{"other":{}}}""");
             var setup = new AgentSetup("mcp.json", """{"servers":{"tedit":{}}}""", "json");
-            Assert.Throws<IOException>(() => setup.ExportNewFile(target));
-            Assert.Equal("""{"servers":{"other":{}}}""", File.ReadAllText(target));
+            Should.Throw<Exception>(() => setup.ExportNewFile(target)).ShouldBeOfType<IOException>();
+            File.ReadAllText(target).ShouldBe("""{"servers":{"other":{}}}""");
             var fresh = Path.Combine(folder.FullName, "export.json");
             setup.ExportNewFile(fresh);
-            Assert.Equal(setup.Preview, File.ReadAllText(fresh).TrimEnd());
+            File.ReadAllText(fresh).TrimEnd().ShouldBe(setup.Preview);
         }
         finally { folder.Delete(true); }
     }
 
-    [Fact]
+    [Test]
     public async Task SecondProfileCannotReadOrCancelPrivateWorkOrBypassAnEditorLease()
     {
         await using var s = new McpEditorSession();
@@ -85,7 +84,7 @@ public class AgentSetupTests
             ["x"] = 2, ["y"] = 2, ["endX"] = 3, ["endY"] = 3, ["layer"] = "wall", ["material"] = 1,
             ["filled"] = true, ["thickness"] = 1, ["selectionOnly"] = false, ["matchId"] = -1
         };
-        Assert.Equal(TEdit.Scripting.Execution.OperationRejection.None, s.Vm.WorldOperations.TryAcquire(true, null, out var editing));
+        s.Vm.WorldOperations.TryAcquire(true, null, out var editing).ShouldBe(TEdit.Scripting.Execution.OperationRejection.None);
         using (editing)
         {
             var operation = await s.Call(second, "draw_rectangle", args);
@@ -93,28 +92,28 @@ public class AgentSetupTests
             foreach (var name in new[] { "get_operation", "cancel_operation" })
             {
                 var hidden = await first.CallToolAsync(name, lookup, cancellationToken: s.Deadline.Token);
-                Assert.Equal("operation_not_found", hidden.StructuredContent!.Value.GetProperty("errorCode").GetString());
+                hidden.StructuredContent!.Value.GetProperty("errorCode").GetString().ShouldBe("operation_not_found");
             }
             do { operation = await s.Call(second, "get_operation", lookup); }
             while (operation.GetProperty("status").GetString() == "running");
-            Assert.Equal("busy", operation.GetProperty("errorCode").GetString());
-            Assert.Equal(0, s.Vm.UndoManager.CurrentIndex);
+            operation.GetProperty("errorCode").GetString().ShouldBe("busy");
+            s.Vm.UndoManager.CurrentIndex.ShouldBe(0);
         }
     }
 
-    [Fact]
+    [Test]
     public async Task PinnedClientsHonorPermissionChangesRevocationAndHostShutdown()
     {
         await using var s = new McpEditorSession();
         await s.Open();
         string original = s.Host.Endpoint;
         await using var pinned = await Connect(original, s.ProfileId);
-        Assert.Contains("backup copy", pinned.ServerInstructions);
+        pinned.ServerInstructions.ShouldNotBeNull().ShouldContain("backup copy", Case.Sensitive);
         var settings = s.Host.Preferences with { AllowEdits = false };
         await s.Host.ApplyAsync(settings);
-        await Assert.ThrowsAnyAsync<Exception>(async () => await pinned.ListToolsAsync(cancellationToken: s.Deadline.Token));
-        var obsolete = await Assert.ThrowsAnyAsync<Exception>(() => Connect(original, s.ProfileId));
-        Assert.Equal(TEdit.Properties.Language.agent_refresh, obsolete.GetBaseException().Message);
+        await Should.ThrowAsync<Exception>(async () => await pinned.ListToolsAsync(cancellationToken: s.Deadline.Token));
+        var obsolete = await Should.ThrowAsync<Exception>(() => Connect(original, s.ProfileId));
+        obsolete.GetBaseException().Message.ShouldBe(TEdit.Properties.Language.agent_refresh);
         Guid NewProfile() => Guid.ParseExact(s.Host.Profiles.Issue("test client")[..32], "N");
         var id = NewProfile();
         await using var client = await Connect(s.Host.Endpoint, id);
@@ -127,26 +126,26 @@ public class AgentSetupTests
         var serving = bridge.RunAsync(stopping.Token);
         await using var downstream = await McpClient.CreateAsync(
             new StreamClientTransport(requests.Writer.AsStream(), replies.Reader.AsStream()), cancellationToken: s.Deadline.Token);
-        Assert.Equal("client_profile", (await s.Call(downstream, "get_status")).GetProperty("connectionMode").GetString());
+        (await s.Call(downstream, "get_status")).GetProperty("connectionMode").GetString().ShouldBe("client_profile");
         var tools = await downstream.ListToolsAsync(cancellationToken: s.Deadline.Token);
-        Assert.DoesNotContain(tools, t => t.Name is "execute_script" or "draw_rectangle");
+        tools.ShouldNotContain(t => t.Name == "execute_script" || t.Name == "draw_rectangle");
         var status = await s.Call(client, "get_status");
-        Assert.Equal("inspect_only", status.GetProperty("access").GetString());
+        status.GetProperty("access").GetString().ShouldBe("inspect_only");
         await s.Host.RevokeAsync(id);
-        await Assert.ThrowsAnyAsync<Exception>(async () => await client.ListToolsAsync(cancellationToken: s.Deadline.Token));
-        await Assert.ThrowsAnyAsync<Exception>(async () => await downstream.ListToolsAsync(cancellationToken: s.Deadline.Token));
+        await Should.ThrowAsync<Exception>(async () => await client.ListToolsAsync(cancellationToken: s.Deadline.Token));
+        await Should.ThrowAsync<Exception>(async () => await downstream.ListToolsAsync(cancellationToken: s.Deadline.Token));
         await stopping.CancelAsync();
         try { await serving; } catch (OperationCanceledException) when (stopping.IsCancellationRequested) { }
         await using var replacement = await Connect(s.Host.Endpoint, NewProfile());
-        Assert.Equal("client_profile", (await s.Call(replacement, "get_status")).GetProperty("connectionMode").GetString());
+        (await s.Call(replacement, "get_status")).GetProperty("connectionMode").GetString().ShouldBe("client_profile");
         var previous = s.Host.Endpoint;
         await s.Host.ApplyAsync(new());
-        var disabled = await Assert.ThrowsAnyAsync<Exception>(() => Connect(previous, s.ProfileId));
-        Assert.Equal(TEdit.Properties.Language.agent_missing, disabled.GetBaseException().Message);
+        var disabled = await Should.ThrowAsync<Exception>(() => Connect(previous, s.ProfileId));
+        disabled.GetBaseException().Message.ShouldBe(TEdit.Properties.Language.agent_missing);
         using var occupied = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, new Uri(previous).Port);
         occupied.Start();
-        var busy = await Assert.ThrowsAnyAsync<Exception>(() => Connect(previous, s.ProfileId));
-        Assert.Equal(TEdit.Properties.Language.ResourceManager.GetString("mcp_host_PortBusy"), busy.GetBaseException().Message);
+        var busy = await Should.ThrowAsync<Exception>(() => Connect(previous, s.ProfileId));
+        busy.GetBaseException().Message.ShouldBe(TEdit.Properties.Language.ResourceManager.GetString("mcp_host_PortBusy"));
 
         Task<McpClient> Connect(string endpoint, Guid owner) =>
             AgentBridge.ConnectAsync(endpoint, owner, s.Temp.FullName, s.Deadline.Token);

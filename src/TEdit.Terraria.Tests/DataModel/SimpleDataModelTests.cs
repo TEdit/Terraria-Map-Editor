@@ -12,7 +12,7 @@ public class NpcDataTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void RoundTrip_PreservesAllProperties()
     {
         var original = new NpcData { Id = 17, Name = "Merchant"};
@@ -28,7 +28,7 @@ public class PaintPropertyTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void RoundTrip_PreservesAllProperties()
     {
         var original = new PaintProperty { Id = 1, Name = "Red Paint", Color = TEditColor.FromString("#FFFF0000") };
@@ -40,7 +40,7 @@ public class PaintPropertyTests
         restored.Color.R.ShouldBe((byte)255);
     }
 
-    [Fact]
+    [Test]
     public void Defaults_AreCorrect()
     {
         var paint = new PaintProperty();
@@ -53,7 +53,7 @@ public class PrefixDataTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void RoundTrip_PreservesAllProperties()
     {
         var original = new PrefixData { Id = 1, Name = "Large" };
@@ -69,7 +69,7 @@ public class GlobalColorEntryTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void RoundTrip_PreservesAllProperties()
     {
         var original = new GlobalColorEntry { Name = "Sky", Color = TEditColor.FromString("#FF87CEEB") };
@@ -85,7 +85,7 @@ public class ChestPropertyTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void RoundTrip_PreservesAllProperties()
     {
         var original = new ChestProperty
@@ -110,7 +110,7 @@ public class SignPropertyTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void RoundTrip_PreservesAllProperties()
     {
         var original = new SignProperty
@@ -134,7 +134,7 @@ public class BestiaryNpcDataTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void RoundTrip_PreservesAllProperties()
     {
         var original = new BestiaryNpcData
@@ -162,7 +162,7 @@ public class BestiaryNpcDataTests
 
 public class SaveVersionDataTests
 {
-    [Fact]
+    [Test]
     public void GetFrames_ReturnsCorrectBoolArray()
     {
         var data = new SaveVersionData
@@ -187,7 +187,7 @@ public class BackgroundStyleTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void RoundTrip_SimpleBackground()
     {
         var original = new BackgroundStyle { Id = 0, Name = "Default", Textures = [12, 13, 14] };
@@ -199,7 +199,7 @@ public class BackgroundStyleTests
         restored.Textures.ShouldBe([12, 13, 14]);
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_DualArrayBackground()
     {
         var original = new BackgroundStyle
@@ -216,7 +216,7 @@ public class BackgroundStyleTests
         restored.SecondaryTextures.ShouldBe([7, 8]);
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_DesertWithVariants()
     {
         var original = new BackgroundStyle
@@ -236,14 +236,14 @@ public class BackgroundStyleTests
         restored.CrimsonTextures.ShouldBe([318, 315, -1]);
     }
 
-    [Fact]
+    [Test]
     public void GetPreviewTextureIndex_ReturnsFirstValidTexture()
     {
         var bg = new BackgroundStyle { Textures = [12, 13, 14] };
         bg.GetPreviewTextureIndex().ShouldBe(12);
     }
 
-    [Fact]
+    [Test]
     public void GetPreviewTextureIndex_SkipsNegativeTextures()
     {
         var bg = new BackgroundStyle { Textures = [-1, -1, -1], SecondaryTextures = [93, 94] };
@@ -253,7 +253,7 @@ public class BackgroundStyleTests
 
 public class BackgroundStyleConfigurationTests
 {
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_LoadsAllBiomes()
     {
         using var stream = typeof(BackgroundStyleConfiguration).Assembly
@@ -279,7 +279,7 @@ public class BackgroundStyleConfigurationTests
         config.HellBackgrounds.Count.ShouldBe(3);
     }
 
-    [Fact]
+    [Test]
     public void Load_BuildsIndexes()
     {
         using var stream = typeof(BackgroundStyleConfiguration).Assembly

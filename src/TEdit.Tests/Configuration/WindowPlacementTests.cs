@@ -1,13 +1,12 @@
 using System.Drawing;
 using Shouldly;
 using TEdit.UI;
-using Xunit;
 
 namespace TEdit.Tests.Configuration;
 
 public class WindowPlacementTests
 {
-    [Fact]
+    [Test]
     public void FitToWorkAreas_PreservesPositionOnMonitorLeftOfPrimary()
     {
         var saved = new Rectangle(-1600, 50, 1000, 700);
@@ -16,7 +15,7 @@ public class WindowPlacementTests
         WindowPlacement.FitToWorkAreas(saved, workArea, [workArea]).ShouldBe(saved);
     }
 
-    [Fact]
+    [Test]
     public void FitToWorkAreas_PreservesWindowSpanningConnectedMonitors()
     {
         var saved = new Rectangle(-700, 50, 1600, 700);
@@ -26,7 +25,7 @@ public class WindowPlacementTests
         WindowPlacement.FitToWorkAreas(saved, primary, [left, primary]).ShouldBe(saved);
     }
 
-    [Fact]
+    [Test]
     public void FitToWorkAreas_MovesWindowOntoAvailableScreen()
     {
         var saved = new Rectangle(2020, 600, 1200, 900);
@@ -35,7 +34,7 @@ public class WindowPlacementTests
         WindowPlacement.FitToWorkAreas(saved, workArea, [workArea]).ShouldBe(new Rectangle(720, 140, 1200, 900));
     }
 
-    [Fact]
+    [Test]
     public void FitToWorkAreas_ShrinksWindowForSmallerScreenAndRespectsTaskbar()
     {
         var saved = new Rectangle(-2300, 0, 2400, 1600);

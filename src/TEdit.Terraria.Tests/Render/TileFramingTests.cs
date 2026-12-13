@@ -4,7 +4,7 @@ using TEdit.Terraria.Render;
 
 namespace TEdit.Terraria.Tests.Render;
 
-[Collection("SharedState")]
+[NotInParallel]
 public class TileFramingTests
 {
     static TileFramingTests()
@@ -34,7 +34,7 @@ public class TileFramingTests
 
     #region SelfFrame8Way Basic Tests
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_NoNeighbors_ReturnsIsolatedFrame()
     {
         var world = CreateSmallWorld();
@@ -47,7 +47,7 @@ public class TileFramingTests
         uv.X.ShouldBeOneOf(9, 10, 11);
     }
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_AllNeighbors_ReturnsCenterFrame()
     {
         var world = CreateSmallWorld();
@@ -63,7 +63,7 @@ public class TileFramingTests
         uv.X.ShouldBeOneOf(1, 2, 3);
     }
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_UpOnly_ReturnsCorrectFrame()
     {
         var world = CreateSmallWorld();
@@ -77,7 +77,7 @@ public class TileFramingTests
         uv.X.ShouldBeOneOf(6, 7, 8);
     }
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_DownOnly_ReturnsCorrectFrame()
     {
         var world = CreateSmallWorld();
@@ -91,7 +91,7 @@ public class TileFramingTests
         uv.X.ShouldBeOneOf(6, 7, 8);
     }
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_LeftRight_ReturnsCorrectFrame()
     {
         var world = CreateSmallWorld();
@@ -110,7 +110,7 @@ public class TileFramingTests
 
     #region Corner Bit Gating
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_CornerBits_RequireAdjacentCardinals()
     {
         var world = CreateSmallWorld();
@@ -126,7 +126,7 @@ public class TileFramingTests
         uv.X.ShouldBeOneOf(9, 10, 11);
     }
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_CornerBits_SetWhenCardinalsPresent()
     {
         var world = CreateSmallWorld();
@@ -147,7 +147,7 @@ public class TileFramingTests
 
     #region Slope Awareness
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_SlopeBlocksFaces()
     {
         var world = CreateSmallWorld();
@@ -165,7 +165,7 @@ public class TileFramingTests
         uv.Y.ShouldBeOneOf(0, 1, 2);
     }
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_NeighborSlopeBlocksConnection()
     {
         var world = CreateSmallWorld();
@@ -185,7 +185,7 @@ public class TileFramingTests
 
     #region Determinism
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_IsDeterministic()
     {
         var world = CreateSmallWorld();
@@ -198,7 +198,7 @@ public class TileFramingTests
         uv1.ShouldBe(uv2);
     }
 
-    [Fact]
+    [Test]
     public void DetermineFrameNumber_DefaultMode_Returns0Through2()
     {
         var seen = new HashSet<int>();
@@ -214,7 +214,7 @@ public class TileFramingTests
 
     #region WillItBlend
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_WillItBlend_SameTypeOnly()
     {
         var world = CreateSmallWorld();
@@ -233,7 +233,7 @@ public class TileFramingTests
 
     #region Boundary Tests
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_BoundaryTiles_HandledSafely()
     {
         var world = CreateSmallWorld();
@@ -244,7 +244,7 @@ public class TileFramingTests
         (uv.X >= 0 && uv.Y >= 0).ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_OutOfBounds_ReturnsZero()
     {
         var world = CreateSmallWorld();
@@ -256,7 +256,7 @@ public class TileFramingTests
 
     #region Lookup Table Validation
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_LookupTable_Has47DefinedEntries()
     {
         var lookup = TileFraming.GetSelfFrame8WayLookup();
@@ -267,7 +267,7 @@ public class TileFramingTests
         definedCount.ShouldBe(47);
     }
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_LookupTable_AllEntriesHave3Variants()
     {
         var lookup = TileFraming.GetSelfFrame8WayLookup();
@@ -278,7 +278,7 @@ public class TileFramingTests
         }
     }
 
-    [Fact]
+    [Test]
     public void SelfFrame8Way_LookupTable_AllCoordinatesAreMultiplesOf18()
     {
         var lookup = TileFraming.GetSelfFrame8WayLookup();
@@ -293,29 +293,29 @@ public class TileFramingTests
         }
     }
 
-    [Fact]
+    [Test]
     public void GemsparkTileIds_Has18Entries()
     {
         TileFraming.GetGemsparkTileIds().Count.ShouldBe(18);
     }
 
-    [Theory]
-    [InlineData(255)]
-    [InlineData(268)]
-    [InlineData(385)]
-    [InlineData(446)]
-    [InlineData(447)]
-    [InlineData(448)]
+    [Test]
+    [Arguments(255)]
+    [Arguments(268)]
+    [Arguments(385)]
+    [Arguments(446)]
+    [Arguments(447)]
+    [Arguments(448)]
     public void IsGemSpark_ReturnsTrue_ForGemsparkTypes(ushort tileType)
     {
         TileFraming.IsGemSpark(tileType).ShouldBeTrue();
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(254)]
-    [InlineData(269)]
+    [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(254)]
+    [Arguments(269)]
     public void IsGemSpark_ReturnsFalse_ForNonGemsparkTypes(ushort tileType)
     {
         TileFraming.IsGemSpark(tileType).ShouldBeFalse();

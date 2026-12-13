@@ -2,87 +2,91 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Terraria.Tests;
 
 public class WinPhoneWorldTests
 {
-    private const string V60FixturePath = ".\\WorldFiles\\win-phone.world";
+    private static readonly string V60FixturePath = Path.Combine(AppContext.BaseDirectory, "WorldFiles", "win-phone.world");
 
     private static readonly string[] V49FixtureCandidates =
     [
-        Path.GetFullPath(Path.Combine(
-            AppContext.BaseDirectory,
-            "..", "..", "..", "..", "..", "..",
-            "_reference_sources", "winphone", "Terraria v1.0.0.0", "Tutorial.world")),
-        Path.GetFullPath(Path.Combine(
-            AppContext.BaseDirectory,
-            "..", "..", "..", "..", "..", "..",
-            "_reference_sources", "winphone", "Terraria v1.2.4.3", "Tutorial.world")),
-        Path.GetFullPath(Path.Combine(
-            Environment.CurrentDirectory,
-            "..", "_reference_sources", "winphone", "Terraria v1.2.4.3", "Tutorial.world")),
+        TutorialFixture("Terraria v1.0.0.0"),
+        TutorialFixture("Terraria v1.2.4.3")
     ];
 
-    [Fact]
+    private static string TutorialFixture(string version)
+    {
+        var path = Path.Combine("_reference_sources", "winphone", version, "Tutorial.world");
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+        {
+            var candidate = Path.Combine(dir.FullName, path);
+            if (File.Exists(candidate)) return candidate;
+        }
+
+        // The two original v49 tutorials and the checked-in copy are byte-identical.
+        return Path.Combine(AppContext.BaseDirectory, "WorldFiles", "tutorial.world");
+    }
+
+    [Test]
     public void LoadWorld_WinPhoneV60_ReadsNativeHeader()
     {
-        Assert.True(File.Exists(V60FixturePath), $"Missing fixture: {V60FixturePath}");
+        File.Exists(V60FixturePath).ShouldBeTrue($"Missing fixture: {V60FixturePath}");
 
         var (world, error) = World.LoadWorld(V60FixturePath);
 
-        Assert.Null(error);
-        Assert.True(world.IsWinPhone);
-        Assert.Equal((uint)60, world.Version);
-        Assert.Equal("ZSRR", world.Title);
-        Assert.Equal(1750, world.TilesWide);
-        Assert.Equal(1000, world.TilesHigh);
-        Assert.Equal(250, world.SpawnX);
-        Assert.Equal(267, world.SpawnY);
-        Assert.Equal(876, world.DungeonX);
-        Assert.Equal(298, world.DungeonY);
-        Assert.Equal(1_750_000, world.Tiles.Length);
-        Assert.True(ContainsActiveTile(world));
+        error.ShouldBeNull();
+        world.IsWinPhone.ShouldBeTrue();
+        world.Version.ShouldBe((uint)60);
+        world.Title.ShouldBe("ZSRR");
+        world.TilesWide.ShouldBe(1750);
+        world.TilesHigh.ShouldBe(1000);
+        world.SpawnX.ShouldBe(250);
+        world.SpawnY.ShouldBe(267);
+        world.DungeonX.ShouldBe(876);
+        world.DungeonY.ShouldBe(298);
+        world.Tiles.Length.ShouldBe(1_750_000);
+        ContainsActiveTile(world).ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void LoadSave_WinPhoneV60_IsByteIdentical()
     {
         AssertLosslessRoundTrip(V60FixturePath, expectedVersion: 60, expectedTitle: "ZSRR", fullLoad: true);
     }
 
-    [Fact]
+    [Test]
     public void LoadSave_WinPhoneV49Tutorial_IsByteIdentical()
     {
         string[] fixtures = Array.FindAll(V49FixtureCandidates, File.Exists);
-        Assert.Equal(2, fixtures.Length);
+        fixtures.Length.ShouldBe(2);
         foreach (string fixture in fixtures)
             AssertLosslessRoundTrip(fixture, expectedVersion: 49, expectedTitle: "Tutorial", fullLoad: true);
     }
 
-    [Fact]
+    [Test]
     public void ValidateWorldFile_WinPhoneV60_IsValidNativeContainer()
     {
         var status = World.ValidateWorldFile(V60FixturePath);
 
-        Assert.Equal((uint)60, status.Version);
-        Assert.True(status.IsLegacy);
-        Assert.True(status.IsValid, status.Message);
-        Assert.False(status.IsConsole);
-        Assert.False(status.IsChinese);
-        Assert.Equal(3, status.LoaderVersion);
+        status.Version.ShouldBe((uint)60);
+        status.IsLegacy.ShouldBeTrue();
+        status.IsValid.ShouldBeTrue(status.Message);
+        status.IsConsole.ShouldBeFalse();
+        status.IsChinese.ShouldBeFalse();
+        status.LoaderVersion.ShouldBe((byte)3);
     }
 
-    [Fact]
+    [Test]
     public void Save_WinPhoneEditedTile_ReloadsChange()
     {
         string[] fixtures = [V60FixturePath, Array.Find(V49FixtureCandidates, File.Exists)!];
-        Assert.DoesNotContain(fixtures, string.IsNullOrEmpty);
+        fixtures.ShouldNotContain(path => string.IsNullOrEmpty(path));
         foreach (string fixture in fixtures)
         {
             var (world, error) = World.LoadWorld(fixture);
-            Assert.Null(error);
+            error.ShouldBeNull();
 
             bool expectedWire = !world.Tiles[0, 0].WireRed;
             world.Tiles[0, 0].WireRed = expectedWire;
@@ -92,9 +96,9 @@ public class WinPhoneWorldTests
                 World.Save(world, savedPath);
                 var (reloaded, reloadError) = World.LoadWorld(savedPath);
 
-                Assert.Null(reloadError);
-                Assert.Equal(expectedWire, reloaded.Tiles[0, 0].WireRed);
-                Assert.True(World.ValidateWorldFile(savedPath).IsValid);
+                reloadError.ShouldBeNull();
+                reloaded.Tiles[0, 0].WireRed.ShouldBe(expectedWire);
+                World.ValidateWorldFile(savedPath).IsValid.ShouldBeTrue();
             }
             finally
             {
@@ -104,21 +108,21 @@ public class WinPhoneWorldTests
         }
     }
 
-    [Fact]
+    [Test]
     public void Save_WinPhoneEditedSections_ReloadChanges()
     {
         var (world, error) = World.LoadWorld(V60FixturePath);
-        Assert.Null(error);
-        Assert.NotEmpty(world.Chests);
-        Assert.NotEmpty(world.Signs);
-        Assert.NotEmpty(world.NPCs);
-        Assert.NotEmpty(world.CharacterNames);
+        error.ShouldBeNull();
+        world.Chests.ShouldNotBeEmpty();
+        world.Signs.ShouldNotBeEmpty();
+        world.NPCs.ShouldNotBeEmpty();
+        world.CharacterNames.ShouldNotBeEmpty();
 
         Chest chest = world.Chests[0];
         int itemIndex = 0;
         while (itemIndex < chest.MaxItems && chest.Items[itemIndex].NetId == 0)
             itemIndex++;
-        Assert.True(itemIndex < chest.MaxItems);
+        (itemIndex < chest.MaxItems).ShouldBeTrue();
 
         int expectedStack = chest.Items[itemIndex].StackSize + 1;
         string expectedSign = world.Signs[0].Text + " edited";
@@ -135,11 +139,11 @@ public class WinPhoneWorldTests
             World.Save(world, savedPath);
             var (reloaded, reloadError) = World.LoadWorld(savedPath);
 
-            Assert.Null(reloadError);
-            Assert.Equal(expectedStack, reloaded.Chests[0].Items[itemIndex].StackSize);
-            Assert.Equal(expectedSign, reloaded.Signs[0].Text);
-            Assert.Equal(expectedHomeless, reloaded.NPCs[0].IsHomeless);
-            Assert.Equal(expectedName, reloaded.CharacterNames[0].Name);
+            reloadError.ShouldBeNull();
+            reloaded.Chests[0].Items[itemIndex].StackSize.ShouldBe(expectedStack);
+            reloaded.Signs[0].Text.ShouldBe(expectedSign);
+            reloaded.NPCs[0].IsHomeless.ShouldBe(expectedHomeless);
+            reloaded.CharacterNames[0].Name.ShouldBe(expectedName);
         }
         finally
         {
@@ -148,16 +152,16 @@ public class WinPhoneWorldTests
         }
     }
 
-    [Fact]
+    [Test]
     public void Save_WinPhoneEditableMetadata_ReloadsChanges()
     {
         string[] fixtures = [V60FixturePath, Array.Find(V49FixtureCandidates, File.Exists)!];
-        Assert.DoesNotContain(fixtures, string.IsNullOrEmpty);
+        fixtures.ShouldNotContain(path => string.IsNullOrEmpty(path));
 
         foreach (string fixture in fixtures)
         {
             var (world, error) = World.LoadWorld(fixture);
-            Assert.Null(error);
+            error.ShouldBeNull();
 
             string expectedTitle = world.Title + " Edit";
             int expectedWorldId = world.WorldId + 1;
@@ -203,28 +207,28 @@ public class WinPhoneWorldTests
                 World.Save(world, savedPath);
                 var (reloaded, reloadError) = World.LoadWorld(savedPath);
 
-                Assert.Null(reloadError);
-                Assert.True(reloaded.IsWinPhone);
-                Assert.Equal(expectedTitle, reloaded.Title);
-                Assert.Equal(expectedWorldId, reloaded.WorldId);
-                Assert.Equal(expectedDungeonX, reloaded.DungeonX);
-                Assert.Equal(expectedDungeonY, reloaded.DungeonY);
-                Assert.Equal(expectedSpawnX, reloaded.SpawnX);
-                Assert.Equal(expectedSpawnY, reloaded.SpawnY);
-                Assert.Equal(expectedGround, reloaded.GroundLevel);
-                Assert.Equal(expectedRock, reloaded.RockLevel);
-                Assert.Equal(expectedTime, reloaded.Time);
-                Assert.Equal(expectedDayTime, reloaded.DayTime);
-                Assert.Equal(expectedMoonPhase, reloaded.MoonPhase);
-                Assert.Equal(expectedBloodMoon, reloaded.BloodMoon);
+                reloadError.ShouldBeNull();
+                reloaded.IsWinPhone.ShouldBeTrue();
+                reloaded.Title.ShouldBe(expectedTitle);
+                reloaded.WorldId.ShouldBe(expectedWorldId);
+                reloaded.DungeonX.ShouldBe(expectedDungeonX);
+                reloaded.DungeonY.ShouldBe(expectedDungeonY);
+                reloaded.SpawnX.ShouldBe(expectedSpawnX);
+                reloaded.SpawnY.ShouldBe(expectedSpawnY);
+                reloaded.GroundLevel.ShouldBe(expectedGround);
+                reloaded.RockLevel.ShouldBe(expectedRock);
+                reloaded.Time.ShouldBe(expectedTime);
+                reloaded.DayTime.ShouldBe(expectedDayTime);
+                reloaded.MoonPhase.ShouldBe(expectedMoonPhase);
+                reloaded.BloodMoon.ShouldBe(expectedBloodMoon);
                 if (world.Version >= 58)
                 {
-                    Assert.Equal(expectedCrimson, reloaded.IsCrimson);
-                    Assert.Equal(expectedRaining, reloaded.IsRaining);
-                    Assert.Equal(expectedRainTime, reloaded.TempRainTime);
-                    Assert.Equal(expectedMaxRain, reloaded.TempMaxRain);
+                    reloaded.IsCrimson.ShouldBe(expectedCrimson);
+                    reloaded.IsRaining.ShouldBe(expectedRaining);
+                    reloaded.TempRainTime.ShouldBe(expectedRainTime);
+                    reloaded.TempMaxRain.ShouldBe(expectedMaxRain);
                 }
-                Assert.True(World.ValidateWorldFile(savedPath).IsValid);
+                World.ValidateWorldFile(savedPath).IsValid.ShouldBeTrue();
             }
             finally
             {
@@ -234,16 +238,16 @@ public class WinPhoneWorldTests
         }
     }
 
-    [Fact]
+    [Test]
     public void Save_WinPhoneProgressionAndWorldState_ReloadsChanges()
     {
         string[] fixtures = [V60FixturePath, Array.Find(V49FixtureCandidates, File.Exists)!];
-        Assert.DoesNotContain(fixtures, string.IsNullOrEmpty);
+        fixtures.ShouldNotContain(path => string.IsNullOrEmpty(path));
 
         foreach (string fixture in fixtures)
         {
             var (world, error) = World.LoadWorld(fixture);
-            Assert.Null(error);
+            error.ShouldBeNull();
 
             world.DownedBoss1EyeofCthulhu = !world.DownedBoss1EyeofCthulhu;
             world.DownedBoss2EaterofWorlds = !world.DownedBoss2EaterofWorlds;
@@ -285,40 +289,40 @@ public class WinPhoneWorldTests
                 World.Save(world, savedPath);
                 var (reloaded, reloadError) = World.LoadWorld(savedPath);
 
-                Assert.Null(reloadError);
-                Assert.Equal(world.DownedBoss1EyeofCthulhu, reloaded.DownedBoss1EyeofCthulhu);
-                Assert.Equal(world.DownedBoss2EaterofWorlds, reloaded.DownedBoss2EaterofWorlds);
-                Assert.Equal(world.DownedBoss3Skeletron, reloaded.DownedBoss3Skeletron);
-                Assert.Equal(world.SavedGoblin, reloaded.SavedGoblin);
-                Assert.Equal(world.SavedWizard, reloaded.SavedWizard);
-                Assert.Equal(world.SavedMech, reloaded.SavedMech);
-                Assert.Equal(world.DownedGoblins, reloaded.DownedGoblins);
-                Assert.Equal(world.DownedClown, reloaded.DownedClown);
-                Assert.Equal(world.DownedFrost, reloaded.DownedFrost);
-                Assert.True(reloaded.ShadowOrbSmashed);
-                Assert.Equal(world.ShadowOrbCount, reloaded.ShadowOrbCount);
-                Assert.Equal(world.SpawnMeteor, reloaded.SpawnMeteor);
-                Assert.Equal(world.AltarCount, reloaded.AltarCount);
-                Assert.Equal(world.HardMode, reloaded.HardMode);
-                Assert.Equal(world.InvasionDelay, reloaded.InvasionDelay);
-                Assert.Equal(world.InvasionSize, reloaded.InvasionSize);
-                Assert.Equal(world.InvasionType, reloaded.InvasionType);
-                Assert.Equal(world.InvasionX, reloaded.InvasionX);
+                reloadError.ShouldBeNull();
+                reloaded.DownedBoss1EyeofCthulhu.ShouldBe(world.DownedBoss1EyeofCthulhu);
+                reloaded.DownedBoss2EaterofWorlds.ShouldBe(world.DownedBoss2EaterofWorlds);
+                reloaded.DownedBoss3Skeletron.ShouldBe(world.DownedBoss3Skeletron);
+                reloaded.SavedGoblin.ShouldBe(world.SavedGoblin);
+                reloaded.SavedWizard.ShouldBe(world.SavedWizard);
+                reloaded.SavedMech.ShouldBe(world.SavedMech);
+                reloaded.DownedGoblins.ShouldBe(world.DownedGoblins);
+                reloaded.DownedClown.ShouldBe(world.DownedClown);
+                reloaded.DownedFrost.ShouldBe(world.DownedFrost);
+                reloaded.ShadowOrbSmashed.ShouldBeTrue();
+                reloaded.ShadowOrbCount.ShouldBe(world.ShadowOrbCount);
+                reloaded.SpawnMeteor.ShouldBe(world.SpawnMeteor);
+                reloaded.AltarCount.ShouldBe(world.AltarCount);
+                reloaded.HardMode.ShouldBe(world.HardMode);
+                reloaded.InvasionDelay.ShouldBe(world.InvasionDelay);
+                reloaded.InvasionSize.ShouldBe(world.InvasionSize);
+                reloaded.InvasionType.ShouldBe(world.InvasionType);
+                reloaded.InvasionX.ShouldBe(world.InvasionX);
 
                 if (world.Version >= 58)
                 {
-                    Assert.Equal(world.DownedQueenBee, reloaded.DownedQueenBee);
-                    Assert.Equal(world.DownedMechBoss1TheDestroyer, reloaded.DownedMechBoss1TheDestroyer);
-                    Assert.Equal(world.DownedMechBoss2TheTwins, reloaded.DownedMechBoss2TheTwins);
-                    Assert.Equal(world.DownedMechBoss3SkeletronPrime, reloaded.DownedMechBoss3SkeletronPrime);
-                    Assert.Equal(world.DownedPlantBoss, reloaded.DownedPlantBoss);
-                    Assert.Equal(world.DownedGolemBoss, reloaded.DownedGolemBoss);
-                    Assert.Equal(world.DownedPirates, reloaded.DownedPirates);
-                    Assert.Equal(world.SavedOreTiersCobalt, reloaded.SavedOreTiersCobalt);
-                    Assert.Equal(world.SavedOreTiersMythril, reloaded.SavedOreTiersMythril);
-                    Assert.Equal(world.SavedOreTiersAdamantite, reloaded.SavedOreTiersAdamantite);
+                    reloaded.DownedQueenBee.ShouldBe(world.DownedQueenBee);
+                    reloaded.DownedMechBoss1TheDestroyer.ShouldBe(world.DownedMechBoss1TheDestroyer);
+                    reloaded.DownedMechBoss2TheTwins.ShouldBe(world.DownedMechBoss2TheTwins);
+                    reloaded.DownedMechBoss3SkeletronPrime.ShouldBe(world.DownedMechBoss3SkeletronPrime);
+                    reloaded.DownedPlantBoss.ShouldBe(world.DownedPlantBoss);
+                    reloaded.DownedGolemBoss.ShouldBe(world.DownedGolemBoss);
+                    reloaded.DownedPirates.ShouldBe(world.DownedPirates);
+                    reloaded.SavedOreTiersCobalt.ShouldBe(world.SavedOreTiersCobalt);
+                    reloaded.SavedOreTiersMythril.ShouldBe(world.SavedOreTiersMythril);
+                    reloaded.SavedOreTiersAdamantite.ShouldBe(world.SavedOreTiersAdamantite);
                 }
-                Assert.True(World.ValidateWorldFile(savedPath).IsValid);
+                World.ValidateWorldFile(savedPath).IsValid.ShouldBeTrue();
             }
             finally
             {
@@ -328,18 +332,18 @@ public class WinPhoneWorldTests
         }
     }
 
-    [Fact]
+    [Test]
     public void Save_WinPhoneSparseSections_AddAndRemoveEntries()
     {
         string[] fixtures = [V60FixturePath, Array.Find(V49FixtureCandidates, File.Exists)!];
-        Assert.DoesNotContain(fixtures, string.IsNullOrEmpty);
+        fixtures.ShouldNotContain(path => string.IsNullOrEmpty(path));
 
         foreach (string fixture in fixtures)
         {
             var (world, error) = World.LoadWorld(fixture);
-            Assert.Null(error);
-            Assert.NotEmpty(world.Chests);
-            Assert.NotEmpty(world.NPCs);
+            error.ShouldBeNull();
+            world.Chests.ShouldNotBeEmpty();
+            world.NPCs.ShouldNotBeEmpty();
 
             Chest removedChest = world.Chests[0];
             world.Chests.RemoveAt(0);
@@ -372,15 +376,15 @@ public class WinPhoneWorldTests
                 World.Save(world, savedPath);
                 var (reloaded, reloadError) = World.LoadWorld(savedPath);
 
-                Assert.Null(reloadError);
-                Assert.DoesNotContain(reloaded.Chests, chest =>
+                reloadError.ShouldBeNull();
+                reloaded.Chests.ShouldNotContain(chest =>
                     chest.X == removedChest.X && chest.Y == removedChest.Y);
-                Chest reloadedChest = Assert.Single(reloaded.Chests, chest =>
-                    chest.X == addedChest.X && chest.Y == addedChest.Y);
-                Assert.Equal(2, reloadedChest.Items[0].StackSize);
-                Assert.Contains(reloaded.Signs, sign =>
+                Chest reloadedChest = reloaded.Chests.Where(chest =>
+                    chest.X == addedChest.X && chest.Y == addedChest.Y).ShouldHaveSingleItem();
+                reloadedChest.Items[0].StackSize.ShouldBe(2);
+                reloaded.Signs.ShouldContain(sign =>
                     sign.X == 14 && sign.Y == 36 && sign.Text == "Windows Phone sign");
-                Assert.Contains(reloaded.NPCs, npc =>
+                reloaded.NPCs.ShouldContain(npc =>
                     npc.SpriteId == 17 && npc.Home.X == 10 && npc.Home.Y == 20);
             }
             finally
@@ -391,7 +395,7 @@ public class WinPhoneWorldTests
         }
     }
 
-    [Fact]
+    [Test]
     public async Task SaveAsWinPhone_DesktopWorld_AppliesNativeCompatibilityLimits()
     {
         World world = new(40, 60, new string('T', 200))
@@ -417,21 +421,21 @@ public class WinPhoneWorldTests
             await World.SaveWinPhoneAsync(world, savedPath);
             var (reloaded, error) = World.LoadWorld(savedPath);
 
-            Assert.Null(error);
-            Assert.True(world.IsWinPhone);
-            Assert.Equal((uint)60, world.Version);
-            Assert.True(reloaded.IsWinPhone);
-            Assert.Equal((uint)60, reloaded.Version);
-            Assert.Equal(128, reloaded.Title.Length);
-            Assert.False(reloaded.Tiles[1, 1].IsActive);
-            Assert.Equal(0, reloaded.Tiles[1, 1].Wall);
-            Assert.Equal(0, reloaded.Tiles[1, 1].LiquidAmount);
-            Assert.Equal(short.MaxValue, reloaded.Chests[0].Items[0].StackSize);
-            Assert.Empty(reloaded.NPCs);
-            Assert.True(World.ValidateWorldFile(savedPath).IsValid);
+            error.ShouldBeNull();
+            world.IsWinPhone.ShouldBeTrue();
+            world.Version.ShouldBe((uint)60);
+            reloaded.IsWinPhone.ShouldBeTrue();
+            reloaded.Version.ShouldBe((uint)60);
+            reloaded.Title.Length.ShouldBe(128);
+            reloaded.Tiles[1, 1].IsActive.ShouldBeFalse();
+            reloaded.Tiles[1, 1].Wall.ShouldBe((ushort)0);
+            reloaded.Tiles[1, 1].LiquidAmount.ShouldBe((byte)0);
+            reloaded.Chests[0].Items[0].StackSize.ShouldBe(short.MaxValue);
+            reloaded.NPCs.ShouldBeEmpty();
+            World.ValidateWorldFile(savedPath).IsValid.ShouldBeTrue();
 
             World.Save(world, savedPath);
-            Assert.True(World.ValidateWorldFile(savedPath).IsValid);
+            World.ValidateWorldFile(savedPath).IsValid.ShouldBeTrue();
         }
         finally
         {
@@ -440,29 +444,30 @@ public class WinPhoneWorldTests
         }
     }
 
-    [Fact]
+    [Test]
     public void SaveAsWinPhone_ExpandedWorldMaximum_IsEnforced()
     {
         World tooWide = new(1, World.WinPhoneMaxWorldWidth + 1, "Too wide");
         using MemoryStream output = new();
 
-        NotSupportedException error = Assert.Throws<NotSupportedException>(() =>
+        var error = Should.Throw<Exception>(() =>
             World.SaveWinPhoneConverted(tooWide, output));
 
-        Assert.Contains("4200 × 1200", error.Message);
+        error.ShouldBeOfType<NotSupportedException>();
+        error.Message.ShouldContain("4200 × 1200", Case.Sensitive);
     }
 
-    [Fact]
+    [Test]
     public void Reconstruct_WinPhoneDecodedSections_DoesNotCopyCachedSectionBytes()
     {
         string[] fixtures = [V60FixturePath, .. Array.FindAll(V49FixtureCandidates, File.Exists)];
-        Assert.Equal(3, fixtures.Length);
+        fixtures.Length.ShouldBe(3);
 
         foreach (string fixture in fixtures)
         {
             byte[] expected = File.ReadAllBytes(fixture);
             var (world, error) = World.LoadWorld(fixture);
-            Assert.Null(error);
+            error.ShouldBeNull();
 
             Array.Fill(
                 world.WinPhoneSourceData!,
@@ -472,7 +477,7 @@ public class WinPhoneWorldTests
 
             using MemoryStream output = new(expected.Length);
             World.SaveWinPhoneReconstructed(world, output);
-            Assert.Equal(expected, output.ToArray());
+            output.ToArray().ShouldBe(expected);
         }
     }
 
@@ -485,28 +490,28 @@ public class WinPhoneWorldTests
         byte[] expected = File.ReadAllBytes(fixture);
         var (world, error) = World.LoadWorld(fixture, headersOnly: !fullLoad);
 
-        Assert.Null(error);
-        Assert.True(world.IsWinPhone);
-        Assert.Equal(expectedVersion, world.Version);
-        Assert.Equal(expectedTitle, world.Title);
+        error.ShouldBeNull();
+        world.IsWinPhone.ShouldBeTrue();
+        world.Version.ShouldBe(expectedVersion);
+        world.Title.ShouldBe(expectedTitle);
 
         if (fullLoad)
         {
-            Assert.NotEmpty(world.Chests);
+            world.Chests.ShouldNotBeEmpty();
             if (expectedVersion < 50)
-                Assert.Empty(world.Signs);
+                world.Signs.ShouldBeEmpty();
             else
-                Assert.NotEmpty(world.Signs);
-            Assert.Equal(expectedVersion < 50 ? 2 : 1, world.NPCs.Count);
-            Assert.Equal(expectedVersion < 50 ? 10 : 18, world.CharacterNames.Count);
-            Assert.Equal(expectedVersion < 50 ? 35 : 79, world.WinPhoneMetadataPrimitives!.Length);
-            Assert.Equal(expectedVersion < 50 ? 201_842 : expected.Length, world.WinPhoneParsedLength);
+                world.Signs.ShouldNotBeEmpty();
+            world.NPCs.Count.ShouldBe(expectedVersion < 50 ? 2 : 1);
+            world.CharacterNames.Count.ShouldBe(expectedVersion < 50 ? 10 : 18);
+            world.WinPhoneMetadataPrimitives!.Length.ShouldBe(expectedVersion < 50 ? 35 : 79);
+            world.WinPhoneParsedLength.ShouldBe(expectedVersion < 50 ? 201_842 : expected.Length);
         }
 
         using var output = new MemoryStream(expected.Length);
         World.SaveWinPhoneUnchanged(world, output);
 
-        Assert.Equal(expected, output.ToArray());
+        output.ToArray().ShouldBe(expected);
 
         if (fullLoad)
         {
@@ -514,7 +519,7 @@ public class WinPhoneWorldTests
             try
             {
                 World.Save(world, savedPath);
-                Assert.Equal(expected, File.ReadAllBytes(savedPath));
+                File.ReadAllBytes(savedPath).ShouldBe(expected);
             }
             finally
             {

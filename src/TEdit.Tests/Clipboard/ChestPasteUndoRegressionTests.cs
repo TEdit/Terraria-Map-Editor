@@ -4,17 +4,18 @@ using TEdit.Editor.Undo;
 using TEdit.Geometry;
 using TEdit.Terraria;
 using TEdit.Tests.Scripting;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Clipboard;
 
+[NotInParallel]
 public sealed class ChestPasteUndoRegressionTests
 {
-    [Theory]
-    [InlineData(2, 2)]
-    [InlineData(3, 2)]
-    [InlineData(2, 3)]
-    [InlineData(3, 3)]
+    [Test]
+    [Arguments(2, 2)]
+    [Arguments(3, 2)]
+    [Arguments(2, 3)]
+    [Arguments(3, 3)]
     public void PasteMultipleChests_PreservesDataAcrossRepeatedUndoRedo(int sourceX, int sourceY)
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -33,21 +34,21 @@ public sealed class ChestPasteUndoRegressionTests
         {
             AssertChest(world, 40, 20, "First source", 29, 3);
             AssertChest(world, 40 + sourceX, 20 + sourceY, "Second source", 73, 50);
-            Assert.Equal(4, world.Chests.Count);
+            world.Chests.Count.ShouldBe(4);
             undo.Undo();
             AssertChest(world, 40, 20, "First destination", 8, 10);
             AssertChest(world, 42, 22, "Second destination", 9, 20);
-            Assert.Equal(4, world.Chests.Count);
+            world.Chests.Count.ShouldBe(4);
             undo.Redo();
         }
         AssertChest(world, 10, 20, "First source", 29, 3);
         AssertChest(world, 10 + sourceX, 20 + sourceY, "Second source", 73, 50);
         AssertChest(world, 40, 20, "First source", 29, 3);
         AssertChest(world, 40 + sourceX, 20 + sourceY, "Second source", 73, 50);
-        Assert.Equal(4, world.Chests.Count);
+        world.Chests.Count.ShouldBe(4);
     }
 
-    [Fact]
+    [Test]
     public void PasteChestIntoEmptySpace_WhenPasteOverTilesIsDisabled_PreservesDataThroughUndoRedo()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -63,19 +64,19 @@ public sealed class ChestPasteUndoRegressionTests
 
             AssertChest(world, 10, 20, "Source", 29, 3);
             AssertChest(world, 40, 20, "Source", 29, 3);
-            Assert.Equal(2, world.Chests.Count);
+            world.Chests.Count.ShouldBe(2);
 
             undo.Undo();
 
             AssertChest(world, 10, 20, "Source", 29, 3);
-            Assert.Null(world.GetChestAtTile(40, 20));
-            Assert.Single(world.Chests);
+            world.GetChestAtTile(40, 20).ShouldBeNull();
+            world.Chests.ShouldHaveSingleItem();
 
             undo.Redo();
 
             AssertChest(world, 10, 20, "Source", 29, 3);
             AssertChest(world, 40, 20, "Source", 29, 3);
-            Assert.Equal(2, world.Chests.Count);
+            world.Chests.Count.ShouldBe(2);
         }
         finally
         {
@@ -83,7 +84,7 @@ public sealed class ChestPasteUndoRegressionTests
         }
     }
 
-    [Fact]
+    [Test]
     public void PasteChestOverChest_PreservesClipboardDataThroughUndoRedo()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -99,19 +100,19 @@ public sealed class ChestPasteUndoRegressionTests
 
             AssertChest(world, 10, 20, "Source", 29, 3);
             AssertChest(world, 40, 20, "Source", 29, 3);
-            Assert.Equal(2, world.Chests.Count);
+            world.Chests.Count.ShouldBe(2);
 
             undo.Undo();
 
             AssertChest(world, 10, 20, "Source", 29, 3);
             AssertChest(world, 40, 20, "Destination", 73, 50);
-            Assert.Equal(2, world.Chests.Count);
+            world.Chests.Count.ShouldBe(2);
 
             undo.Redo();
 
             AssertChest(world, 10, 20, "Source", 29, 3);
             AssertChest(world, 40, 20, "Source", 29, 3);
-            Assert.Equal(2, world.Chests.Count);
+            world.Chests.Count.ShouldBe(2);
         }
         finally
         {
@@ -150,9 +151,9 @@ public sealed class ChestPasteUndoRegressionTests
         int stack)
     {
         var matches = world.Chests.Where(c => c.X == x && c.Y == y).ToList();
-        var chest = Assert.Single(matches);
-        Assert.Equal(name, chest.Name);
-        Assert.Equal(itemId, chest.Items[0].NetId);
-        Assert.Equal(stack, chest.Items[0].StackSize);
+        var chest = matches.ShouldHaveSingleItem();
+        chest.Name.ShouldBe(name);
+        chest.Items[0].NetId.ShouldBe(itemId);
+        chest.Items[0].StackSize.ShouldBe(stack);
     }
 }

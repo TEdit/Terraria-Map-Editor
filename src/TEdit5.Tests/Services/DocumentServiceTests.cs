@@ -1,4 +1,4 @@
-using Avalonia.Headless.XUnit;
+using TUnit.Assertions.Enums;
 using TEdit.Editor.Clipboard;
 using TEdit.Terraria;
 using TEdit.Terraria.TModLoader;
@@ -42,7 +42,7 @@ public class DocumentServiceTests : IDisposable
         return service.SaveAsync(doc, path, null!);
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task OverwrittenAndNewItemFramesKeepIdsAndModDataThroughUndoSaveAndReload()
     {
         var service = Service();
@@ -74,9 +74,9 @@ public class DocumentServiceTests : IDisposable
             await doc.Paste.AcceptAsync();
         }
         doc.NavigateHistory(0);
-        Assert.Equal(99, world.GetTileEntityAtTile(40, 10).Id);
-        Assert.Equal(99, world.GetTileEntityAtTile(40, 10).ModItemData.GetInt("marker"));
-        Assert.Null(world.GetTileEntityAtTile(50, 10));
+        await Assert.That(world.GetTileEntityAtTile(40, 10).Id).IsEqualTo(99);
+        await Assert.That(world.GetTileEntityAtTile(40, 10).ModItemData.GetInt("marker")).IsEqualTo(99);
+        await Assert.That(world.GetTileEntityAtTile(50, 10)).IsNull();
         doc.NavigateHistory(2);
         var extra = world.GetTileEntityAtTile(50, 10);
         extra.FromItem(new Item(1, 29) { ModPrefixMod = "TestMod", ModPrefixName = "TestPrefix" });
@@ -84,20 +84,20 @@ public class DocumentServiceTests : IDisposable
         await Save(service, doc, path, "frames");
         var loaded = await service.OpenAsync(path, null!);
         var vanilla = loaded.GetTileEntityAtTile(50, 10);
-        Assert.Equal(100, vanilla.Id);
-        Assert.Equal(29, vanilla.NetId);
-        Assert.Equal("TestPrefix", vanilla.ToItem().ModPrefixName);
+        await Assert.That(vanilla.Id).IsEqualTo(100);
+        await Assert.That(vanilla.NetId).IsEqualTo(29);
+        await Assert.That(vanilla.ToItem().ModPrefixName).IsEqualTo("TestPrefix");
         foreach (var (x, id) in new[] { (10, 2), (40, 99) })
         {
             var entity = loaded.GetTileEntityAtTile(x, 10);
-            Assert.Equal(id, entity.Id);
-            Assert.Equal("Item2", entity.ModItemName);
-            Assert.Equal(2, entity.ToItem().StackSize);
-            Assert.Equal(2, entity.ModItemData.GetInt("marker"));
+            await Assert.That(entity.Id).IsEqualTo(id);
+            await Assert.That(entity.ModItemName).IsEqualTo("Item2");
+            await Assert.That(entity.ToItem().StackSize).IsEqualTo(2);
+            await Assert.That(entity.ModItemData.GetInt("marker")).IsEqualTo(2);
         }
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task ExternalChangesTrackBothFilesAcrossOpenAutosaveAndSaveAs()
     {
         var service = Service();
@@ -107,23 +107,23 @@ public class DocumentServiceTests : IDisposable
         await Save(service, doc, path, "original");
         var loaded = await service.OpenAsync(path, null!);
         using var opened = new DocumentViewModel(loaded, doc.ToolSelection, doc.TilePicker);
-        Assert.Null(DocumentService.ExternalChange(opened, path));
+        await Assert.That(DocumentService.ExternalChange(opened, path)).IsNull();
         var stamp = File.GetLastWriteTimeUtc(sidecar);
         File.SetLastWriteTimeUtc(sidecar, stamp.AddMinutes(-1));
         await service.AutosaveAsync(opened, null!);
-        Assert.Equal(sidecar, DocumentService.ExternalChange(opened, path));
+        await Assert.That(DocumentService.ExternalChange(opened, path)).IsEqualTo(sidecar);
         File.SetLastWriteTimeUtc(sidecar, stamp);
-        Assert.Null(DocumentService.ExternalChange(opened, path));
+        await Assert.That(DocumentService.ExternalChange(opened, path)).IsNull();
         File.Delete(sidecar);
-        Assert.Equal(sidecar, DocumentService.ExternalChange(opened, path));
+        await Assert.That(DocumentService.ExternalChange(opened, path)).IsEqualTo(sidecar);
         var copy = PathTo("copy.wld");
         await Save(service, opened, copy, "copy");
-        Assert.Null(DocumentService.ExternalChange(opened, copy));
+        await Assert.That(DocumentService.ExternalChange(opened, copy)).IsNull();
         File.SetLastWriteTimeUtc(copy, File.GetLastWriteTimeUtc(copy).AddDays(-1));
-        Assert.Equal(copy, DocumentService.ExternalChange(opened, copy));
+        await Assert.That(DocumentService.ExternalChange(opened, copy)).IsEqualTo(copy);
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task ExternalSidecarAddedToVanillaWorldIsDetectedEvenWithOldTimestamp()
     {
         var service = Service();
@@ -133,14 +133,14 @@ public class DocumentServiceTests : IDisposable
         var sidecar = DocumentService.SidecarPath(path);
         File.WriteAllBytes(sidecar, [1]);
         File.SetLastWriteTimeUtc(sidecar, DateTime.UtcNow.AddDays(-1));
-        Assert.Equal(sidecar, DocumentService.ExternalChange(doc, path));
+        await Assert.That(DocumentService.ExternalChange(doc, path)).IsEqualTo(sidecar);
         await Save(service, doc, path, "overwrite");
-        Assert.Null(DocumentService.ExternalChange(doc, path));
-        Assert.False(File.Exists(sidecar));
-        Assert.Equal(new byte[] { 1 }, File.ReadAllBytes(sidecar + ".TEdit"));
+        await Assert.That(DocumentService.ExternalChange(doc, path)).IsNull();
+        await Assert.That(File.Exists(sidecar)).IsFalse();
+        await Assert.That(File.ReadAllBytes(sidecar + ".TEdit")).IsEquivalentTo(new byte[] { 1 }, CollectionOrdering.Matching);
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task AutosaveDoesNotTouchDocumentIdentityRevisionOrDirtyState()
     {
         var service = Service();
@@ -152,17 +152,17 @@ public class DocumentServiceTests : IDisposable
         doc.World.Title = "autosaved";
         doc.World.TwldData.RawTag.Set("generation", "autosaved");
         await service.AutosaveAsync(doc, null!);
-        Assert.True(doc.IsModified);
-        Assert.Equal(path, doc.FilePath);
-        Assert.Equal(stamp, doc.World.LastSave);
-        Assert.Equal(revision, doc.World.FileRevision);
+        await Assert.That(doc.IsModified).IsTrue();
+        await Assert.That(doc.FilePath).IsEqualTo(path);
+        await Assert.That(doc.World.LastSave).IsEqualTo(stamp);
+        await Assert.That(doc.World.FileRevision).IsEqualTo(revision);
         var autosave = await service.OpenAsync(PathTo("autosave/test.autosave"), null!);
-        Assert.Equal("autosaved", autosave.Title);
-        Assert.Equal("autosaved", autosave.TwldData.RawTag.GetString("generation"));
-        Assert.Equal("manual", (await service.OpenAsync(path, null!)).Title);
+        await Assert.That(autosave.Title).IsEqualTo("autosaved");
+        await Assert.That(autosave.TwldData.RawTag.GetString("generation")).IsEqualTo("autosaved");
+        await Assert.That((await service.OpenAsync(path, null!)).Title).IsEqualTo("manual");
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task RotatedBackupOpensItsMatchingModDataAndSurvivesRecoverySave()
     {
         var service = Service();
@@ -170,23 +170,23 @@ public class DocumentServiceTests : IDisposable
         var path = PathTo("test.wld");
         foreach (var name in new[] { "discarded", "old", "recent", "current" })
             await Save(service, doc, path, name);
-        Assert.False(File.Exists(path + ".TEdit.3"));
-        Assert.False(File.Exists(PathTo("test.twld.TEdit.3")));
+        await Assert.That(File.Exists(path + ".TEdit.3")).IsFalse();
+        await Assert.That(File.Exists(PathTo("test.twld.TEdit.3"))).IsFalse();
         string backup = path + ".TEdit.2";
-        Assert.Equal(path, DocumentService.CanonicalPath(backup));
-        Assert.True((await World.ValidateWorldFileAsync(backup)).IsTModLoader);
+        await Assert.That(DocumentService.CanonicalPath(backup)).IsEqualTo(path);
+        await Assert.That((await World.ValidateWorldFileAsync(backup)).IsTModLoader).IsTrue();
         var old = await service.OpenAsync(backup, null!);
-        Assert.Equal("old", old.Title);
-        Assert.Equal("old", old.TwldData.RawTag.GetString("generation"));
-        Assert.Equal("recent", (await service.OpenAsync(path + ".TEdit", null!)).TwldData.RawTag.GetString("generation"));
+        await Assert.That(old.Title).IsEqualTo("old");
+        await Assert.That(old.TwldData.RawTag.GetString("generation")).IsEqualTo("old");
+        await Assert.That((await service.OpenAsync(path + ".TEdit", null!)).TwldData.RawTag.GetString("generation")).IsEqualTo("recent");
         using var restored = new DocumentViewModel(old, doc.ToolSelection, doc.TilePicker) { OriginalBackupPath = backup };
-        await Assert.ThrowsAsync<IOException>(() => service.SaveAsync(restored, backup, null!));
+        await Assert.That(() => service.SaveAsync(restored, backup, null!)).ThrowsExactly<IOException>();
         await Save(service, restored, path, "restored");
-        Assert.Equal("old", (await service.OpenAsync(backup, null!)).TwldData.RawTag.GetString("generation"));
-        Assert.Equal("restored", (await service.OpenAsync(path, null!)).Title);
+        await Assert.That((await service.OpenAsync(backup, null!)).TwldData.RawTag.GetString("generation")).IsEqualTo("old");
+        await Assert.That((await service.OpenAsync(path, null!)).Title).IsEqualTo("restored");
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task NumberedBakPrefersMatchingSidecarAndSupportsLegacyFallback()
     {
         var service = Service();
@@ -196,13 +196,13 @@ public class DocumentServiceTests : IDisposable
         WorldFiles.Copy(path, path + ".bak2");
         File.Copy(path, path + ".bak");
         await Save(service, doc, path, "now");
-        Assert.Equal("old", (await service.OpenAsync(path + ".bak2", null!)).TwldData.RawTag.GetString("generation"));
-        Assert.Equal("now", (await service.OpenAsync(path + ".bak", null!)).TwldData.RawTag.GetString("generation"));
-        Assert.Equal("now", (await service.OpenAsync(path, null!)).TwldData.RawTag.GetString("generation"));
-        Assert.Equal(path, DocumentService.CanonicalPath(path + ".bak2"));
+        await Assert.That((await service.OpenAsync(path + ".bak2", null!)).TwldData.RawTag.GetString("generation")).IsEqualTo("old");
+        await Assert.That((await service.OpenAsync(path + ".bak", null!)).TwldData.RawTag.GetString("generation")).IsEqualTo("now");
+        await Assert.That((await service.OpenAsync(path, null!)).TwldData.RawTag.GetString("generation")).IsEqualTo("now");
+        await Assert.That(DocumentService.CanonicalPath(path + ".bak2")).IsEqualTo(path);
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task OpeningCanonicalWorldKeepsOnlyConfiguredSnapshotPairs()
     {
         var service = Service(1);
@@ -212,13 +212,13 @@ public class DocumentServiceTests : IDisposable
         await service.OpenAsync(path, null!);
         await Save(service, doc, path, "second");
         await service.OpenAsync(path, null!);
-        var snapshot = Assert.Single(Directory.GetFiles(PathTo("backups"), "*.wld"));
-        Assert.Single(Directory.GetFiles(PathTo("backups"), "*.twld"));
-        Assert.Equal("second", (await service.OpenAsync(snapshot, null!)).TwldData.RawTag.GetString("generation"));
-        Assert.True(File.Exists(snapshot));
+        var snapshot = Directory.GetFiles(PathTo("backups"), "*.wld").ShouldHaveSingleItem();
+        await Assert.That(Directory.GetFiles(PathTo("backups"), "*.twld")).HasSingleItem();
+        await Assert.That((await service.OpenAsync(snapshot, null!)).TwldData.RawTag.GetString("generation")).IsEqualTo("second");
+        await Assert.That(File.Exists(snapshot)).IsTrue();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task TruncatedWorldOffersRecoveryOnlyIfTileGridLoaded()
     {
         var service = Service();
@@ -226,17 +226,17 @@ public class DocumentServiceTests : IDisposable
         string path = PathTo("test.wld");
         await Save(service, doc, path, "recoverable");
         using (var file = File.OpenWrite(path)) file.SetLength(file.Length - 6);
-        var error = await Assert.ThrowsAsync<RecoverableWorldException>(() => service.OpenAsync(path, null!));
-        Assert.NotNull(error.InnerException);
-        Assert.Equal(doc.World.Title, error.World.Title);
-        Assert.Equal(doc.World.Tiles.Length, error.World.Tiles.Length);
+        var error = await Assert.That(() => service.OpenAsync(path, null!)).ThrowsExactly<RecoverableWorldException>();
+        await Assert.That(error!.InnerException).IsNotNull();
+        await Assert.That(error.World.Title).IsEqualTo(doc.World.Title);
+        await Assert.That(error.World.Tiles.Length).IsEqualTo(doc.World.Tiles.Length);
         File.WriteAllBytes(path, []);
-        var invalid = await Record.ExceptionAsync(() => service.OpenAsync(path, null!));
-        Assert.NotNull(invalid);
-        Assert.IsNotType<RecoverableWorldException>(invalid);
+        var invalid = await Assert.That(() => service.OpenAsync(path, null!)).Throws<Exception>();
+        await Assert.That(invalid).IsNotNull();
+        invalid.ShouldNotBeOfType<RecoverableWorldException>();
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task PhoneExportCannotReplaceDesktopWorldSidecar()
     {
         var service = Service();
@@ -244,13 +244,13 @@ public class DocumentServiceTests : IDisposable
         await Save(service, doc, PathTo("same.wld"), "desktop");
         var data = File.ReadAllBytes(PathTo("same.twld"));
         var phone = new SaveTarget(0, true, WinPhone: true);
-        await Assert.ThrowsAsync<IOException>(() => service.SaveAsync(doc, PathTo("same.world"), null!, phone));
-        Assert.Equal(data, File.ReadAllBytes(PathTo("same.twld")));
-        Assert.False(doc.World.IsWinPhone);
-        Assert.Equal(PathTo("same.wld"), doc.FilePath);
+        await Assert.That(() => service.SaveAsync(doc, PathTo("same.world"), null!, phone)).ThrowsExactly<IOException>();
+        await Assert.That(File.ReadAllBytes(PathTo("same.twld")).AsSpan().SequenceEqual(data)).IsTrue();
+        await Assert.That(doc.World.IsWinPhone).IsFalse();
+        await Assert.That(doc.FilePath).IsEqualTo(PathTo("same.wld"));
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task ModSerializationFailureDoesNotChangeEitherFileOrRevision()
     {
         var service = Service();
@@ -262,17 +262,17 @@ public class DocumentServiceTests : IDisposable
         var world = File.ReadAllBytes(path);
         var sidecar = File.ReadAllBytes(PathTo("test.twld"));
         doc.World.TwldData.RawTag.Set("unsupported", new object());
-        await Assert.ThrowsAnyAsync<IOException>(() => Save(service, doc, path, "after"));
-        Assert.Equal(world, File.ReadAllBytes(path));
-        Assert.Equal(sidecar, File.ReadAllBytes(PathTo("test.twld")));
-        Assert.True(doc.IsModified);
-        Assert.Equal(revision, doc.World.FileRevision);
-        Assert.Equal(stamp, doc.World.LastSave);
-        Assert.Empty(Directory.GetDirectories(_folder.FullName, ".tedit-*"));
+        await Assert.That(() => Save(service, doc, path, "after")).Throws<IOException>();
+        await Assert.That(File.ReadAllBytes(path).AsSpan().SequenceEqual(world)).IsTrue();
+        await Assert.That(File.ReadAllBytes(PathTo("test.twld")).AsSpan().SequenceEqual(sidecar)).IsTrue();
+        await Assert.That(doc.IsModified).IsTrue();
+        await Assert.That(doc.World.FileRevision).IsEqualTo(revision);
+        await Assert.That(doc.World.LastSave).IsEqualTo(stamp);
+        await Assert.That(Directory.GetDirectories(_folder.FullName, ".tedit-*")).IsEmpty();
     }
 
-    [Fact]
-    public void FailedWorldPublishRestoresPreviousSidecar()
+    [Test]
+    public async Task FailedWorldPublishRestoresPreviousSidecar()
     {
         string path = PathTo("locked.wld");
         Directory.CreateDirectory(path);
@@ -280,11 +280,12 @@ public class DocumentServiceTests : IDisposable
         using var staged = new WorldFiles(path);
         File.WriteAllText(staged.StagedWorld, "new world");
         File.WriteAllText(DocumentService.SidecarPath(staged.StagedWorld), "new sidecar");
-        Assert.True(Record.Exception(() => staged.Publish()) is IOException or UnauthorizedAccessException);
-        Assert.Equal("before", File.ReadAllText(PathTo("locked.twld")));
+        var failure = await Assert.That(() => staged.Publish()).Throws<Exception>();
+        await Assert.That(failure is IOException or UnauthorizedAccessException).IsTrue();
+        await Assert.That(File.ReadAllText(PathTo("locked.twld"))).IsEqualTo("before");
     }
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task PhoneConversionAdoptsFormatOnlyAfterSuccessfulPublication()
     {
         var service = Service();
@@ -294,15 +295,15 @@ public class DocumentServiceTests : IDisposable
         var phone = new SaveTarget(0, true, WinPhone: true);
         Directory.CreateDirectory(PathTo("blocked.world"));
         doc.MarkModified();
-        var failure = await Record.ExceptionAsync(() => service.SaveAsync(doc, PathTo("blocked.world"), null!, phone));
-        Assert.True(failure is IOException or UnauthorizedAccessException);
-        Assert.False(doc.World.IsWinPhone);
-        Assert.Equal(version, doc.World.Version);
-        Assert.Equal(stamp, doc.World.LastSave);
-        Assert.True(doc.IsModified);
+        var failure = await Assert.That(() => service.SaveAsync(doc, PathTo("blocked.world"), null!, phone)).Throws<Exception>();
+        await Assert.That(failure is IOException or UnauthorizedAccessException).IsTrue();
+        await Assert.That(doc.World.IsWinPhone).IsFalse();
+        await Assert.That(doc.World.Version).IsEqualTo(version);
+        await Assert.That(doc.World.LastSave).IsEqualTo(stamp);
+        await Assert.That(doc.IsModified).IsTrue();
         await service.SaveAsync(doc, PathTo("converted.world"), null!, phone);
-        Assert.True(doc.World.IsWinPhone);
-        Assert.False(doc.IsModified);
-        Assert.True((await service.OpenAsync(PathTo("converted.world"), null!)).IsWinPhone);
+        await Assert.That(doc.World.IsWinPhone).IsTrue();
+        await Assert.That(doc.IsModified).IsFalse();
+        await Assert.That((await service.OpenAsync(PathTo("converted.world"), null!)).IsWinPhone).IsTrue();
     }
 }

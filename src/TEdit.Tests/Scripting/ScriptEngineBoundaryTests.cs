@@ -4,15 +4,14 @@ using TEdit.Editor;
 using TEdit.Scripting.Api;
 using TEdit.Scripting.Engine;
 using TEdit.Scripting.Execution;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
 public class ScriptEngineBoundaryTests
 {
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task WorkerReportsDenialInSelectedUiLanguage(bool lua)
     {
         var previous = CultureInfo.CurrentUICulture;
@@ -35,11 +34,11 @@ public class ScriptEngineBoundaryTests
         }
     }
 
-    [Theory]
-    [InlineData(false, ScriptAccessProfile.InspectOnly)]
-    [InlineData(true, ScriptAccessProfile.InspectOnly)]
-    [InlineData(false, ScriptAccessProfile.McpEditing)]
-    [InlineData(true, ScriptAccessProfile.McpEditing)]
+    [Test]
+    [Arguments(false, ScriptAccessProfile.InspectOnly)]
+    [Arguments(true, ScriptAccessProfile.InspectOnly)]
+    [Arguments(false, ScriptAccessProfile.McpEditing)]
+    [Arguments(true, ScriptAccessProfile.McpEditing)]
     public void NonlocalProfilesRejectIndirectHostAccessBeforeEvaluation(bool lua, ScriptAccessProfile profile)
     {
         var touched = false;
@@ -53,11 +52,11 @@ public class ScriptEngineBoundaryTests
         }
     }
 
-    [Theory]
-    [InlineData(false, ScriptAccessProfile.InspectOnly)]
-    [InlineData(true, ScriptAccessProfile.InspectOnly)]
-    [InlineData(false, ScriptAccessProfile.McpEditing)]
-    [InlineData(true, ScriptAccessProfile.McpEditing)]
+    [Test]
+    [Arguments(false, ScriptAccessProfile.InspectOnly)]
+    [Arguments(true, ScriptAccessProfile.InspectOnly)]
+    [Arguments(false, ScriptAccessProfile.McpEditing)]
+    [Arguments(true, ScriptAccessProfile.McpEditing)]
     public void DirectEngineCallsCannotBypassProfileDenial(bool lua, ScriptAccessProfile profile)
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -71,9 +70,9 @@ public class ScriptEngineBoundaryTests
         world.Tiles[2, 3].IsActive.ShouldBeFalse();
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void LogsProgressAndFinderCallbacksArePreserved(bool lua)
     {
         var events = new List<string>();
@@ -96,9 +95,9 @@ public class ScriptEngineBoundaryTests
         events.ShouldBe(new[] { "print", "info", "warn", "error", "progress", "clear", "found", "navigate:0" });
     }
 
-    [Theory]
-    [InlineData("batch.forEachTile(function(x,y) while true do end end)")]
-    [InlineData("batch.findTiles(function(x,y) while true do end return true end)")]
+    [Test]
+    [Arguments("batch.forEachTile(function(x,y) while true do end end)")]
+    [Arguments("batch.findTiles(function(x,y) while true do end return true end)")]
     public async Task LuaCallbacksObserveTimeout(string source)
     {
         var context = new ScriptExecutionContext { AccessProfile = ScriptAccessProfile.LocalSidebar, TimeoutMs = 100 };
@@ -110,9 +109,9 @@ public class ScriptEngineBoundaryTests
         result.Error!.ShouldBe(string.Format(Properties.Language.scripting_timeout, context.TimeoutMs));
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void RuntimeFailureRetainsUndoRecordsForPartialChanges(bool lua)
     {
         var world = TestWorldFactory.CreateSmallWorld();

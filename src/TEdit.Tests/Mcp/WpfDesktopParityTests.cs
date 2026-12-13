@@ -3,27 +3,26 @@ using TEdit.Configuration;
 using TEdit.Editor.Clipboard;
 using TEdit.Editor.Tools;
 using TEdit.Framework.Threading;
-using Xunit;
-using Xunit.Abstractions;
+using Shouldly;
 
 namespace TEdit.Tests.Mcp;
 
-[Collection("Production editor")]
-public sealed class WpfDesktopParityTests(ITestOutputHelper output)
+[NotInParallel]
+public sealed class WpfDesktopParityTests
 {
-    [Fact]
+    [Test]
     public async Task DesktopParityOverLoopbackInspectOnly()
     {
-        Assert.True(AppDataPaths.IsPortable);
+        AppDataPaths.IsPortable.ShouldBeTrue();
         await using var session = new McpEditorSession();
         await session.Open(edits: false);
-        await new DesktopParity(session.Writer, session.Deadline.Token, output.WriteLine).InspectOnlyAsync();
+        await new DesktopParity(session.Writer, session.Deadline.Token, TestContext.Current!.OutputWriter.WriteLine).InspectOnlyAsync();
     }
 
-    [Fact]
+    [Test]
     public async Task DesktopParityOverLoopback()
     {
-        Assert.True(AppDataPaths.IsPortable);
+        AppDataPaths.IsPortable.ShouldBeTrue();
         await using var session = new McpEditorSession();
         session.Deadline.CancelAfter(TimeSpan.FromSeconds(90));
         await session.Open(scripts: true);
@@ -59,18 +58,18 @@ public sealed class WpfDesktopParityTests(ITestOutputHelper output)
             var paste = new PasteTool(vm);
             vm.SetActiveTool(paste);
             paste.MouseDown(new() { LeftButton = System.Windows.Input.MouseButtonState.Pressed, Location = new(10, 10) });
-            Assert.True(paste.IsFloatingPaste);
+            paste.IsFloatingPaste.ShouldBeTrue();
         });
         async Task Select() => await session.Ui.InvokeAsync(() => session.Vm.Selection.SetRectangle(new(10, 10), new(17, 17)));
         async Task Undo() => await session.Ui.InvokeAsync(async () =>
         {
             int index = session.Vm.UndoManager.CurrentIndex;
             await session.Vm.UndoCommand.Execute().ToTask();
-            Assert.Equal(index - 1, session.Vm.UndoManager.CurrentIndex);
+            session.Vm.UndoManager.CurrentIndex.ShouldBe(index - 1);
         }).Task.Unwrap();
         try
         {
-            var suite = new DesktopParity(session.Writer, session.Deadline.Token, output.WriteLine);
+            var suite = new DesktopParity(session.Writer, session.Deadline.Token, TestContext.Current!.OutputWriter.WriteLine);
             await suite.ExerciseAsync(session.Temp, ShowPrompt, Select, Undo, Paste);
             await closing!.WaitAsync(session.Deadline.Token);
         }

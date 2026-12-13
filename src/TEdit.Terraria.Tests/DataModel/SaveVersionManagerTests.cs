@@ -53,14 +53,14 @@ public class SaveVersionManagerTests
         return mgr;
     }
 
-    [Fact]
+    [Test]
     public void GetMaxVersion_ReturnsHighestSaveVersion()
     {
         var mgr = CreateTestManager();
         mgr.GetMaxVersion().ShouldBe(315);
     }
 
-    [Fact]
+    [Test]
     public void GetData_ReturnsCorrectVersion()
     {
         var mgr = CreateTestManager();
@@ -70,7 +70,7 @@ public class SaveVersionManagerTests
         data.MaxTileId.ShouldBe(470);
     }
 
-    [Fact]
+    [Test]
     public void GetData_ClampsToMax_WhenVersionTooHigh()
     {
         var mgr = CreateTestManager();
@@ -79,7 +79,7 @@ public class SaveVersionManagerTests
         data.SaveVersion.ShouldBe(315);
     }
 
-    [Fact]
+    [Test]
     public void GetDataForGameVersion_ExactMatch()
     {
         var mgr = CreateTestManager();
@@ -88,7 +88,7 @@ public class SaveVersionManagerTests
         data.GameVersion.ShouldBe("1.4.0.1");
     }
 
-    [Fact]
+    [Test]
     public void GetDataForGameVersion_FallbackToClosest()
     {
         var mgr = CreateTestManager();
@@ -98,7 +98,7 @@ public class SaveVersionManagerTests
         data.GameVersion.ShouldBe("1.4.0.1");
     }
 
-    [Fact]
+    [Test]
     public void GetTileFramesForVersion_ReturnsCorrectArray()
     {
         var mgr = CreateTestManager();
@@ -109,7 +109,7 @@ public class SaveVersionManagerTests
         frames[0].ShouldBe(false);
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_JsonSerialization()
     {
         var original = CreateTestManager();
@@ -123,7 +123,7 @@ public class SaveVersionManagerTests
         restored.GetData(146).MaxTileId.ShouldBe(470);
     }
 
-    [Fact]
+    [Test]
     public void Load_FromEmbeddedResource_Works()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("versions.json");
@@ -133,7 +133,7 @@ public class SaveVersionManagerTests
         mgr.SaveVersions.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void Terraria1462_UsesTheUnchanged1461Configuration()
     {
         using var stream = TEdit.Terraria.Loaders.JsonDataLoader.GetDataStream("versions.json");

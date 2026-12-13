@@ -9,19 +9,19 @@ using TEdit.Terraria;
 using TEdit.Terraria.Objects;
 using TEdit.UI;
 using TEdit.ViewModel;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Mcp;
 
-[Collection("Production editor")]
+[NotInParallel]
 public class WpfToolbarMcpTests
 {
-    [Fact]
+    [Test]
     public async Task ReadOnlyMcpObservesAllElevenWpfToolbarTools()
     {
         // Keep the WPF undo cache under the test output. Bypass Current's file load
         // and auto-save subscription in this nonparallel production editor collection.
-        Assert.True(AppDataPaths.IsPortable);
+        AppDataPaths.IsPortable.ShouldBeTrue();
         var field = typeof(UserSettingsService).GetField("_current", BindingFlags.NonPublic | BindingFlags.Static)!;
         var previous = field.GetValue(null);
         field.SetValue(null, new UserSettings { Autosave = false });
@@ -34,8 +34,8 @@ public class WpfToolbarMcpTests
             s.World.Tiles[45, 45] = new Tile { Type = 203, IsActive = true };
             await s.Open(edits: false, scripts: false);
             var status = await s.Call(s.Observer, "get_status");
-            Assert.Equal("inspect_only", status.GetProperty("access").GetString());
-            Assert.False(status.GetProperty("scriptExecution").GetBoolean());
+            status.GetProperty("access").GetString().ShouldBe("inspect_only");
+            status.GetProperty("scriptExecution").GetBoolean().ShouldBeFalse();
             await s.Ui.InvokeAsync(() => RegisterTools(s.Vm));
             await PaintAndSample(s);
             await SelectAndFill(s);
@@ -70,7 +70,7 @@ public class WpfToolbarMcpTests
         bool right = false) where T : ITool
     {
         vm.SetActiveTool(vm.Tools.OfType<T>().Single());
-        Assert.IsType<T>(vm.ActiveTool);
+        vm.ActiveTool.ShouldBeOfType<T>();
         TileMouseState Down(int tx, int ty) => new()
         {
             Location = new(tx, ty),
@@ -89,50 +89,50 @@ public class WpfToolbarMcpTests
             ["x"] = x, ["y"] = y, ["width"] = width, ["height"] = height
         });
         var cells = region.GetProperty("snapshot").GetProperty("cells").EnumerateArray().ToArray();
-        Assert.Equal(width * height, cells.Length);
+        cells.Length.ShouldBe(width * height);
         return cells;
     }
 
     private static void ExpectTile(JsonElement cell, int id)
     {
-        Assert.True(cell.GetProperty("active").GetBoolean());
-        Assert.Equal(id, cell.GetProperty("tile").GetInt32());
+        cell.GetProperty("active").GetBoolean().ShouldBeTrue();
+        cell.GetProperty("tile").GetInt32().ShouldBe(id);
     }
 
     private static async Task PaintAndSample(McpEditorSession s)
     {
-        Assert.All(await Read(s, 10, 10, 3), cell => Assert.False(cell.GetProperty("active").GetBoolean()));
+        foreach (var cell in await Read(s, 10, 10, 3)) cell.GetProperty("active").GetBoolean().ShouldBeFalse();
         await s.Ui.InvokeAsync(() => Stroke<PencilTool>(s.Vm, 10, 10, 12, 10));
         var stone = await Read(s, 10, 10, 3);
-        Assert.All(stone, cell => ExpectTile(cell, 1));
+        foreach (var cell in stone) ExpectTile(cell, 1);
 
         // MCP exposes the tile, not transient picker state. Check both sides of sampling.
         await s.Ui.InvokeAsync(() =>
         {
             s.Vm.TilePicker.Tile = 2;
             Stroke<PickerTool>(s.Vm, 11, 10);
-            Assert.Equal(1, s.Vm.TilePicker.Tile);
+            s.Vm.TilePicker.Tile.ShouldBe(1);
         });
-        Assert.Equal(stone.Select(c => c.GetRawText()), (await Read(s, 10, 10, 3)).Select(c => c.GetRawText()));
+        (await Read(s, 10, 10, 3)).Select(c => c.GetRawText()).ShouldBe(stone.Select(c => c.GetRawText()));
 
-        Assert.All(await Read(s, 19, 19, 3, 3), cell => Assert.False(cell.GetProperty("active").GetBoolean()));
+        foreach (var cell in await Read(s, 19, 19, 3, 3)) cell.GetProperty("active").GetBoolean().ShouldBeFalse();
         await s.Ui.InvokeAsync(() => Stroke<BrushTool>(s.Vm, 20, 20));
-        Assert.All(await Read(s, 19, 19, 3, 3), cell => ExpectTile(cell, 1));
+        foreach (var cell in await Read(s, 19, 19, 3, 3)) ExpectTile(cell, 1);
     }
 
     private static async Task SelectAndFill(McpEditorSession s)
     {
         async Task<JsonElement> Selection() => (await s.Call(s.Observer, "get_selection")).GetProperty("snapshot");
-        Assert.False((await Selection()).GetProperty("isActive").GetBoolean());
+        (await Selection()).GetProperty("isActive").GetBoolean().ShouldBeFalse();
         await s.Ui.InvokeAsync(() => Stroke<SelectionTool>(s.Vm, 30, 30, 32, 32));
         var selection = await Selection();
-        Assert.True(selection.GetProperty("isActive").GetBoolean());
-        Assert.Equal(30, selection.GetProperty("x").GetInt32());
-        Assert.Equal(30, selection.GetProperty("y").GetInt32());
-        Assert.Equal(3, selection.GetProperty("width").GetInt32());
-        Assert.Equal(3, selection.GetProperty("height").GetInt32());
+        selection.GetProperty("isActive").GetBoolean().ShouldBeTrue();
+        selection.GetProperty("x").GetInt32().ShouldBe(30);
+        selection.GetProperty("y").GetInt32().ShouldBe(30);
+        selection.GetProperty("width").GetInt32().ShouldBe(3);
+        selection.GetProperty("height").GetInt32().ShouldBe(3);
 
-        Assert.All(await Read(s, 29, 29, 5, 5), cell => Assert.Equal(0, cell.GetProperty("wall").GetInt32()));
+        foreach (var cell in await Read(s, 29, 29, 5, 5)) cell.GetProperty("wall").GetInt32().ShouldBe(0);
         await s.Ui.InvokeAsync(() =>
         {
             s.Vm.TilePicker.TileStyleActive = false;
@@ -144,10 +144,10 @@ public class WpfToolbarMcpTests
         for (int i = 0; i < cells.Length; i++)
         {
             bool border = i % 5 is 0 or 4 || i / 5 is 0 or 4;
-            Assert.Equal(border ? 0 : 2, cells[i].GetProperty("wall").GetInt32());
+            cells[i].GetProperty("wall").GetInt32().ShouldBe(border ? 0 : 2);
         }
         await s.Ui.InvokeAsync(() => Stroke<SelectionTool>(s.Vm, 31, 31, right: true));
-        Assert.False((await Selection()).GetProperty("isActive").GetBoolean());
+        (await Selection()).GetProperty("isActive").GetBoolean().ShouldBeFalse();
     }
 
     private static async Task ShapeAndPurify(McpEditorSession s)
@@ -156,13 +156,13 @@ public class WpfToolbarMcpTests
         {
             var original = (await Read(s, x, 40)).Single();
             ExpectTile(original, 1);
-            Assert.Equal("Full", original.GetProperty("brickStyle").GetString());
+            original.GetProperty("brickStyle").GetString().ShouldBe("Full");
             await s.Ui.InvokeAsync(() =>
             {
                 s.Vm.Brush.Width = s.Vm.Brush.Height = 1;
                 Stroke<HammerAreaTool>(s.Vm, x, 40);
             });
-            Assert.Equal(expected.ToString(), (await Read(s, x, 40)).Single().GetProperty("brickStyle").GetString());
+            (await Read(s, x, 40)).Single().GetProperty("brickStyle").GetString().ShouldBe(expected.ToString());
         }
         ExpectTile((await Read(s, 45, 45)).Single(), 203);
         await s.Ui.InvokeAsync(() =>
@@ -176,7 +176,7 @@ public class WpfToolbarMcpTests
 
     private static async Task PasteAndMoveSpawn(McpEditorSession s)
     {
-        Assert.All(await Read(s, 50, 50, 2), cell => Assert.Equal(0, cell.GetProperty("wall").GetInt32()));
+        foreach (var cell in await Read(s, 50, 50, 2)) cell.GetProperty("wall").GetInt32().ShouldBe(0);
         await s.Ui.InvokeAsync(() =>
         {
             var buffer = new ClipboardBuffer(new(2, 1));
@@ -185,28 +185,28 @@ public class WpfToolbarMcpTests
             s.Vm.Clipboard.Buffer = new ClipboardBufferPreview(buffer);
             s.Vm.Clipboard.InstantPaste = false;
             Stroke<PasteTool>(s.Vm, 50, 50);
-            Assert.True(s.Vm.IsPasteFloating);
+            s.Vm.IsPasteFloating.ShouldBeTrue();
         });
-        Assert.All(await Read(s, 50, 50, 2), cell => Assert.Equal(0, cell.GetProperty("wall").GetInt32()));
+        foreach (var cell in await Read(s, 50, 50, 2)) cell.GetProperty("wall").GetInt32().ShouldBe(0);
         await s.Ui.InvokeAsync(() => s.Vm.ActiveTool.AcceptPaste());
-        Assert.Equal(new[] { 3, 4 }, (await Read(s, 50, 50, 2)).Select(cell => cell.GetProperty("wall").GetInt32()));
+        (await Read(s, 50, 50, 2)).Select(cell => cell.GetProperty("wall").GetInt32()).ShouldBe(new[] { 3, 4 });
 
         var before = (await s.Call(s.Observer, "get_world_info")).GetProperty("snapshot");
-        Assert.Equal(50, before.GetProperty("spawnX").GetInt32());
-        Assert.Equal(30, before.GetProperty("spawnY").GetInt32());
+        before.GetProperty("spawnX").GetInt32().ShouldBe(50);
+        before.GetProperty("spawnY").GetInt32().ShouldBe(30);
         await s.Ui.InvokeAsync(() =>
         {
             s.Vm.SelectedPoint = "Spawn";
             Stroke<PointTool>(s.Vm, 60, 60);
         });
         var after = (await s.Call(s.Observer, "get_world_info")).GetProperty("snapshot");
-        Assert.Equal(60, after.GetProperty("spawnX").GetInt32());
-        Assert.Equal(60, after.GetProperty("spawnY").GetInt32());
+        after.GetProperty("spawnX").GetInt32().ShouldBe(60);
+        after.GetProperty("spawnY").GetInt32().ShouldBe(60);
     }
 
     private static async Task PlaceAndInspectChest(McpEditorSession s)
     {
-        Assert.All(await Read(s, 70, 70, 2, 2), cell => Assert.False(cell.GetProperty("active").GetBoolean()));
+        foreach (var cell in await Read(s, 70, 70, 2, 2)) cell.GetProperty("active").GetBoolean().ShouldBeFalse();
         await s.Ui.InvokeAsync(() =>
         {
             var style = WorldConfiguration.Sprites2.First(sheet => sheet.Tile == 21).Styles.First(item => item.Style == 0);
@@ -216,46 +216,46 @@ public class WpfToolbarMcpTests
                 SizePixelsInterval = style.SizePixelsInterval, SizeTexture = style.SizeTexture
             };
             Stroke<SpriteTool2>(s.Vm, 70, 70);
-            Assert.Equal((int)SidebarTab.Sprites, s.Vm.SelectedTabIndex);
+            s.Vm.SelectedTabIndex.ShouldBe((int)SidebarTab.Sprites);
         });
         var chest = await Read(s, 70, 70, 2, 2);
         for (int i = 0; i < chest.Length; i++)
         {
             ExpectTile(chest[i], 21);
-            Assert.Equal(18 * (i % 2), chest[i].GetProperty("frameU").GetInt32());
-            Assert.Equal(18 * (i / 2), chest[i].GetProperty("frameV").GetInt32());
+            chest[i].GetProperty("frameU").GetInt32().ShouldBe(18 * (i % 2));
+            chest[i].GetProperty("frameV").GetInt32().ShouldBe(18 * (i / 2));
         }
         await s.Ui.InvokeAsync(() =>
         {
-            Assert.Null(s.Vm.SelectedChest);
+            s.Vm.SelectedChest.ShouldBeNull();
             Stroke<ArrowTool>(s.Vm, 65, 65, 70, 70, right: true);
-            Assert.NotNull(s.Vm.SelectedChest);
-            Assert.Equal(70, s.Vm.SelectedChest.X);
-            Assert.Equal(70, s.Vm.SelectedChest.Y);
+            s.Vm.SelectedChest.ShouldNotBeNull();
+            s.Vm.SelectedChest.X.ShouldBe(70);
+            s.Vm.SelectedChest.Y.ShouldBe(70);
         });
-        Assert.Equal(chest.Select(c => c.GetRawText()), (await Read(s, 70, 70, 2, 2)).Select(c => c.GetRawText()));
+        (await Read(s, 70, 70, 2, 2)).Select(c => c.GetRawText()).ShouldBe(chest.Select(c => c.GetRawText()));
     }
 
     private static async Task SampleWallMask(McpEditorSession s)
     {
         var original = (await Read(s, 31, 31)).Single();
-        Assert.Equal(2, original.GetProperty("wall").GetInt32());
+        original.GetProperty("wall").GetInt32().ShouldBe(2);
         await s.Ui.InvokeAsync(() =>
         {
             var mask = s.Vm.MaskSettings;
-            Assert.True(mask.AllMasksOff);
+            mask.AllMasksOff.ShouldBeTrue();
             try
             {
                 Stroke<PickerTool>(s.Vm, 31, 31, right: true);
-                Assert.Equal(MaskPreset.Custom, mask.MaskPreset);
-                Assert.Equal(MaskMode.Match, mask.WallMaskMode);
-                Assert.Equal(2, mask.WallMaskValue);
+                mask.MaskPreset.ShouldBe(MaskPreset.Custom);
+                mask.WallMaskMode.ShouldBe(MaskMode.Match);
+                mask.WallMaskValue.ShouldBe(2);
             }
             finally
             {
                 mask.ClearAll();
             }
         });
-        Assert.Equal(original.GetRawText(), (await Read(s, 31, 31)).Single().GetRawText());
+        (await Read(s, 31, 31)).Single().GetRawText().ShouldBe(original.GetRawText());
     }
 }

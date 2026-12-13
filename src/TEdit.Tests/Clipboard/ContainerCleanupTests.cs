@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Linq;
-using Xunit;
-using Xunit.Abstractions;
+using Shouldly;
 using TEdit.Editor.Clipboard;
 using TEdit.Geometry;
 using TEdit.Terraria;
@@ -18,22 +17,17 @@ namespace TEdit.Tests.Clipboard;
 /// </summary>
 public class ContainerCleanupTests
 {
-    private readonly ITestOutputHelper _output;
 
-    public ContainerCleanupTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
     #region Paste over container — ghost cleanup
 
-    [Fact]
+    [Test]
     public void Paste_NonChestOverChestTile_ShouldRemoveChestEntry()
     {
         // Arrange: world with a chest at (10, 40)
         var world = TestWorldFactory.CreateWorldWithChestsAndSigns();
         var chestBefore = world.GetChestAtTile(10, 40);
-        Assert.NotNull(chestBefore);
+        chestBefore.ShouldNotBeNull();
 
         // Create a buffer with a plain dirt tile at the chest position
         var buffer = new ClipboardBuffer(
@@ -45,19 +39,19 @@ public class ContainerCleanupTests
         buffer.Paste(world, new Vector2Int32(10, 40), undo: null, new PasteOptions());
 
         // Assert: tile should no longer be a chest
-        Assert.False(world.Tiles[10, 40].IsChest());
+        world.Tiles[10, 40].IsChest().ShouldBeFalse();
 
         // The chest entry should be removed — a ghost means it persists
         var ghostChest = world.GetChestAtTile(10, 40);
-        Assert.Null(ghostChest); // FAILS if ghost entity bug exists
+        ghostChest.ShouldBeNull(); // FAILS if ghost entity bug exists
     }
 
-    [Fact]
+    [Test]
     public void Paste_NonSignOverSignTile_ShouldRemoveSignEntry()
     {
         var world = TestWorldFactory.CreateWorldWithChestsAndSigns();
         var signBefore = world.GetSignAtTile(15, 40);
-        Assert.NotNull(signBefore);
+        signBefore.ShouldNotBeNull();
 
         var buffer = new ClipboardBuffer(
             new Vector2Int32(1, 1),
@@ -66,17 +60,17 @@ public class ContainerCleanupTests
 
         buffer.Paste(world, new Vector2Int32(15, 40), undo: null, new PasteOptions());
 
-        Assert.False(world.Tiles[15, 40].IsSign());
+        world.Tiles[15, 40].IsSign().ShouldBeFalse();
         var ghostSign = world.GetSignAtTile(15, 40);
-        Assert.Null(ghostSign); // FAILS if ghost entity bug exists
+        ghostSign.ShouldBeNull(); // FAILS if ghost entity bug exists
     }
 
-    [Fact]
+    [Test]
     public void Paste_NonEntityOverTileEntityTile_ShouldRemoveEntityEntry()
     {
         var world = TestWorldFactory.CreateWorldWithTileEntities();
         var entityBefore = world.GetTileEntityAtTile(10, 50);
-        Assert.NotNull(entityBefore);
+        entityBefore.ShouldNotBeNull();
 
         var buffer = new ClipboardBuffer(
             new Vector2Int32(1, 1),
@@ -85,22 +79,22 @@ public class ContainerCleanupTests
 
         buffer.Paste(world, new Vector2Int32(10, 50), undo: null, new PasteOptions());
 
-        Assert.False(world.Tiles[10, 50].IsTileEntity());
+        world.Tiles[10, 50].IsTileEntity().ShouldBeFalse();
         var ghostEntity = world.GetTileEntityAtTile(10, 50);
-        Assert.Null(ghostEntity); // FAILS if ghost entity bug exists
+        ghostEntity.ShouldBeNull(); // FAILS if ghost entity bug exists
     }
 
     #endregion
 
     #region Paste container over existing container — data replacement
 
-    [Fact]
+    [Test]
     public void Paste_SignOverExistingSign_ShouldReplaceSignData()
     {
         var world = TestWorldFactory.CreateWorldWithChestsAndSigns();
         var originalSign = world.GetSignAtTile(15, 40);
-        Assert.NotNull(originalSign);
-        Assert.Equal("Hello from TEdit!", originalSign.Text);
+        originalSign.ShouldNotBeNull();
+        originalSign.Text.ShouldBe("Hello from TEdit!");
 
         // Create buffer with a sign at (0,0) that has different text
         var buffer = new ClipboardBuffer(
@@ -116,19 +110,19 @@ public class ContainerCleanupTests
         buffer.Paste(world, new Vector2Int32(15, 40), undo: null, new PasteOptions());
 
         var updatedSign = world.GetSignAtTile(15, 40);
-        Assert.NotNull(updatedSign);
-        Assert.Equal("Replaced text", updatedSign.Text); // FAILS — old data kept
+        updatedSign.ShouldNotBeNull();
+        updatedSign.Text.ShouldBe("Replaced text"); // FAILS — old data kept
     }
 
-    [Fact]
+    [Test]
     public void Paste_TileEntityOverExistingEntity_ShouldReplaceEntityData()
     {
         var world = TestWorldFactory.CreateWorldWithTileEntities();
 
         // WeaponRack at (20, 50) with NetId=0
         var original = world.GetTileEntityAtTile(20, 50);
-        Assert.NotNull(original);
-        Assert.Equal(0, original.NetId);
+        original.ShouldNotBeNull();
+        original.NetId.ShouldBe(0);
 
         // Buffer with weapon rack that has a different NetId
         var buffer = new ClipboardBuffer(
@@ -151,19 +145,19 @@ public class ContainerCleanupTests
         buffer.Paste(world, new Vector2Int32(20, 50), undo: null, new PasteOptions());
 
         var updated = world.GetTileEntityAtTile(20, 50);
-        Assert.NotNull(updated);
-        Assert.Equal(42, updated.NetId); // FAILS — old entity data kept
+        updated.ShouldNotBeNull();
+        updated.NetId.ShouldBe(42); // FAILS — old entity data kept
     }
 
     #endregion
 
     #region Paste empty tile over container
 
-    [Fact]
+    [Test]
     public void Paste_EmptyOverChestTile_ShouldRemoveChestEntry()
     {
         var world = TestWorldFactory.CreateWorldWithChestsAndSigns();
-        Assert.NotNull(world.GetChestAtTile(10, 40));
+        world.GetChestAtTile(10, 40).ShouldNotBeNull();
 
         var buffer = new ClipboardBuffer(
             new Vector2Int32(1, 1),
@@ -173,24 +167,24 @@ public class ContainerCleanupTests
         buffer.Paste(world, new Vector2Int32(10, 40), undo: null,
             new PasteOptions { PasteEmpty = true });
 
-        Assert.False(world.Tiles[10, 40].IsActive);
+        world.Tiles[10, 40].IsActive.ShouldBeFalse();
         var ghost = world.GetChestAtTile(10, 40);
-        Assert.Null(ghost); // FAILS if ghost entity bug exists
+        ghost.ShouldBeNull(); // FAILS if ghost entity bug exists
     }
 
     #endregion
 
     #region Region-wide paste creates ghosts
 
-    [Fact]
+    [Test]
     public void Paste_RegionOverMultipleContainers_ShouldRemoveAllGhosts()
     {
         var world = TestWorldFactory.CreateWorldWithChestsAndSigns();
 
         int initialChestCount = world.Chests.Count;
         int initialSignCount = world.Signs.Count;
-        Assert.True(initialChestCount > 0);
-        Assert.True(initialSignCount > 0);
+        (initialChestCount > 0).ShouldBeTrue();
+        (initialSignCount > 0).ShouldBeTrue();
 
         // Copy a dirt-only region (no containers) that covers the container area
         int regionWidth = 30;
@@ -218,21 +212,21 @@ public class ContainerCleanupTests
             s.X >= 5 && s.X < 5 + regionWidth &&
             s.Y >= 38 && s.Y < 38 + regionHeight).ToList();
 
-        _output.WriteLine($"Ghost chests: {ghostChests.Count}, Ghost signs: {ghostSigns.Count}");
+        TestContext.Current!.OutputWriter.WriteLine($"Ghost chests: {ghostChests.Count}, Ghost signs: {ghostSigns.Count}");
 
-        Assert.Empty(ghostChests); // FAILS if ghost entities persist
-        Assert.Empty(ghostSigns);
+        ghostChests.ShouldBeEmpty(); // FAILS if ghost entities persist
+        ghostSigns.ShouldBeEmpty();
     }
 
     #endregion
 
     #region Erase container tiles — ghost cleanup
 
-    [Fact]
+    [Test]
     public void Erase_ChestTile_ShouldRemoveChestEntry()
     {
         var world = TestWorldFactory.CreateWorldWithChestsAndSigns();
-        Assert.NotNull(world.GetChestAtTile(10, 40));
+        world.GetChestAtTile(10, 40).ShouldNotBeNull();
 
         // Simulate erasing: clear the tile then clean up orphaned containers
         world.Tiles[10, 40].IsActive = false;
@@ -240,55 +234,55 @@ public class ContainerCleanupTests
         world.RemoveOrphanedContainerAt(10, 40);
 
         var ghost = world.GetChestAtTile(10, 40);
-        Assert.Null(ghost);
+        ghost.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void Erase_SignTile_ShouldRemoveSignEntry()
     {
         var world = TestWorldFactory.CreateWorldWithChestsAndSigns();
-        Assert.NotNull(world.GetSignAtTile(15, 40));
+        world.GetSignAtTile(15, 40).ShouldNotBeNull();
 
         world.Tiles[15, 40].IsActive = false;
         world.Tiles[15, 40].Type = 0;
         world.RemoveOrphanedContainerAt(15, 40);
 
         var ghost = world.GetSignAtTile(15, 40);
-        Assert.Null(ghost);
+        ghost.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void Erase_TileEntityTile_ShouldRemoveEntityEntry()
     {
         var world = TestWorldFactory.CreateWorldWithTileEntities();
-        Assert.NotNull(world.GetTileEntityAtTile(20, 50)); // WeaponRack
+        world.GetTileEntityAtTile(20, 50).ShouldNotBeNull(); // WeaponRack
 
         world.Tiles[20, 50].IsActive = false;
         world.Tiles[20, 50].Type = 0;
         world.RemoveOrphanedContainerAt(20, 50);
 
         var ghost = world.GetTileEntityAtTile(20, 50);
-        Assert.Null(ghost);
+        ghost.ShouldBeNull();
     }
 
     #endregion
 
     #region Multiple entity types — comprehensive coverage
 
-    [Fact]
+    [Test]
     public void Erase_AllTileEntityTypes_ShouldRemoveAllEntityEntries()
     {
         var world = TestWorldFactory.CreateWorldWithTileEntities();
 
         // Verify all entities exist
-        Assert.NotNull(world.GetTileEntityAtTile(10, 50)); // DisplayDoll
-        Assert.NotNull(world.GetTileEntityAtTile(20, 50)); // WeaponRack
-        Assert.NotNull(world.GetTileEntityAtTile(30, 50)); // HatRack
-        Assert.NotNull(world.GetTileEntityAtTile(40, 50)); // ItemFrame
-        Assert.NotNull(world.GetTileEntityAtTile(50, 50)); // FoodPlatter
+        world.GetTileEntityAtTile(10, 50).ShouldNotBeNull(); // DisplayDoll
+        world.GetTileEntityAtTile(20, 50).ShouldNotBeNull(); // WeaponRack
+        world.GetTileEntityAtTile(30, 50).ShouldNotBeNull(); // HatRack
+        world.GetTileEntityAtTile(40, 50).ShouldNotBeNull(); // ItemFrame
+        world.GetTileEntityAtTile(50, 50).ShouldNotBeNull(); // FoodPlatter
 
         int initialCount = world.TileEntities.Count;
-        Assert.Equal(5, initialCount);
+        initialCount.ShouldBe(5);
 
         // Erase all entity tiles and clean up orphaned containers
         int[] entityXPositions = { 10, 20, 30, 40, 50 };
@@ -303,17 +297,17 @@ public class ContainerCleanupTests
         foreach (int x in entityXPositions)
         {
             var ghost = world.GetTileEntityAtTile(x, 50);
-            Assert.Null(ghost);
+            ghost.ShouldBeNull();
         }
 
-        Assert.Empty(world.TileEntities);
+        world.TileEntities.ShouldBeEmpty();
     }
 
     #endregion
 
     #region Copy preserves containers correctly
 
-    [Fact]
+    [Test]
     public void Copy_Region_CapturesContainersAtAnchorOnly()
     {
         var world = TestWorldFactory.CreateWorldWithChestsAndSigns();
@@ -323,12 +317,12 @@ public class ContainerCleanupTests
         var buffer = ClipboardBuffer.GetSelectionBuffer(world, area);
 
         // Buffer should have 1 chest at relative position (2, 2)
-        Assert.Single(buffer.Chests);
-        Assert.Equal(2, buffer.Chests[0].X); // 10 - 8
-        Assert.Equal(2, buffer.Chests[0].Y); // 40 - 38
+        buffer.Chests.ShouldHaveSingleItem();
+        buffer.Chests[0].X.ShouldBe(2); // 10 - 8
+        buffer.Chests[0].Y.ShouldBe(2); // 40 - 38
     }
 
-    [Fact]
+    [Test]
     public void Copy_Region_CapturesTileEntities()
     {
         var world = TestWorldFactory.CreateWorldWithTileEntities();
@@ -337,16 +331,16 @@ public class ContainerCleanupTests
         var area = new RectangleInt32(18, 48, 5, 5);
         var buffer = ClipboardBuffer.GetSelectionBuffer(world, area);
 
-        Assert.Single(buffer.TileEntities);
-        Assert.Equal(2, buffer.TileEntities[0].PosX); // 20 - 18
-        Assert.Equal(2, buffer.TileEntities[0].PosY); // 50 - 48
+        buffer.TileEntities.ShouldHaveSingleItem();
+        buffer.TileEntities[0].PosX.ShouldBe((short)2); // 20 - 18
+        buffer.TileEntities[0].PosY.ShouldBe((short)2); // 50 - 48
     }
 
     #endregion
 
     #region Paste then delete source — no duplicate containers
 
-    [Fact]
+    [Test]
     public void Paste_ThenClearSource_NoDuplicateChests()
     {
         var world = TestWorldFactory.CreateWorldWithChestsAndSigns();
@@ -355,13 +349,13 @@ public class ContainerCleanupTests
         // Copy region with chest at (10, 40)
         var area = new RectangleInt32(8, 38, 5, 5);
         var buffer = ClipboardBuffer.GetSelectionBuffer(world, area);
-        Assert.Single(buffer.Chests);
+        buffer.Chests.ShouldHaveSingleItem();
 
         // Paste to new location
         buffer.Paste(world, new Vector2Int32(60, 38), undo: null, new PasteOptions());
 
         // Should have one more chest (the pasted copy)
-        Assert.Equal(initialChestCount + 1, world.Chests.Count);
+        world.Chests.Count.ShouldBe(initialChestCount + 1);
 
         // Now clear the original chest tile and clean up
         world.Tiles[10, 40].IsActive = false;
@@ -369,7 +363,7 @@ public class ContainerCleanupTests
         world.RemoveOrphanedContainerAt(10, 40);
 
         var ghost = world.GetChestAtTile(10, 40);
-        Assert.Null(ghost);
+        ghost.ShouldBeNull();
     }
 
     #endregion

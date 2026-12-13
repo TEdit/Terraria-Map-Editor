@@ -2,13 +2,12 @@ using System.IO;
 using System.Reflection;
 using Shouldly;
 using TEdit.Scripting.Api;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
 public class ScriptApiInventoryTests
 {
-    [Fact]
+    [Test]
     public void EveryDeclaredApiMemberHasAnExplicitBlockedExposureDecision()
     {
         var members = typeof(ScriptApi).GetProperties(BindingFlags.Instance | BindingFlags.Public)

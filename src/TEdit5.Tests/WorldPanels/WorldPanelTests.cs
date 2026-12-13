@@ -1,8 +1,8 @@
+using TUnit.Assertions.Enums;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TEdit.Editor;
@@ -28,11 +28,11 @@ public class WorldPanelTests
         SavedOreTiersCopper = 166
     };
 
-    [AvaloniaTheory]
-    [InlineData(360, 1)]
-    [InlineData(380, 1.25)]
-    [InlineData(440, 1.5)]
-    public void SliderThumbsFitInsideEveryWorldPropertyRow(int width, double scale)
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(360, 1)]
+    [Arguments(380, 1.25)]
+    [Arguments(440, 1.5)]
+    public async Task SliderThumbsFitInsideEveryWorldPropertyRow(int width, double scale)
     {
         var tools = new ToolSelectionViewModel([]);
         using var doc = new DocumentViewModel(NewWorld(), tools, tools.TilePicker);
@@ -45,21 +45,21 @@ public class WorldPanelTests
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
             var sliders = panel.GetVisualDescendants().OfType<Slider>().Where(s => s.IsEffectivelyVisible).ToArray();
-            Assert.Equal(22, sliders.Length);
+            await Assert.That(sliders.Length).IsEqualTo(22);
             foreach (var slider in sliders)
             {
-                var thumb = Assert.Single(slider.GetVisualDescendants().OfType<Thumb>());
+                var thumb = slider.GetVisualDescendants().OfType<Thumb>().ShouldHaveSingleItem();
                 var top = thumb.TranslatePoint(default, slider)!.Value.Y;
-                Assert.True(thumb.Bounds.Height > 0);
-                Assert.InRange(top, 0, slider.Bounds.Height - thumb.Bounds.Height);
-                Assert.InRange(Math.Abs(top + (thumb.Bounds.Height - slider.Bounds.Height) / 2), 0, 1 / scale);
+                await Assert.That(thumb.Bounds.Height > 0).IsTrue();
+                await Assert.That(top).IsBetween(0, slider.Bounds.Height - thumb.Bounds.Height);
+                await Assert.That(Math.Abs(top + (thumb.Bounds.Height - slider.Bounds.Height) / 2)).IsBetween(0, 1 / scale);
             }
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void CompactSidebarsKeepActionsWithinTheAvailableWidth()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task CompactSidebarsKeepActionsWithinTheAvailableWidth()
     {
         var tools = new ToolSelectionViewModel([]);
         using var doc = new DocumentViewModel(NewWorld(), tools, tools.TilePicker);
@@ -76,22 +76,22 @@ public class WorldPanelTests
                 var buttons = panel.GetVisualDescendants().OfType<Button>().Where(button =>
                     button.IsEffectivelyVisible && !button.GetVisualAncestors().OfType<ListBoxItem>().Any() &&
                     button.GetType() == typeof(Button)).ToArray();
-                if (id != SidebarTab.Npc) Assert.NotEmpty(buttons);
+                if (id != SidebarTab.Npc) await Assert.That(buttons).IsNotEmpty();
                 foreach (var button in buttons)
                 {
                     var left = button.TranslatePoint(default, panel)!.Value.X;
-                    Assert.True(left >= 0 && left + button.Bounds.Width <= panel.Bounds.Width + 1, id.ToString());
-                    Assert.True(button.Bounds.Height >= 22);
+                    await Assert.That(left >= 0 && left + button.Bounds.Width <= panel.Bounds.Width + 1).IsTrue().Because(id.ToString());
+                    await Assert.That(button.Bounds.Height >= 22).IsTrue();
                 }
                 if (id != SidebarTab.Creative)
-                    Assert.True(Assert.Single(panel.GetVisualDescendants().OfType<ListBox>()).Bounds.Height > 50);
+                    await Assert.That(panel.GetVisualDescendants().OfType<ListBox>().ShouldHaveSingleItem().Bounds.Height > 50).IsTrue();
             }
         }
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void CanVisitEachSidebarWithoutEditingAndUseDedicatedWorldControls()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task CanVisitEachSidebarWithoutEditingAndUseDedicatedWorldControls()
     {
         var world = NewWorld();
         var tools = new ToolSelectionViewModel([]);
@@ -105,21 +105,21 @@ public class WorldPanelTests
                 window.Content = WorldPanelFactory.Create(id, doc);
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                Assert.False(doc.IsModified, id.ToString());
+                await Assert.That(doc.IsModified).IsFalse().Because(id.ToString());
             }
 
-            var panel = Assert.IsType<WorldPropertiesPanel>(window.Content);
+            var panel = window.Content.ShouldBeOfType<WorldPropertiesPanel>();
             var controls = panel.GetVisualDescendants().ToList();
             var moon = controls.OfType<ComboBox>().First();
-            Assert.Equal((byte)3, moon.SelectedValue);
+            await Assert.That(moon.SelectedValue).IsEqualTo((byte)3);
             moon.SelectedIndex = 2;
             var title = controls.OfType<TextBox>().First();
             title.SetCurrentValue(TextBox.TextProperty, "Renamed");
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(2, world.MoonType);
-            Assert.Equal("Renamed", world.Title);
-            Assert.True(doc.IsModified);
+            await Assert.That(world.MoonType).IsEqualTo(2);
+            await Assert.That(world.Title).IsEqualTo("Renamed");
+            await Assert.That(doc.IsModified).IsTrue();
         }
         finally
         {
@@ -127,53 +127,53 @@ public class WorldPanelTests
         }
     }
 
-    [Fact]
-    public void BackgroundChoicesKeepTypedIdsFirstFramesTreeTopsAndLayerOrder()
+    [Test]
+    public async Task BackgroundChoicesKeepTypedIdsFirstFramesTreeTopsAndLayerOrder()
     {
         var vm = new WorldPropertiesViewModel(NewWorld(), () => { });
-        Assert.Contains(vm.TreeStyles, c => c.TreeTop >= 0 && c.Background == null && c.Id is int);
-        Assert.Contains(vm.CaveBackgrounds, c => c.Background != null && c.Id is int);
-        Assert.Contains(vm.SnowBackgrounds, c => c.Id is (byte)0 && c.TreeTop == 12);
-        Assert.Contains(vm.JungleBackgrounds, c => c.Id is (byte)1 && c.TreeTop == 11);
-        Assert.All(vm.UnderworldBackgrounds, c => Assert.True(c.Underworld));
+        await Assert.That(vm.TreeStyles).Contains(c => c.TreeTop >= 0 && c.Background == null && c.Id is int);
+        await Assert.That(vm.CaveBackgrounds).Contains(c => c.Background != null && c.Id is int);
+        await Assert.That(vm.SnowBackgrounds).Contains(c => c.Id is (byte)0 && c.TreeTop == 12);
+        await Assert.That(vm.JungleBackgrounds).Contains(c => c.Id is (byte)1 && c.TreeTop == 11);
+        foreach (var c in vm.UnderworldBackgrounds) c.Underworld.ShouldBeTrue();
         var style = new TEdit.Terraria.DataModel.BackgroundStyle
         {
             Textures = [51, 50, 49], SecondaryTextures = [12, -1]
         };
-        Assert.Equal([51, 12, 50, 49], BackgroundPreview.Layers(style, false));
-        Assert.Equal([51], BackgroundPreview.Layers(style, true));
+        await Assert.That(BackgroundPreview.Layers(style, false)).IsEquivalentTo([51, 12, 50, 49], CollectionOrdering.Matching);
+        await Assert.That(BackgroundPreview.Layers(style, true)).IsEquivalentTo([51], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void TimeWeatherAndTeamControlsUseWorldUnits()
+    [Test]
+    public async Task TimeWeatherAndTeamControlsUseWorldUnits()
     {
         var world = NewWorld();
         var dirty = false;
         var vm = new WorldPropertiesViewModel(world, () => dirty = true);
         vm.Clock = "7:30 PM";
-        Assert.False(world.DayTime);
-        Assert.Equal(0, world.Time);
-        Assert.Equal(54000, vm.CycleTime);
+        await Assert.That(world.DayTime).IsFalse();
+        await Assert.That(world.Time).IsEqualTo(0);
+        await Assert.That(vm.CycleTime).IsEqualTo(54000);
         vm.Clock = "4:30 AM";
-        Assert.True(world.DayTime);
-        Assert.Equal(0, vm.CycleTime);
+        await Assert.That(world.DayTime).IsTrue();
+        await Assert.That(vm.CycleTime).IsEqualTo(0);
         vm.RainSlider = 50;
-        Assert.Equal(216000, world.TempRainTime);
+        await Assert.That(world.TempRainTime).IsEqualTo(216000);
         vm.PermanentRain = true;
-        Assert.Equal(5184000, world.TempRainTime);
+        await Assert.That(world.TempRainTime).IsEqualTo(5184000);
         vm.PermanentRain = false;
-        Assert.Equal(100, vm.RainSlider, 6);
+        await Assert.That(Math.Round(vm.RainSlider, 6)).IsEqualTo(Math.Round((double)100, 6));
         world.TeamBasedSpawnsSeed = true;
         var team = vm.TeamSpawns.First();
         team.X = world.TilesWide;
-        Assert.False(dirty);
+        await Assert.That(dirty).IsFalse();
         team.X = 20;
-        Assert.Equal(20, world.TeamSpawns[0].X);
-        Assert.True(dirty);
+        await Assert.That(world.TeamSpawns[0].X).IsEqualTo(20);
+        await Assert.That(dirty).IsTrue();
     }
 
-    [AvaloniaFact]
-    public void VariantPickerChangesOnlyTheTargetNpcAndKeepsDistinctTextureKeys()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task VariantPickerChangesOnlyTheTargetNpcAndKeepsDistinctTextureKeys()
     {
         var world = NewWorld();
         int changes = 0;
@@ -187,21 +187,20 @@ public class WorldPanelTests
         {
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
-            var variants = Assert.Single(window.GetVisualDescendants().OfType<ComboBox>(), c => c.IsEffectivelyVisible);
-            Assert.Equal(1, changes);
-            Assert.NotEqual(TEdit5.Services.SpritePreviews.TownNpcStyle(empty.SpriteId, 0),
-                TEdit5.Services.SpritePreviews.TownNpcStyle(empty.SpriteId, 1));
+            var variants = window.GetVisualDescendants().OfType<ComboBox>().Where(c => c.IsEffectivelyVisible).ShouldHaveSingleItem();
+            await Assert.That(changes).IsEqualTo(1);
+            await Assert.That(TEdit5.Services.SpritePreviews.TownNpcStyle(empty.SpriteId, 1)).IsNotEqualTo(TEdit5.Services.SpritePreviews.TownNpcStyle(empty.SpriteId, 0));
             variants.SelectedIndex = 1;
-            Assert.Equal(1, world.NPCs.Single().TownNpcVariationIndex);
-            Assert.Equal(2, changes);
+            await Assert.That(world.NPCs.Single().TownNpcVariationIndex).IsEqualTo(1);
+            await Assert.That(changes).IsEqualTo(2);
             variants.SelectedIndex = -1;
-            Assert.Equal(1, world.NPCs.Single().TownNpcVariationIndex);
+            await Assert.That(world.NPCs.Single().TownNpcVariationIndex).IsEqualTo(1);
         }
         finally { window.Close(); }
     }
 
-    [Fact]
-    public void NpcEditsTargetSpecificInstancesAndNavigateInTiles()
+    [Test]
+    public async Task NpcEditsTargetSpecificInstancesAndNavigateInTiles()
     {
         var world = NewWorld();
         var dirty = false;
@@ -210,22 +209,22 @@ public class WorldPanelTests
         var empty = vm.Results.First();
         vm.Add(empty);
         vm.Add(empty);
-        var npc = Assert.Single(world.NPCs);
-        Assert.True(dirty);
+        var npc = world.NPCs.ShouldHaveSingleItem();
+        await Assert.That(dirty).IsTrue();
         var active = vm.Results.First();
         active.DisplayName = "Test resident";
         vm.Focus(active);
-        Assert.Equal((world.SpawnX, world.SpawnY), tile);
+        await Assert.That(tile).IsEqualTo((world.SpawnX, world.SpawnY));
         vm.Search = "Test resident";
-        Assert.Equal(npc, Assert.Single(vm.Results).WorldNpc);
+        await Assert.That(vm.Results.ShouldHaveSingleItem().WorldNpc).IsEqualTo(npc);
         vm.Search = "";
         world.NPCs.Add(new NPC { SpriteId = active.SpriteId, Name = active.Name });
         vm.Remove(vm.Results.First(n => n.IsDuplicateInstance));
-        Assert.Equal(npc, Assert.Single(world.NPCs));
+        await Assert.That(world.NPCs.ShouldHaveSingleItem()).IsEqualTo(npc);
     }
 
-    [Fact]
-    public void BestiaryPreservesUnknownEntriesAndCombinesSharedBannerCounts()
+    [Test]
+    public async Task BestiaryPreservesUnknownEntriesAndCombinesSharedBannerCounts()
     {
         var world = NewWorld();
         world.Bestiary.NPCKills["ModdedNpc"] = 10;
@@ -235,54 +234,54 @@ public class WorldPanelTests
         group.First().Kills = 1200;
         group.Last().Kills = 20;
         vm.Filter = group.First().Npc.BestiaryId;
-        Assert.Contains(group.First(), vm.Results);
+        await Assert.That(vm.Results).Contains(group.First());
         vm.UpdateKillTally();
-        Assert.Equal(1220, world.KilledMobs[group.Key]);
+        await Assert.That(world.KilledMobs[group.Key]).IsEqualTo(1220);
         vm.Complete();
-        Assert.Equal(1200, world.Bestiary.NPCKills[group.First().Npc.BestiaryId]);
-        Assert.Equal(150, world.Bestiary.NPCKills[group.Last().Npc.BestiaryId]);
+        await Assert.That(world.Bestiary.NPCKills[group.First().Npc.BestiaryId]).IsEqualTo(1200);
+        await Assert.That(world.Bestiary.NPCKills[group.Last().Npc.BestiaryId]).IsEqualTo(150);
         vm.Reset();
-        Assert.Equal(10, world.Bestiary.NPCKills["ModdedNpc"]);
-        Assert.Equal(0, world.KilledMobs[group.Key]);
+        await Assert.That(world.Bestiary.NPCKills["ModdedNpc"]).IsEqualTo(10);
+        await Assert.That(world.KilledMobs[group.Key]).IsEqualTo(0);
     }
 
-    [Fact]
-    public void BestiaryAndBannerColumnsSortWithoutLosingDraftOrGroupHeadings()
+    [Test]
+    public async Task BestiaryAndBannerColumnsSortWithoutLosingDraftOrGroupHeadings()
     {
         var world = NewWorld();
         var bestiary = new BestiaryViewModel(world, () => { });
         bestiary.Sort(NpcColumn.Id);
-        Assert.Equal(bestiary.Entries.Min(e => e.Npc.Id), bestiary.Results.First().Npc.Id);
+        await Assert.That(bestiary.Results.First().Npc.Id).IsEqualTo(bestiary.Entries.Min(e => e.Npc.Id));
         bestiary.Sort(NpcColumn.Id);
-        Assert.Equal(bestiary.Entries.Max(e => e.Npc.Id), bestiary.Results.First().Npc.Id);
+        await Assert.That(bestiary.Results.First().Npc.Id).IsEqualTo(bestiary.Entries.Max(e => e.Npc.Id));
 
         var banners = new BannersViewModel(world, () => { });
-        Assert.Contains(banners.Results, row => row.TileId == 91 && row.U > 0);
+        await Assert.That(banners.Results).Contains(row => row.TileId == 91 && row.U > 0);
         var entry = banners.Entries.First();
         entry.Count = 17;
         banners.Sort(NpcColumn.BestiaryIndex);
-        Assert.Equal(banners.Categories.Count - 1, banners.Results.Count(row => row.ShowCategory));
+        await Assert.That(banners.Results.Count(row => row.ShowCategory)).IsEqualTo(banners.Categories.Count - 1);
         banners.Category = entry.LocalizedCategory;
-        Assert.Single(banners.Results, row => row.ShowCategory);
-        Assert.Equal(17, banners.Results.Single(row => row.Item == entry).Item.Count);
-        Assert.Equal(banners.Results.Min(row => row.Item.BestiaryIndex), banners.Results.First().Item.BestiaryIndex);
+        await Assert.That(banners.Results).HasSingleItem(row => row.ShowCategory);
+        await Assert.That(banners.Results.Single(row => row.Item == entry).Item.Count).IsEqualTo(17);
+        await Assert.That(banners.Results.First().Item.BestiaryIndex).IsEqualTo(banners.Results.Min(row => row.Item.BestiaryIndex));
     }
 
-    [Fact]
-    public void BannerAndPowerDraftsOnlyChangeWorldWhenSaved()
+    [Test]
+    public async Task BannerAndPowerDraftsOnlyChangeWorldWhenSaved()
     {
         var world = NewWorld();
         var changes = 0;
         var banners = new BannersViewModel(world, () => changes++);
         var index = banners.Entries.First().TallyIndex;
         banners.SetAll(9999);
-        Assert.Equal(0, world.ClaimableBanners[index]);
+        await Assert.That(world.ClaimableBanners[index]).IsEqualTo(0);
         banners.Save();
-        Assert.Equal(9999, world.ClaimableBanners[index]);
+        await Assert.That(world.ClaimableBanners[index]).IsEqualTo(9999);
         var vm = new CreativePowersViewModel(world, () => changes++) { TimeFrozen = true };
-        Assert.Null(world.CreativePowers.GetPowerBool(CreativePowerId.time_setfrozen));
+        await Assert.That(world.CreativePowers.GetPowerBool(CreativePowerId.time_setfrozen)).IsNull();
         vm.Save();
-        Assert.True(world.CreativePowers.GetPowerBool(CreativePowerId.time_setfrozen));
-        Assert.Equal(2, changes);
+        await Assert.That(world.CreativePowers.GetPowerBool(CreativePowerId.time_setfrozen)).IsTrue();
+        await Assert.That(changes).IsEqualTo(2);
     }
 }

@@ -1,3 +1,4 @@
+using TUnit.Assertions.Enums;
 using System.Text.Json;
 using TEdit5.Services;
 
@@ -25,8 +26,8 @@ public class DiagnosticReportingTests
         }
     }
 
-    [Fact]
-    public void DisabledByDefaultAndRevocationDoesNotKeepOrReplayErrors()
+    [Test]
+    public async Task DisabledByDefaultAndRevocationDoesNotKeepOrReplayErrors()
     {
         var created = new List<LocalTransport>();
         using var reporting = new DiagnosticReporting(() =>
@@ -38,30 +39,30 @@ public class DiagnosticReportingTests
 
         reporting.ReportUnhandled(new Exception());
         reporting.SetEnabled(false);
-        Assert.Empty(created);
+        await Assert.That(created).IsEmpty();
 
         reporting.SetEnabled(true);
         reporting.SetEnabled(true);
-        var first = Assert.Single(created);
-        Assert.Empty(first.Reports);
+        var first = created.ShouldHaveSingleItem();
+        await Assert.That(first.Reports).IsEmpty();
         reporting.ReportUnhandled(new IOException());
         reporting.SetEnabled(false);
         reporting.SetEnabled(false);
         reporting.ReportUnhandled(new ArgumentException());
-        Assert.Equal("io", Assert.Single(first.Reports).Category);
-        Assert.Equal(1, first.Disposals);
+        await Assert.That(first.Reports.ShouldHaveSingleItem().Category).IsEqualTo("io");
+        await Assert.That(first.Disposals).IsEqualTo(1);
 
         reporting.SetEnabled(true);
-        Assert.Equal(2, created.Count);
-        Assert.Empty(created[1].Reports);
+        await Assert.That(created.Count).IsEqualTo(2);
+        await Assert.That(created[1].Reports).IsEmpty();
         reporting.ReportUnhandled(new TimeoutException());
         reporting.Dispose();
         reporting.Dispose();
         reporting.SetEnabled(true);
         reporting.ReportUnhandled(new Exception());
-        Assert.Equal(2, created.Count);
-        Assert.Equal(1, created[1].Disposals);
-        Assert.Equal("timeout", Assert.Single(created[1].Reports).Category);
+        await Assert.That(created.Count).IsEqualTo(2);
+        await Assert.That(created[1].Disposals).IsEqualTo(1);
+        await Assert.That(created[1].Reports.ShouldHaveSingleItem().Category).IsEqualTo("timeout");
     }
 
     private sealed class PrivateException() : Exception("private message", new IOException("private inner message"))
@@ -72,8 +73,8 @@ public class DiagnosticReportingTests
         public override string ToString() { Reads++; return "private details"; }
     }
 
-    [Fact]
-    public void OnlyFixedCategoryNumericVersionAndOperatingSystemFamilyReachTheTransport()
+    [Test]
+    public async Task OnlyFixedCategoryNumericVersionAndOperatingSystemFamilyReachTheTransport()
     {
         var local = new LocalTransport();
         using var reporting = new DiagnosticReporting(() => local);
@@ -82,19 +83,18 @@ public class DiagnosticReportingTests
         error.Data["user"] = "private data";
         reporting.ReportUnhandled(error);
 
-        Assert.Equal(0, error.Reads);
-        var report = Assert.Single(local.Reports);
+        await Assert.That(error.Reads).IsEqualTo(0);
+        var report = local.Reports.ShouldHaveSingleItem();
         var payload = JsonSerializer.SerializeToElement(report);
-        Assert.Equal(new[] { "AppVersion", "Category", "OsFamily" },
-            payload.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
-        Assert.Equal("other", report.Category);
-        Assert.Matches(@"^[0-9]+(?:\.[0-9]+){1,3}$", report.AppVersion);
-        Assert.Equal(typeof(App).Assembly.GetName().Version!.ToString(), report.AppVersion);
-        Assert.Contains(report.OsFamily, new[] { "windows", "macos", "linux", "other" });
+        await Assert.That(payload.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray()).IsEquivalentTo(new[] { "AppVersion", "Category", "OsFamily" }, CollectionOrdering.Matching);
+        await Assert.That(report.Category).IsEqualTo("other");
+        await Assert.That(report.AppVersion).Matches(@"^[0-9]+(?:\.[0-9]+){1,3}$");
+        await Assert.That(report.AppVersion).IsEqualTo(typeof(App).Assembly.GetName().Version!.ToString());
+        await Assert.That(new[] { "windows", "macos", "linux", "other" }).Contains(report.OsFamily);
     }
 
-    [Fact]
-    public void SetupDeliveryAndDisposalFailuresDoNotEscapeOrTriggerRetries()
+    [Test]
+    public async Task SetupDeliveryAndDisposalFailuresDoNotEscapeOrTriggerRetries()
     {
         int attempts = 0;
         var local = new LocalTransport
@@ -106,19 +106,19 @@ public class DiagnosticReportingTests
             ++attempts == 1 ? throw new InvalidOperationException() : local);
         reporting.SetEnabled(true);
         reporting.ReportUnhandled(new Exception());
-        Assert.Empty(local.Reports);
-        Assert.Equal(1, attempts);
+        await Assert.That(local.Reports).IsEmpty();
+        await Assert.That(attempts).IsEqualTo(1);
         reporting.SetEnabled(true);
         reporting.ReportUnhandled(new ArgumentNullException());
         reporting.SetEnabled(false);
         reporting.ReportUnhandled(new Exception());
-        Assert.Equal(2, attempts);
-        Assert.Equal(1, local.Disposals);
-        Assert.Equal("argument", Assert.Single(local.Reports).Category);
+        await Assert.That(attempts).IsEqualTo(2);
+        await Assert.That(local.Disposals).IsEqualTo(1);
+        await Assert.That(local.Reports.ShouldHaveSingleItem().Category).IsEqualTo("argument");
     }
 
-    [Fact]
-    public void RecursiveErrorsInTheTransportAreIgnored()
+    [Test]
+    public async Task RecursiveErrorsInTheTransportAreIgnored()
     {
         DiagnosticReporting? active = null;
         var local = new LocalTransport { Tracking = () => active!.ReportUnhandled(new Exception()) };
@@ -126,11 +126,11 @@ public class DiagnosticReportingTests
         active = reporting;
         reporting.SetEnabled(true);
         reporting.ReportUnhandled(new InvalidOperationException());
-        Assert.Equal("state", Assert.Single(local.Reports).Category);
+        await Assert.That(local.Reports.ShouldHaveSingleItem().Category).IsEqualTo("state");
     }
 
-    [Fact]
-    public void RevocationWaitsForDeliveryAndPreventsSubsequentReports()
+    [Test]
+    public async Task RevocationWaitsForDeliveryAndPreventsSubsequentReports()
     {
         // Use dedicated workers so neither half of the lock test waits for a free
         // thread-pool slot while the rest of the desktop suite is running.
@@ -160,20 +160,20 @@ public class DiagnosticReportingTests
         delivery.Start();
         try
         {
-            Assert.True(entered.Wait(timeout));
+            await Assert.That(entered.Wait(timeout)).IsTrue();
             disable.Start();
-            Assert.True(revoking.Wait(timeout));
-            Assert.True(disable.IsAlive);
+            await Assert.That(revoking.Wait(timeout)).IsTrue();
+            await Assert.That(disable.IsAlive).IsTrue();
         }
         finally
         {
             release.Set();
-            Assert.True(delivery.Join(timeout));
-            if (disable.IsAlive) Assert.True(disable.Join(timeout));
+            await Assert.That(delivery.Join(timeout)).IsTrue();
+            if (disable.IsAlive) await Assert.That(disable.Join(timeout)).IsTrue();
         }
         reporting.ReportUnhandled(new Exception());
-        Assert.True(disposedAfterDelivery);
-        Assert.Equal("access", Assert.Single(local.Reports).Category);
-        Assert.Equal(1, local.Disposals);
+        await Assert.That(disposedAfterDelivery).IsTrue();
+        await Assert.That(local.Reports.ShouldHaveSingleItem().Category).IsEqualTo("access");
+        await Assert.That(local.Disposals).IsEqualTo(1);
     }
 }

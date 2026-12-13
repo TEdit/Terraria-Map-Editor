@@ -4,7 +4,6 @@ using TEdit.Geometry;
 using TEdit.Terraria;
 using TEdit.Terraria.Editor;
 using TEdit.Terraria.Objects;
-using Xunit;
 
 namespace TEdit.Tests.Editor;
 
@@ -19,7 +18,7 @@ public class SpritePlacerTests
     /// Tests the ChristmasTree code path of Place(ITileData).
     /// Verifies tiles are actually written back to the array.
     /// </summary>
-    [Fact]
+    [Test]
     public void Place_ChristmasTree_WritesTilesToWorld()
     {
         // Arrange — 4x4 buffer with empty tiles
@@ -59,7 +58,7 @@ public class SpritePlacerTests
     /// Tests the normal (non-ChristmasTree) code path of Place(ITileData).
     /// Uses a simple tile type to verify UV values are written through.
     /// </summary>
-    [Fact]
+    [Test]
     public void Place_NormalSprite_WritesTilesToWorld()
     {
         // Arrange
@@ -96,7 +95,7 @@ public class SpritePlacerTests
     /// <summary>
     /// Verifies that tiles outside the sprite placement area are NOT modified.
     /// </summary>
-    [Fact]
+    [Test]
     public void Place_DoesNotModifyTilesOutsidePlacement()
     {
         // Arrange

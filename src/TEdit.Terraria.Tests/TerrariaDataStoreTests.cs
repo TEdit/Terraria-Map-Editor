@@ -3,7 +3,7 @@ using TEdit.Terraria.Objects;
 
 namespace TEdit.Terraria.Tests;
 
-[Collection("SharedState")]
+[NotInParallel]
 public class TerrariaDataStoreTests : IDisposable
 {
     public TerrariaDataStoreTests()
@@ -17,7 +17,7 @@ public class TerrariaDataStoreTests : IDisposable
         TerrariaDataStore.Reset();
     }
 
-    [Fact]
+    [Test]
     public void Initialize_LoadsFromEmbeddedResources()
     {
         var store = TerrariaDataStore.Initialize();
@@ -26,7 +26,7 @@ public class TerrariaDataStoreTests : IDisposable
         TerrariaDataStore.Instance.ShouldBe(store);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_LoadsTiles()
     {
         var store = TerrariaDataStore.Initialize();
@@ -37,7 +37,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.Tiles[0].Id.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_TileCount_MatchesExpected()
     {
         var store = TerrariaDataStore.Initialize();
@@ -47,7 +47,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.Tiles.Count.ShouldBeGreaterThanOrEqualTo(692);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_LoadsWalls()
     {
         var store = TerrariaDataStore.Initialize();
@@ -57,7 +57,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.Walls[0].Name.ShouldBe("Sky");
     }
 
-    [Fact]
+    [Test]
     public void Initialize_WallCount_MatchesExpected()
     {
         var store = TerrariaDataStore.Initialize();
@@ -65,7 +65,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.Walls.Count.ShouldBeGreaterThanOrEqualTo(346);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_LoadsItems()
     {
         var store = TerrariaDataStore.Initialize();
@@ -74,7 +74,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.ItemById.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_ItemCount_MatchesExpected()
     {
         var store = TerrariaDataStore.Initialize();
@@ -82,7 +82,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.Items.Count.ShouldBeGreaterThanOrEqualTo(5400);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_LoadsNpcs()
     {
         var store = TerrariaDataStore.Initialize();
@@ -91,7 +91,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.NpcNameById.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_NpcLookup_WorksBothWays()
     {
         var store = TerrariaDataStore.Initialize();
@@ -101,7 +101,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.NpcNameById[guideId].ShouldBe("Guide");
     }
 
-    [Fact]
+    [Test]
     public void Initialize_LoadsPaints()
     {
         var store = TerrariaDataStore.Initialize();
@@ -109,7 +109,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.Paints.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_LoadsPrefixes()
     {
         var store = TerrariaDataStore.Initialize();
@@ -117,7 +117,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.PrefixById.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_LoadsGlobalColors()
     {
         var store = TerrariaDataStore.Initialize();
@@ -125,7 +125,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.GlobalColors.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_LoadsVersionManager()
     {
         var store = TerrariaDataStore.Initialize();
@@ -134,7 +134,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.VersionManager!.GetMaxVersion().ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_LoadsBestiary()
     {
         var store = TerrariaDataStore.Initialize();
@@ -143,7 +143,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.BestiaryNpcById.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_LoadsMorphs()
     {
         var store = TerrariaDataStore.Initialize();
@@ -152,7 +152,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.Morphs!.Biomes.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void Initialize_LoadsIndependentSafeAndGenerateMorphProfiles()
     {
         var store = TerrariaDataStore.Initialize();
@@ -173,7 +173,7 @@ public class TerrariaDataStoreTests : IDisposable
         generateDeletes.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void GenerateMorphProfile_RetainsBroadSnowAndDesertTerrainGeneration()
     {
         var store = TerrariaDataStore.Initialize();
@@ -191,7 +191,7 @@ public class TerrariaDataStoreTests : IDisposable
             .SourceIds.ShouldContain((ushort)0);
     }
 
-    [Fact]
+    [Test]
     public void TileBricks_ContainsOnlyNonFramedTiles()
     {
         var store = TerrariaDataStore.Initialize();
@@ -207,7 +207,7 @@ public class TerrariaDataStoreTests : IDisposable
         }
     }
 
-    [Fact]
+    [Test]
     public void TileById_CanLookUpDirt()
     {
         var store = TerrariaDataStore.Initialize();
@@ -216,7 +216,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.TileById[0].Name.ShouldBe("Dirt Block");
     }
 
-    [Fact]
+    [Test]
     public void Chests_AreDerivedFromTileFrames()
     {
         var store = TerrariaDataStore.Initialize();
@@ -229,7 +229,7 @@ public class TerrariaDataStoreTests : IDisposable
         }
     }
 
-    [Fact]
+    [Test]
     public void Signs_AreDerivedFromTileFrames()
     {
         var store = TerrariaDataStore.Initialize();
@@ -242,7 +242,7 @@ public class TerrariaDataStoreTests : IDisposable
         }
     }
 
-    [Fact]
+    [Test]
     public void CategoryDictionaries_ArePopulatedFromItemFlags()
     {
         var store = TerrariaDataStore.Initialize();
@@ -261,7 +261,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.DyeItems.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void TileFrameImportant_HasCorrectLength()
     {
         var store = TerrariaDataStore.Initialize();
@@ -269,7 +269,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.TileFrameImportant.Length.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void InitializeFrom_CreatesStoreWithProvidedData()
     {
         var tiles = new List<TileProperty>
@@ -285,13 +285,13 @@ public class TerrariaDataStoreTests : IDisposable
         store.TileById[0].Name.ShouldBe("Test Tile");
     }
 
-    [Fact]
+    [Test]
     public void Instance_ThrowsIfNotInitialized()
     {
         Should.Throw<InvalidOperationException>(() => _ = TerrariaDataStore.Instance);
     }
 
-    [Fact]
+    [Test]
     public void VersionManager_GetData_ReturnsVersionData()
     {
         var store = TerrariaDataStore.Initialize();
@@ -304,7 +304,7 @@ public class TerrariaDataStoreTests : IDisposable
         data.MaxWallId.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void ApplyWorldVersion_UpdatesLimits()
     {
         var store = TerrariaDataStore.Initialize();
@@ -317,7 +317,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.MaxNpcId.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void BestiaryLookups_AreCorrectlyPopulated()
     {
         var store = TerrariaDataStore.Initialize();
@@ -332,7 +332,7 @@ public class TerrariaDataStoreTests : IDisposable
         store.BestiaryNearIDs.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void MorphConfig_IsMoss_Works()
     {
         var store = TerrariaDataStore.Initialize();

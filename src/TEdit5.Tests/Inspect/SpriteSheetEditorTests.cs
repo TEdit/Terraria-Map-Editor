@@ -1,6 +1,6 @@
+using TUnit.Assertions.Enums;
 using System.Text.Json;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -31,12 +31,12 @@ public class SpriteSheetEditorTests
         ]
     };
 
-    [Fact]
+    [Test]
     public async Task CopyRoundTripsAndCannotReplaceFilesOrChangeTheCatalog()
     {
         var original = Sheet();
         var viewModel = new SpriteSheetEditorViewModel(original, 1);
-        Assert.Equal("Gold", viewModel.SelectedFrame!.Name);
+        await Assert.That(viewModel.SelectedFrame!.Name).IsEqualTo("Gold");
         viewModel.SelectedFrame.Name = "Metal";
         viewModel.TextureGridY = 18;
         viewModel.CoordinateHeightsText = "16, 18";
@@ -44,30 +44,30 @@ public class SpriteSheetEditorTests
         try
         {
             await viewModel.ExportAsync(path);
-            var json = await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken);
+            var json = await File.ReadAllTextAsync(path, TestContext.Current!.Execution.CancellationToken);
             var copy = JsonSerializer.Deserialize<ModTileOverrideFile>(json, TEditJsonSerializer.DefaultOptions)!;
             var sheet = copy.Tiles["Cabinet"];
-            Assert.Equal([16, 18], sheet.CoordinateHeights!);
-            Assert.Equal(18, sheet.TextureGrid.Y);
-            Assert.Equal(new Vector2Short(3, 2), sheet.FrameSize![1]);
-            Assert.Equal("Metal", sheet.Frames![1].Name);
-            Assert.Equal(FrameAnchor.Bottom, sheet.Frames[1].Anchor);
-            Assert.Equal([1, 2, 3, 4], sheet.Frames[0].SourceRect!);
-            Assert.Equal(5, sheet.Frames[0].Id);
-            Assert.Equal("Gold", original.Frames![1].Name);
-            Assert.Equal(16, original.TextureGrid.Y);
+            await Assert.That(sheet.CoordinateHeights!).IsEquivalentTo(new short[] { 16, 18 }, CollectionOrdering.Matching);
+            await Assert.That(sheet.TextureGrid.Y).IsEqualTo(18);
+            await Assert.That(sheet.FrameSize![1]).IsEqualTo(new Vector2Short(3, 2));
+            await Assert.That(sheet.Frames![1].Name).IsEqualTo("Metal");
+            await Assert.That(sheet.Frames[1].Anchor).IsEqualTo(FrameAnchor.Bottom);
+            await Assert.That(sheet.Frames[0].SourceRect!).IsEquivalentTo([1, 2, 3, 4], CollectionOrdering.Matching);
+            await Assert.That(sheet.Frames[0].Id).IsEqualTo(5);
+            await Assert.That(original.Frames![1].Name).IsEqualTo("Gold");
+            await Assert.That(original.TextureGrid.Y).IsEqualTo(16);
             viewModel.Remove(viewModel.SelectedFrame);
-            await Assert.ThrowsAsync<IOException>(() => viewModel.ExportAsync(path));
-            Assert.Equal(json, await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
+            await Assert.That(() => viewModel.ExportAsync(path)).ThrowsExactly<IOException>();
+            await Assert.That(await File.ReadAllTextAsync(path, TestContext.Current!.Execution.CancellationToken)).IsEqualTo(json);
             viewModel.Reset();
-            Assert.Equal(2, viewModel.Frames.Count);
-            Assert.Equal("Gold", viewModel.SelectedFrame!.Name);
+            await Assert.That(viewModel.Frames.Count).IsEqualTo(2);
+            await Assert.That(viewModel.SelectedFrame!.Name).IsEqualTo("Gold");
         }
         finally { File.Delete(path); }
     }
 
-    [Fact]
-    public void WrappedSheetSelectionAndExportUseInverseCoordinates()
+    [Test]
+    public async Task WrappedSheetSelectionAndExportUseInverseCoordinates()
     {
         var tile = WorldConfiguration.TileProperties.First(t =>
             t.TextureWrap is { Axis: TextureWrapAxis.U, WrapThreshold: > 0, OffsetIncrement: > 0, ConditionalV: null });
@@ -79,45 +79,45 @@ public class SpriteSheetEditorTests
         };
         model.Regenerate(1, wrap.OffsetIncrement + 1);
         var frame = model.Frames.Last();
-        Assert.Equal(new Vector2Short((short)wrap.WrapThreshold, 0), frame.ToFrameProperty().UV);
-        Assert.Equal(new Vector2Short(0, (short)wrap.OffsetIncrement), model.TexturePosition(frame));
+        await Assert.That(frame.ToFrameProperty().UV).IsEqualTo(new Vector2Short((short)wrap.WrapThreshold, 0));
+        await Assert.That(model.TexturePosition(frame)).IsEqualTo(new Vector2Short(0, (short)wrap.OffsetIncrement));
     }
 
-    [Theory]
-    [InlineData(false, 4)]
-    [InlineData(true, 2)]
-    public void FramesUseRowHeightsAndOmitStackedAnimationRows(bool animated, int count)
+    [Test]
+    [Arguments(false, 4)]
+    [Arguments(true, 2)]
+    public async Task FramesUseRowHeightsAndOmitStackedAnimationRows(bool animated, int count)
     {
         var model = new SpriteSheetEditorViewModel(Sheet())
         {
             CoordinateHeightsText = "16, 18", IsAnimated = animated
         };
         model.Regenerate(70, 74);
-        Assert.Equal(count, model.Frames.Count);
-        Assert.Equal(36, model.Frames[1].UvX);
-        Assert.Equal(36, model.Frames[0].PixelHeight);
-        if (!animated) Assert.Equal(38, model.Frames[2].UvY);
+        await Assert.That(model.Frames.Count).IsEqualTo(count);
+        await Assert.That(model.Frames[1].UvX).IsEqualTo(36);
+        await Assert.That(model.Frames[0].PixelHeight).IsEqualTo(36);
+        if (!animated) await Assert.That(model.Frames[2].UvY).IsEqualTo(38);
         model.CoordinateHeightsText = "";
         model.Regenerate(70, 70, single: true);
-        Assert.Equal(4, Assert.Single(model.Frames).SizeX);
+        await Assert.That(model.Frames.ShouldHaveSingleItem().SizeX).IsEqualTo(4);
         model.Regenerate(70, 70, new byte[70 * 70 * 4]);
-        Assert.Equal(1, model.FrameSizeX);
-        Assert.Equal(animated ? 4 : 16, model.Frames.Count);
+        await Assert.That(model.FrameSizeX).IsEqualTo(1);
+        await Assert.That(model.Frames.Count).IsEqualTo(animated ? 4 : 16);
     }
 
-    [Theory]
-    [InlineData("16")]
-    [InlineData("16,")]
-    [InlineData("0,10")]
-    [InlineData("16,40000")]
-    public void InvalidRowHeightsAreRejected(string heights)
+    [Test]
+    [Arguments("16")]
+    [Arguments("16,")]
+    [Arguments("0,10")]
+    [Arguments("16,40000")]
+    public async Task InvalidRowHeightsAreRejected(string heights)
     {
         var vm = new SpriteSheetEditorViewModel(Sheet()) { CoordinateHeightsText = heights };
-        Assert.Throws<InvalidDataException>(() => vm.BuildCopy());
+        await Assert.That(() => vm.BuildCopy()).ThrowsExactly<InvalidDataException>();
     }
 
-    [AvaloniaFact]
-    public void EditorBindsTheSelectionAndResetsWithoutChangingItsSource()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task EditorBindsTheSelectionAndResetsWithoutChangingItsSource()
     {
         var tile = Sheet();
         var dialog = new SpriteSheetEditorWindow(tile, 1);
@@ -125,32 +125,32 @@ public class SpriteSheetEditorTests
         {
             dialog.Show();
             Dispatcher.UIThread.RunJobs();
-            var vm = Assert.IsType<SpriteSheetEditorViewModel>(dialog.DataContext);
+            var vm = dialog.DataContext.ShouldBeOfType<SpriteSheetEditorViewModel>();
             var list = dialog.FindControl<ListBox>("FrameList")!;
-            Assert.Equal(1, list.SelectedIndex);
-            Assert.Equal(36, dialog.FindControl<NumericUpDown>("FrameU")!.Value);
+            await Assert.That(list.SelectedIndex).IsEqualTo(1);
+            await Assert.That(dialog.FindControl<NumericUpDown>("FrameU")!.Value).IsEqualTo(36);
             dialog.FindControl<Button>("AddButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             dialog.FindControl<TextBox>("FrameName")!.Text = "New";
             dialog.FindControl<NumericUpDown>("FrameU")!.Value = 72;
             dialog.GetVisualDescendants().OfType<ComboBox>().Single().SelectedIndex = 2;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(3, list.ItemCount);
-            Assert.Equal(2, list.SelectedIndex);
-            Assert.Equal("New", vm.SelectedFrame!.Name);
-            Assert.Equal(72, vm.SelectedFrame.UvX);
-            Assert.Equal(FrameAnchor.Right, vm.SelectedFrame.Anchor);
-            Assert.Equal(2, tile.Frames!.Count);
+            await Assert.That(list.ItemCount).IsEqualTo(3);
+            await Assert.That(list.SelectedIndex).IsEqualTo(2);
+            await Assert.That(vm.SelectedFrame!.Name).IsEqualTo("New");
+            await Assert.That(vm.SelectedFrame.UvX).IsEqualTo(72);
+            await Assert.That(vm.SelectedFrame.Anchor).IsEqualTo(FrameAnchor.Right);
+            await Assert.That(tile.Frames!.Count).IsEqualTo(2);
             var reset = dialog.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, Language.common_reset));
             reset.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert.Equal(2, list.ItemCount);
-            Assert.Equal(1, list.SelectedIndex);
-            Assert.Equal(FrameAnchor.Bottom, vm.SelectedFrame!.Anchor);
+            await Assert.That(list.ItemCount).IsEqualTo(2);
+            await Assert.That(list.SelectedIndex).IsEqualTo(1);
+            await Assert.That(vm.SelectedFrame!.Anchor).IsEqualTo(FrameAnchor.Bottom);
         }
         finally { dialog.Close(); }
     }
 
-    [AvaloniaFact]
-    public void BrowserEnablesEditingOnlyWhenASheetIsSelected()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task BrowserEnablesEditingOnlyWhenASheetIsSelected()
     {
         var tile = Sheet();
         var vm = new SpriteBrowserViewModel([tile]);
@@ -160,15 +160,15 @@ public class SpriteSheetEditorTests
         {
             owner.Show();
             var button = browser.FindControl<Button>("EditButton")!;
-            Assert.False(button.IsEnabled);
+            await Assert.That(button.IsEnabled).IsFalse();
             vm.SelectedSheet = vm.Sheets.Single();
-            Assert.Same(tile, vm.SelectedTile);
-            Assert.True(button.IsEnabled);
+            await Assert.That(vm.SelectedTile).IsSameReferenceAs(tile);
+            await Assert.That(button.IsEnabled).IsTrue();
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            var dialog = Assert.IsType<SpriteSheetEditorWindow>(Assert.Single(owner.OwnedWindows));
+            var dialog = owner.OwnedWindows.ShouldHaveSingleItem().ShouldBeOfType<SpriteSheetEditorWindow>();
             dialog.Close();
             vm.Clear();
-            Assert.False(button.IsEnabled);
+            await Assert.That(button.IsEnabled).IsFalse();
         }
         finally { owner.Close(); }
     }

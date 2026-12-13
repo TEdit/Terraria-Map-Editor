@@ -1,35 +1,35 @@
+using Shouldly;
 using System.IO;
-using Xunit;
 
 namespace TEdit.Terraria.Tests;
 
 public class CreativePowersTests
 {
-    [Theory]
-    [InlineData(CreativePowerId.biomespread_setfrozen)]
-    [InlineData(CreativePowerId.time_setfrozen)]
-    [InlineData(CreativePowerId.rain_setfrozen)]
-    [InlineData(CreativePowerId.wind_setfrozen)]
+    [Test]
+    [Arguments(CreativePowerId.biomespread_setfrozen)]
+    [Arguments(CreativePowerId.time_setfrozen)]
+    [Arguments(CreativePowerId.rain_setfrozen)]
+    [Arguments(CreativePowerId.wind_setfrozen)]
     public void FreezePower_MissingFromWorld_CanBeEnabledAndDisabledAcrossReloads(CreativePowerId id)
     {
         var powers = new CreativePowers();
-        Assert.Null(powers.GetPowerBool(id));
+        powers.GetPowerBool(id).ShouldBeNull();
 
         powers.SetPowerStateSafe(id, isEnabled: true);
         powers = Reload(powers);
-        Assert.True(powers.GetPowerBool(id));
+        powers.GetPowerBool(id).ShouldBe(true);
 
         powers.SetPowerStateSafe(id, isEnabled: false);
         powers = Reload(powers);
-        Assert.False(powers.GetPowerBool(id));
+        powers.GetPowerBool(id).ShouldBe(false);
     }
 
-    [Fact]
+    [Test]
     public void FreezePower_NullValue_DoesNotAddOrChangeSetting()
     {
         var powers = new CreativePowers();
         powers.SetPowerStateSafe(CreativePowerId.biomespread_setfrozen);
-        Assert.Null(Reload(powers).GetPowerBool(CreativePowerId.biomespread_setfrozen));
+        Reload(powers).GetPowerBool(CreativePowerId.biomespread_setfrozen).ShouldBeNull();
 
         powers.SetPowerState(new CreativePowerArgs
         {
@@ -37,7 +37,7 @@ public class CreativePowersTests
             IsActive = true
         });
         powers.SetPowerStateSafe(CreativePowerId.biomespread_setfrozen);
-        Assert.True(Reload(powers).GetPowerBool(CreativePowerId.biomespread_setfrozen));
+        Reload(powers).GetPowerBool(CreativePowerId.biomespread_setfrozen).ShouldBe(true);
     }
 
     private static CreativePowers Reload(CreativePowers powers)
@@ -52,7 +52,7 @@ public class CreativePowersTests
         using var reader = new BinaryReader(stream);
         var world = new World { Version = 326 };
         World.LoadCreativePowers(reader, world);
-        Assert.Equal(stream.Length, stream.Position);
+        stream.Position.ShouldBe(stream.Length);
         return world.CreativePowers;
     }
 }

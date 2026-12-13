@@ -47,7 +47,7 @@ public class WorldHeaderPatcherTests : IDisposable
         return reader.ReadUInt64();
     }
 
-    [Fact]
+    [Test]
     public void SetFavorite_True_OnNonFavorite()
     {
         var path = CreateMinimalWorldFile(flags: 0x0);
@@ -57,7 +57,7 @@ public class WorldHeaderPatcherTests : IDisposable
         ReadFlagsFromFile(path).ShouldBe(0x1uL);
     }
 
-    [Fact]
+    [Test]
     public void SetFavorite_False_OnFavorite()
     {
         var path = CreateMinimalWorldFile(flags: 0x1);
@@ -67,7 +67,7 @@ public class WorldHeaderPatcherTests : IDisposable
         ReadFlagsFromFile(path).ShouldBe(0x0uL);
     }
 
-    [Fact]
+    [Test]
     public void SetFavorite_True_AlreadyTrue()
     {
         var path = CreateMinimalWorldFile(flags: 0x1);
@@ -77,7 +77,7 @@ public class WorldHeaderPatcherTests : IDisposable
         ReadFlagsFromFile(path).ShouldBe(0x1uL);
     }
 
-    [Fact]
+    [Test]
     public void SetFavorite_RoundTrip_ReadBack()
     {
         var path = CreateMinimalWorldFile(flags: 0x0);
@@ -91,7 +91,7 @@ public class WorldHeaderPatcherTests : IDisposable
         flagsAfterClear.ShouldBe(0x0uL);
     }
 
-    [Fact]
+    [Test]
     public void SetFavorite_PreservesOtherBits()
     {
         ulong originalFlags = 0xFFFF_FFFF_FFFF_FFF0;
@@ -102,21 +102,21 @@ public class WorldHeaderPatcherTests : IDisposable
         ReadFlagsFromFile(path).ShouldBe(0xFFFF_FFFF_FFFF_FFF1uL);
     }
 
-    [Fact]
+    [Test]
     public void SetFavorite_NullPath_Throws()
     {
         Should.Throw<ArgumentNullException>(() =>
             WorldHeaderPatcher.SetFavorite(null!, true));
     }
 
-    [Fact]
+    [Test]
     public void SetFavorite_MissingFile_Throws()
     {
         Should.Throw<FileNotFoundException>(() =>
             WorldHeaderPatcher.SetFavorite(@"C:\nonexistent\fake.wld", true));
     }
 
-    [Fact]
+    [Test]
     public void SetFavorite_VersionBelow140_Throws()
     {
         var path = CreateMinimalWorldFile(version: 100);
@@ -128,7 +128,7 @@ public class WorldHeaderPatcherTests : IDisposable
         ex.Message.ShouldContain("140");
     }
 
-    [Fact]
+    [Test]
     public void SetFavorite_CompressedWorld_Throws()
     {
         // Write the compressed magic number as the version field
@@ -147,7 +147,7 @@ public class WorldHeaderPatcherTests : IDisposable
             .Message.ShouldContain("compressed");
     }
 
-    [Fact]
+    [Test]
     public void SetFavorite_InvalidMagic_Throws()
     {
         var path = CreateMinimalWorldFile(magic: "INVALID");
@@ -157,7 +157,7 @@ public class WorldHeaderPatcherTests : IDisposable
             .Message.ShouldContain("magic");
     }
 
-    [Fact]
+    [Test]
     public void SetFavorite_InvalidFileType_Throws()
     {
         var path = CreateMinimalWorldFile(fileType: 0x01); // Map, not World
@@ -167,7 +167,7 @@ public class WorldHeaderPatcherTests : IDisposable
             .Message.ShouldContain("world");
     }
 
-    [Fact]
+    [Test]
     public void SetFavorite_ChineseMagic_Works()
     {
         var path = CreateMinimalWorldFile(magic: "xindong", flags: 0x0);

@@ -4,26 +4,20 @@ using System.Linq;
 using TEdit.Editor;
 using TEdit.Geometry;
 using TEdit.Common.Geometry;
-using Xunit;
-using Xunit.Abstractions;
+using Shouldly;
 
 namespace TEdit.Tests.Editor;
 
 public class BrushShapeTests
 {
-    private readonly ITestOutputHelper _output;
 
-    public BrushShapeTests(ITestOutputHelper output)
-    {
-        _output = output;
-    }
 
-    [Theory]
-    [InlineData(10, 10)]
-    [InlineData(11, 11)]
-    [InlineData(20, 20)]
-    [InlineData(21, 21)]
-    [InlineData(20, 10)]
+    [Test]
+    [Arguments(10, 10)]
+    [Arguments(11, 11)]
+    [Arguments(20, 20)]
+    [Arguments(21, 21)]
+    [Arguments(20, 10)]
     public void CrossShape_EndpointsShouldMatchRectangleCorners(int width, int height)
     {
         var brush = new BrushSettings();
@@ -40,7 +34,7 @@ public class BrushShapeTests
         int rectMinY = rectPoints.Min(p => p.Y);
         int rectMaxY = rectPoints.Max(p => p.Y);
 
-        _output.WriteLine($"Rectangle bounds for {width}x{height}: X=[{rectMinX},{rectMaxX}] Y=[{rectMinY},{rectMaxY}]");
+        TestContext.Current!.OutputWriter.WriteLine($"Rectangle bounds for {width}x{height}: X=[{rectMinX},{rectMaxX}] Y=[{rectMinY},{rectMaxY}]");
 
         // Get cross points
         brush.Shape = BrushShape.Cross;
@@ -51,19 +45,19 @@ public class BrushShapeTests
         int crossMinY = crossPoints.Min(p => p.Y);
         int crossMaxY = crossPoints.Max(p => p.Y);
 
-        _output.WriteLine($"Cross bounds for {width}x{height}: X=[{crossMinX},{crossMaxX}] Y=[{crossMinY},{crossMaxY}]");
+        TestContext.Current!.OutputWriter.WriteLine($"Cross bounds for {width}x{height}: X=[{crossMinX},{crossMaxX}] Y=[{crossMinY},{crossMaxY}]");
 
         // Cross shape endpoints should reach the rectangle corners
-        Assert.Equal(rectMinX, crossMinX);
-        Assert.Equal(rectMaxX, crossMaxX);
-        Assert.Equal(rectMinY, crossMinY);
-        Assert.Equal(rectMaxY, crossMaxY);
+        crossMinX.ShouldBe(rectMinX);
+        crossMaxX.ShouldBe(rectMaxX);
+        crossMinY.ShouldBe(rectMinY);
+        crossMaxY.ShouldBe(rectMaxY);
     }
 
-    [Theory]
-    [InlineData(10, 10)]
-    [InlineData(11, 11)]
-    [InlineData(20, 20)]
+    [Test]
+    [Arguments(10, 10)]
+    [Arguments(11, 11)]
+    [Arguments(20, 20)]
     public void CrossShape_PreviewAndPaintUseSamePoints(int width, int height)
     {
         var brush = new BrushSettings();
@@ -81,7 +75,7 @@ public class BrushShapeTests
         brush.StampOffsets(center, paintBuffer);
         var paintPoints = new HashSet<Vector2Int32>(paintBuffer);
 
-        _output.WriteLine($"Preview points: {previewPoints.Count}, Paint points: {paintPoints.Count}");
+        TestContext.Current!.OutputWriter.WriteLine($"Preview points: {previewPoints.Count}, Paint points: {paintPoints.Count}");
 
         // Both should produce identical points (before ThickenLine, which is applied to paint but not preview in GetShapePoints)
         // Actually both paths apply ThickenLine - let's check
@@ -89,17 +83,17 @@ public class BrushShapeTests
         var onlyInPaint = paintPoints.Except(previewPoints).ToList();
 
         if (onlyInPreview.Count > 0)
-            _output.WriteLine($"Only in preview: {string.Join(", ", onlyInPreview.Take(10))}");
+            TestContext.Current!.OutputWriter.WriteLine($"Only in preview: {string.Join(", ", onlyInPreview.Take(10))}");
         if (onlyInPaint.Count > 0)
-            _output.WriteLine($"Only in paint: {string.Join(", ", onlyInPaint.Take(10))}");
+            TestContext.Current!.OutputWriter.WriteLine($"Only in paint: {string.Join(", ", onlyInPaint.Take(10))}");
 
-        Assert.Equal(previewPoints.Count, paintPoints.Count);
-        Assert.True(previewPoints.SetEquals(paintPoints), "Preview and paint points should be identical");
+        paintPoints.Count.ShouldBe(previewPoints.Count);
+        previewPoints.SetEquals(paintPoints).ShouldBeTrue("Preview and paint points should be identical");
     }
 
-    [Theory]
-    [InlineData(10, 10)]
-    [InlineData(20, 20)]
+    [Test]
+    [Arguments(10, 10)]
+    [Arguments(20, 20)]
     public void CrossShape_VisualizeBounds(int width, int height)
     {
         var brush = new BrushSettings();
@@ -120,8 +114,8 @@ public class BrushShapeTests
         int minY = Math.Min(rectPoints.Min(p => p.Y), crossPoints.Min(p => p.Y)) - 1;
         int maxY = Math.Max(rectPoints.Max(p => p.Y), crossPoints.Max(p => p.Y)) + 1;
 
-        _output.WriteLine($"Visualization for {width}x{height} brush:");
-        _output.WriteLine($"R=rect only, X=cross only, B=both, .=empty");
+        TestContext.Current!.OutputWriter.WriteLine($"Visualization for {width}x{height} brush:");
+        TestContext.Current!.OutputWriter.WriteLine($"R=rect only, X=cross only, B=both, .=empty");
         for (int y = minY; y <= maxY; y++)
         {
             var row = new char[maxX - minX + 1];
@@ -137,15 +131,15 @@ public class BrushShapeTests
                     _ => '.'
                 };
             }
-            _output.WriteLine($"  y={y,3}: {new string(row)}");
+            TestContext.Current!.OutputWriter.WriteLine($"  y={y,3}: {new string(row)}");
         }
     }
 
-    [Theory]
-    [InlineData(10, 10)]
-    [InlineData(20, 20)]
-    [InlineData(11, 11)]
-    [InlineData(20, 10)]
+    [Test]
+    [Arguments(10, 10)]
+    [Arguments(20, 20)]
+    [Arguments(11, 11)]
+    [Arguments(20, 10)]
     public void LineShape_PreviewOffsetMatchesBrushOffset(int width, int height)
     {
         var brush = new BrushSettings();
@@ -164,18 +158,18 @@ public class BrushShapeTests
             int previewOffsetX = -minX;
             int previewOffsetY = -minY;
 
-            _output.WriteLine($"{shape} {width}x{height}: PreviewOffset=({previewOffsetX},{previewOffsetY}) Brush.Offset=({brush.OffsetX},{brush.OffsetY})");
+            TestContext.Current!.OutputWriter.WriteLine($"{shape} {width}x{height}: PreviewOffset=({previewOffsetX},{previewOffsetY}) Brush.Offset=({brush.OffsetX},{brush.OffsetY})");
 
-            Assert.Equal(brush.OffsetX, previewOffsetX);
-            Assert.Equal(brush.OffsetY, previewOffsetY);
+            previewOffsetX.ShouldBe(brush.OffsetX);
+            previewOffsetY.ShouldBe(brush.OffsetY);
         }
     }
 
-    [Theory]
-    [InlineData(BrushShape.Left, 10, 10)]
-    [InlineData(BrushShape.Right, 10, 10)]
-    [InlineData(BrushShape.Left, 20, 20)]
-    [InlineData(BrushShape.Right, 20, 20)]
+    [Test]
+    [Arguments(BrushShape.Left, 10, 10)]
+    [Arguments(BrushShape.Right, 10, 10)]
+    [Arguments(BrushShape.Left, 20, 20)]
+    [Arguments(BrushShape.Right, 20, 20)]
     public void DiagonalShape_EndpointsShouldMatchRectangleCorners(BrushShape shape, int width, int height)
     {
         var brush = new BrushSettings();
@@ -201,12 +195,12 @@ public class BrushShapeTests
         int diagMinY = diagPoints.Min(p => p.Y);
         int diagMaxY = diagPoints.Max(p => p.Y);
 
-        _output.WriteLine($"{shape} bounds for {width}x{height}: X=[{diagMinX},{diagMaxX}] Y=[{diagMinY},{diagMaxY}]");
-        _output.WriteLine($"Rectangle bounds: X=[{rectMinX},{rectMaxX}] Y=[{rectMinY},{rectMaxY}]");
+        TestContext.Current!.OutputWriter.WriteLine($"{shape} bounds for {width}x{height}: X=[{diagMinX},{diagMaxX}] Y=[{diagMinY},{diagMaxY}]");
+        TestContext.Current!.OutputWriter.WriteLine($"Rectangle bounds: X=[{rectMinX},{rectMaxX}] Y=[{rectMinY},{rectMaxY}]");
 
-        Assert.Equal(rectMinX, diagMinX);
-        Assert.Equal(rectMaxX, diagMaxX);
-        Assert.Equal(rectMinY, diagMinY);
-        Assert.Equal(rectMaxY, diagMaxY);
+        diagMinX.ShouldBe(rectMinX);
+        diagMaxX.ShouldBe(rectMaxX);
+        diagMinY.ShouldBe(rectMinY);
+        diagMaxY.ShouldBe(rectMaxY);
     }
 }

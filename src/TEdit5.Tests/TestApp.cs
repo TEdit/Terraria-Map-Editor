@@ -1,11 +1,33 @@
+global using TUnit.Core.Executors;
 using Avalonia;
 using Avalonia.Headless;
 using ReactiveUI.Avalonia;
 using TEdit5.Services;
-
-[assembly: AvaloniaTestApplication(typeof(TEdit5.Tests.TestApp))]
+using TUnit.Core.Interfaces;
 
 namespace TEdit5.Tests;
+
+// One dispatcher serves all UI tests. PerTest creates a fresh application for each dispatched case.
+public sealed class HeadlessExecutor : ITestExecutor
+{
+    private static readonly Lazy<HeadlessUnitTestSession> Session = new(() =>
+        HeadlessUnitTestSession.StartNew(typeof(TestApp), AvaloniaTestIsolationLevel.PerTest));
+
+    public async ValueTask ExecuteTest(TestContext context, Func<ValueTask> test)
+    {
+        await Session.Value.Dispatch(async () =>
+        {
+            await test();
+            return true;
+        }, context.Execution.CancellationToken);
+    }
+
+    [After(Assembly)]
+    public static async Task StopSession()
+    {
+        if (Session.IsValueCreated) await Session.Value.DisposeAsync();
+    }
+}
 
 public static class TestApp
 {

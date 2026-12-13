@@ -1,11 +1,11 @@
+using Shouldly;
 using System.IO;
-using Xunit;
 
 namespace TEdit.Terraria.Tests;
 
 public class WorldFileV2HeaderTests
 {
-    [Fact]
+    [Test]
     public void Version326_LightningSeedFlags_RoundTrip()
     {
         var source = new World
@@ -29,9 +29,9 @@ public class WorldFileV2HeaderTests
         using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         World.LoadHeaderFlags(reader, target, (int)stream.Length);
 
-        Assert.True(target.MoreLightningSeed);
-        Assert.True(target.NoLightningSeed);
-        Assert.Equal("manifest", target.WorldManifestData);
-        Assert.Equal(stream.Length, stream.Position);
+        target.MoreLightningSeed.ShouldBeTrue();
+        target.NoLightningSeed.ShouldBeTrue();
+        target.WorldManifestData.ShouldBe("manifest");
+        stream.Position.ShouldBe(stream.Length);
     }
 }

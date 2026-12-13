@@ -24,7 +24,7 @@ public class FileMaintenanceIntegrationTests : IDisposable
         try { Directory.Delete(_tempDir, true); } catch { }
     }
 
-    [Fact]
+    [Test]
     public void CleanupOldWorldBackups_KeepsNewestN()
     {
         string backupPath = Path.Combine(_tempDir, "backups");
@@ -49,7 +49,7 @@ public class FileMaintenanceIntegrationTests : IDisposable
         remaining.ShouldContain(f => Path.GetFileName(f).Contains("20260105"));
     }
 
-    [Fact]
+    [Test]
     public void CleanupOldWorldBackups_DoesNotDeleteNonMatchingFiles()
     {
         string backupPath = Path.Combine(_tempDir, "backups2");
@@ -66,7 +66,7 @@ public class FileMaintenanceIntegrationTests : IDisposable
         Directory.GetFiles(backupPath).Length.ShouldBeGreaterThanOrEqualTo(2);
     }
 
-    [Fact]
+    [Test]
     public void CleanupOldWorldBackups_EmptyDirectory_NoError()
     {
         string backupPath = Path.Combine(_tempDir, "empty");
@@ -78,7 +78,7 @@ public class FileMaintenanceIntegrationTests : IDisposable
         Directory.GetFiles(backupPath).Length.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void CleanupOldWorldBackups_NonExistentDirectory_NoError()
     {
         string backupPath = Path.Combine(_tempDir, "nonexistent");
@@ -87,7 +87,7 @@ public class FileMaintenanceIntegrationTests : IDisposable
         CleanupOldWorldBackups("MyWorld", backupPath, 3);
     }
 
-    [Fact]
+    [Test]
     public void MigrateLegacyTEditBackups_MovesFiles()
     {
         string worldsPath = Path.Combine(_tempDir, "worlds");
@@ -110,7 +110,7 @@ public class FileMaintenanceIntegrationTests : IDisposable
         Path.GetFileName(backupFiles[0]).ShouldBe("MyWorld.20260115103000.wld");
     }
 
-    [Fact]
+    [Test]
     public void MigrateLegacyTEditBackups_HandlesDoubleExtension()
     {
         string worldsPath = Path.Combine(_tempDir, "worlds2");
@@ -131,7 +131,7 @@ public class FileMaintenanceIntegrationTests : IDisposable
         Path.GetFileName(backupFiles[0]).ShouldStartWith("MyWorld.");
     }
 
-    [Fact]
+    [Test]
     public void MigrateLegacyTEditBackups_IgnoresNonTEditFiles()
     {
         string worldsPath = Path.Combine(_tempDir, "worlds3");

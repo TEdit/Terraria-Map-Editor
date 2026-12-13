@@ -1,3 +1,4 @@
+using TUnit.Assertions.Enums;
 using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
@@ -5,7 +6,6 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -31,14 +31,14 @@ public class ToolbarMcpTests
     private static readonly string[] WpfTools =
         ["Paste", "Arrow", "Selection", "Picker", "Pencil", "Brush", "Hammer", "Fill", "Point", "Sprite2", "Morph"];
 
-    [AvaloniaFact]
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task RegisteredToolbarEditsAreVisibleToAnInspectOnlyClient()
     {
-        var app = Assert.IsType<App>(Application.Current);
-        Assert.False(app.Services.GetRequiredService<EditorPreferences>().Persist);
+        var app = Application.Current.ShouldBeOfType<App>();
+        await Assert.That(app.Services.GetRequiredService<EditorPreferences>().Persist).IsFalse();
         var tools = app.Services.GetRequiredService<ToolSelectionViewModel>();
-        Assert.Equal(WpfTools, tools.Slots.Select(slot => slot.Name));
-        Assert.Equal(WpfTools.Order(), tools.Tools.Select(tool => tool.Name).Order());
+        await Assert.That(tools.Slots.Select(slot => slot.Name)).IsEquivalentTo(WpfTools, CollectionOrdering.Matching);
+        await Assert.That(tools.Tools.Select(tool => tool.Name).Order()).IsEquivalentTo(WpfTools.Order(), CollectionOrdering.Matching);
         using var model = new MainWindowViewModel(new DocumentService(), tools, new EditorPreferences());
         var world = new World(100, 100, nameof(ToolbarMcpTests), 42)
         {
@@ -74,13 +74,13 @@ public class ToolbarMcpTests
             window.Show();
             window.UpdateLayout();
             var buttons = rail.GetVisualDescendants().OfType<Button>().ToArray();
-            Assert.Equal(WpfTools, buttons.Select(b => Assert.IsAssignableFrom<IMouseTool>(b.CommandParameter).Name));
-            Assert.All(buttons, b =>
+            await Assert.That(buttons.Select(b => b.CommandParameter.ShouldBeAssignableTo<IMouseTool>()!.Name)).IsEquivalentTo(WpfTools, CollectionOrdering.Matching);
+            foreach (var b in buttons)
             {
-                Assert.True(b.IsEffectivelyEnabled && b.IsEffectivelyVisible);
-                Assert.NotNull(Assert.IsType<PathIcon>(b.Content).Data);
-                Assert.False(string.IsNullOrWhiteSpace(AutomationProperties.GetName(b)));
-            });
+                (b.IsEffectivelyEnabled && b.IsEffectivelyVisible).ShouldBeTrue();
+                b.Content.ShouldBeOfType<PathIcon>().Data.ShouldNotBeNull();
+                string.IsNullOrWhiteSpace(AutomationProperties.GetName(b)).ShouldBeFalse();
+            }
             void Click(Control control)
             {
                 window.UpdateLayout();
@@ -97,11 +97,11 @@ public class ToolbarMcpTests
                 var button = buttons.Single(b => ((IMouseTool)b.CommandParameter!).Name == name);
                 Click(button);
                 used.Add(name);
-                if (name == "Paste") Assert.NotNull(doc.Paste);
+                if (name == "Paste") doc.Paste.ShouldNotBeNull();
                 else
                 {
-                    Assert.Same(button.CommandParameter, tools.ActiveTool);
-                    Assert.Contains("active", button.Classes);
+                    tools.ActiveTool.ShouldBeSameAs(button.CommandParameter);
+                    button.Classes.ShouldContain("active");
                 }
             }
             void Stroke(int x, int y, int? endX = null, int? endY = null, MouseButton button = MouseButton.Left)
@@ -120,121 +120,121 @@ public class ToolbarMcpTests
             int port = ((IPEndPoint)probe.LocalEndpoint).Port;
             probe.Stop();
             await service.ApplyAsync(new(true, port, AllowEdits: false));
-            Assert.Equal(HostState.Running, service.State);
+            await Assert.That(service.State).IsEqualTo(HostState.Running);
             var profile = Guid.ParseExact(service.Profiles.Issue(nameof(ToolbarMcpTests))[..32], "N");
             await using var client = await AgentBridge.ConnectAsync(service.Endpoint, profile, folder.FullName, deadline.Token);
-            Assert.DoesNotContain(await client.ListToolsAsync(cancellationToken: deadline.Token), t => t.Name is "draw_line" or "execute_script");
+            await Assert.That(await client.ListToolsAsync(cancellationToken: deadline.Token)).DoesNotContain(t => t.Name is "draw_line" or "execute_script");
 
             async Task<JsonElement> Snapshot(string name, Dictionary<string, object?>? args = null)
             {
                 var reply = await client.CallToolAsync(name, args, cancellationToken: deadline.Token);
-                Assert.False(reply.IsError);
+                await Assert.That(reply.IsError).IsFalse();
                 return reply.StructuredContent!.Value.GetProperty("data").GetProperty("snapshot");
             }
             async Task<JsonElement[]> Region(int x, int y, int width = 1, int height = 1) =>
                 (await Snapshot("read_region", new() { ["x"] = x, ["y"] = y, ["width"] = width, ["height"] = height }))
                     .GetProperty("cells").EnumerateArray().ToArray();
             static int Number(JsonElement value, string field) => value.GetProperty(field).GetInt32();
-            static void Empty(JsonElement cell) => Assert.False(cell.GetProperty("active").GetBoolean());
+            static void Empty(JsonElement cell) => cell.GetProperty("active").GetBoolean().ShouldBeFalse();
             static void Stone(JsonElement cell)
             {
-                Assert.True(cell.GetProperty("active").GetBoolean());
-                Assert.Equal(1, Number(cell, "tile"));
+                cell.GetProperty("active").GetBoolean().ShouldBeTrue();
+                Number(cell, "tile").ShouldBe(1);
             }
 
             tools.TilePicker.Tile = 1;
             tools.TilePicker.TileStyleActive = true;
             tools.TilePicker.WallStyleActive = false;
-            Assert.All(await Region(10, 10, 3), Empty);
+            foreach (var item in await Region(10, 10, 3)) Empty(item);
             Choose("Pencil");
             Stroke(10, 10, 12, 10);
             var pencil = await Region(10, 10, 3);
-            Assert.All(pencil, Stone);
+            foreach (var item in pencil) Stone(item);
 
             tools.Brush.Shape = BrushShape.Square;
             tools.Brush.Width = tools.Brush.Height = 3;
-            Assert.All(await Region(19, 19, 3, 3), Empty);
+            foreach (var item in await Region(19, 19, 3, 3)) Empty(item);
             Choose("Brush");
             Stroke(20, 20);
-            Assert.All(await Region(19, 19, 3, 3), Stone);
+            foreach (var item in await Region(19, 19, 3, 3)) Stone(item);
             Empty((await Region(22, 20))[0]);
 
-            Assert.False((await Snapshot("get_selection")).GetProperty("isActive").GetBoolean());
+            await Assert.That((await Snapshot("get_selection")).GetProperty("isActive").GetBoolean()).IsFalse();
             Choose("Selection");
             Stroke(30, 30, 32, 32);
             var area = await Snapshot("get_selection");
-            Assert.True(area.GetProperty("isActive").GetBoolean());
-            Assert.Equal((30, 30, 3, 3), (Number(area, "x"), Number(area, "y"), Number(area, "width"), Number(area, "height")));
+            await Assert.That(area.GetProperty("isActive").GetBoolean()).IsTrue();
+            await Assert.That((Number(area, "x"), Number(area, "y"), Number(area, "width"), Number(area, "height"))).IsEqualTo((30, 30, 3, 3));
             tools.TilePicker.TileStyleActive = false;
             tools.TilePicker.WallStyleActive = true;
             tools.TilePicker.Wall = 2;
-            Assert.All(await Region(30, 30, 3, 3), cell => Assert.Equal(0, Number(cell, "wall")));
+            foreach (var cell in await Region(30, 30, 3, 3)) Number(cell, "wall").ShouldBe(0);
             Choose("Fill");
             Stroke(31, 31);
             var fill = await Region(29, 29, 5, 5);
             for (int i = 0; i < fill.Length; i++)
             {
                 bool edge = i % 5 is 0 or 4 || i / 5 is 0 or 4;
-                Assert.Equal(edge ? 0 : 2, Number(fill[i], "wall"));
+                await Assert.That(Number(fill[i], "wall")).IsEqualTo(edge ? 0 : 2);
             }
             Choose("Selection");
             Stroke(30, 30, button: MouseButton.Right);
-            Assert.False((await Snapshot("get_selection")).GetProperty("isActive").GetBoolean());
+            await Assert.That((await Snapshot("get_selection")).GetProperty("isActive").GetBoolean()).IsFalse();
 
             tools.Brush.Width = tools.Brush.Height = 1;
             Choose("Hammer");
             foreach (var (x, shape) in new[] { (40, "SlopeBottomLeft"), (35, "SlopeTopRight") })
             {
-                Assert.Equal("Full", (await Region(x, 40))[0].GetProperty("brickStyle").GetString());
+                await Assert.That((await Region(x, 40))[0].GetProperty("brickStyle").GetString()).IsEqualTo("Full");
                 Stroke(x, 40);
-                Assert.Equal(shape, (await Region(x, 40))[0].GetProperty("brickStyle").GetString());
+                await Assert.That((await Region(x, 40))[0].GetProperty("brickStyle").GetString()).IsEqualTo(shape);
             }
 
             tools.Morph.EnableMoss = false;
-            Assert.Equal(203, Number((await Region(45, 45))[0], "tile"));
+            await Assert.That(Number((await Region(45, 45))[0], "tile")).IsEqualTo(203);
             Choose("Morph");
             Stroke(45, 45);
             Stone((await Region(45, 45))[0]);
 
             var info = await Snapshot("get_world_info");
-            Assert.Equal((50, 30), (Number(info, "spawnX"), Number(info, "spawnY")));
+            await Assert.That((Number(info, "spawnX"), Number(info, "spawnY"))).IsEqualTo((50, 30));
             Choose("Point");
             Stroke(60, 60);
             info = await Snapshot("get_world_info");
-            Assert.Equal((60, 60), (Number(info, "spawnX"), Number(info, "spawnY")));
+            await Assert.That((Number(info, "spawnX"), Number(info, "spawnY"))).IsEqualTo((60, 60));
 
             var clipboard = new ClipboardBuffer(new(2, 1));
             clipboard.Tiles[0, 0].Wall = 3;
             clipboard.Tiles[1, 0].Wall = 4;
             doc.SelectedSchematic = clipboard;
             doc.CursorTileCoordinate = new(50, 50);
-            Assert.All(await Region(50, 50, 2), cell => Assert.Equal(0, Number(cell, "wall")));
-            Button PasteAction(string label) => Assert.Single(context.GetVisualDescendants().OfType<PasteStripView>())
+            foreach (var cell in await Region(50, 50, 2)) Number(cell, "wall").ShouldBe(0);
+            Button PasteAction(string label) => context.GetVisualDescendants().OfType<PasteStripView>().ShouldHaveSingleItem()
                 .GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == label);
             Choose("Paste");
-            Assert.All(await Region(50, 50, 2), cell => Assert.Equal(0, Number(cell, "wall")));
+            foreach (var cell in await Region(50, 50, 2)) Number(cell, "wall").ShouldBe(0);
             Click(PasteAction(Language.common_cancel));
-            Assert.Null(doc.Paste);
-            Assert.All(await Region(50, 50, 2), cell => Assert.Equal(0, Number(cell, "wall")));
+            await Assert.That(doc.Paste).IsNull();
+            foreach (var cell in await Region(50, 50, 2)) Number(cell, "wall").ShouldBe(0);
             Choose("Paste");
             Click(PasteAction(Language.common_apply));
             while (doc.Paste != null) await Task.Delay(10, deadline.Token);
-            Assert.Equal(new[] { 3, 4 }, (await Region(50, 50, 2)).Select(cell => Number(cell, "wall")));
+            await Assert.That((await Region(50, 50, 2)).Select(cell => Number(cell, "wall"))).IsEquivalentTo(new[] { 3, 4 }, CollectionOrdering.Matching);
 
-            Assert.All(await Region(70, 70, 2, 2), Empty);
-            Assert.NotEqual(SidebarTab.Sprites, model.Sidebar.Selected);
+            foreach (var item in await Region(70, 70, 2, 2)) Empty(item);
+            await Assert.That(model.Sidebar.Selected).IsNotEqualTo(SidebarTab.Sprites);
             Choose("Sprite2");
-            Assert.Equal(SidebarTab.Sprites, model.Sidebar.Selected);
-            Assert.False(model.Sidebar.IsCollapsed);
+            await Assert.That(model.Sidebar.Selected).IsEqualTo(SidebarTab.Sprites);
+            await Assert.That(model.Sidebar.IsCollapsed).IsFalse();
             var browser = doc.Inspection.GetSprites(doc);
             browser.SelectedStyle = browser.AllSheets.Single(sheet => sheet.Tile == 21).Styles.First(style => style.Style == 0);
             Stroke(70, 70);
             var chest = await Region(70, 70, 2, 2);
             for (int i = 0; i < chest.Length; i++)
             {
-                Assert.True(chest[i].GetProperty("active").GetBoolean());
-                Assert.Equal(21, Number(chest[i], "tile"));
-                Assert.Equal((18 * (i % 2), 18 * (i / 2)), (Number(chest[i], "frameU"), Number(chest[i], "frameV")));
+                await Assert.That(chest[i].GetProperty("active").GetBoolean()).IsTrue();
+                await Assert.That(Number(chest[i], "tile")).IsEqualTo(21);
+                await Assert.That((Number(chest[i], "frameU"), Number(chest[i], "frameV"))).IsEqualTo((18 * (i % 2), 18 * (i / 2)));
             }
 
             // MCP exposes the tile data, but the inspected object and picker are UI state.
@@ -243,23 +243,23 @@ public class ToolbarMcpTests
             var end = surface.TranslatePoint(new Point(70, 70), window)!.Value;
             window.MouseDown(start, MouseButton.Right);
             window.MouseMove(end, RawInputModifiers.RightMouseButton);
-            Assert.Null(doc.Inspection.SelectedObject);
+            await Assert.That(doc.Inspection.SelectedObject).IsNull();
             window.MouseUp(end, MouseButton.Right);
-            Assert.Same(Assert.Single(world.Chests), doc.Inspection.SelectedObject);
-            Assert.Equal(SidebarTab.SpecialTiles, model.Sidebar.Selected);
-            Assert.Equal(chest.Select(cell => cell.GetRawText()), (await Region(70, 70, 2, 2)).Select(cell => cell.GetRawText()));
+            await Assert.That(doc.Inspection.SelectedObject).IsSameReferenceAs(world.Chests.ShouldHaveSingleItem());
+            await Assert.That(model.Sidebar.Selected).IsEqualTo(SidebarTab.SpecialTiles);
+            await Assert.That((await Region(70, 70, 2, 2)).Select(cell => cell.GetRawText())).IsEquivalentTo(chest.Select(cell => cell.GetRawText()), CollectionOrdering.Matching);
             tools.TilePicker.Tile = 2;
             Choose("Picker");
             Stroke(10, 10);
-            Assert.Equal(1, tools.TilePicker.Tile);
+            await Assert.That(tools.TilePicker.Tile).IsEqualTo(1);
             var maskSource = (await Region(31, 31))[0];
             Stroke(31, 31, button: MouseButton.Right);
-            Assert.Equal(MaskPreset.Custom, tools.MaskSettings.MaskPreset);
-            Assert.Equal(MaskMode.Match, tools.MaskSettings.WallMaskMode);
-            Assert.Equal(2, tools.MaskSettings.WallMaskValue);
-            Assert.Equal(maskSource.GetRawText(), (await Region(31, 31))[0].GetRawText());
-            Assert.Equal(pencil.Select(cell => cell.GetRawText()), (await Region(10, 10, 3)).Select(cell => cell.GetRawText()));
-            Assert.Equal(WpfTools.Order(), used.Order());
+            await Assert.That(tools.MaskSettings.MaskPreset).IsEqualTo(MaskPreset.Custom);
+            await Assert.That(tools.MaskSettings.WallMaskMode).IsEqualTo(MaskMode.Match);
+            await Assert.That(tools.MaskSettings.WallMaskValue).IsEqualTo(2);
+            await Assert.That((await Region(31, 31))[0].GetRawText()).IsEqualTo(maskSource.GetRawText());
+            await Assert.That((await Region(10, 10, 3)).Select(cell => cell.GetRawText())).IsEquivalentTo(pencil.Select(cell => cell.GetRawText()), CollectionOrdering.Matching);
+            await Assert.That(used.Order()).IsEquivalentTo(WpfTools.Order(), CollectionOrdering.Matching);
         }
         finally
         {

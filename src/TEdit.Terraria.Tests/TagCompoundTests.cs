@@ -1,14 +1,13 @@
 using System.Collections.Generic;
 using System.IO;
 using TEdit.Common.IO;
-using Xunit;
 using Shouldly;
 
 namespace TEdit.Terraria.Tests;
 
 public class TagCompoundTests
 {
-    [Fact]
+    [Test]
     public void RoundTrip_AllTypes()
     {
         var original = new TagCompound();
@@ -56,7 +55,7 @@ public class TagCompoundTests
         loaded.GetList<TagCompound>("tagList")[0].GetString("name").ShouldBe("sword");
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_GzipCompressed()
     {
         var original = new TagCompound();
@@ -73,7 +72,7 @@ public class TagCompoundTests
         loaded.GetInt("number").ShouldBe(42);
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_EmptyCompound()
     {
         var original = new TagCompound();
@@ -87,7 +86,7 @@ public class TagCompoundTests
         loaded.Count.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_EmptyList()
     {
         var original = new TagCompound();
@@ -102,7 +101,7 @@ public class TagCompoundTests
         loaded.GetList<int>("empty").Count.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_EmptyCompoundList_WritesValidElementType()
     {
         // tModLoader rejects TagEnd (0) as a list element type.
@@ -138,7 +137,7 @@ public class TagCompoundTests
         }
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_NestedCompounds()
     {
         var root = new TagCompound();
@@ -160,7 +159,7 @@ public class TagCompoundTests
               .ShouldBe("value");
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_BoolAsBytes()
     {
         var original = new TagCompound();
@@ -176,7 +175,7 @@ public class TagCompoundTests
         loaded.GetBool("missing").ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_UnicodeStrings()
     {
         var original = new TagCompound();
@@ -193,7 +192,7 @@ public class TagCompoundTests
         loaded.GetString("emoji").ShouldBe("Hello \ud83c\udf0d");
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_ListOfCompounds()
     {
         var original = new TagCompound();
@@ -222,7 +221,7 @@ public class TagCompoundTests
         loadedList[2].GetBool("framed").ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void RoundTrip_File()
     {
         var original = new TagCompound();
@@ -244,7 +243,7 @@ public class TagCompoundTests
         }
     }
 
-    [Fact]
+    [Test]
     public void BigEndian_ReadWrite_AllTypes()
     {
         using var ms = new MemoryStream();
@@ -269,7 +268,7 @@ public class TagCompoundTests
         reader.ReadString().ShouldBe("test");
     }
 
-    [Fact]
+    [Test]
     public void TagCompound_GetDefault_ReturnsDefaults()
     {
         var tag = new TagCompound();
@@ -287,7 +286,7 @@ public class TagCompoundTests
         tag.GetList<int>("missing").Count.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void TagCompound_SetNull_RemovesKey()
     {
         var tag = new TagCompound();
@@ -298,7 +297,7 @@ public class TagCompoundTests
         tag.ContainsKey("key").ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void Clone_DeepCopiesPrimitives()
     {
         var original = new TagCompound();
@@ -317,7 +316,7 @@ public class TagCompoundTests
         original.GetInt("int").ShouldBe(42);
     }
 
-    [Fact]
+    [Test]
     public void Clone_DeepCopiesNestedCompound()
     {
         var inner = new TagCompound();
@@ -333,7 +332,7 @@ public class TagCompoundTests
         original.GetCompound("child").GetString("val").ShouldBe("original");
     }
 
-    [Fact]
+    [Test]
     public void Clone_DeepCopiesArrays()
     {
         var original = new TagCompound();
@@ -351,7 +350,7 @@ public class TagCompoundTests
         original.GetIntArray("ints")[0].ShouldBe(10);
     }
 
-    [Fact]
+    [Test]
     public void Clone_DeepCopiesListOfCompounds()
     {
         var item = new TagCompound();
@@ -370,7 +369,7 @@ public class TagCompoundTests
         original.GetList<TagCompound>("items")[0].GetString("name").ShouldBe("sword");
     }
 
-    [Fact]
+    [Test]
     public void Clone_NullReturnsNull()
     {
         TagCompound tc = null;

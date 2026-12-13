@@ -5,11 +5,11 @@ using Shouldly;
 
 namespace TEdit.Terraria.Tests;
 
-[Collection("SharedState")]
+[NotInParallel]
 public class WorldConfigurationTests
 {
 
-    [Fact()]
+    [Test]
     public void SerializeAsJson()
     {
         var json = JsonSerializer.Serialize(
@@ -17,7 +17,7 @@ public class WorldConfigurationTests
             options: TEditJsonSerializer.DefaultOptions);
     }
 
-    [Fact()]
+    [Test]
     public void DeserializeVector2Short()
     {
         var vector = JsonSerializer.Deserialize<Vector2Short>(
@@ -25,7 +25,7 @@ public class WorldConfigurationTests
             options: TEditJsonSerializer.DefaultOptions);
     }
 
-    [Fact]
+    [Test]
     public void Terraria1460_UsesVersion329ConfigurationPayload()
     {
         WorldConfiguration.Reset();

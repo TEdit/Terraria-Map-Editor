@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using TEdit.Common.IO;
-using Xunit;
 using Shouldly;
 
 namespace TEdit.Terraria.Tests.TModLoader;
@@ -39,7 +38,7 @@ public class ModEntityCopyTests
         return new List<TagCompound> { g1, g2 };
     }
 
-    [Fact]
+    [Test]
     public void Item_Copy_DeepCopiesModItemData()
     {
         var original = new Item(1, 100)
@@ -67,7 +66,7 @@ public class ModEntityCopyTests
         original.ModGlobalData[0].GetBool("rogue").ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void Item_Copy_NullModData_Works()
     {
         var original = new Item(1, 100);
@@ -79,7 +78,7 @@ public class ModEntityCopyTests
         copy.ModGlobalData.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void TileEntityItem_Copy_DeepCopiesModItemData()
     {
         var original = new TileEntityItem
@@ -101,7 +100,7 @@ public class ModEntityCopyTests
         original.ModGlobalData[1].GetInt("bardLevel").ShouldBe(5);
     }
 
-    [Fact]
+    [Test]
     public void TileEntity_Copy_DeepCopiesModFields()
     {
         var original = new TileEntity
@@ -132,7 +131,7 @@ public class ModEntityCopyTests
         original.ModGlobalData.Count.ShouldBe(2);
     }
 
-    [Fact]
+    [Test]
     public void TileEntity_Copy_WithModItems_DeepCopies()
     {
         var original = new TileEntity { Type = 1 };
@@ -151,7 +150,7 @@ public class ModEntityCopyTests
         original.Items[0].ModItemData.GetString("name").ShouldBe("Murasama");
     }
 
-    [Fact]
+    [Test]
     public void Chest_Copy_DeepCopiesModItems()
     {
         var original = new Chest(10, 20);

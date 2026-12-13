@@ -26,7 +26,7 @@ public class ModTileConfigStoreTests : IDisposable
             Directory.Delete(_tempDir, true);
     }
 
-    [Fact]
+    [Test]
     public void Load_NonExistentMod_ReturnsEmpty()
     {
         var result = _store.LoadUser("NonExistentMod");
@@ -34,7 +34,7 @@ public class ModTileConfigStoreTests : IDisposable
         result.Tiles.ShouldBeEmpty();
     }
 
-    [Fact]
+    [Test]
     public void SaveAndLoad_RoundTrip_PreservesData()
     {
         var file = new ModTileOverrideFile();
@@ -83,7 +83,7 @@ public class ModTileConfigStoreTests : IDisposable
         tile.Frames[1].UV.X.ShouldBe((short)68);
     }
 
-    [Fact]
+    [Test]
     public void SaveTile_AddsSingleTile()
     {
         var over = new ModTileOverride
@@ -99,7 +99,7 @@ public class ModTileConfigStoreTests : IDisposable
         loaded.Tiles["MyTile"].Frames!.Count.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void SaveTile_UpdatesExistingTile()
     {
         var over1 = new ModTileOverride
@@ -122,7 +122,7 @@ public class ModTileConfigStoreTests : IDisposable
         loaded.Frames![0].Name.ShouldBe("V2");
     }
 
-    [Fact]
+    [Test]
     public void RemoveTile_DeletesEntry()
     {
         _store.SaveTile("TestMod", "TileA", new ModTileOverride());
@@ -135,7 +135,7 @@ public class ModTileConfigStoreTests : IDisposable
         loaded.Tiles.ShouldContainKey("TileB");
     }
 
-    [Fact]
+    [Test]
     public void RemoveTile_LastTile_DeletesFile()
     {
         _store.SaveTile("TestMod", "OnlyTile", new ModTileOverride());
@@ -144,13 +144,13 @@ public class ModTileConfigStoreTests : IDisposable
         File.Exists(_store.GetUserFilePath("TestMod")).ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void GetTileOverride_NonExistent_ReturnsNull()
     {
         _store.GetTileOverride("FakeMod", "FakeTile").ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void GetTileOverride_UserOverridesTakesPriorityOverBundled()
     {
         // The bundled CalamityMod.json is an embedded resource (empty placeholder).
@@ -163,7 +163,7 @@ public class ModTileConfigStoreTests : IDisposable
         result!.TextureGrid.X.ShouldBe((short)32);
     }
 
-    [Fact]
+    [Test]
     public void LoadBundled_ReturnsBundledResource()
     {
         // CalamityMod.json is embedded as a resource
@@ -171,21 +171,21 @@ public class ModTileConfigStoreTests : IDisposable
         bundled.ShouldNotBeNull();
     }
 
-    [Fact]
+    [Test]
     public void LoadBundled_NonExistent_ReturnsNull()
     {
         var bundled = _store.LoadBundled("SomeRandomModThatDoesNotExist");
         bundled.ShouldBeNull();
     }
 
-    [Fact]
+    [Test]
     public void GetModsWithBundledOverrides_IncludesCalamityMod()
     {
         var mods = _store.GetModsWithBundledOverrides().ToList();
         mods.ShouldContain("CalamityMod");
     }
 
-    [Fact]
+    [Test]
     public void GetModsWithUserOverrides_ListsModFiles()
     {
         _store.SaveTile("ModA", "Tile1", new ModTileOverride());
@@ -196,7 +196,7 @@ public class ModTileConfigStoreTests : IDisposable
         mods.ShouldContain("ModB");
     }
 
-    [Fact]
+    [Test]
     public void TreeMode_SerializesAsString()
     {
         var over = new ModTileOverride { TreeMode = TreeMode.Palm };
@@ -206,7 +206,7 @@ public class ModTileConfigStoreTests : IDisposable
         json.ShouldContain("\"Palm\"");
     }
 
-    [Fact]
+    [Test]
     public void FrameProperty_SourceRect_RoundTrips()
     {
         var over = new ModTileOverride
@@ -233,7 +233,7 @@ public class ModTileOverrideSerializationTests
 {
     private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
 
-    [Fact]
+    [Test]
     public void ModTileOverride_MatchesTilesJsonFormat()
     {
         var over = new ModTileOverride
@@ -271,7 +271,7 @@ public class ModTileOverrideSerializationTests
         restored.Frames[0].Anchor.ShouldBe(FrameAnchor.Bottom);
     }
 
-    [Fact]
+    [Test]
     public void ModTileOverrideFile_SerializesCorrectly()
     {
         var file = new ModTileOverrideFile();

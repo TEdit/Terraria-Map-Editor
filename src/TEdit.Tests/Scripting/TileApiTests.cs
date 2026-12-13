@@ -1,13 +1,12 @@
 using Shouldly;
 using TEdit.Scripting.Api;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
-public class TileApiTests
+public class TileApiTests : IDisposable
 {
-    [Fact]
+    [Test]
     public void SetFrameUV_PreservesHalfBrickPlatformForFlatFrames()
     {
         _api.SetType(5, 5, (int)TileType.Platform);
@@ -29,21 +28,23 @@ public class TileApiTests
         _api = new TileApi(_world, _undo);
     }
 
-    [Fact]
+    public void Dispose() => _undo.Dispose();
+
+    [Test]
     public void IsActive_ReturnsTrueForActiveTile()
     {
         // Below ground level (40) should be active
         _api.IsActive(10, 40).ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void IsActive_ReturnsFalseForEmptyTile()
     {
         // Above ground level should be empty
         _api.IsActive(10, 5).ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void GetType_ReturnsCorrectTileType()
     {
         // Just below ground level should be dirt (0)
@@ -53,7 +54,7 @@ public class TileApiTests
         _api.GetTileType(10, 45).ShouldBe(1); // Stone
     }
 
-    [Fact]
+    [Test]
     public void SetType_SetsTypeAndActivatesTile()
     {
         _api.SetType(5, 5, 1); // Set to stone
@@ -63,7 +64,7 @@ public class TileApiTests
         _undo.SavedTiles.ShouldContain((5, 5));
     }
 
-    [Fact]
+    [Test]
     public void SetWall_SetsWallType()
     {
         _api.SetWall(5, 5, 16); // Set to pearlstone wall
@@ -72,7 +73,7 @@ public class TileApiTests
         _undo.SavedTiles.ShouldContain((5, 5));
     }
 
-    [Fact]
+    [Test]
     public void SetPaint_SetsTileColor()
     {
         _api.SetPaint(5, 5, 12);
@@ -80,7 +81,7 @@ public class TileApiTests
         _world.Tiles[5, 5].TileColor.ShouldBe((byte)12);
     }
 
-    [Fact]
+    [Test]
     public void SetLiquid_SetsLiquidProperties()
     {
         _api.SetLiquid(5, 5, 255, 1); // Full water
@@ -89,7 +90,7 @@ public class TileApiTests
         _world.Tiles[5, 5].LiquidType.ShouldBe(LiquidType.Water);
     }
 
-    [Fact]
+    [Test]
     public void SetWire_SetsWireColors()
     {
         _api.SetWire(5, 5, 1, true); // Red wire
@@ -100,7 +101,7 @@ public class TileApiTests
         _world.Tiles[5, 5].WireBlue.ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void GetWire_ReadsWireState()
     {
         _world.Tiles[5, 5].WireBlue = true;
@@ -109,7 +110,7 @@ public class TileApiTests
         _api.GetWire(5, 5, 1).ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void Clear_ResetsAllTileProperties()
     {
         _world.Tiles[5, 5].IsActive = true;
@@ -125,7 +126,7 @@ public class TileApiTests
         _world.Tiles[5, 5].WireRed.ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void Copy_CopiesTileProperties()
     {
         _world.Tiles[5, 5].IsActive = true;
@@ -141,7 +142,7 @@ public class TileApiTests
         _world.Tiles[10, 10].WireRed.ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public void SetFrameUV_SetsFrameCoordinates()
     {
         _api.SetFrameUV(5, 5, 18, 36);
@@ -150,7 +151,7 @@ public class TileApiTests
         _world.Tiles[5, 5].V.ShouldBe((short)36);
     }
 
-    [Fact]
+    [Test]
     public void OutOfBounds_ThrowsArgumentException()
     {
         Should.Throw<ArgumentException>(() => _api.IsActive(-1, 0));

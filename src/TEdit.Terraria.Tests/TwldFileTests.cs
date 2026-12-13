@@ -5,11 +5,11 @@ using System.Linq;
 using TEdit.Common;
 using TEdit.Common.IO;
 using TEdit.Terraria.TModLoader;
-using Xunit;
 using Shouldly;
 
 namespace TEdit.Terraria.Tests;
 
+[NotInParallel(nameof(TwldFileTests))]
 public class TwldFileTests
 {
     /// <summary>
@@ -26,7 +26,7 @@ public class TwldFileTests
             data.SaveTypeToWallMapIndex[data.WallMap[i].SaveType] = i;
     }
 
-    [Fact]
+    [Test]
     public void ParseTileWallBinary_BasicTileOverlay()
     {
         // Create a simple binary stream with one mod tile at position (0,0)
@@ -57,7 +57,7 @@ public class TwldFileTests
         data.ModTileGrid[(0, 0)].TileMapIndex.ShouldBe((ushort)0);
     }
 
-    [Fact]
+    [Test]
     public void ParseTileWallBinary_TileWithColorAndFrame()
     {
         var data = new TwldData();
@@ -93,7 +93,7 @@ public class TwldFileTests
         tile.Color.ShouldBe((byte)5);
     }
 
-    [Fact]
+    [Test]
     public void ParseTileWallBinary_WallOnly()
     {
         var data = new TwldData();
@@ -124,7 +124,7 @@ public class TwldFileTests
         wall.WallColor.ShouldBe((byte)3);
     }
 
-    [Fact]
+    [Test]
     public void ParseTileWallBinary_SameCount()
     {
         var data = new TwldData();
@@ -159,7 +159,7 @@ public class TwldFileTests
         }
     }
 
-    [Fact]
+    [Test]
     public void ParseTileWallBinary_SkipBytes()
     {
         var data = new TwldData();
@@ -195,7 +195,7 @@ public class TwldFileTests
         data.ModTileGrid.Count.ShouldBe(2);
     }
 
-    [Fact]
+    [Test]
     public void ParseTileWallBinary_NextIsModFlag()
     {
         var data = new TwldData();
@@ -230,7 +230,7 @@ public class TwldFileTests
         data.ModTileGrid.Count.ShouldBe(2);
     }
 
-    [Fact]
+    [Test]
     public void ParseTileWallBinary_LargeInitialSkip()
     {
         // Test that tiles far from position 0 are correctly placed (large initial skip)
@@ -263,7 +263,7 @@ public class TwldFileTests
         data.ModTileGrid.Count.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void ModTileEntry_FromTag_ParsesCorrectly()
     {
         var tag = new TagCompound();
@@ -281,7 +281,7 @@ public class TwldFileTests
         entry.FullName.ShouldBe("CalamityMod:AstralMonolith");
     }
 
-    [Fact]
+    [Test]
     public void ModTileEntry_RoundTrip()
     {
         var original = new ModTileEntry
@@ -300,7 +300,7 @@ public class TwldFileTests
         loaded.FrameImportant.ShouldBe(original.FrameImportant);
     }
 
-    [Fact]
+    [Test]
     public void ModWallEntry_RoundTrip()
     {
         var original = new ModWallEntry
@@ -318,7 +318,7 @@ public class TwldFileTests
         loaded.FullName.ShouldBe("TestMod:TestWall");
     }
 
-    [Fact]
+    [Test]
     public void GenerateModColor_IsDeterministic()
     {
         var color1 = TwldFile.GenerateModColor("CalamityMod:AstralMonolith");
@@ -329,7 +329,7 @@ public class TwldFileTests
         color1.ShouldNotBe(color3);
     }
 
-    [Fact]
+    [Test]
     public void GetTwldPath_DerivesSidecarPath()
     {
         string wldPath = @"C:\Worlds\MyWorld.wld";
@@ -339,7 +339,7 @@ public class TwldFileTests
         twldPath.ShouldContain(@"Worlds");
     }
 
-    [Fact]
+    [Test]
     public void TagIO_RoundTrip_TwldStructure()
     {
         // Simulate a minimal .twld-like TagCompound structure
@@ -384,7 +384,7 @@ public class TwldFileTests
 
     #region Vanilla World Regression Tests
 
-    [Fact]
+    [Test]
     public void VanillaWorld_TwldLoad_ReturnsNull_WhenNoSidecar()
     {
         // A vanilla .wld with no .twld sidecar should return null
@@ -401,7 +401,7 @@ public class TwldFileTests
         }
     }
 
-    [Fact]
+    [Test]
     public void VanillaWorld_TilePropertiesUnchanged()
     {
         // WorldConfiguration.TileCount and WallCount should stay at vanilla values
@@ -410,7 +410,7 @@ public class TwldFileTests
         WorldConfiguration.WallCount.ShouldBe((short)367);
     }
 
-    [Fact]
+    [Test]
     public void VanillaWorld_TwldSave_DoesNothingForNull()
     {
         // TwldFile.Save with null data should not create any file
@@ -427,7 +427,7 @@ public class TwldFileTests
         }
     }
 
-    [Fact]
+    [Test]
     public void TwldFile_SaveFailure_PreservesExistingSidecar()
     {
         string tempDir = Path.Combine(Path.GetTempPath(), $"tedit_twld_atomic_{Guid.NewGuid()}");
@@ -455,14 +455,14 @@ public class TwldFileTests
         }
     }
 
-    [Fact]
+    [Test]
     public void ApplyToWorld_DoesNothingForNull()
     {
         // Passing null TwldData should be a safe no-op (no exception)
         TwldFile.ApplyToWorld(null, null);
     }
 
-    [Fact]
+    [Test]
     public void StripFromWorld_DoesNothingForNull()
     {
         // Passing null TwldData should be a safe no-op (no exception)
@@ -481,7 +481,7 @@ public class TwldFileTests
         return world;
     }
 
-    [Fact]
+    [Test]
     public void ApplyToWorld_SetsTileType_ViaRef()
     {
         var world = CreateTestWorld(10, 10);
@@ -507,7 +507,7 @@ public class TwldFileTests
         tile.TileColor.ShouldBe((byte)2);
     }
 
-    [Fact]
+    [Test]
     public void ApplyToWorld_SetsWallType_ViaRef()
     {
         var world = CreateTestWorld(10, 10);
@@ -530,7 +530,7 @@ public class TwldFileTests
         tile.WallColor.ShouldBe((byte)3);
     }
 
-    [Fact]
+    [Test]
     public void StripFromWorld_ClearsTileFromGrid()
     {
         var world = CreateTestWorld(10, 10);
@@ -560,7 +560,7 @@ public class TwldFileTests
         data.ModTileGrid.ShouldContainKey((2, 3));
     }
 
-    [Fact]
+    [Test]
     public void ReapplyToWorld_RestoresTileAfterStrip()
     {
         var world = CreateTestWorld(10, 10);
@@ -590,7 +590,7 @@ public class TwldFileTests
         tile.Type.ShouldBe(expectedType);
     }
 
-    [Fact]
+    [Test]
     public void SaveFailure_ReappliesModTileOverlay()
     {
         var world = CreateTestWorld(10, 10);
@@ -637,7 +637,7 @@ public class TwldFileTests
 
     #region ModColors.json Integration Tests
 
-    [Fact]
+    [Test]
     public void LoadModColors_ReturnsEmpty_WhenFileDoesNotExist()
     {
         var colors = TwldFile.LoadModColors(Path.Combine(Path.GetTempPath(), "nonexistent_modColors.json"));
@@ -645,7 +645,7 @@ public class TwldFileTests
         colors.Count.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void LoadModColors_ParsesValidJson()
     {
         string tempFile = Path.Combine(Path.GetTempPath(), $"modColors_test_{Guid.NewGuid()}.json");
@@ -680,7 +680,7 @@ public class TwldFileTests
         }
     }
 
-    [Fact]
+    [Test]
     public void ApplyToWorld_UsesModColorsOverride()
     {
         // Verify that when mod colors are provided, they override GenerateModColor
@@ -713,7 +713,7 @@ public class TwldFileTests
 
     #endregion
 
-    [Fact]
+    [Test]
     public void BuildTileWallBinary_RoundTrip()
     {
         var data = new TwldData();
@@ -781,11 +781,11 @@ public class TwldFileTests
     private const string Calamity2WldPath = @"D:\dev\ai\tedit\tModLoaderData\Worlds\Calamity2.wld";
     private const string Calamity2TwldPath = @"D:\dev\ai\tedit\tModLoaderData\Worlds\Calamity2.twld";
 
-    [SkippableFact]
+    [Test]
     public void Calamity2_ParseTileWallBinary_ProducesTilesInAllQuadrants()
     {
-        Skip.IfNot(File.Exists(Calamity2TwldPath), "Calamity2.twld test fixture not found");
-        Skip.IfNot(File.Exists(Calamity2WldPath), "Calamity2.wld test fixture not found");
+        Skip.Unless(File.Exists(Calamity2TwldPath), "Calamity2.twld test fixture not found");
+        Skip.Unless(File.Exists(Calamity2WldPath), "Calamity2.wld test fixture not found");
 
         WorldConfiguration.Initialize();
 
@@ -867,11 +867,11 @@ public class TwldFileTests
             $"Max tile X={maxX} should reach >80% of world width ({tilesWide})");
     }
 
-    [SkippableFact]
+    [Test]
     public void Calamity2_TileDataStreamSize()
     {
-        Skip.IfNot(File.Exists(Calamity2TwldPath), "Calamity2.twld test fixture not found");
-        Skip.IfNot(File.Exists(Calamity2WldPath), "Calamity2.wld test fixture not found");
+        Skip.Unless(File.Exists(Calamity2TwldPath), "Calamity2.twld test fixture not found");
+        Skip.Unless(File.Exists(Calamity2WldPath), "Calamity2.wld test fixture not found");
 
         WorldConfiguration.Initialize();
         var header = World.ReadWorldHeader(Calamity2WldPath);
@@ -894,11 +894,11 @@ public class TwldFileTests
             $"tileMapCount={twldData.TileMap.Count}, framedEntries={framedCount}");
     }
 
-    [SkippableFact]
+    [Test]
     public void Calamity2_ParseTileWallBinary_NoStreamPositionErrors()
     {
-        Skip.IfNot(File.Exists(Calamity2TwldPath), "Calamity2.twld test fixture not found");
-        Skip.IfNot(File.Exists(Calamity2WldPath), "Calamity2.wld test fixture not found");
+        Skip.Unless(File.Exists(Calamity2TwldPath), "Calamity2.twld test fixture not found");
+        Skip.Unless(File.Exists(Calamity2WldPath), "Calamity2.wld test fixture not found");
 
         WorldConfiguration.Initialize();
         var header = World.ReadWorldHeader(Calamity2WldPath);
@@ -939,11 +939,11 @@ public class TwldFileTests
             $"wallMapCount={twldData.WallMap.Count})");
     }
 
-    [SkippableFact]
+    [Test]
     public void Calamity2_RoundTrip_PreservesAllTiles()
     {
-        Skip.IfNot(File.Exists(Calamity2TwldPath), "Calamity2.twld test fixture not found");
-        Skip.IfNot(File.Exists(Calamity2WldPath), "Calamity2.wld test fixture not found");
+        Skip.Unless(File.Exists(Calamity2TwldPath), "Calamity2.twld test fixture not found");
+        Skip.Unless(File.Exists(Calamity2WldPath), "Calamity2.wld test fixture not found");
 
         WorldConfiguration.Initialize();
         var header = World.ReadWorldHeader(Calamity2WldPath);
@@ -1029,13 +1029,13 @@ public class TwldFileTests
         return dir != null ? Path.Combine(dir.FullName, relativePath) : relativePath;
     }
 
-    [SkippableFact]
+    [Test]
     public void Calamity5_LoadOnly_DoesNotChangeTileMapCount()
     {
         var bakTwld = ResolvePath(Calamity5TwldBakPath);
         var bakWld = ResolvePath(Calamity5WldBakPath);
-        Skip.IfNot(File.Exists(bakTwld), "Calamity5.twld.bak not found");
-        Skip.IfNot(File.Exists(bakWld), "Calamity5.wld.bak not found");
+        Skip.Unless(File.Exists(bakTwld), "Calamity5.twld.bak not found");
+        Skip.Unless(File.Exists(bakWld), "Calamity5.wld.bak not found");
 
         // Copy to temp with proper names
         string tempDir = Path.Combine(Path.GetTempPath(), "tedit_loadonly_test");
@@ -1086,13 +1086,13 @@ public class TwldFileTests
         }
     }
 
-    [SkippableFact]
+    [Test]
     public void Calamity5_FullRoundTrip_LoadSaveReload()
     {
         var bakTwld = ResolvePath(Calamity5TwldBakPath);
         var bakWld = ResolvePath(Calamity5WldBakPath);
-        Skip.IfNot(File.Exists(bakTwld), "Calamity5.twld.bak not found");
-        Skip.IfNot(File.Exists(bakWld), "Calamity5.wld.bak not found");
+        Skip.Unless(File.Exists(bakTwld), "Calamity5.twld.bak not found");
+        Skip.Unless(File.Exists(bakWld), "Calamity5.wld.bak not found");
 
         string tempDir = Path.Combine(Path.GetTempPath(), "tedit_fullrt_test");
         Directory.CreateDirectory(tempDir);
@@ -1175,13 +1175,13 @@ public class TwldFileTests
         }
     }
 
-    [SkippableFact]
+    [Test]
     public void Calamity1_FullRoundTrip_DecompressedSizeAndSectionComparison()
     {
         var origTwld = ResolvePath(Calamity1OrigTwldPath);
         var origWld = ResolvePath(Calamity1OrigWldPath);
-        Skip.IfNot(File.Exists(origTwld), "Calamity1-orig.twld not found");
-        Skip.IfNot(File.Exists(origWld), "Calamity1-orig.wld not found");
+        Skip.Unless(File.Exists(origTwld), "Calamity1-orig.twld not found");
+        Skip.Unless(File.Exists(origWld), "Calamity1-orig.wld not found");
 
         string tempDir = Path.Combine(Path.GetTempPath(), "tedit_c1_rt_test");
         Directory.CreateDirectory(tempDir);
@@ -1290,7 +1290,7 @@ public class TwldFileTests
     private const string Calamity1WldPath = @"src\TEdit.Tests\WorldFiles\calamity\Calamity1.wld";
     private const string Calamity1TwldPath = @"src\TEdit.Tests\WorldFiles\calamity\Calamity1.twld";
 
-    [Fact]
+    [Test]
     public void TagIO_ToStream_CompressionEfficiency()
     {
         // Verify that TagIO.ToStream compressed output matches manual buffer+GZip compression.
@@ -1321,13 +1321,14 @@ public class TwldFileTests
             $"(pathA={pathA.Length}, pathB={pathB.Length}, uncompressed={uncompressed.Length})");
     }
 
-    [SkippableFact(Skip = "Diagnostic-only test — enable manually when investigating save issues")]
+    [Test]
+    [Skip("Diagnostic-only test — enable manually when investigating save issues")]
     public void Calamity1_DeepCompare_OrigVsSaved()
     {
         var origTwld = ResolvePath(Calamity1OrigTwldPath);
         var savedTwld = ResolvePath(Calamity1TwldPath);
-        Skip.IfNot(File.Exists(origTwld), "Calamity1-orig.twld not found");
-        Skip.IfNot(File.Exists(savedTwld), "Calamity1.twld not found");
+        Skip.Unless(File.Exists(origTwld), "Calamity1-orig.twld not found");
+        Skip.Unless(File.Exists(savedTwld), "Calamity1.twld not found");
 
         var origTag = TagIO.FromFile(origTwld);
         var savedTag = TagIO.FromFile(savedTwld);
@@ -1607,7 +1608,7 @@ public class TwldFileTests
             sb.AppendLine($"Re-compressed orig with .NET default: {recompMs.Length} (orig was {new FileInfo(origTwld).Length})");
         }
 
-        Assert.Fail(sb.ToString());
+        throw new ShouldAssertException(sb.ToString());
     }
 
     private static int FindFirstDiff(byte[] a, byte[] b)
@@ -1633,14 +1634,15 @@ public class TwldFileTests
     /// Diagnostic test — compares a TEdit-saved .twld against its backup.
     /// Use for investigating save corruption. Always asserts to show diagnostics.
     /// </summary>
-    [SkippableFact(Skip = "Diagnostic-only test — enable manually when investigating save issues")]
+    [Test]
+    [Skip("Diagnostic-only test — enable manually when investigating save issues")]
     public void Calamity5_DiagnosticCompare_BackupVsSaved()
     {
         var bakTwld = ResolvePath(Calamity5TwldBakPath);
         var savedTwld = ResolvePath(Calamity5TwldPath);
 
-        Skip.IfNot(File.Exists(bakTwld), "Calamity5.twld.bak not found");
-        Skip.IfNot(File.Exists(savedTwld), "Calamity5.twld not found");
+        Skip.Unless(File.Exists(bakTwld), "Calamity5.twld.bak not found");
+        Skip.Unless(File.Exists(savedTwld), "Calamity5.twld not found");
 
         var bakTag = TagIO.FromFile(bakTwld);
         var savedTag = TagIO.FromFile(savedTwld);
@@ -1660,17 +1662,17 @@ public class TwldFileTests
                 diffs.AppendLine($"  [{i}] bak={bakEntry}  saved={savedEntry}");
         }
 
-        Assert.Fail($"TileMap: bak={bakTileMap.Count} saved={savedTileMap.Count}\nDiffs:\n{diffs}");
+        throw new ShouldAssertException($"TileMap: bak={bakTileMap.Count} saved={savedTileMap.Count}\nDiffs:\n{diffs}");
     }
 
-    [SkippableFact]
+    [Test]
     public void Calamity5_RoundTrip_PreservesTModLoaderFields()
     {
         var bakTwld = ResolvePath(Calamity5TwldBakPath);
         var bakWld = ResolvePath(Calamity5WldBakPath);
 
-        Skip.IfNot(File.Exists(bakTwld), "Calamity5.twld.bak not found");
-        Skip.IfNot(File.Exists(bakWld), "Calamity5.wld.bak not found");
+        Skip.Unless(File.Exists(bakTwld), "Calamity5.twld.bak not found");
+        Skip.Unless(File.Exists(bakWld), "Calamity5.wld.bak not found");
 
         // Copy backup files to temp with proper names so TwldFile.Load works
         string tempDir = Path.Combine(Path.GetTempPath(), "tedit_roundtrip_test");

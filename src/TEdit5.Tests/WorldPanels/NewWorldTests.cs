@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TEdit.Terraria;
@@ -10,34 +9,34 @@ namespace TEdit5.Tests.WorldPanels;
 
 public class NewWorldTests
 {
-    [AvaloniaFact]
-    public void DefaultsAndPresetsMatchNewWorldDialog()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task DefaultsAndPresetsMatchNewWorldDialog()
     {
         var dialog = new NewWorldDialog(canGenerateOres: true);
         dialog.Show();
         try
         {
             Dispatcher.UIThread.RunJobs();
-            var model = Assert.IsType<NewWorldViewModel>(dialog.DataContext);
-            Assert.Equal(4200, model.Draft.TilesWide);
-            Assert.Equal(1200, model.Draft.TilesHigh);
-            Assert.Equal(350, model.Draft.GroundLevel);
-            Assert.Equal(480, model.Draft.RockLevel);
-            Assert.True(model.Draft.GenerateGrass);
-            Assert.True(model.Draft.GenerateWalls);
+            var model = dialog.DataContext.ShouldBeOfType<NewWorldViewModel>();
+            await Assert.That(model.Draft.TilesWide).IsEqualTo(4200);
+            await Assert.That(model.Draft.TilesHigh).IsEqualTo(1200);
+            await Assert.That(model.Draft.GroundLevel).IsEqualTo(350);
+            await Assert.That(model.Draft.RockLevel).IsEqualTo(480);
+            await Assert.That(model.Draft.GenerateGrass).IsTrue();
+            await Assert.That(model.Draft.GenerateWalls).IsTrue();
             var expander = dialog.GetVisualDescendants().OfType<Expander>().Single();
             expander.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
             dialog.UpdateLayout();
             var oreOption = dialog.FindControl<CheckBox>("GenerateOres")!;
-            Assert.True(oreOption.IsEnabled);
+            await Assert.That(oreOption.IsEnabled).IsTrue();
             oreOption.IsChecked = true;
-            Assert.True(model.Draft.GenerateOres);
+            await Assert.That(model.Draft.GenerateOres).IsTrue();
             var preset = expander.GetVisualDescendants().OfType<ComboBox>().Single();
             preset.SelectedIndex = 2;
-            Assert.Equal(0.12, model.Draft.CaveNoise);
-            Assert.Equal(0.04, model.Draft.CaveMultiplier);
-            Assert.Equal(2, model.Draft.CaveDensity);
+            await Assert.That(model.Draft.CaveNoise).IsEqualTo(0.12);
+            await Assert.That(model.Draft.CaveMultiplier).IsEqualTo(0.04);
+            await Assert.That(model.Draft.CaveDensity).IsEqualTo(2);
         }
         finally
         {
@@ -45,9 +44,9 @@ public class NewWorldTests
         }
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task GeneratedWorldSavesAndReopens(bool features)
     {
         var model = new NewWorldViewModel();
@@ -61,23 +60,23 @@ public class NewWorldTests
         draft.HillSize = features ? 10 : 0;
 
         var world = await model.CreateAsync(null, CancellationToken.None);
-        Assert.NotSame(draft, world);
-        Assert.Equal(features, world.GenerateOres);
-        Assert.Null(draft.Tiles);
-        Assert.Equal(100, world.SpawnX);
-        Assert.Equal(90, world.SpawnY);
-        Assert.Equal(200 * 16, world.RightWorld);
-        Assert.Equal(450 * 16, world.BottomWorld);
-        Assert.False(world.Tiles[world.SpawnX, world.SpawnY].IsActive);
+        await Assert.That(world).IsNotSameReferenceAs(draft);
+        await Assert.That(world.GenerateOres).IsEqualTo(features);
+        await Assert.That(draft.Tiles).IsNull();
+        await Assert.That(world.SpawnX).IsEqualTo(100);
+        await Assert.That(world.SpawnY).IsEqualTo(90);
+        await Assert.That(world.RightWorld).IsEqualTo(200 * 16);
+        await Assert.That(world.BottomWorld).IsEqualTo(450 * 16);
+        await Assert.That(world.Tiles[world.SpawnX, world.SpawnY].IsActive).IsFalse();
         if (!features)
         {
-            Assert.Equal((ushort)Tile.TileType.GrassBlock, world.Tiles[50, 100].Type);
-            Assert.Equal((ushort)Tile.WallType.DirtWall, world.Tiles[50, 120].Wall);
-            Assert.Equal((ushort)Tile.TileType.StoneBlock, world.Tiles[50, 200].Type);
+            await Assert.That(world.Tiles[50, 100].Type).IsEqualTo((ushort)Tile.TileType.GrassBlock);
+            await Assert.That(world.Tiles[50, 120].Wall).IsEqualTo((ushort)Tile.WallType.DirtWall);
+            await Assert.That(world.Tiles[50, 200].Type).IsEqualTo((ushort)Tile.TileType.StoneBlock);
         }
         else
         {
-            Assert.Equal((ushort)Tile.TileType.AshBlock, world.Tiles[50, 440].Type);
+            await Assert.That(world.Tiles[50, 440].Type).IsEqualTo((ushort)Tile.TileType.AshBlock);
         }
 
         var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.wld");
@@ -85,13 +84,13 @@ public class NewWorldTests
         {
             await World.SaveAsync(world, path);
             var (loaded, error) = await World.LoadWorldAsync(path);
-            Assert.Null(error);
-            Assert.Equal(world.Title, loaded.Title);
-            Assert.Equal(world.WorldId, loaded.WorldId);
-            Assert.Equal(world.WorldGUID, loaded.WorldGUID);
-            Assert.Equal(world.Size, loaded.Size);
-            Assert.Equal(world.SpawnX, loaded.SpawnX);
-            Assert.Equal(world.Tiles[50, 440].Type, loaded.Tiles[50, 440].Type);
+            await Assert.That(error).IsNull();
+            await Assert.That(loaded.Title).IsEqualTo(world.Title);
+            await Assert.That(loaded.WorldId).IsEqualTo(world.WorldId);
+            await Assert.That(loaded.WorldGUID).IsEqualTo(world.WorldGUID);
+            await Assert.That(loaded.Size).IsEqualTo(world.Size);
+            await Assert.That(loaded.SpawnX).IsEqualTo(world.SpawnX);
+            await Assert.That(loaded.Tiles[50, 440].Type).IsEqualTo(world.Tiles[50, 440].Type);
         }
         finally
         {
@@ -100,12 +99,12 @@ public class NewWorldTests
         }
     }
 
-    [Fact]
+    [Test]
     public async Task CancelledCreationLeavesDraftUntouched()
     {
         var model = new NewWorldViewModel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            model.CreateAsync(null, new CancellationToken(canceled: true)));
-        Assert.Null(model.Draft.Tiles);
+        await Assert.That(() =>
+            model.CreateAsync(null, new CancellationToken(canceled: true))).Throws<OperationCanceledException>();
+        await Assert.That(model.Draft.Tiles).IsNull();
     }
 }

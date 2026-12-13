@@ -7,7 +7,7 @@ namespace TEdit.Terraria.Tests;
 /// Tests that verify WorldConfiguration (loaded via bridge from TerrariaDataStore)
 /// contains the same data as TerrariaDataStore itself.
 /// </summary>
-[Collection("SharedState")]
+[NotInParallel]
 public class BridgeParityTests : IDisposable
 {
     private readonly TerrariaDataStore _store;
@@ -30,14 +30,14 @@ public class BridgeParityTests : IDisposable
         WorldConfiguration.Reset();
     }
 
-    [Fact]
+    [Test]
     public void TileProperties_Count_MatchesOrExceedsStore()
     {
         // WorldConfiguration pads up to 255 with placeholders, so it may have more
         WorldConfiguration.TileProperties.Count.ShouldBeGreaterThanOrEqualTo(_store.Tiles.Count);
     }
 
-    [Fact]
+    [Test]
     public void TileProperties_DataMatches()
     {
         foreach (var tileData in _store.Tiles)
@@ -51,7 +51,7 @@ public class BridgeParityTests : IDisposable
         }
     }
 
-    [Fact]
+    [Test]
     public void TileBricks_ContainsOnlyNonFramedTiles()
     {
         // TileBricks should contain Air brick + non-framed tiles
@@ -60,13 +60,13 @@ public class BridgeParityTests : IDisposable
         WorldConfiguration.TileBricks.Count.ShouldBe(nonFramedCount + 1);
     }
 
-    [Fact]
+    [Test]
     public void WallProperties_CountMatches()
     {
         WorldConfiguration.WallProperties.Count.ShouldBe(_store.Walls.Count);
     }
 
-    [Fact]
+    [Test]
     public void WallProperties_DataMatches()
     {
         for (int i = 0; i < _store.Walls.Count; i++)
@@ -78,13 +78,13 @@ public class BridgeParityTests : IDisposable
         }
     }
 
-    [Fact]
+    [Test]
     public void ItemProperties_CountMatches()
     {
         WorldConfiguration.ItemProperties.Count.ShouldBe(_store.Items.Count);
     }
 
-    [Fact]
+    [Test]
     public void ItemProperties_DataMatches()
     {
         for (int i = 0; i < _store.Items.Count; i++)
@@ -96,19 +96,19 @@ public class BridgeParityTests : IDisposable
         }
     }
 
-    [Fact]
+    [Test]
     public void PaintProperties_CountMatches()
     {
         WorldConfiguration.PaintProperties.Count.ShouldBe(_store.Paints.Count);
     }
 
-    [Fact]
+    [Test]
     public void NpcIds_CountMatches()
     {
         WorldConfiguration.NpcIds.Count.ShouldBe(_store.NpcIdByName.Count);
     }
 
-    [Fact]
+    [Test]
     public void NpcIds_DataMatches()
     {
         foreach (var kv in _store.NpcIdByName)
@@ -118,31 +118,31 @@ public class BridgeParityTests : IDisposable
         }
     }
 
-    [Fact]
+    [Test]
     public void NpcNames_CountMatches()
     {
         WorldConfiguration.NpcNames.Count.ShouldBe(_store.NpcNameById.Count);
     }
 
-    [Fact]
+    [Test]
     public void NpcById_CountMatches()
     {
         WorldConfiguration.NpcById.Count.ShouldBe(_store.NpcById.Count);
     }
 
-    [Fact]
+    [Test]
     public void Prefixes_CountMatches()
     {
         WorldConfiguration.ItemPrefix.Count.ShouldBe(_store.PrefixById.Count);
     }
 
-    [Fact]
+    [Test]
     public void GlobalColors_CountMatches()
     {
         WorldConfiguration.GlobalColors.Count.ShouldBe(_store.GlobalColors.Count);
     }
 
-    [Fact]
+    [Test]
     public void GlobalColors_DataMatches()
     {
         foreach (var kv in _store.GlobalColors)
@@ -152,14 +152,14 @@ public class BridgeParityTests : IDisposable
         }
     }
 
-    [Fact]
+    [Test]
     public void SaveConfiguration_IsPopulated()
     {
         WorldConfiguration.SaveConfiguration.ShouldNotBeNull();
         WorldConfiguration.SaveConfiguration.SaveVersions.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void SaveConfiguration_VersionCountMatches()
     {
         _store.VersionManager.ShouldNotBeNull();
@@ -167,14 +167,14 @@ public class BridgeParityTests : IDisposable
             .ShouldBe(_store.VersionManager!.SaveVersions.Count);
     }
 
-    [Fact]
+    [Test]
     public void BestiaryData_IsPopulated()
     {
         WorldConfiguration.BestiaryData.ShouldNotBeNull();
         WorldConfiguration.BestiaryData.NpcData.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void BestiaryData_NpcCountMatches()
     {
         _store.Bestiary.ShouldNotBeNull();
@@ -184,14 +184,14 @@ public class BridgeParityTests : IDisposable
             .ShouldBe(_store.BestiaryNpcByBestiaryId.Count);
     }
 
-    [Fact]
+    [Test]
     public void MorphSettings_IsPopulated()
     {
         WorldConfiguration.MorphSettings.ShouldNotBeNull();
         WorldConfiguration.MorphSettings.Biomes.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void MorphSettings_BiomeCountMatches()
     {
         _store.Morphs.ShouldNotBeNull();
@@ -199,7 +199,7 @@ public class BridgeParityTests : IDisposable
             .ShouldBe(_store.Morphs!.Biomes.Count);
     }
 
-    [Fact]
+    [Test]
     public void MorphModes_SelectIndependentConfigurationsAndTargetLists()
     {
         _store.Morphs.ShouldNotBeNull();
@@ -215,7 +215,7 @@ public class BridgeParityTests : IDisposable
             .ShouldBe(_store.DestructiveMorphs!.Biomes.Keys, ignoreOrder: true);
     }
 
-    [Fact]
+    [Test]
     public void MorphSettings_MossTypesCountMatches()
     {
         _store.Morphs.ShouldNotBeNull();
@@ -223,7 +223,7 @@ public class BridgeParityTests : IDisposable
             .ShouldBe(_store.Morphs!.MossTypes.Count);
     }
 
-    [Fact]
+    [Test]
     public void CategoryDictionaries_ArePopulated()
     {
         // Verify the category dictionaries have been populated from items
@@ -243,13 +243,13 @@ public class BridgeParityTests : IDisposable
         WorldConfiguration.RackableItems.Count.ShouldBe(expectedRackableCount);
     }
 
-    [Fact]
+    [Test]
     public void ChestProperties_CountMatches()
     {
         WorldConfiguration.ChestProperties.Count.ShouldBe(_store.Chests.Count);
     }
 
-    [Fact]
+    [Test]
     public void SignProperties_CountMatches()
     {
         WorldConfiguration.SignProperties.Count.ShouldBe(_store.Signs.Count);

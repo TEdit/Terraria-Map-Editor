@@ -2,13 +2,12 @@ using Shouldly;
 using TEdit.Editor;
 using TEdit.Terraria;
 using TEdit.Terraria.DataModel;
-using Xunit;
 
 namespace TEdit.Tests.Editor;
 
 public class MorphToolOptionsTests
 {
-    [Fact]
+    [Test]
     public void DefaultsToSafeConversionTargets()
     {
         var options = new MorphToolOptions();
@@ -17,7 +16,7 @@ public class MorphToolOptionsTests
         options.TargetBiomes.ShouldBe(WorldConfiguration.SafeBiomes, ignoreOrder: false);
     }
 
-    [Fact]
+    [Test]
     public void GenerateModeSwitchesToDestructiveTargetList()
     {
         var options = new MorphToolOptions

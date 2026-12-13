@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Xunit;
 using Shouldly;
 using TEdit.Common.IO;
 using TEdit.Editor.Undo;
@@ -60,7 +59,7 @@ public class ModTileUndoTests : IDisposable
         return new List<TagCompound> { g };
     }
 
-    [Fact]
+    [Test]
     public void UndoBuffer_RoundTrip_ModTilePreservesVirtualId()
     {
         var fileName = GetTestFileName();
@@ -101,7 +100,7 @@ public class ModTileUndoTests : IDisposable
         tileGrid[100, 200].V.ShouldBe((short)36);
     }
 
-    [Fact]
+    [Test]
     public void UndoBuffer_RoundTrip_ChestWithModItems_PreservesNbt()
     {
         var fileName = GetTestFileName();
@@ -151,7 +150,7 @@ public class ModTileUndoTests : IDisposable
         loadedChests[0].Items[0].ModGlobalData!.Count.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void UndoBuffer_RoundTrip_TileEntityWithModData_PreservesNbt()
     {
         var fileName = GetTestFileName();
@@ -198,7 +197,7 @@ public class ModTileUndoTests : IDisposable
         loadedEntities[0].ModGlobalData!.Count.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void UndoBuffer_RoundTrip_DisplayDollWithModItems_PreservesAll()
     {
         var fileName = GetTestFileName();
@@ -255,7 +254,7 @@ public class ModTileUndoTests : IDisposable
         loadedEntities[0].Items[0].ModGlobalData!.Count.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public void UndoBuffer_RoundTrip_MultipleEntitiesWithMixedModData()
     {
         var fileName = GetTestFileName();

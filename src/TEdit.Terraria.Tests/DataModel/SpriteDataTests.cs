@@ -11,7 +11,7 @@ namespace TEdit.Terraria.Tests.DataModel;
 /// <summary>
 /// Tests to verify sprite/frame data is being loaded correctly from tiles.json.
 /// </summary>
-[Collection("SharedState")]
+[NotInParallel]
 public class SpriteDataTests : IDisposable
 {
     public SpriteDataTests()
@@ -27,19 +27,19 @@ public class SpriteDataTests : IDisposable
         TerrariaDataStore.Reset();
     }
 
-    [Fact]
+    [Test]
     public void TileProperties_LoadedFromJson()
     {
         WorldConfiguration.TileProperties.Count.ShouldBeGreaterThan(0);
     }
 
-    [Theory]
-    [InlineData(3, "Forest Short Plants", true)]  // Short plants - framed
-    [InlineData(4, "Torches", true)]              // Torches - framed
-    [InlineData(10, "Doors (Closed)", true)]      // Closed doors - framed
-    [InlineData(11, "Doors (Open)", true)]        // Open doors - framed
-    [InlineData(87, "Pianos", true)]              // Pianos - framed with texture wrap
-    [InlineData(93, "Lamps", true)]               // Lamps - framed with texture wrap (V-axis)
+    [Test]
+    [Arguments(3, "Forest Short Plants", true)]  // Short plants - framed
+    [Arguments(4, "Torches", true)]              // Torches - framed
+    [Arguments(10, "Doors (Closed)", true)]      // Closed doors - framed
+    [Arguments(11, "Doors (Open)", true)]        // Open doors - framed
+    [Arguments(87, "Pianos", true)]              // Pianos - framed with texture wrap
+    [Arguments(93, "Lamps", true)]               // Lamps - framed with texture wrap (V-axis)
     public void TileProperty_HasCorrectIsFramed(int tileId, string expectedName, bool expectedIsFramed)
     {
         var tile = WorldConfiguration.TileProperties[tileId];
@@ -48,13 +48,13 @@ public class SpriteDataTests : IDisposable
         tile.IsFramed.ShouldBe(expectedIsFramed);
     }
 
-    [Theory]
-    [InlineData(3)]   // Grass
-    [InlineData(4)]   // Torches
-    [InlineData(11)]  // Doors
-    [InlineData(87)]  // Pianos
-    [InlineData(93)]  // Lamps
-    [InlineData(101)] // Bookcases
+    [Test]
+    [Arguments(3)]   // Grass
+    [Arguments(4)]   // Torches
+    [Arguments(11)]  // Doors
+    [Arguments(87)]  // Pianos
+    [Arguments(93)]  // Lamps
+    [Arguments(101)] // Bookcases
     public void FramedTile_HasFrames(int tileId)
     {
         var tile = WorldConfiguration.TileProperties[tileId];
@@ -64,12 +64,12 @@ public class SpriteDataTests : IDisposable
         tile.Frames.Count.ShouldBeGreaterThan(0, $"Tile {tileId} should have at least one frame");
     }
 
-    [Theory]
-    [InlineData(3)]   // Grass
-    [InlineData(4)]   // Torches
-    [InlineData(11)]  // Doors
-    [InlineData(87)]  // Pianos
-    [InlineData(93)]  // Lamps
+    [Test]
+    [Arguments(3)]   // Grass
+    [Arguments(4)]   // Torches
+    [Arguments(11)]  // Doors
+    [Arguments(87)]  // Pianos
+    [Arguments(93)]  // Lamps
     public void FramedTile_HasFrameSize(int tileId)
     {
         var tile = WorldConfiguration.TileProperties[tileId];
@@ -79,7 +79,7 @@ public class SpriteDataTests : IDisposable
         tile.FrameSize.Length.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void Piano_HasCorrectFrameData()
     {
         var tile = WorldConfiguration.TileProperties[87];
@@ -101,7 +101,7 @@ public class SpriteDataTests : IDisposable
         firstFrame.UV.Y.ShouldBe((short)0);
     }
 
-    [Fact]
+    [Test]
     public void Torch_HasCorrectFrameData()
     {
         var tile = WorldConfiguration.TileProperties[4];
@@ -116,7 +116,7 @@ public class SpriteDataTests : IDisposable
         firstFrame.ShouldNotBeNull();
     }
 
-    [Fact]
+    [Test]
     public void Door_HasCorrectFrameSize()
     {
         var tile = WorldConfiguration.TileProperties[11];
@@ -129,7 +129,7 @@ public class SpriteDataTests : IDisposable
         tile.FrameSize[0].Y.ShouldBe((short)3);
     }
 
-    [Fact]
+    [Test]
     public void AllFramedTiles_HaveNonNullFrames()
     {
         var framedTilesWithNullFrames = new List<int>();
@@ -146,7 +146,7 @@ public class SpriteDataTests : IDisposable
             $"The following framed tiles have null Frames: {string.Join(", ", framedTilesWithNullFrames)}");
     }
 
-    [Fact]
+    [Test]
     public void AllFramedTiles_HaveNonNullFrameSize()
     {
         var framedTilesWithNullFrameSize = new List<int>();
@@ -163,7 +163,7 @@ public class SpriteDataTests : IDisposable
             $"The following framed tiles have null FrameSize: {string.Join(", ", framedTilesWithNullFrameSize)}");
     }
 
-    [Fact]
+    [Test]
     public void TextureGrid_HasDefaultValues()
     {
         // Verify default texture grid values
@@ -173,7 +173,7 @@ public class SpriteDataTests : IDisposable
         tile.TextureGrid.Y.ShouldBe((short)16);
     }
 
-    [Fact]
+    [Test]
     public void FrameGap_HasDefaultValues()
     {
         // Verify default frame gap values
@@ -183,7 +183,7 @@ public class SpriteDataTests : IDisposable
         tile.FrameGap.Y.ShouldBe((short)2);
     }
 
-    [Fact]
+    [Test]
     public void TerrariaDataStore_LoadsTiles()
     {
         var store = TerrariaDataStore.Instance;
@@ -191,7 +191,7 @@ public class SpriteDataTests : IDisposable
         store.Tiles.Count.ShouldBeGreaterThan(0);
     }
 
-    [Fact]
+    [Test]
     public void TerrariaDataStore_TilesMatchWorldConfiguration()
     {
         var store = TerrariaDataStore.Instance;
@@ -204,7 +204,8 @@ public class SpriteDataTests : IDisposable
         store.Tiles[87].Name.ShouldBe(WorldConfiguration.TileProperties[87].Name);
     }
 
-    [Fact(Skip = "Run manually to verify sprite data")]
+    [Test]
+    [Skip("Run manually to verify sprite data")]
     public void SpriteData_FrameVerify()
     {
         var overlaps = new Dictionary<int, HashSet<string>>();
@@ -418,16 +419,16 @@ public class SpriteDataTests : IDisposable
         return json;
     }
 
-    [Theory]
-    [InlineData(93, 0, 0, "Tiki Torch: On")]           // Non-wrapped lamp, first tile
-    [InlineData(93, 0, 18, "Tiki Torch: On")]           // Non-wrapped lamp, second tile
-    [InlineData(93, 0, 36, "Tiki Torch: On")]           // Non-wrapped lamp, third tile
-    [InlineData(93, 0, 2052, "Sandstone Lamp: On")]     // Wrapped lamp (V > 1998), first tile
-    [InlineData(93, 0, 2070, "Sandstone Lamp: On")]     // Wrapped lamp, second tile
-    [InlineData(93, 0, 2088, "Sandstone Lamp: On")]     // Wrapped lamp, third tile
-    [InlineData(93, 18, 2052, "Sandstone Lamp: Off")]   // Wrapped lamp off variant, first tile
-    [InlineData(93, 18, 2070, "Sandstone Lamp: Off")]   // Wrapped lamp off variant, second tile
-    [InlineData(93, 18, 2088, "Sandstone Lamp: Off")]   // Wrapped lamp off variant, third tile
+    [Test]
+    [Arguments(93, 0, 0, "Tiki Torch: On")]           // Non-wrapped lamp, first tile
+    [Arguments(93, 0, 18, "Tiki Torch: On")]           // Non-wrapped lamp, second tile
+    [Arguments(93, 0, 36, "Tiki Torch: On")]           // Non-wrapped lamp, third tile
+    [Arguments(93, 0, 2052, "Sandstone Lamp: On")]     // Wrapped lamp (V > 1998), first tile
+    [Arguments(93, 0, 2070, "Sandstone Lamp: On")]     // Wrapped lamp, second tile
+    [Arguments(93, 0, 2088, "Sandstone Lamp: On")]     // Wrapped lamp, third tile
+    [Arguments(93, 18, 2052, "Sandstone Lamp: Off")]   // Wrapped lamp off variant, first tile
+    [Arguments(93, 18, 2070, "Sandstone Lamp: Off")]   // Wrapped lamp off variant, second tile
+    [Arguments(93, 18, 2088, "Sandstone Lamp: Off")]   // Wrapped lamp off variant, third tile
     public void GetStyleFromUV_AllTilesInSprite_ReturnSameStyle(int tileId, short u, short v, string expectedName)
     {
         // Build sprite sheet from config (same as WorldViewModel.BuildSpritesFromConfig)
@@ -463,7 +464,8 @@ public class SpriteDataTests : IDisposable
         result.Name.ShouldBe(expectedName);
     }
 
-    [Fact(Skip = "Run manually to update textureWrap")]
+    [Test]
+    [Skip("Run manually to update textureWrap")]
     public void UpdateTextureWrap()
     {
         var repoRoot = GetRepoRoot();

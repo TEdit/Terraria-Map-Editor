@@ -5,7 +5,6 @@ using TEdit.Editor.Undo;
 using TEdit.Geometry;
 using TEdit.Terraria;
 using TEdit.Terraria.Objects;
-using Xunit;
 
 namespace TEdit.Tests.Editor;
 
@@ -20,7 +19,7 @@ public class CannonballSlopeTests
     /// <summary>
     /// Verify that tile 726 is configured as both framed and solid with slopes.
     /// </summary>
-    [Fact]
+    [Test]
     public void TileProperty_Cannonball_IsFramedSolidWithSlopes()
     {
         var tp = WorldConfiguration.TileProperties[CannonballTileId];
@@ -32,7 +31,7 @@ public class CannonballSlopeTests
     /// <summary>
     /// TileAndWall paint mode with BrickStyleActive should set slope on cannonball.
     /// </summary>
-    [Fact]
+    [Test]
     public void SetPixel_TileAndWall_BrickStyle_SetsSlope()
     {
         var (editor, world) = CreateEditor();
@@ -61,7 +60,7 @@ public class CannonballSlopeTests
     /// Sprite paint mode with BrickStyleActive should set slope on cannonball
     /// since it has HasSlopes=true.
     /// </summary>
-    [Fact]
+    [Test]
     public void SetPixel_Sprites_BrickStyle_SetsSlopeOnCannonball()
     {
         var (editor, world) = CreateEditor();
@@ -86,7 +85,7 @@ public class CannonballSlopeTests
     /// <summary>
     /// Sprite paint mode should NOT set slope on a normal framed tile without HasSlopes.
     /// </summary>
-    [Fact]
+    [Test]
     public void SetPixel_Sprites_BrickStyle_DoesNotSlopeNormalFramedTile()
     {
         var (editor, world) = CreateEditor();
@@ -116,13 +115,13 @@ public class CannonballSlopeTests
     /// <summary>
     /// All BrickStyle values should be applicable to cannonball.
     /// </summary>
-    [Theory]
-    [InlineData(BrickStyle.HalfBrick)]
-    [InlineData(BrickStyle.SlopeTopRight)]
-    [InlineData(BrickStyle.SlopeTopLeft)]
-    [InlineData(BrickStyle.SlopeBottomRight)]
-    [InlineData(BrickStyle.SlopeBottomLeft)]
-    [InlineData(BrickStyle.Full)]
+    [Test]
+    [Arguments(BrickStyle.HalfBrick)]
+    [Arguments(BrickStyle.SlopeTopRight)]
+    [Arguments(BrickStyle.SlopeTopLeft)]
+    [Arguments(BrickStyle.SlopeBottomRight)]
+    [Arguments(BrickStyle.SlopeBottomLeft)]
+    [Arguments(BrickStyle.Full)]
     public void SetPixel_Cannonball_AllBrickStyles(BrickStyle style)
     {
         var (editor, world) = CreateEditor();

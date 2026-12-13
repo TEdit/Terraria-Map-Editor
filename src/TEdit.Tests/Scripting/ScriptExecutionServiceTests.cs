@@ -5,16 +5,15 @@ using TEdit.Scripting.Api;
 using TEdit.Scripting.Engine;
 using TEdit.Scripting.Execution;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
 public class ScriptExecutionServiceTests
 {
     private static ScriptExecutionContext LocalContext() => new() { AccessProfile = ScriptAccessProfile.LocalSidebar };
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task EnginesRunOnWorkerAndFinalizeOnUi(bool lua)
     {
         using var host = new TestHost();
@@ -45,7 +44,7 @@ public class ScriptExecutionServiceTests
         gate.GetRevision(host.World)!.Value.Revision.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public async Task BusyRequestCannotCaptureApiOrRunEngine()
     {
         using var host = new TestHost();
@@ -72,9 +71,9 @@ public class ScriptExecutionServiceTests
         host.Finalizations.ShouldBe(1);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task FailedAndCanceledEnginesStillFinalize(bool cancel)
     {
         using var host = new TestHost();
@@ -89,7 +88,7 @@ public class ScriptExecutionServiceTests
         gate.GetRevision(host.World)!.Value.Revision.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public async Task FinalizationFailureIsReportedAndReleasesGate()
     {
         using var host = new TestHost { OnFinalize = () => throw new InvalidOperationException("render failed") };
@@ -103,7 +102,7 @@ public class ScriptExecutionServiceTests
         (await service.ExecuteAsync(new DelegateEngine(() => new(true, null, 0)), "test", LocalContext())).Script.Success.ShouldBeTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task CanceledBeforeCaptureAndMissingWorldHaveNoSideEffects()
     {
         using var host = new TestHost();
@@ -121,7 +120,7 @@ public class ScriptExecutionServiceTests
         gate.IsBusy.ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task StaleRequestIsRejectedBeforeCapture()
     {
         using var host = new TestHost();
@@ -140,11 +139,11 @@ public class ScriptExecutionServiceTests
         return lease!;
     }
 
-    [Theory]
-    [InlineData(ScriptAccessProfile.Unspecified)]
-    [InlineData(ScriptAccessProfile.InspectOnly)]
-    [InlineData(ScriptAccessProfile.McpEditing)]
-    [InlineData((ScriptAccessProfile)999)]
+    [Test]
+    [Arguments(ScriptAccessProfile.Unspecified)]
+    [Arguments(ScriptAccessProfile.InspectOnly)]
+    [Arguments(ScriptAccessProfile.McpEditing)]
+    [Arguments((ScriptAccessProfile)999)]
     public async Task NonlocalProfilesFailClosedBeforeCapturingHostObjects(ScriptAccessProfile profile)
     {
         using var host = new TestHost();
@@ -155,7 +154,7 @@ public class ScriptExecutionServiceTests
         host.Finalizations.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public async Task OmittedProfileIsDeniedBeforeCapture()
     {
         using var host = new TestHost();
@@ -164,7 +163,7 @@ public class ScriptExecutionServiceTests
         host.Captures.ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public async Task UiOriginatingRunUsesInlineCaptureWithoutDeadlock()
     {
         using var host = new TestHost();
@@ -177,9 +176,9 @@ public class ScriptExecutionServiceTests
         host.InlineInvocations.ShouldBeGreaterThanOrEqualTo(1);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task UserCancellationStopsActualEngineAndFinalizes(bool lua)
     {
         using var host = new TestHost();
@@ -206,7 +205,7 @@ public class ScriptExecutionServiceTests
         gate.GetRevision(host.World)!.Value.Revision.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public async Task TimeoutTokenReachesHostAndKeepsTimeoutClassification()
     {
         using var host = new TestHost();

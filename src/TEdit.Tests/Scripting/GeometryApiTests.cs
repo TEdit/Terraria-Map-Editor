@@ -1,11 +1,10 @@
 using Shouldly;
 using TEdit.Scripting.Api;
 using TEdit.Terraria;
-using Xunit;
 
 namespace TEdit.Tests.Scripting;
 
-public class GeometryApiTests
+public class GeometryApiTests : IDisposable
 {
     private readonly World _world;
     private readonly NoOpUndoManager _undo;
@@ -18,7 +17,9 @@ public class GeometryApiTests
         _api = new GeometryApi(_world, _undo);
     }
 
-    [Fact]
+    public void Dispose() => _undo.Dispose();
+
+    [Test]
     public void Line_ReturnsCoordinates()
     {
         var coords = _api.Line(0, 0, 10, 0);
@@ -27,7 +28,7 @@ public class GeometryApiTests
         coords[0]["y"].ShouldBe(0);
     }
 
-    [Fact]
+    [Test]
     public void Rect_ReturnsPerimeterCoordinates()
     {
         var coords = _api.Rect(5, 5, 10, 10);
@@ -36,14 +37,14 @@ public class GeometryApiTests
         coords.ShouldContain(c => c["x"] == 5 && c["y"] == 5);
     }
 
-    [Fact]
+    [Test]
     public void FillRect_ReturnsFillCoordinates()
     {
         var coords = _api.FillRect(5, 5, 3, 3);
         coords.Count.ShouldBe(9); // 3x3 = 9 tiles
     }
 
-    [Fact]
+    [Test]
     public void SetTiles_FillsAreaWithTileType()
     {
         _api.SetTiles(1, 10, 10, 3, 3); // Stone block in 3x3 area
@@ -56,7 +57,7 @@ public class GeometryApiTests
             }
     }
 
-    [Fact]
+    [Test]
     public void SetWalls_FillsAreaWithWallType()
     {
         _api.SetWalls(1, 10, 10, 3, 3); // Stone wall in 3x3 area
@@ -66,7 +67,7 @@ public class GeometryApiTests
                 _world.Tiles[x, y].Wall.ShouldBe((ushort)1);
     }
 
-    [Fact]
+    [Test]
     public void ClearTiles_ResetsArea()
     {
         // First set some tiles
@@ -80,7 +81,7 @@ public class GeometryApiTests
                 _world.Tiles[x, y].IsActive.ShouldBeFalse();
     }
 
-    [Fact]
+    [Test]
     public void SetTiles_SavesUndo()
     {
         _undo.SavedTiles.Clear();

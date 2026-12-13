@@ -1,3 +1,4 @@
+using Shouldly;
 using TEdit.Geometry;
 using TEdit.Terraria.Objects;
 
@@ -5,7 +6,7 @@ namespace TEdit.Terraria.Tests.Objects;
 
 public class SpritePlacementTests
 {
-    [Fact]
+    [Test]
     public void CrystalChairUsesTerrariasLowerFrameOffset()
     {
         var sprite = new SpriteItem
@@ -18,16 +19,16 @@ public class SpritePlacementTests
 
         var tiles = sprite.GetTiles();
 
-        Assert.Equal(new Vector2Short(18, 1440), tiles[0, 0]);
-        Assert.Equal(new Vector2Short(18, 1458), tiles[0, 1]);
+        tiles[0, 0].ShouldBe(new Vector2Short(18, 1440));
+        tiles[0, 1].ShouldBe(new Vector2Short(18, 1458));
     }
 
-    [Theory]
-    [InlineData(144, BrickStyle.SlopeTopRight)]
-    [InlineData(180, BrickStyle.SlopeTopLeft)]
-    [InlineData(216, BrickStyle.HalfBrick)]
-    [InlineData(414, BrickStyle.SlopeTopRight)]
-    [InlineData(432, BrickStyle.SlopeTopLeft)]
+    [Test]
+    [Arguments(144, BrickStyle.SlopeTopRight)]
+    [Arguments(180, BrickStyle.SlopeTopLeft)]
+    [Arguments(216, BrickStyle.HalfBrick)]
+    [Arguments(414, BrickStyle.SlopeTopRight)]
+    [Arguments(432, BrickStyle.SlopeTopLeft)]
     public void PlatformSpriteRetainsItsShapeInWorldData(short frame, BrickStyle expected)
     {
         const int version = 329;
@@ -40,7 +41,7 @@ public class SpritePlacementTests
         using var reader = new BinaryReader(new MemoryStream(bytes, start, end - start));
         Tile loaded = World.DeserializeTileData(reader, framed, version, out _);
 
-        Assert.Equal(frame, loaded.U);
-        Assert.Equal(expected, loaded.BrickStyle);
+        loaded.U.ShouldBe(frame);
+        loaded.BrickStyle.ShouldBe(expected);
     }
 }

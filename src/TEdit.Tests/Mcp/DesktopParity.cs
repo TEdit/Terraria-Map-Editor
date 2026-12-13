@@ -3,7 +3,7 @@ using System.Text.Json;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using TEdit.Terraria;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Mcp;
 
@@ -22,24 +22,24 @@ internal sealed class DesktopParity(McpClient client, CancellationToken token, A
     {
         var result = await client.CallToolAsync(name, args, cancellationToken: token);
         var body = result.StructuredContent!.Value;
-        var text = Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text;
-        Assert.True(JsonElement.DeepEquals(body, JsonSerializer.Deserialize<JsonElement>(text)));
+        var text = result.Content.ShouldHaveSingleItem().ShouldBeOfType<TextContentBlock>().Text;
+        JsonElement.DeepEquals(body, JsonSerializer.Deserialize<JsonElement>(text)).ShouldBeTrue();
         var actual = body.GetProperty("errorCode").GetString();
-        Assert.True(error == actual, $"{name}: expected {error ?? "success"}, got {actual ?? "success"}");
-        Assert.Equal(error != null, result.IsError == true);
+        (error == actual).ShouldBeTrue($"{name}: expected {error ?? "success"}, got {actual ?? "success"}");
+        (result.IsError == true).ShouldBe(error != null);
         return body.GetProperty("data");
     }
 
     private async Task InventoryAsync()
     {
         var tools = await client.ListToolsAsync(cancellationToken: token);
-        Assert.Equal(Inventory, tools.Select(t => t.Name).Order(StringComparer.Ordinal).ToArray());
+        tools.Select(t => t.Name).Order(StringComparer.Ordinal).ToArray().ShouldBe(Inventory);
         foreach (var tool in tools.OrderBy(t => t.Name, StringComparer.Ordinal))
         {
             var spec = tool.ProtocolTool;
-            Assert.Equal("object", spec.InputSchema.GetProperty("type").GetString());
-            if (tool.Name == "capture_world_region") Assert.Null(spec.OutputSchema);
-            else Assert.Equal("object", spec.OutputSchema!.Value.GetProperty("type").GetString());
+            spec.InputSchema.GetProperty("type").GetString().ShouldBe("object");
+            if (tool.Name == "capture_world_region") spec.OutputSchema.ShouldBeNull();
+            else spec.OutputSchema!.Value.GetProperty("type").GetString().ShouldBe("object");
             // Only public schema data is reported. Profiles, endpoints and transient IDs stay private.
             report("MCP schema " + JsonSerializer.Serialize(new { spec.Name, spec.InputSchema, spec.OutputSchema, spec.Annotations }));
         }
@@ -48,12 +48,12 @@ internal sealed class DesktopParity(McpClient client, CancellationToken token, A
     public async Task InspectOnlyAsync()
     {
         var status = await Call("get_status");
-        Assert.Equal("inspect_only", status.GetProperty("access").GetString());
-        Assert.False(status.GetProperty("scriptExecution").GetBoolean());
+        status.GetProperty("access").GetString().ShouldBe("inspect_only");
+        status.GetProperty("scriptExecution").GetBoolean().ShouldBeFalse();
         var tools = await client.ListToolsAsync(cancellationToken: token);
         string[] restricted = ["draw_ellipse", "draw_line", "draw_rectangle", "fill_region", "place_sprite",
             "get_script_reference", "execute_script"];
-        Assert.Equal(Inventory.Except(restricted).ToArray(), tools.Select(t => t.Name).Order(StringComparer.Ordinal).ToArray());
+        tools.Select(t => t.Name).Order(StringComparer.Ordinal).ToArray().ShouldBe(Inventory.Except(restricted).ToArray());
         await Call("dismiss_editor_prompt", new() { ["promptId"] = Guid.NewGuid() }, "editing_disabled");
         await Call("set_map_view", new() { ["x"] = 10, ["y"] = 10, ["zoom"] = 1 }, "editing_disabled");
         await Call("set_map_view_option", new() { ["option"] = "grid", ["enabled"] = true }, "editing_disabled");
@@ -65,16 +65,16 @@ internal sealed class DesktopParity(McpClient client, CancellationToken token, A
     {
         await InventoryAsync();
         var status = await Call("get_status");
-        Assert.True(status.GetProperty("scriptExecution").GetBoolean());
-        Assert.Equal("drawing", status.GetProperty("access").GetString());
-        Assert.Equal("client_profile", status.GetProperty("connectionMode").GetString());
-        Assert.Empty(status.GetProperty("pendingPrompts").EnumerateArray());
+        status.GetProperty("scriptExecution").GetBoolean().ShouldBeTrue();
+        status.GetProperty("access").GetString().ShouldBe("drawing");
+        status.GetProperty("connectionMode").GetString().ShouldBe("client_profile");
+        status.GetProperty("pendingPrompts").EnumerateArray().ShouldBeEmpty();
         await showPrompt();
-        var prompt = Assert.Single((await Call("get_status")).GetProperty("pendingPrompts").EnumerateArray());
-        Assert.Equal("world_load_confirmation", prompt.GetProperty("kind").GetString());
+        var prompt = (await Call("get_status")).GetProperty("pendingPrompts").EnumerateArray().ShouldHaveSingleItem();
+        prompt.GetProperty("kind").GetString().ShouldBe("world_load_confirmation");
         var promptId = new Dictionary<string, object?> { ["promptId"] = prompt.GetProperty("id").GetGuid() };
-        Assert.True((await Call("dismiss_editor_prompt", promptId)).GetProperty("dismissed").GetBoolean());
-        Assert.Empty((await Call("get_status")).GetProperty("pendingPrompts").EnumerateArray());
+        (await Call("dismiss_editor_prompt", promptId)).GetProperty("dismissed").GetBoolean().ShouldBeTrue();
+        (await Call("get_status")).GetProperty("pendingPrompts").EnumerateArray().ShouldBeEmpty();
         await Call("dismiss_editor_prompt", promptId, "prompt_not_found");
 
         var path = Path.Combine(folder.FullName, $"parity-{Guid.NewGuid():N}.wld");
@@ -90,30 +90,30 @@ internal sealed class DesktopParity(McpClient client, CancellationToken token, A
         await World.SaveAsync(world, path, incrementRevision: false);
         var backup = path + ".bak";
         File.Copy(path, backup);
-        Assert.True((await Call("load_world", new() { ["path"] = path })).GetProperty("loaded").GetBoolean());
+        (await Call("load_world", new() { ["path"] = path })).GetProperty("loaded").GetBoolean().ShouldBeTrue();
         var size = (await Call("get_world_info")).GetProperty("snapshot");
-        Assert.Equal(100, size.GetProperty("width").GetInt32());
-        Assert.Equal(100, size.GetProperty("height").GetInt32());
-        Assert.Equal(50, size.GetProperty("spawnX").GetInt32());
-        Assert.Equal(30, size.GetProperty("spawnY").GetInt32());
-        Assert.Equal(1, (await Region(0, 0))[0].GetProperty("tile").GetInt32());
+        size.GetProperty("width").GetInt32().ShouldBe(100);
+        size.GetProperty("height").GetInt32().ShouldBe(100);
+        size.GetProperty("spawnX").GetInt32().ShouldBe(50);
+        size.GetProperty("spawnY").GetInt32().ShouldBe(30);
+        (await Region(0, 0))[0].GetProperty("tile").GetInt32().ShouldBe(1);
         await select();
         var selection = (await Call("get_selection")).GetProperty("snapshot");
-        Assert.True(selection.GetProperty("isActive").GetBoolean());
-        Assert.Equal(10, selection.GetProperty("x").GetInt32());
-        Assert.Equal(10, selection.GetProperty("y").GetInt32());
-        Assert.Equal(8, selection.GetProperty("width").GetInt32());
-        Assert.Equal(8, selection.GetProperty("height").GetInt32());
+        selection.GetProperty("isActive").GetBoolean().ShouldBeTrue();
+        selection.GetProperty("x").GetInt32().ShouldBe(10);
+        selection.GetProperty("y").GetInt32().ShouldBe(10);
+        selection.GetProperty("width").GetInt32().ShouldBe(8);
+        selection.GetProperty("height").GetInt32().ShouldBe(8);
         await Call("read_region", new() { ["x"] = 0, ["y"] = 0, ["width"] = 9, ["height"] = 8 }, "invalid_region");
         foreach (var kind in new[] { "tile", "wall", "item" })
         {
             var page = await Call("search_metadata", new() { ["kind"] = kind, ["limit"] = 2 });
-            Assert.Equal(2, page.GetProperty("nextOffset").GetInt32());
-            Assert.Equal(2, page.GetProperty("items").GetArrayLength());
+            page.GetProperty("nextOffset").GetInt32().ShouldBe(2);
+            page.GetProperty("items").GetArrayLength().ShouldBe(2);
         }
         await Call("search_metadata", new() { ["kind"] = "invalid" }, "invalid_kind");
         var api = await Call("get_api_reference", new() { ["module"] = "draw" });
-        Assert.Contains(api.GetProperty("items").EnumerateArray(), row => row.GetProperty("signature").GetString()!.Contains("line"));
+        api.GetProperty("items").EnumerateArray().ShouldContain(row => row.GetProperty("signature").GetString()!.Contains("line"));
         await Call("get_api_reference", new() { ["limit"] = 17 }, "invalid_page");
         await Call("get_operation", new() { ["operationId"] = Guid.NewGuid() }, "operation_not_found");
         await Call("cancel_operation", new() { ["operationId"] = Guid.NewGuid() }, "operation_not_found");
@@ -126,7 +126,7 @@ internal sealed class DesktopParity(McpClient client, CancellationToken token, A
         foreach (bool enabled in new[] { false, true })
         {
             var result = await Call("set_map_view_option", new() { ["option"] = "grid", ["enabled"] = enabled });
-            Assert.Equal(enabled, result.GetProperty("snapshot").GetProperty("enabled").GetBoolean());
+            result.GetProperty("snapshot").GetProperty("enabled").GetBoolean().ShouldBe(enabled);
         }
 
         Dictionary<string, object?> Shape() => new()
@@ -150,13 +150,13 @@ internal sealed class DesktopParity(McpClient client, CancellationToken token, A
         await Identify(stale);
         stale["worldRevision"] = -1L;
         var rejected = await Finish((await Call("draw_rectangle", stale)).GetProperty("id").GetGuid());
-        Assert.Equal("failed", rejected.GetProperty("status").GetString());
-        Assert.Equal("stale_world", rejected.GetProperty("errorCode").GetString());
-        Assert.Equal(0, rejected.GetProperty("changedTiles").GetInt32());
+        rejected.GetProperty("status").GetString().ShouldBe("failed");
+        rejected.GetProperty("errorCode").GetString().ShouldBe("stale_world");
+        rejected.GetProperty("changedTiles").GetInt32().ShouldBe(0);
         foreach (var language in new[] { "javascript", "lua" })
         {
             var reference = await Call("get_script_reference", new() { ["language"] = language });
-            Assert.NotEmpty(reference.GetProperty("functions").EnumerateArray());
+            reference.GetProperty("functions").EnumerateArray().ShouldNotBeEmpty();
             var script = reference.GetProperty("examples").GetProperty("compose").GetString();
             await Edit("execute_script", new() { ["language"] = language, ["source"] = script }, 25, 1, undo);
         }
@@ -172,17 +172,17 @@ internal sealed class DesktopParity(McpClient client, CancellationToken token, A
         await Call("execute_script", new(cancel) { ["instanceId"] = Guid.NewGuid() }, "instance_changed");
         var id = (await Call("execute_script", cancel)).GetProperty("id").GetGuid();
         var pending = await Call("cancel_operation", new() { ["operationId"] = id });
-        Assert.Equal("cancel_requested", pending.GetProperty("status").GetString());
-        Assert.Equal("canceled", (await Finish(id)).GetProperty("status").GetString());
+        pending.GetProperty("status").GetString().ShouldBe("cancel_requested");
+        (await Finish(id)).GetProperty("status").GetString().ShouldBe("canceled");
         var original = await Region(10, 10);
         await paste(true);
         try
         {
-            Assert.True(JsonElement.DeepEquals(original, await Region(10, 10)));
-            Assert.Equal(100, (await Call("get_world_info")).GetProperty("snapshot").GetProperty("width").GetInt32());
+            JsonElement.DeepEquals(original, await Region(10, 10)).ShouldBeTrue();
+            (await Call("get_world_info")).GetProperty("snapshot").GetProperty("width").GetInt32().ShouldBe(100);
         }
         finally { await paste(false); }
-        Assert.True(File.ReadAllBytes(backup).SequenceEqual(File.ReadAllBytes(path)));
+        File.ReadAllBytes(backup).SequenceEqual(File.ReadAllBytes(path)).ShouldBeTrue();
     }
 
     private async Task<JsonElement> Region(int x, int y) =>
@@ -215,23 +215,23 @@ internal sealed class DesktopParity(McpClient client, CancellationToken token, A
         await Identify(args);
         var id = (await Call(tool, args)).GetProperty("id").GetGuid();
         var result = await Finish(id);
-        Assert.True(result.GetProperty("status").GetString() == "succeeded", $"{tool}: {result.GetProperty("errorCode")}");
-        Assert.Equal(count, result.GetProperty("changedTiles").GetInt32());
-        Assert.Equal(id, (await Call(tool, args)).GetProperty("id").GetGuid());
+        (result.GetProperty("status").GetString() == "succeeded").ShouldBeTrue($"{tool}: {result.GetProperty("errorCode")}");
+        result.GetProperty("changedTiles").GetInt32().ShouldBe(count);
+        (await Call(tool, args)).GetProperty("id").GetGuid().ShouldBe(id);
         var after = await Region(10, 10);
         int changed = after.EnumerateArray().Count(cell =>
             cell.GetProperty("active").GetBoolean() && cell.GetProperty("tile").GetInt32() == tile);
         if (tool == "execute_script")
         {
-            Assert.Equal("1", Assert.Single(result.GetProperty("script").GetProperty("log").EnumerateArray()).GetString());
-            Assert.Equal(9, after.EnumerateArray().Count(c => c.GetProperty("wall").GetInt32() == 1));
-            Assert.Equal(16, changed);
+            result.GetProperty("script").GetProperty("log").EnumerateArray().ShouldHaveSingleItem().GetString().ShouldBe("1");
+            after.EnumerateArray().Count(c => c.GetProperty("wall").GetInt32() == 1).ShouldBe(9);
+            changed.ShouldBe(16);
         }
-        else Assert.Equal(count, changed);
+        else changed.ShouldBe(count);
         args["worldRevision"] = -1L;
         await Call(tool, args, "payload_conflict");
         await undo();
-        Assert.True(JsonElement.DeepEquals(before, await Region(10, 10)), $"{tool} was not undone in one step.");
+        JsonElement.DeepEquals(before, await Region(10, 10)).ShouldBeTrue($"{tool} was not undone in one step.");
         report($"MCP edit {tool} applied {count} changes and restored 64 cells.");
     }
 }

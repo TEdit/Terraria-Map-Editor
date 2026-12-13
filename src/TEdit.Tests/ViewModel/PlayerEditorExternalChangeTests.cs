@@ -7,13 +7,12 @@ using Shouldly;
 using TEdit.Terraria.Player;
 using TEdit.UI.Xaml.Dialog;
 using TEdit.ViewModel;
-using Xunit;
 
 namespace TEdit.Terraria.Tests.ViewModel;
 
 public class PlayerEditorExternalChangeTests
 {
-    [Fact]
+    [Test]
     public async Task SavePlayer_WhenFileChangedExternallyAndCanceled_DoesNotOverwrite()
     {
         string path = Path.Combine(Path.GetTempPath(), $"tedit-player-{Guid.NewGuid():N}.plr");
@@ -40,7 +39,7 @@ public class PlayerEditorExternalChangeTests
         }
     }
 
-    [Fact]
+    [Test]
     public async Task SavePlayer_WhenExternalOverwriteAccepted_RefreshesTrackedVersion()
     {
         string path = Path.Combine(Path.GetTempPath(), $"tedit-player-{Guid.NewGuid():N}.plr");

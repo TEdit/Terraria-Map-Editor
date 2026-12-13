@@ -1,4 +1,4 @@
-using Xunit;
+using Shouldly;
 using TEdit.Terraria;
 using TEdit.Geometry;
 using System.IO;
@@ -34,7 +34,7 @@ public class UndoBufferTests : IDisposable
         return fileName;
     }
 
-    [Fact]
+    [Test]
     public void UndoBuffer_RoundTrip_SingleTile()
     {
         // Arrange
@@ -55,15 +55,15 @@ public class UndoBufferTests : IDisposable
         var tiles = UndoBuffer.ReadUndoTilesFromStream(reader).ToList();
 
         // Assert
-        Assert.Single(tiles);
-        Assert.Equal(location.X, tiles[0].Location.X);
-        Assert.Equal(location.Y, tiles[0].Location.Y);
-        Assert.True(tiles[0].Tile.Equals(tile));
+        tiles.ShouldHaveSingleItem();
+        tiles[0].Location.X.ShouldBe(location.X);
+        tiles[0].Location.Y.ShouldBe(location.Y);
+        tiles[0].Tile.Equals(tile).ShouldBeTrue();
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public void RepeatedCoordinatePreservesFirstStateAcrossFlush(bool flush)
     {
         var fileName = GetTestFileName();
@@ -78,11 +78,11 @@ public class UndoBufferTests : IDisposable
         }
         using var reader = new BinaryReader(File.OpenRead(fileName));
         var tiles = UndoBuffer.ReadUndoTilesFromStream(reader).ToList();
-        Assert.Single(tiles);
-        Assert.Equal(first, tiles[0].Tile);
+        tiles.ShouldHaveSingleItem();
+        tiles[0].Tile.ShouldBe(first);
     }
 
-    [Fact]
+    [Test]
     public void UndoBuffer_RoundTrip_MultipleTiles_AllUnique()
     {
         // Arrange
@@ -110,16 +110,16 @@ public class UndoBufferTests : IDisposable
         var tiles = UndoBuffer.ReadUndoTilesFromStream(reader).ToList();
 
         // Assert
-        Assert.Equal(testData.Count, tiles.Count);
+        tiles.Count.ShouldBe(testData.Count);
         for (int i = 0; i < testData.Count; i++)
         {
-            Assert.Equal(testData[i].loc.X, tiles[i].Location.X);
-            Assert.Equal(testData[i].loc.Y, tiles[i].Location.Y);
-            Assert.True(tiles[i].Tile.Equals(testData[i].tile));
+            tiles[i].Location.X.ShouldBe(testData[i].loc.X);
+            tiles[i].Location.Y.ShouldBe(testData[i].loc.Y);
+            tiles[i].Tile.Equals(testData[i].tile).ShouldBeTrue();
         }
     }
 
-    [Fact]
+    [Test]
     public void UndoBuffer_RoundTrip_IdenticalTiles_Grouped()
     {
         // Arrange - Same tile at multiple locations (tests compression)
@@ -149,23 +149,23 @@ public class UndoBufferTests : IDisposable
         var tiles = UndoBuffer.ReadUndoTilesFromStream(reader).ToList();
 
         // Assert - All tiles restored
-        Assert.Equal(locations.Count, tiles.Count);
+        tiles.Count.ShouldBe(locations.Count);
 
         // Verify all tiles have correct data
         foreach (var undoTile in tiles)
         {
-            Assert.True(undoTile.Tile.Equals(tile), "Tile data should match");
+            undoTile.Tile.Equals(tile).ShouldBeTrue("Tile data should match");
         }
 
         // Verify all locations are present (order may vary within a tile group)
         var readLocations = tiles.Select(t => t.Location).ToHashSet();
         foreach (var expectedLoc in locations)
         {
-            Assert.Contains(expectedLoc, readLocations);
+            readLocations.ShouldContain(expectedLoc);
         }
     }
 
-    [Fact]
+    [Test]
     public void UndoBuffer_RoundTrip_MixedTiles()
     {
         // Arrange - Mix of unique and repeated tiles
@@ -200,18 +200,18 @@ public class UndoBufferTests : IDisposable
         var tiles = UndoBuffer.ReadUndoTilesFromStream(reader).ToList();
 
         // Assert
-        Assert.Equal(testData.Count, tiles.Count);
+        tiles.Count.ShouldBe(testData.Count);
 
         // Verify all locations and tiles are present
         var readData = tiles.ToDictionary(t => t.Location, t => t.Tile);
         foreach (var (loc, expectedTile) in testData)
         {
-            Assert.True(readData.ContainsKey(loc), $"Location {loc} should be present");
-            Assert.True(readData[loc].Equals(expectedTile), $"Tile at {loc} should match");
+            readData.ContainsKey(loc).ShouldBeTrue($"Location {loc} should be present");
+            readData[loc].Equals(expectedTile).ShouldBeTrue($"Tile at {loc} should match");
         }
     }
 
-    [Fact]
+    [Test]
     public void UndoBuffer_Compression_SmallerFileSizeWithRepetition()
     {
         // Arrange
@@ -245,11 +245,10 @@ public class UndoBufferTests : IDisposable
         var highRepSize = new FileInfo(fileNameHighRepetition).Length;
         var lowRepSize = new FileInfo(fileNameLowRepetition).Length;
 
-        Assert.True(highRepSize < lowRepSize,
-            $"High repetition file ({highRepSize} bytes) should be smaller than low repetition file ({lowRepSize} bytes)");
+        (highRepSize < lowRepSize).ShouldBeTrue($"High repetition file ({highRepSize} bytes) should be smaller than low repetition file ({lowRepSize} bytes)");
     }
 
-    [Fact]
+    [Test]
     public void UndoBuffer_EmptyBuffer_NoTiles()
     {
         // Arrange
@@ -267,10 +266,10 @@ public class UndoBufferTests : IDisposable
         var tiles = UndoBuffer.ReadUndoTilesFromStream(reader).ToList();
 
         // Assert
-        Assert.Empty(tiles);
+        tiles.ShouldBeEmpty();
     }
 
-    [Fact]
+    [Test]
     public void UndoBuffer_TileWithAllProperties()
     {
         // Arrange - Tile with many properties set
@@ -309,24 +308,24 @@ public class UndoBufferTests : IDisposable
         var tiles = UndoBuffer.ReadUndoTilesFromStream(reader).ToList();
 
         // Assert
-        Assert.Single(tiles);
+        tiles.ShouldHaveSingleItem();
         var readTile = tiles[0].Tile;
 
-        Assert.Equal(tile.IsActive, readTile.IsActive);
-        Assert.Equal(tile.Type, readTile.Type);
-        Assert.Equal(tile.Wall, readTile.Wall);
-        Assert.Equal(tile.TileColor, readTile.TileColor);
-        Assert.Equal(tile.WallColor, readTile.WallColor);
-        Assert.Equal(tile.LiquidAmount, readTile.LiquidAmount);
-        Assert.Equal(tile.LiquidType, readTile.LiquidType);
-        Assert.Equal(tile.WireRed, readTile.WireRed);
-        Assert.Equal(tile.WireBlue, readTile.WireBlue);
-        Assert.Equal(tile.WireGreen, readTile.WireGreen);
-        Assert.Equal(tile.WireYellow, readTile.WireYellow);
-        Assert.Equal(tile.BrickStyle, readTile.BrickStyle);
-        Assert.Equal(tile.Actuator, readTile.Actuator);
-        Assert.Equal(tile.InActive, readTile.InActive);
-        Assert.Equal(tile.U, readTile.U);
-        Assert.Equal(tile.V, readTile.V);
+        readTile.IsActive.ShouldBe(tile.IsActive);
+        readTile.Type.ShouldBe(tile.Type);
+        readTile.Wall.ShouldBe(tile.Wall);
+        readTile.TileColor.ShouldBe(tile.TileColor);
+        readTile.WallColor.ShouldBe(tile.WallColor);
+        readTile.LiquidAmount.ShouldBe(tile.LiquidAmount);
+        readTile.LiquidType.ShouldBe(tile.LiquidType);
+        readTile.WireRed.ShouldBe(tile.WireRed);
+        readTile.WireBlue.ShouldBe(tile.WireBlue);
+        readTile.WireGreen.ShouldBe(tile.WireGreen);
+        readTile.WireYellow.ShouldBe(tile.WireYellow);
+        readTile.BrickStyle.ShouldBe(tile.BrickStyle);
+        readTile.Actuator.ShouldBe(tile.Actuator);
+        readTile.InActive.ShouldBe(tile.InActive);
+        readTile.U.ShouldBe(tile.U);
+        readTile.V.ShouldBe(tile.V);
     }
 }

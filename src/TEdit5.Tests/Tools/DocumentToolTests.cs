@@ -1,7 +1,7 @@
+using TUnit.Assertions.Enums;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using System.Text.Json;
@@ -34,8 +34,8 @@ public class DocumentToolTests
         return model;
     }
 
-    [AvaloniaFact]
-    public void FloodStopsAtDisconnectedWallsAndSelectionEdgesAndUndoesAsOneEdit()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task FloodStopsAtDisconnectedWallsAndSelectionEdgesAndUndoesAsOneEdit()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -44,28 +44,28 @@ public class DocumentToolTests
         tools.TilePicker.WallStyleActive = true;
         tools.TilePicker.Wall = 2;
         tools.SelectTool("Fill");
-        var fill = Assert.IsType<FillTool>(tools.ActiveTool);
+        var fill = tools.ActiveTool.ShouldBeOfType<FillTool>();
         doc.Selection.SetRectangle(new(0, 0), new(6, 3));
         for (int y = 0; y <= 3; y++) doc.World.Tiles[4, y].Wall = 1;
         fill.Start(doc.WorldEditor, new(8, 0), true, false);
         fill.Finish();
-        Assert.Empty(doc.UndoManager.History);
+        await Assert.That(doc.UndoManager.History).IsEmpty();
         fill.Start(doc.WorldEditor, new(0, 0), true, false);
         fill.Finish();
-        Assert.Equal(2, doc.World.Tiles[3, 3].Wall);
-        Assert.Equal(1, doc.World.Tiles[4, 2].Wall);
-        Assert.Equal(0, doc.World.Tiles[5, 3].Wall);
-        Assert.Equal(0, doc.World.Tiles[2, 4].Wall);
-        Assert.Equal(Language.tool_fill_title, Assert.Single(doc.UndoManager.History).Label);
+        await Assert.That(doc.World.Tiles[3, 3].Wall).IsEqualTo(2);
+        await Assert.That(doc.World.Tiles[4, 2].Wall).IsEqualTo(1);
+        await Assert.That(doc.World.Tiles[5, 3].Wall).IsEqualTo(0);
+        await Assert.That(doc.World.Tiles[2, 4].Wall).IsEqualTo(0);
+        await Assert.That(doc.UndoManager.History.ShouldHaveSingleItem().Label).IsEqualTo(Language.tool_fill_title);
         doc.NavigateHistory(0);
-        Assert.Equal(0, doc.World.Tiles[0, 0].Wall);
-        Assert.Equal(0, doc.World.Tiles[3, 3].Wall);
+        await Assert.That(doc.World.Tiles[0, 0].Wall).IsEqualTo(0);
+        await Assert.That(doc.World.Tiles[3, 3].Wall).IsEqualTo(0);
         doc.WorldEditor.SetPixel(3, 3);
-        Assert.Equal(2, doc.World.Tiles[3, 3].Wall);
+        await Assert.That(doc.World.Tiles[3, 3].Wall).IsEqualTo(2);
     }
 
-    [AvaloniaFact]
-    public void LiquidFloodRespectsSolidTilesAndLiquidBoundaries()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task LiquidFloodRespectsSolidTilesAndLiquidBoundaries()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -73,39 +73,39 @@ public class DocumentToolTests
         tools.TilePicker.PaintMode = PaintMode.Liquid;
         tools.TilePicker.LiquidType = LiquidType.Water;
         tools.SelectTool("Fill");
-        var fill = Assert.IsType<FillTool>(tools.ActiveTool);
+        var fill = tools.ActiveTool.ShouldBeOfType<FillTool>();
         doc.Selection.SetRectangle(new(1, 3), new(5, 3));
         doc.World.Tiles[2, 3] = new Tile { Type = 1, IsActive = true };
         doc.World.Tiles[4, 3] = new Tile { LiquidType = LiquidType.Honey, LiquidAmount = 100 };
         fill.Start(doc.WorldEditor, new(3, 3), true, false);
         fill.Finish();
-        Assert.Equal(255, doc.World.Tiles[3, 3].LiquidAmount);
-        Assert.Equal(0, doc.World.Tiles[1, 3].LiquidAmount);
-        Assert.Equal(100, doc.World.Tiles[4, 3].LiquidAmount);
-        Assert.Equal(0, doc.World.Tiles[5, 3].LiquidAmount);
+        await Assert.That(doc.World.Tiles[3, 3].LiquidAmount).IsEqualTo(255);
+        await Assert.That(doc.World.Tiles[1, 3].LiquidAmount).IsEqualTo(0);
+        await Assert.That(doc.World.Tiles[4, 3].LiquidAmount).IsEqualTo(100);
+        await Assert.That(doc.World.Tiles[5, 3].LiquidAmount).IsEqualTo(0);
     }
 
-    [AvaloniaFact]
-    public void HammerAppliesTheSharedSlopeRulesOnlyToTheSelectedTile()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task HammerAppliesTheSharedSlopeRulesOnlyToTheSelectedTile()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
         var tools = model.ToolSelection;
         tools.SelectTool("Hammer");
-        var hammer = Assert.IsType<HammerTool>(tools.ActiveTool);
+        var hammer = tools.ActiveTool.ShouldBeOfType<HammerTool>();
         doc.Selection.SetRectangle(new(7, 7), new(7, 7));
         doc.World.Tiles[7, 7] = doc.World.Tiles[6, 7] = doc.World.Tiles[7, 8] =
             new Tile { Type = 1, IsActive = true };
         hammer.Start(doc.WorldEditor, new(7, 7), true, false);
         hammer.Finish();
-        Assert.Equal(BrickStyle.SlopeTopRight, doc.World.Tiles[7, 7].BrickStyle);
-        Assert.Equal(BrickStyle.Full, doc.World.Tiles[6, 7].BrickStyle);
+        await Assert.That(doc.World.Tiles[7, 7].BrickStyle).IsEqualTo(BrickStyle.SlopeTopRight);
+        await Assert.That(doc.World.Tiles[6, 7].BrickStyle).IsEqualTo(BrickStyle.Full);
         doc.NavigateHistory(0);
-        Assert.Equal(BrickStyle.Full, doc.World.Tiles[7, 7].BrickStyle);
+        await Assert.That(doc.World.Tiles[7, 7].BrickStyle).IsEqualTo(BrickStyle.Full);
     }
 
-    [AvaloniaFact]
-    public void SpriteRequiresTheWholeFootprintAndRestoresChestAndActuatorOnRedo()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task SpriteRequiresTheWholeFootprintAndRestoresChestAndActuatorOnRedo()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -114,29 +114,29 @@ public class DocumentToolTests
         tools.TilePicker.Actuator = true;
         var browser = doc.Inspection.GetSprites(doc);
         browser.SelectedStyle = new() { Tile = 21, SizeTiles = new(2, 2), SizePixelsInterval = new(18, 18) };
-        var sprite = Assert.IsType<SpriteTool>(tools.ActiveTool);
+        var sprite = tools.ActiveTool.ShouldBeOfType<SpriteTool>();
         doc.Selection.SetRectangle(new(1, 1), new(8, 8));
         sprite.Start(doc.WorldEditor, new(8, 8), true, false);
         sprite.Finish();
-        Assert.Empty(doc.World.Chests);
-        Assert.Empty(doc.UndoManager.History);
+        await Assert.That(doc.World.Chests).IsEmpty();
+        await Assert.That(doc.UndoManager.History).IsEmpty();
         sprite.Start(doc.WorldEditor, new(4, 5), true, false);
         sprite.Drag(doc.WorldEditor, new(6, 6), true, false);
         sprite.Finish();
-        Assert.Single(doc.World.Chests);
-        Assert.Equal(21, doc.World.Tiles[5, 6].Type);
-        Assert.Equal(18, doc.World.Tiles[5, 6].V);
-        Assert.True(doc.World.Tiles[5, 6].Actuator);
+        await Assert.That(doc.World.Chests).HasSingleItem();
+        await Assert.That(doc.World.Tiles[5, 6].Type).IsEqualTo(21);
+        await Assert.That(doc.World.Tiles[5, 6].V).IsEqualTo(18);
+        await Assert.That(doc.World.Tiles[5, 6].Actuator).IsTrue();
         doc.NavigateHistory(0);
-        Assert.Empty(doc.World.Chests);
-        Assert.False(doc.World.Tiles[5, 6].IsActive);
+        await Assert.That(doc.World.Chests).IsEmpty();
+        await Assert.That(doc.World.Tiles[5, 6].IsActive).IsFalse();
         doc.NavigateHistory(1);
-        Assert.Single(doc.World.Chests);
-        Assert.True(doc.World.Tiles[5, 6].Actuator);
+        await Assert.That(doc.World.Chests).HasSingleItem();
+        await Assert.That(doc.World.Tiles[5, 6].Actuator).IsTrue();
     }
 
-    [AvaloniaFact]
-    public void MorphPurifiesStoneHonorsExclusionsAndUndoes()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task MorphPurifiesStoneHonorsExclusionsAndUndoes()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -144,20 +144,20 @@ public class DocumentToolTests
         tools.SelectTool("Morph");
         tools.Morph.EnableMoss = false;
         tools.Morph.ExcludedTiles.Add(WorldConfiguration.GetTileProperties(25));
-        var morph = Assert.IsType<MorphTool>(tools.ActiveTool);
+        var morph = tools.ActiveTool.ShouldBeOfType<MorphTool>();
         doc.World.Tiles[4, 5] = new Tile { Type = 25, IsActive = true };
         doc.World.Tiles[5, 5] = new Tile { Type = 203, IsActive = true };
         morph.Start(doc.WorldEditor, new(4, 5), true, false);
         morph.Drag(doc.WorldEditor, new(5, 5), true, false);
         morph.Finish();
-        Assert.Equal(25, doc.World.Tiles[4, 5].Type);
-        Assert.Equal(1, doc.World.Tiles[5, 5].Type);
+        await Assert.That(doc.World.Tiles[4, 5].Type).IsEqualTo(25);
+        await Assert.That(doc.World.Tiles[5, 5].Type).IsEqualTo(1);
         doc.NavigateHistory(0);
-        Assert.Equal(203, doc.World.Tiles[5, 5].Type);
+        await Assert.That(doc.World.Tiles[5, 5].Type).IsEqualTo(203);
     }
 
-    [AvaloniaFact]
-    public void FramedMorphUsesDocumentSheetsEvenWhenTheSpriteBrowserIsFiltered()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task FramedMorphUsesDocumentSheetsEvenWhenTheSpriteBrowserIsFiltered()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -166,29 +166,29 @@ public class DocumentToolTests
         var altar = browser.AllSheets.Single(s => s.Tile == 26).Default;
         SpritePlacer.Place(altar, 7, 7, doc.World);
         browser.Filter = nameof(FramedMorphUsesDocumentSheetsEvenWhenTheSpriteBrowserIsFiltered);
-        Assert.Empty(browser.Sheets);
+        await Assert.That(browser.Sheets).IsEmpty();
         tools.Brush.Width = tools.Brush.Height = 1;
         tools.Morph.Mode = MorphMode.GenerateBiome;
         tools.Morph.TargetBiome = "Hallow";
         tools.SelectTool("Morph");
-        var morph = Assert.IsType<MorphTool>(tools.ActiveTool);
+        var morph = tools.ActiveTool.ShouldBeOfType<MorphTool>();
         doc.Selection.SetRectangle(new(7, 7), new(7, 7));
         morph.Start(doc.WorldEditor, new(7, 7), true, false);
         morph.Finish();
-        Assert.Equal(26, doc.World.Tiles[7, 7].Type);
+        await Assert.That(doc.World.Tiles[7, 7].Type).IsEqualTo(26);
         doc.Selection.IsActive = false;
         morph.Start(doc.WorldEditor, new(7, 7), true, false);
         morph.Finish();
-        Assert.Equal(133, doc.World.Tiles[7, 7].Type);
-        Assert.Equal(133, doc.World.Tiles[9, 8].Type);
+        await Assert.That(doc.World.Tiles[7, 7].Type).IsEqualTo(133);
+        await Assert.That(doc.World.Tiles[9, 8].Type).IsEqualTo(133);
         doc.NavigateHistory(0);
-        Assert.Equal(26, doc.World.Tiles[7, 7].Type);
-        Assert.Equal(26, doc.World.Tiles[9, 8].Type);
-        Assert.Equal(36, doc.World.Tiles[9, 8].U);
+        await Assert.That(doc.World.Tiles[7, 7].Type).IsEqualTo(26);
+        await Assert.That(doc.World.Tiles[9, 8].Type).IsEqualTo(26);
+        await Assert.That(doc.World.Tiles[9, 8].U).IsEqualTo(36);
     }
 
-    [AvaloniaFact]
-    public void AltTraceFollowsOnlyTheChosenNetworkAndNeverPaints()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task AltTraceFollowsOnlyTheChosenNetworkAndNeverPaints()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -198,49 +198,49 @@ public class DocumentToolTests
         tools.TilePicker.BlueWireActive = true;
         doc.World.Tiles[4, 4].WireRed = doc.World.Tiles[4, 5].WireRed = true;
         doc.World.Tiles[4, 4].WireBlue = doc.World.Tiles[5, 4].WireBlue = true;
-        var brush = Assert.IsType<BrushTool>(tools.ActiveTool);
+        var brush = tools.ActiveTool.ShouldBeOfType<BrushTool>();
         brush.Start(doc.WorldEditor, new(4, 4), true, false, KeyModifiers.Alt);
         brush.Drag(doc.WorldEditor, new(7, 7), true, false);
         brush.Finish();
-        Assert.True(tools.WireTraceHighlight!.SetEquals([new(4, 4), new(5, 4)]));
-        Assert.Equal(2, tools.WireTraceColor);
-        Assert.Empty(doc.UndoManager.History);
+        await Assert.That(tools.WireTraceHighlight!.SetEquals([new(4, 4), new(5, 4)])).IsTrue();
+        await Assert.That(tools.WireTraceColor).IsEqualTo(2);
+        await Assert.That(doc.UndoManager.History).IsEmpty();
         tools.SelectTool("Arrow");
-        Assert.Null(tools.WireTraceHighlight);
-        var arrow = Assert.IsType<ArrowTool>(tools.ActiveTool);
+        await Assert.That(tools.WireTraceHighlight).IsNull();
+        var arrow = tools.ActiveTool.ShouldBeOfType<ArrowTool>();
         arrow.Start(doc.WorldEditor, new(4, 5), false, true);
-        Assert.Null(tools.WireTraceHighlight);
+        await Assert.That(tools.WireTraceHighlight).IsNull();
         arrow.Finish(doc.WorldEditor, new(4, 5));
-        Assert.Equal(1, tools.WireTraceColor);
+        await Assert.That(tools.WireTraceColor).IsEqualTo(1);
     }
 
-    [AvaloniaFact]
-    public void ControlAndShiftAdjustSelectionCornersWithUndo()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task ControlAndShiftAdjustSelectionCornersWithUndo()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
         var tools = model.ToolSelection;
         tools.SelectTool("Selection");
-        var select = Assert.IsType<SelectTool>(tools.ActiveTool);
+        var select = tools.ActiveTool.ShouldBeOfType<SelectTool>();
         select.Start(doc.WorldEditor, new(2, 2), true, false, KeyModifiers.Control);
         select.Drag(doc.WorldEditor, new(5, 8), true, false);
         select.Finish();
-        Assert.Equal(7, doc.Selection.SelectionArea.Width);
-        Assert.Equal(7, doc.Selection.SelectionArea.Height);
+        await Assert.That(doc.Selection.SelectionArea.Width).IsEqualTo(7);
+        await Assert.That(doc.Selection.SelectionArea.Height).IsEqualTo(7);
         select.Start(doc.WorldEditor, new(4, 5), true, false, KeyModifiers.Control);
         select.Finish();
-        Assert.Equal(5, doc.Selection.SelectionArea.Width);
-        Assert.Equal(4, doc.Selection.SelectionArea.Height);
+        await Assert.That(doc.Selection.SelectionArea.Width).IsEqualTo(5);
+        await Assert.That(doc.Selection.SelectionArea.Height).IsEqualTo(4);
         select.Start(doc.WorldEditor, new(10, 10), true, false, KeyModifiers.Shift);
         select.Finish();
-        Assert.Equal(7, doc.Selection.SelectionArea.Width);
-        Assert.Equal(6, doc.Selection.SelectionArea.Height);
+        await Assert.That(doc.Selection.SelectionArea.Width).IsEqualTo(7);
+        await Assert.That(doc.Selection.SelectionArea.Height).IsEqualTo(6);
         doc.NavigateHistory(1);
-        Assert.Equal(7, doc.Selection.SelectionArea.Height);
+        await Assert.That(doc.Selection.SelectionArea.Height).IsEqualTo(7);
     }
 
-    [AvaloniaFact]
-    public void WireRoutingHonorsDirectionChainingCancelAndUndo()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task WireRoutingHonorsDirectionChainingCancelAndUndo()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -250,7 +250,7 @@ public class DocumentToolTests
         tools.TilePicker.RedWireActive = true;
         tools.SetWireMode90();
         tools.SetRouteVertical();
-        var pencil = Assert.IsType<PencilTool>(tools.ActiveTool);
+        var pencil = tools.ActiveTool.ShouldBeOfType<PencilTool>();
         void Click(int x, int y, bool cancel = false)
         {
             pencil.Start(doc.WorldEditor, new(x, y), !cancel, cancel);
@@ -262,33 +262,33 @@ public class DocumentToolTests
             if (e.PropertyName == nameof(tools.RouteAnchor)) anchorChanges++;
         };
         Click(2, 2);
-        Assert.Equal(1, anchorChanges);
+        await Assert.That(anchorChanges).IsEqualTo(1);
         var preview = tools.CalculateRoute(new(6, 5));
         Click(6, 5);
-        Assert.All(preview, p => Assert.True(doc.World.Tiles[p.X, p.Y].WireRed));
-        Assert.True(doc.World.Tiles[2, 5].WireRed);
-        Assert.True(doc.World.Tiles[6, 5].WireRed);
-        Assert.False(doc.World.Tiles[6, 2].WireRed);
+        foreach (var p in preview) doc.World.Tiles[p.X, p.Y].WireRed.ShouldBeTrue();
+        await Assert.That(doc.World.Tiles[2, 5].WireRed).IsTrue();
+        await Assert.That(doc.World.Tiles[6, 5].WireRed).IsTrue();
+        await Assert.That(doc.World.Tiles[6, 2].WireRed).IsFalse();
         Click(11, 8);
-        Assert.True(doc.World.Tiles[6, 8].WireRed);
+        await Assert.That(doc.World.Tiles[6, 8].WireRed).IsTrue();
         Click(10, 7, true);
-        Assert.Empty(tools.CalculateRoute(new(12, 8)));
-        Assert.False(tools.CancelRoute());
-        Assert.Equal(3, doc.UndoManager.CurrentIndex);
+        await Assert.That(tools.CalculateRoute(new(12, 8))).IsEmpty();
+        await Assert.That(tools.CancelRoute()).IsFalse();
+        await Assert.That(doc.UndoManager.CurrentIndex).IsEqualTo(3);
         doc.NavigateHistory(2);
-        Assert.True(doc.World.Tiles[6, 5].WireRed);
-        Assert.False(doc.World.Tiles[6, 8].WireRed);
+        await Assert.That(doc.World.Tiles[6, 5].WireRed).IsTrue();
+        await Assert.That(doc.World.Tiles[6, 8].WireRed).IsFalse();
         Click(12, 8);
-        Assert.False(doc.World.Tiles[11, 8].WireRed);
-        Assert.True(tools.CancelRoute());
+        await Assert.That(doc.World.Tiles[11, 8].WireRed).IsFalse();
+        await Assert.That(tools.CancelRoute()).IsTrue();
         tools.CycleWireMode();
-        Assert.True(tools.IsWireMode45);
+        await Assert.That(tools.IsWireMode45).IsTrue();
         tools.CycleWireMode();
-        Assert.False(tools.IsRouting);
+        await Assert.That(tools.IsRouting).IsFalse();
     }
 
-    [AvaloniaFact]
-    public void RoutedPlatformStairsUseTheSharedMiterFramesAndUndoTheWholePath()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task RoutedPlatformStairsUseTheSharedMiterFramesAndUndoTheWholePath()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -298,25 +298,25 @@ public class DocumentToolTests
         tools.TilePicker.PlatformStyle = 2;
         tools.SetWireMode45();
         tools.WireChainMode = false;
-        var pencil = Assert.IsType<PencilTool>(tools.ActiveTool);
+        var pencil = tools.ActiveTool.ShouldBeOfType<PencilTool>();
         pencil.Start(doc.WorldEditor, new(5, 5), true, false);
         pencil.Finish();
         var path = tools.CalculateRoute(new(12, 12));
         pencil.Start(doc.WorldEditor, new(12, 12), true, false);
         pencil.Finish();
-        Assert.Null(tools.RouteAnchor);
-        Assert.Contains(path, p => doc.World.Tiles[p.X, p.Y].U >= 8 * 18);
-        Assert.All(path, p =>
+        await Assert.That(tools.RouteAnchor).IsNull();
+        await Assert.That(path).Contains(p => doc.World.Tiles[p.X, p.Y].U >= 8 * 18);
+        foreach (var p in path)
         {
-            Assert.Equal(19, doc.World.Tiles[p.X, p.Y].Type);
-            Assert.Equal(36, doc.World.Tiles[p.X, p.Y].V);
-        });
+            doc.World.Tiles[p.X, p.Y].Type.ShouldBe((ushort)19);
+            doc.World.Tiles[p.X, p.Y].V.ShouldBe((short)36);
+        }
         doc.NavigateHistory(0);
-        Assert.All(path, p => Assert.False(doc.World.Tiles[p.X, p.Y].IsActive));
+        foreach (var p in path) doc.World.Tiles[p.X, p.Y].IsActive.ShouldBeFalse();
     }
 
-    [AvaloniaFact]
-    public void ConstrainedStrokeAndPointToPointLinesUseTheSharedGeometry()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task ConstrainedStrokeAndPointToPointLinesUseTheSharedGeometry()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -325,22 +325,22 @@ public class DocumentToolTests
         tools.TilePicker.TileStyleActive = false;
         tools.TilePicker.WallStyleActive = true;
         tools.TilePicker.Wall = 2;
-        var pencil = Assert.IsType<PencilTool>(tools.ActiveTool);
+        var pencil = tools.ActiveTool.ShouldBeOfType<PencilTool>();
         pencil.Start(doc.WorldEditor, new(2, 2), true, false, KeyModifiers.Control);
         pencil.Drag(doc.WorldEditor, new(6, 3), true, false);
         pencil.Drag(doc.WorldEditor, new(10, 9), true, false);
         pencil.Finish();
-        Assert.Equal(2, doc.World.Tiles[10, 2].Wall);
-        Assert.Equal(0, doc.World.Tiles[10, 9].Wall);
+        await Assert.That(doc.World.Tiles[10, 2].Wall).IsEqualTo(2);
+        await Assert.That(doc.World.Tiles[10, 9].Wall).IsEqualTo(0);
         pencil.Start(doc.WorldEditor, new(3, 6), true, false, KeyModifiers.Shift);
         pencil.Finish();
         pencil.Start(doc.WorldEditor, new(10, 6), true, false, KeyModifiers.Shift);
         pencil.Finish();
-        Assert.Equal(2, doc.World.Tiles[6, 6].Wall);
+        await Assert.That(doc.World.Tiles[6, 6].Wall).IsEqualTo(2);
     }
 
-    [AvaloniaFact]
-    public void SprayAppliesTheChosenDensityAndCanBeUndone()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task SprayAppliesTheChosenDensityAndCanBeUndone()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -353,56 +353,56 @@ public class DocumentToolTests
         tools.Brush.Width = tools.Brush.Height = 10;
         tools.Brush.IsSpray = true;
         tools.Brush.SprayDensity = 10;
-        var brush = Assert.IsType<BrushTool>(tools.ActiveTool);
+        var brush = tools.ActiveTool.ShouldBeOfType<BrushTool>();
         brush.Start(doc.WorldEditor, new(15, 15), true, false);
         brush.Finish();
-        Assert.Equal(10, doc.World.Tiles.Cast<Tile>().Count(t => t.Wall == 2));
+        await Assert.That(doc.World.Tiles.Cast<Tile>().Count(t => t.Wall == 2)).IsEqualTo(10);
         doc.NavigateHistory(0);
-        Assert.DoesNotContain(doc.World.Tiles.Cast<Tile>(), t => t.Wall == 2);
+        await Assert.That(doc.World.Tiles.Cast<Tile>()).DoesNotContain(t => t.Wall == 2);
     }
 
-    [AvaloniaFact]
-    public void OneStrokeHasOneUndoStepAndOnlyTouchesSelectedTiles()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task OneStrokeHasOneUndoStepAndOnlyTouchesSelectedTiles()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
         var tools = model.ToolSelection;
         tools.SelectTool("Selection");
-        var select = Assert.IsType<SelectTool>(tools.ActiveTool);
+        var select = tools.ActiveTool.ShouldBeOfType<SelectTool>();
         select.Start(doc.WorldEditor, new(2, 2), true, false);
         select.Drag(doc.WorldEditor, new(4, 4), true, false);
         tools.SelectTool("Pencil");
-        Assert.Single(doc.UndoManager.History);
-        Assert.False(doc.IsModified);
+        await Assert.That(doc.UndoManager.History).HasSingleItem();
+        await Assert.That(doc.IsModified).IsFalse();
         tools.TilePicker.TileStyleActive = false;
         tools.TilePicker.WallStyleActive = true;
         tools.TilePicker.Wall = 2;
-        var pencil = Assert.IsType<PencilTool>(tools.ActiveTool);
+        var pencil = tools.ActiveTool.ShouldBeOfType<PencilTool>();
         var updates = new List<(int, int)>();
         doc.TilesChanged += (x, y, _, _) => updates.Add((x, y));
         pencil.Drag(doc.WorldEditor, new(2, 3), true, false);
-        Assert.Empty(updates);
+        await Assert.That(updates).IsEmpty();
         pencil.Start(doc.WorldEditor, new(0, 3), true, false);
         pencil.Drag(doc.WorldEditor, new(6, 3), true, false);
         pencil.Finish();
         pencil.Finish();
-        Assert.Equal([(2, 3), (3, 3), (4, 3)], updates);
-        Assert.Equal(2, doc.UndoManager.CurrentIndex);
-        Assert.True(doc.IsModified);
-        Assert.Equal(2, doc.World.Tiles[3, 3].Wall);
+        await Assert.That(updates).IsEquivalentTo([(2, 3), (3, 3), (4, 3)], CollectionOrdering.Matching);
+        await Assert.That(doc.UndoManager.CurrentIndex).IsEqualTo(2);
+        await Assert.That(doc.IsModified).IsTrue();
+        await Assert.That(doc.World.Tiles[3, 3].Wall).IsEqualTo(2);
         doc.NavigateHistory(1);
-        Assert.Equal(0, doc.World.Tiles[3, 3].Wall);
-        Assert.False(doc.IsModified);
+        await Assert.That(doc.World.Tiles[3, 3].Wall).IsEqualTo(0);
+        await Assert.That(doc.IsModified).IsFalse();
         doc.NavigateHistory(2);
-        Assert.Equal(2, doc.World.Tiles[3, 3].Wall);
+        await Assert.That(doc.World.Tiles[3, 3].Wall).IsEqualTo(2);
         doc.DeleteSelection(Language.menu_edit_delete);
-        Assert.Equal(0, doc.World.Tiles[3, 3].Wall);
+        await Assert.That(doc.World.Tiles[3, 3].Wall).IsEqualTo(0);
         doc.NavigateHistory(2);
-        Assert.Equal(2, doc.World.Tiles[3, 3].Wall);
+        await Assert.That(doc.World.Tiles[3, 3].Wall).IsEqualTo(2);
     }
 
-    [AvaloniaFact]
-    public void PickMaskPointAndInspectUseTheActiveWorld()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task PickMaskPointAndInspectUseTheActiveWorld()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -410,37 +410,37 @@ public class DocumentToolTests
         var world = doc.World;
         world.Tiles[8, 8].Wall = 3;
         tools.SelectTool("Picker");
-        var picker = Assert.IsType<PickerTool>(tools.ActiveTool);
+        var picker = tools.ActiveTool.ShouldBeOfType<PickerTool>();
         picker.Start(doc.WorldEditor, new(8, 8), true, false);
-        Assert.Equal(3, tools.TilePicker.Wall);
+        await Assert.That(tools.TilePicker.Wall).IsEqualTo(3);
         picker.Start(doc.WorldEditor, new(8, 8), false, true);
-        Assert.Equal(3, tools.MaskSettings.WallMaskValue);
-        Assert.Equal(MaskMode.Match, tools.MaskSettings.WallMaskMode);
+        await Assert.That(tools.MaskSettings.WallMaskValue).IsEqualTo(3);
+        await Assert.That(tools.MaskSettings.WallMaskMode).IsEqualTo(MaskMode.Match);
         tools.SelectTool("Arrow");
         world.Signs.Add(new Sign(7, 8, nameof(DocumentToolTests)));
-        var arrow = Assert.IsType<ArrowTool>(tools.ActiveTool);
+        var arrow = tools.ActiveTool.ShouldBeOfType<ArrowTool>();
         arrow.Start(doc.WorldEditor, new(7, 8), false, true);
         arrow.Finish(); // lost capture
         arrow.Finish(doc.WorldEditor, new(7, 8));
-        Assert.Null(doc.Inspection.SelectedObject);
+        await Assert.That(doc.Inspection.SelectedObject).IsNull();
         arrow.Start(doc.WorldEditor, new(7, 8), false, true);
         arrow.Finish(doc.WorldEditor, new(-1, 8));
-        Assert.Null(doc.Inspection.SelectedObject);
+        await Assert.That(doc.Inspection.SelectedObject).IsNull();
         arrow.Start(doc.WorldEditor, new(12, 12), false, true);
         arrow.Drag(doc.WorldEditor, new(7, 8), false, true);
-        Assert.Null(doc.Inspection.SelectedObject);
+        await Assert.That(doc.Inspection.SelectedObject).IsNull();
         arrow.Finish(doc.WorldEditor, new(7, 8));
-        Assert.Same(world.Signs[0], doc.Inspection.SelectedObject);
-        Assert.Equal(SidebarTab.SpecialTiles, model.Sidebar.Selected);
-        Assert.False(doc.IsModified);
+        await Assert.That(doc.Inspection.SelectedObject).IsSameReferenceAs(world.Signs[0]);
+        await Assert.That(model.Sidebar.Selected).IsEqualTo(SidebarTab.SpecialTiles);
+        await Assert.That(doc.IsModified).IsFalse();
         tools.SelectTool("Point");
-        Assert.IsType<PointTool>(tools.ActiveTool).Start(doc.WorldEditor, new(9, 10), true, false);
-        Assert.Equal((9, 10), (world.SpawnX, world.SpawnY));
-        Assert.True(doc.IsModified);
+        tools.ActiveTool.ShouldBeOfType<PointTool>().Start(doc.WorldEditor, new(9, 10), true, false);
+        await Assert.That((world.SpawnX, world.SpawnY)).IsEqualTo((9, 10));
+        await Assert.That(doc.IsModified).IsTrue();
     }
 
-    [AvaloniaFact]
-    public void LayerChoicesSurviveSerializationAndDoNotDirtyTheWorld()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task LayerChoicesSurviveSerializationAndDoNotDirtyTheWorld()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -448,16 +448,16 @@ public class DocumentToolTests
         layers.ShowAllWires = false;
         layers.ShowRedWires = true;
         layers.ColorMode = PixelMapColorMode.Realistic;
-        Assert.False(doc.IsModified);
+        await Assert.That(doc.IsModified).IsFalse();
         var copy = JsonSerializer.Deserialize<EditorPreferences>(JsonSerializer.Serialize(model.Preferences))!;
-        Assert.True(copy.Layers.ShowRedWires);
-        Assert.False(copy.Layers.ShowGreenWires);
-        Assert.False(copy.Layers.ShowAllWires);
-        Assert.Equal(PixelMapColorMode.Realistic, copy.Layers.ColorMode);
+        await Assert.That(copy.Layers.ShowRedWires).IsTrue();
+        await Assert.That(copy.Layers.ShowGreenWires).IsFalse();
+        await Assert.That(copy.Layers.ShowAllWires).IsFalse();
+        await Assert.That(copy.Layers.ColorMode).IsEqualTo(PixelMapColorMode.Realistic);
     }
 
-    [AvaloniaFact]
-    public void CompactSliderKeepsEntireThumbVisible()
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task CompactSliderKeepsEntireThumbVisible()
     {
         var slider = new Slider { Width = 140, Height = 25 };
         var window = new Window { Content = slider, Width = 200, Height = 100 };
@@ -467,7 +467,7 @@ public class DocumentToolTests
             window.UpdateLayout();
             var track = slider.GetVisualDescendants().OfType<Track>().First(t => t.IsEffectivelyVisible);
             var top = track.TranslatePoint(default, slider)!.Value.Y;
-            Assert.InRange(top, 0, slider.Bounds.Height - track.Bounds.Height);
+            await Assert.That(top).IsBetween(0, slider.Bounds.Height - track.Bounds.Height);
         }
         finally { window.Close(); }
     }

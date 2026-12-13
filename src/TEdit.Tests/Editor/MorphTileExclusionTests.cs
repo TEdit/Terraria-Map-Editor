@@ -4,15 +4,15 @@ using TEdit.Geometry;
 using TEdit.Terraria;
 using TEdit.Terraria.DataModel;
 using TEdit.Terraria.Objects;
-using Xunit;
 
 namespace TEdit.Tests.Editor;
 
+[NotInParallel(nameof(MorphBiomeDataApplier))]
 public class MorphTileExclusionTests
 {
     private static readonly Vector2Int32 Anchor = new(1, 1);
 
-    [Fact]
+    [Test]
     public void ExcludedForegroundTileKeepsItsPropertiesWhileWallsAndOtherTilesMorph()
     {
         var world = CreateWorld();
@@ -46,9 +46,9 @@ public class MorphTileExclusionTests
         world.Tiles[2, 1].Wall.ShouldBe((ushort)2);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
     public void ExcludedFramedTileSkipsDeletionAndFrameOffsets(bool delete)
     {
         var world = CreateWorld();
@@ -79,7 +79,7 @@ public class MorphTileExclusionTests
             world.Tiles[2, 1].U.ShouldBe((short)36);
     }
 
-    [Fact]
+    [Test]
     public void ExcludedMossDoesNotGrowPlantsOnNeighbors()
     {
         var world = CreateWorld();
@@ -96,9 +96,9 @@ public class MorphTileExclusionTests
         world.Tiles[1, 0].Type.ShouldBe((ushort)184);
     }
 
-    [Theory]
-    [InlineData(1, 1)]
-    [InlineData(3, 2)]
+    [Test]
+    [Arguments(1, 1)]
+    [Arguments(3, 2)]
     public void ReplacementLeavesSpriteIntactWhenEitherFootprintContainsAnExcludedTile(short targetWidth, int protectedOffset)
     {
         var world = CreateWorld();

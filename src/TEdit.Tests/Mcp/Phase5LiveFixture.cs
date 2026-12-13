@@ -3,29 +3,21 @@ using System.Reactive.Threading.Tasks;
 using System.Text.Json;
 using TEdit.Mcp;
 using TEdit.Terraria;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Mcp;
 
 // Each external agent needs its own test process because the editor has one current world.
-[Collection("Production editor")]
+[NotInParallel]
 public class Phase5LiveFixture
 {
-    private sealed class LiveClientFactAttribute : FactAttribute
-    {
-        public LiveClientFactAttribute()
-        {
-            if (Environment.GetEnvironmentVariable("TEDIT_PHASE5_LIVE") == null)
-                Skip = "Set TEDIT_PHASE5_LIVE to an empty evidence directory for an external MCP client.";
-        }
-    }
-
-    [LiveClientFact]
+    [Test]
     public async Task ServeDisposableClient()
     {
+        Skip.Unless(Environment.GetEnvironmentVariable("TEDIT_PHASE5_LIVE") != null, "Set TEDIT_PHASE5_LIVE to an empty evidence directory for an external MCP client.");
         var folder = Path.GetFullPath(Environment.GetEnvironmentVariable("TEDIT_PHASE5_LIVE")!);
         Directory.CreateDirectory(folder);
-        Assert.Empty(Directory.EnumerateFileSystemEntries(folder));
+        Directory.EnumerateFileSystemEntries(folder).ShouldBeEmpty();
         bool inspectOnly = Environment.GetEnvironmentVariable("TEDIT_PHASE5_INSPECT") == "1";
         await using var session = new McpEditorSession();
         await session.Open(scripts: !inspectOnly, hostDirectory: McpServerService.UserDirectory,

@@ -7,14 +7,14 @@ using TEdit.Geometry;
 using TEdit.Terraria;
 using TEdit.Terraria.TModLoader;
 using TEdit.Tests.Scripting;
-using Xunit;
+using Shouldly;
 
 namespace TEdit.Tests.Editor;
 
-[Collection("UndoManager replay")]
+[NotInParallel]
 public sealed class BlockShuffleTests
 {
-    [Fact]
+    [Test]
     public async Task TileOnlyShuffleSamplesOnceAndKeepsOtherLayersAtTheirPositions()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -47,19 +47,19 @@ public sealed class BlockShuffleTests
         var original = Enumerable.Range(29, 6).ToDictionary(x => x, x => world.Tiles[x, y]);
         var options = new BlockShufflePlugin.TileShuffleOptions(50, true, false, true, true);
         var rng = new SequenceRandom(0, 99, 0, 99, 0);
-        Assert.True(await BlockShufflePlugin.ShuffleTilesOnlyAsync(world, new RectangleInt32(30, y, 4, 1), rng, options, null));
-        Assert.Equal(0, rng.Remaining);
+        (await BlockShufflePlugin.ShuffleTilesOnlyAsync(world, new RectangleInt32(30, y, 4, 1), rng, options, null)).ShouldBeTrue();
+        rng.Remaining.ShouldBe(0);
 
         foreach (int x in new[] { 29, 31, 33, 34 })
-            Assert.Equal(original[x], world.Tiles[x, y]);
+            world.Tiles[x, y].ShouldBe(original[x]);
 
-        Assert.Equal(Foreground(original[32]), Foreground(world.Tiles[30, y]));
-        Assert.Equal(Foreground(original[30]), Foreground(world.Tiles[32, y]));
+        Foreground(world.Tiles[30, y]).ShouldBe(Foreground(original[32]));
+        Foreground(world.Tiles[32, y]).ShouldBe(Foreground(original[30]));
         foreach (int x in new[] { 30, 32 })
-            Assert.Equal(Background(original[x]), Background(world.Tiles[x, y]));
+            Background(world.Tiles[x, y]).ShouldBe(Background(original[x]));
     }
 
-    [Fact]
+    [Test]
     public async Task TileOnlyShuffleProtectsSpriteFootprintsSupportsAndEntityPositions()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -97,18 +97,18 @@ public sealed class BlockShuffleTests
         var original = (Tile[,])world.Tiles.Clone();
 
         var options = new BlockShufflePlugin.TileShuffleOptions(0, true, true, false, true);
-        Assert.True(await BlockShufflePlugin.ShuffleTilesOnlyAsync(world, new RectangleInt32(28, y - 1, 15, 4), new ZeroRandom(), options, null));
-        Assert.Equal(original[42, y], world.Tiles[28, y]);
-        Assert.Equal(original[28, y], world.Tiles[42, y]);
+        (await BlockShufflePlugin.ShuffleTilesOnlyAsync(world, new RectangleInt32(28, y - 1, 15, 4), new ZeroRandom(), options, null)).ShouldBeTrue();
+        world.Tiles[28, y].ShouldBe(original[42, y]);
+        world.Tiles[42, y].ShouldBe(original[28, y]);
         for (var x = 29; x <= 41; x++)
         for (var row = y - 1; row <= y + 2; row++)
-            Assert.Equal(original[x, row], world.Tiles[x, row]);
-        Assert.Single(world.Chests);
-        Assert.Equal("Keep this sign", Assert.Single(world.Signs).Text);
-        Assert.Same(modEntity, Assert.Single(world.TwldData.ModTileEntities));
+            world.Tiles[x, row].ShouldBe(original[x, row]);
+        world.Chests.ShouldHaveSingleItem();
+        world.Signs.ShouldHaveSingleItem().Text.ShouldBe("Keep this sign");
+        world.TwldData.ModTileEntities.ShouldHaveSingleItem().ShouldBeSameAs(modEntity);
     }
 
-    [Fact]
+    [Test]
     public async Task TileOnlyShuffleCommitsOneUndoFrameAndRestoresTheOriginalCells()
     {
         var world = TestWorldFactory.CreateSmallWorld();
@@ -126,22 +126,22 @@ public sealed class BlockShuffleTests
         using var undo = new UndoManager(world, null, () => { });
         var options = new BlockShufflePlugin.TileShuffleOptions(100, true, false, false, true);
         const string label = "Shuffle Block Locations";
-        Assert.True(await BlockShufflePlugin.ShuffleTilesOnlyAsync(world, new RectangleInt32(30, y, 3, 1), new ZeroRandom(), options, undo, label));
+        (await BlockShufflePlugin.ShuffleTilesOnlyAsync(world, new RectangleInt32(30, y, 3, 1), new ZeroRandom(), options, undo, label)).ShouldBeTrue();
         var shuffled = Enumerable.Range(30, 3).Select(x => world.Tiles[x, y]).ToArray();
 
-        Assert.Equal(1, undo.CurrentIndex);
-        Assert.Equal(label, Assert.Single(undo.History).Label);
-        Assert.Equal(new ushort[] { 1, 2, 0 }, shuffled.Select(tile => tile.Type));
-        Assert.Equal(3, undo.Undo().Count);
-        Assert.Equal(original, Enumerable.Range(30, 3).Select(x => world.Tiles[x, y]));
-        Assert.Equal(3, undo.Redo().Count);
-        Assert.Equal(shuffled, Enumerable.Range(30, 3).Select(x => world.Tiles[x, y]));
+        undo.CurrentIndex.ShouldBe(1);
+        undo.History.ShouldHaveSingleItem().Label.ShouldBe(label);
+        shuffled.Select(tile => tile.Type).ShouldBe(new ushort[] { 1, 2, 0 });
+        undo.Undo().Count.ShouldBe(3);
+        Enumerable.Range(30, 3).Select(x => world.Tiles[x, y]).ShouldBe(original);
+        undo.Redo().Count.ShouldBe(3);
+        Enumerable.Range(30, 3).Select(x => world.Tiles[x, y]).ShouldBe(shuffled);
 
-        Assert.False(await BlockShufflePlugin.ShuffleTilesOnlyAsync(world, new RectangleInt32(30, y, 1, 1), new ZeroRandom(), options, undo));
-        Assert.Equal(1, undo.CurrentIndex);
+        (await BlockShufflePlugin.ShuffleTilesOnlyAsync(world, new RectangleInt32(30, y, 1, 1), new ZeroRandom(), options, undo)).ShouldBeFalse();
+        undo.CurrentIndex.ShouldBe(1);
     }
 
-    [Fact]
+    [Test]
     public async Task TileOnlyOptionIsOffByDefaultAndDisablesUnsafeEntityShuffle()
     {
         await ProductionExecutionTests.Ui.Value.InvokeAsync(async () =>
@@ -149,21 +149,21 @@ public sealed class BlockShuffleTests
             var dialog = new BlockShufflePluginView(activeSelection: true);
             try
             {
-                var tilesOnly = Assert.IsType<CheckBox>(dialog.FindName("TilesOnlyCheckBox"));
-                var includeEntities = Assert.IsType<CheckBox>(dialog.FindName("IncludeTileEntitiesCheckBox"));
-                var supports = Assert.IsType<CheckBox>(dialog.FindName("SensitivePlatformCheckBox"));
-                Assert.NotEqual(true, tilesOnly.IsChecked);
-                Assert.Equal(TEdit.Properties.Language.plugin_blockshuffle_keep_below_entities, supports.Content);
-                Assert.True(includeEntities.IsEnabled);
+                var tilesOnly = dialog.FindName("TilesOnlyCheckBox").ShouldBeOfType<CheckBox>();
+                var includeEntities = dialog.FindName("IncludeTileEntitiesCheckBox").ShouldBeOfType<CheckBox>();
+                var supports = dialog.FindName("SensitivePlatformCheckBox").ShouldBeOfType<CheckBox>();
+                tilesOnly.IsChecked.ShouldNotBe(true);
+                supports.Content.ShouldBe(TEdit.Properties.Language.plugin_blockshuffle_keep_below_entities);
+                includeEntities.IsEnabled.ShouldBeTrue();
 
                 tilesOnly.IsChecked = true;
                 await Dispatcher.Yield(DispatcherPriority.DataBind);
-                Assert.False(includeEntities.IsEnabled);
-                Assert.Equal(TEdit.Properties.Language.plugin_blockshuffle_keep_supports, supports.Content);
+                includeEntities.IsEnabled.ShouldBeFalse();
+                supports.Content.ShouldBe(TEdit.Properties.Language.plugin_blockshuffle_keep_supports);
 
                 tilesOnly.IsChecked = false;
                 await Dispatcher.Yield(DispatcherPriority.DataBind);
-                Assert.True(includeEntities.IsEnabled);
+                includeEntities.IsEnabled.ShouldBeTrue();
             }
             finally
             {
@@ -190,7 +190,7 @@ public sealed class BlockShuffleTests
         public override int Next(int maxValue)
         {
             var value = _values.Dequeue();
-            Assert.InRange(value, 0, maxValue - 1);
+            value.ShouldBeInRange(0, maxValue - 1);
             return value;
         }
     }
