@@ -6159,4 +6159,10 @@ Nenhuma das opções autoriza o TEdit a enviar relatórios agora ou no futuro.</
   <data name="world_explorer_recent" xml:space="preserve">
     <value>Abertos recentemente</value>
   </data>
+  <data name="update_download_version" xml:space="preserve">
+    <value>Baixar {0}</value>
+  </data>
+  <data name="settings_update_zip_desc" xml:space="preserve">
+    <value>As versões ZIP portáteis apenas avisam sobre atualizações. Escolha “Desativado” para não verificar ao iniciar.</value>
+  </data>
 </root>

@@ -6159,4 +6159,10 @@ Aucune des deux réponses n’autorise TEdit à envoyer des rapports, maintenant
   <data name="world_explorer_recent" xml:space="preserve">
     <value>Ouverts récemment</value>
   </data>
+  <data name="update_download_version" xml:space="preserve">
+    <value>Télécharger {0}</value>
+  </data>
+  <data name="settings_update_zip_desc" xml:space="preserve">
+    <value>Les versions ZIP portables signalent uniquement les mises à jour. Sélectionnez « Désactivé » pour ne plus les rechercher au démarrage.</value>
+  </data>
 </root>

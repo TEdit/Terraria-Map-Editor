@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TEdit.Properties;
+using TEdit5.Services;
 
 namespace TEdit5.ViewModels.Tools;
 
@@ -59,7 +60,9 @@ public sealed partial class SettingsViewModel
         {
             string Label(string suffix) => Language.ResourceManager.GetString("settings_" + key + suffix, Language.Culture)!;
             if (!Categories.TryGetValue(category, out var rows)) Categories[category] = rows = [];
-            rows.Add(new(Label(""), Label("_desc"), kind, layer));
+            var description = layer == nameof(UpdateMode) && DesktopStartup.CurrentDistribution == DesktopStartup.Distribution.Zip
+                ? Language.settings_update_zip_desc : Label("_desc");
+            rows.Add(new(Label(""), description, kind, layer));
         }
 
         Add("update_mode", SettingKind.Choice, nameof(UpdateMode));

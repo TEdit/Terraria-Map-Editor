@@ -6159,4 +6159,10 @@ TEdit v{0}
   <data name="world_explorer_recent" xml:space="preserve">
     <value>Недавно открытые</value>
   </data>
+  <data name="update_download_version" xml:space="preserve">
+    <value>Скачать {0}</value>
+  </data>
+  <data name="settings_update_zip_desc" xml:space="preserve">
+    <value>Переносная версия ZIP только сообщает об обновлениях. Выберите «Отключено», чтобы не проверять их при запуске.</value>
+  </data>
 </root>

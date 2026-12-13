@@ -6159,4 +6159,10 @@ TEdit 最大世界尺寸：{1}
   <data name="world_explorer_recent" xml:space="preserve">
     <value>最近開啟</value>
   </data>
+  <data name="update_download_version" xml:space="preserve">
+    <value>下載 {0}</value>
+  </data>
+  <data name="settings_update_zip_desc" xml:space="preserve">
+    <value>可攜式 ZIP 版僅提供更新通知。選取「停用」即可關閉啟動時檢查。</value>
+  </data>
 </root>

@@ -9,10 +9,14 @@ on:
       version:
         type: string
         required: true
+      sign_macos:
+        description: Defer macOS packaging to the protected release job
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       version:
-        description: Optional beta version (for example 5.3-beta2). Leave blank for 5.3-beta1.
+        description: Optional beta version (for example 5.3-beta4). Leave blank for 5.3-beta3.
         type: string
         required: false
 
@@ -35,7 +39,7 @@ jobs:
         id: version
         shell: bash
         env:
-          VERSION: ${{ inputs.version || '5.3-beta1' }}
+          VERSION: ${{ inputs.version || '5.3-beta3' }}
         run: |
           component='(0|[1-9][0-9]{0,4})'
           number='(0|[1-9][0-9]{0,8})'
@@ -119,11 +123,32 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+      - name: Build and validate unsigned macOS installer and update feed
+        if: runner.os == 'macOS' && !inputs.sign_macos
+        shell: pwsh
+        run: |
+          dotnet tool install --global vpk --version 1.2.161 --allow-roll-forward
+          if ($LASTEXITCODE) { throw 'Velopack CLI installation failed.' }
+          ./build-avalonia-macos.ps1 -ArchivePath "release/TEditAvalonia-$env:ARTIFACT_VERSION-$env:RID.zip" -ReleasePath release/installer -Channel beta
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: runner.os == 'macOS' && !inputs.sign_macos
+        with:
+          name: installer-${{ matrix.rid }}-beta-unsigned
+          path: release/installer/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
 
-  windows-installer:
-    name: Windows beta installer and update feed
+  installer:
+    name: ${{ matrix.platform }} beta installer and update feed
     needs: [verify, portable]
-    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: Windows, rid: win-x64, runner: windows-2025 }
+          - { platform: Linux, rid: linux-x64, runner: ubuntu-24.04 }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     env:
       VERSION: ${{ needs.verify.outputs.version }}
@@ -136,17 +161,28 @@ jobs:
       - *select-sdk
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: portable-win-x64
+          name: portable-${{ matrix.rid }}
           path: release
       - name: Install Velopack CLI
         run: dotnet tool install --global vpk --version 1.2.161 --allow-roll-forward
-      - name: Build unsigned beta packages
+      - name: Build unsigned Windows beta packages
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           ./build-avalonia-installer.ps1 -ArchivePath "release/TEditAvalonia-$env:VERSION-win-x64.zip" -ReleasePath release/installer -Channel beta
+      - name: Install AppImage packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools
+      - name: Build and validate AppImage and update feed
+        if: runner.os == 'Linux'
+        shell: pwsh
+        run: |
+          ./build-avalonia-linux.ps1 -ArchivePath "release/TEditAvalonia-$env:VERSION-linux-x64.zip" -ReleasePath release/installer -Channel beta
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: installer-win-x64-beta
+          name: installer-${{ matrix.rid }}-beta
           path: release/installer/*
           if-no-files-found: error
           compression-level: 0

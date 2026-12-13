@@ -89,6 +89,22 @@ $platforms | ForEach-Object {
 
     Compress-Archive -Path ".\$zipPublishPath\$_\*" -DestinationPath $filename
 
+    # Bundling the mixed-mode WPF libraries crashes before the splash screen (#2575).
+    # Check the actual ZIP against the unbundled self-contained publish.
+    $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $filename).Path)
+    try {
+        foreach ($name in 'DirectWriteForwarder.dll', 'System.Printing.dll', 'ijwhost.dll') {
+            $entry = $archive.GetEntry($name)
+            if (!$entry -or !$entry.Length) { throw "Missing WPF dependency $name in $filename." }
+            $stream = $entry.Open()
+            try { $hash = (Get-FileHash -InputStream $stream).Hash }
+            finally { $stream.Dispose() }
+            if ($hash -ne (Get-FileHash -LiteralPath ".\$velopackPublishPath\$_\$name").Hash) {
+                throw "Incorrect WPF dependency $name in $filename."
+            }
+        }
+    } finally { $archive.Dispose() }
+
     # 4. Pack with Velopack
     Write-Host "Packing with Velopack (channel: $Channel)..."
     vpk pack -u TEdit -v $fullVersion -p ".\$velopackPublishPath\$_" --channel $Channel --icon ".\src\TEdit\Images\tedit.ico" --packAuthors "BinaryConstruct" -o ".\$ReleasePath"

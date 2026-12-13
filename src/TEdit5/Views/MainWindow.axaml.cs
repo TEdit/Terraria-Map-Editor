@@ -258,7 +258,10 @@ public partial class MainWindow : Window
         Add(file, Language.menu_help_settings, async () =>
         {
             var previous = Model.Preferences.Language;
+            var previousChannel = Model.Preferences.UpdateChannel;
             await Tools.SettingsDialog.ShowAsync(this, Model);
+            if (previousChannel != Model.Preferences.UpdateChannel || Model.Preferences.UpdateMode == UpdateMode.Disabled)
+                SetUpdateAvailable(false);
             ApplyBackdrop();
             if (previous == Model.Preferences.Language) return;
             RefreshLanguage();
@@ -377,8 +380,11 @@ public partial class MainWindow : Window
     }
 
     private async void OpenClicked(object? sender, RoutedEventArgs e) => await RunAsync(OpenDialogAsync);
-    internal void SetUpdateAvailable(bool visible) => UpdateBadge.IsVisible = visible;
-    private async void CheckForUpdates(object? sender, RoutedEventArgs e) => await RunAsync(CheckForUpdatesAsync);
+    private async void CheckForUpdates(object? sender, RoutedEventArgs e)
+    {
+        if (_portableUpdate != null) await LaunchAsync(_portableUpdate.Download.AbsoluteUri);
+        else await RunAsync(CheckForUpdatesAsync);
+    }
     private Task CheckForUpdatesAsync() => DesktopStartup.CheckForUpdatesAsync(this, Model);
     private Task LaunchAsync(string url) => RunAsync(() =>
     {

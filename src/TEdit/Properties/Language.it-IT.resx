@@ -6159,4 +6159,10 @@ Nessuna delle due risposte autorizza TEdit a inviare rapporti ora o in futuro.</
   <data name="world_explorer_recent" xml:space="preserve">
     <value>Aperti di recente</value>
   </data>
+  <data name="update_download_version" xml:space="preserve">
+    <value>Scarica {0}</value>
+  </data>
+  <data name="settings_update_zip_desc" xml:space="preserve">
+    <value>Le versioni ZIP portatili segnalano solo gli aggiornamenti. Scegli «Disattivato» per non verificarli all’avvio.</value>
+  </data>
 </root>

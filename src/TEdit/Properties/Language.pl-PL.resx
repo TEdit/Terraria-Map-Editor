@@ -6159,4 +6159,10 @@ Wybór „Tak” zapisze na tym urządzeniu odpowiedź „Interesuje mnie”, a 
   <data name="world_explorer_recent" xml:space="preserve">
     <value>Ostatnio otwierane</value>
   </data>
+  <data name="update_download_version" xml:space="preserve">
+    <value>Pobierz {0}</value>
+  </data>
+  <data name="settings_update_zip_desc" xml:space="preserve">
+    <value>Przenośna wersja ZIP tylko powiadamia o aktualizacjach. Wybierz „Wyłączone”, aby nie sprawdzać ich przy uruchamianiu.</value>
+  </data>
 </root>
