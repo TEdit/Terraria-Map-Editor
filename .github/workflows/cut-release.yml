@@ -87,7 +87,7 @@ jobs:
       needs.wpf.result == 'success' &&
       (needs.avalonia.result == 'success' ||
       (needs.wpf.outputs.avalonia == 'false' && needs.avalonia.result == 'skipped'))
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     steps:
