@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
+    <ProjectReference Include="../TEdit.Terraria/TEdit.Terraria.csproj" />
+    <InternalsVisibleTo Include="TEdit.TexturePacker" />
+    <InternalsVisibleTo Include="TEdit.TexturePacks.Tests" />
+    <None Update="Content/Vanilla.tpack" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Content/Vanilla.full.tpack;Content/Vanilla.quarter.tpack" Condition="'$(Configuration)' == 'Debug'"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+</Project>

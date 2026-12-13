@@ -74,3 +74,14 @@ CLAUDE.md
 
 # Test worlds are stored as immutable per-world archives.
 src/TEdit.Tests/WorldFiles/**/*.wld
+
+# Local development and packaging output
+/AGENTS.md
+/ui-review/
+/artifacts/
+*.flatpak
+*.tcache
+
+# Optional texture pack comparisons generated from a local installation
+/src/TEdit.TexturePacks/Content/Vanilla.full.tpack
+/src/TEdit.TexturePacks/Content/Vanilla.quarter.tpack
