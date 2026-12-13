@@ -80,11 +80,24 @@ function Invoke-UnixPack($App, $InputDirectory, $Output, $Icon, [string[]] $Opti
     if ($LASTEXITCODE) { throw "Velopack failed ($LASTEXITCODE)." }
 }
 
-function Assert-AppManifest($App, [xml] $Manifest) {
-    $metadata = $Manifest.package.metadata
-    if ($metadata.id -cne $App.Id -or $metadata.channel -cne $App.Feed -or $metadata.version -cne $App.Version -or
-        $metadata.rid -cne $App.Rid -or $metadata.mainExe -cne 'TEdit5') {
-        throw 'Incorrect application metadata.'
+function Assert-AppManifest($App, [xml] $Manifest, [string] $Source = 'sq.version') {
+    # Velopack records the executable relative to --packDir, which is the .app root on macOS.
+    $expected = @{
+        id = $App.Id
+        channel = $App.Feed
+        version = $App.Version
+        rid = $App.Rid
+        mainExe = if ($App.Rid -clike 'osx-*') { 'Contents/MacOS/TEdit5' } else { 'TEdit5' }
+    }
+    foreach ($field in $expected.Keys) {
+        $nodes = $Manifest.SelectNodes("/*[local-name()='package']/*[local-name()='metadata']/*[local-name()='$field']")
+        if ($nodes.Count -ne 1) { throw "Expected one $field in $Source, found $($nodes.Count)." }
+        $value = $nodes[0].InnerText
+        if ($value -cne $expected[$field]) {
+            # Log only short package identifiers and paths, never arbitrary XML or control characters.
+            $actual = if ($value -cmatch '\A[A-Za-z0-9._/-]{1,128}\z') { $value } else { '<invalid>' }
+            throw "Incorrect $field in $Source. Expected '$($expected[$field])', got '$actual'."
+        }
     }
 }
 
@@ -102,7 +115,7 @@ function Assert-UnixFeed($App, $Output, $Payload, [string[]] $ResourceLinks = @(
     $zip = [IO.Compression.ZipFile]::OpenRead($package.FullName)
     try {
         $reader = [IO.StreamReader]::new($zip.GetEntry("$id.nuspec").Open())
-        try { Assert-AppManifest $App $reader.ReadToEnd() }
+        try { Assert-AppManifest $App $reader.ReadToEnd() "$id.nuspec" }
         finally { $reader.Dispose() }
         foreach ($path in $Payload.Keys) {
             $stream = $zip.GetEntry("lib/app/$path").Open()
