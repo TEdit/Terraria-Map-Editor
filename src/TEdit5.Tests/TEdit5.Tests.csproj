@@ -9,7 +9,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <!-- Avalonia.Headless.XUnit 12.2.1 uses the 3.2.2 discovery API removed in xUnit 4. -->
-    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" PrivateAssets="all" />
     <PackageReference Include="Avalonia.Headless.XUnit" Version="12.2.1" />
     <ProjectReference Include="..\TEdit5\TEdit5.csproj" />
