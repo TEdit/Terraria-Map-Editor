@@ -6119,8 +6119,19 @@ Avant de partager les journaux, vérifiez qu’ils ne contiennent pas de chemins
   <data name="telemetry_avalonia_details" xml:space="preserve">
     <value>En cas d’erreur non gérée, Microsoft Application Insights reçoit la catégorie de l’erreur, la version de TEdit, la famille du système d’exploitation et l’heure de l’erreur. Microsoft reçoit votre adresse IP lors de la connexion. Les rapports ne contiennent ni messages d’erreur, ni traces de pile, ni fichiers, ni informations de compte. L’envoi de rapports est facultatif. Vous pouvez modifier votre choix dans la rubrique « Confidentialité » des paramètres.</value>
   </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>Les rapports d’erreurs aident à améliorer la stabilité de TEdit.</value>
+  </data>
   <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>Autoriser TEdit à envoyer des rapports sur les erreurs non gérées à Microsoft Application Insights ?</value>
+    <value>Contenu du rapport
+  • Catégorie de l’erreur non gérée, version de TEdit, famille du système d’exploitation et heure UTC
+
+Données exclues du rapport
+  • Messages d’erreur, traces de pile, fichiers, chemins et données du compte
+
+Microsoft Application Insights reçoit le rapport. Microsoft voit votre adresse IP à la connexion de TEdit. Vous pouvez modifier votre choix dans la rubrique Confidentialité des paramètres.
+
+Souhaitez-vous activer le signalement d’erreurs ?</value>
   </data>
   <data name="telemetry_local_interest" xml:space="preserve">
     <value>Intérêt pour l’envoi de rapports d’erreur anonymes</value>
@@ -6129,11 +6140,15 @@ Avant de partager les journaux, vérifiez qu’ils ne contiennent pas de chemins
     <value>Cette version mémorise uniquement votre préférence. Elle n’envoie aucun rapport.</value>
   </data>
   <data name="telemetry_local_question" xml:space="preserve">
-    <value>L’envoi de rapports d’erreur anonymes vous intéresserait-il ?
+    <value>Ce que TEdit enregistre sur cet appareil
+  • Oui ou Non indique si vous êtes intéressé.
+  • Si vous fermez cette fenêtre, la question reste sans réponse.
 
-« Oui » enregistre votre intérêt sur cet appareil. « Non » y enregistre votre absence d’intérêt. Si vous fermez cette fenêtre, la question reste sans réponse.
+Ce que TEdit envoie
+  • Cette version n’envoie aucun rapport d’erreur.
+  • Aucune réponse n’autorise l’envoi de rapports, maintenant ou plus tard.
 
-Aucune des deux réponses n’autorise TEdit à envoyer des rapports, maintenant ou à l’avenir.</value>
+Souhaitez-vous pouvoir envoyer des rapports d’erreurs anonymes ?</value>
   </data>
   <data name="tileentity_id" xml:space="preserve">
     <value>ID</value>

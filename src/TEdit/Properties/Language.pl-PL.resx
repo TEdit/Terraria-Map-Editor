@@ -5942,8 +5942,19 @@ Przed udostępnieniem sprawdź, czy w dziennikach nie ma ścieżek do plików an
   <data name="settings_rescan_textures" xml:space="preserve">
     <value>Przy zapisywaniu ustawień ponownie wyszukaj tekstury gry Terraria i modów</value>
   </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>Raporty o błędach pomagają poprawić stabilność TEdit.</value>
+  </data>
   <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>Czy zezwolić aplikacji TEdit na wysyłanie raportów o nieobsłużonych błędach do usługi Microsoft Application Insights?</value>
+    <value>Co zawiera raport
+  • Kategoria nieobsłużonego błędu, wersja TEdit, rodzina systemu operacyjnego i czas UTC
+
+Czego raport nie zawiera
+  • Komunikatów o błędach, śladów stosu, plików, ścieżek i danych konta
+
+Raport trafia do usługi Microsoft Application Insights. Podczas połączenia firma Microsoft widzi Twój adres IP. Wybór możesz zmienić w ustawieniach w sekcji Prywatność.
+
+Czy chcesz włączyć raportowanie błędów?</value>
   </data>
   <data name="telemetry_avalonia_details" xml:space="preserve">
     <value>W przypadku nieobsłużonego błędu usługa Microsoft Application Insights otrzymuje kategorię błędu, wersję aplikacji TEdit, rodzinę systemu operacyjnego i czas wystąpienia błędu. Przy nawiązywaniu połączenia firma Microsoft otrzymuje Twój adres IP. Raporty nie zawierają komunikatów o błędach, śladów stosu, plików ani danych konta. Wysyłanie raportów jest dobrowolne. Możesz zmienić decyzję w sekcji Prywatność w ustawieniach.</value>
@@ -5952,11 +5963,15 @@ Przed udostępnieniem sprawdź, czy w dziennikach nie ma ścieżek do plików an
     <value>Interesuje mnie anonimowe zgłaszanie błędów</value>
   </data>
   <data name="telemetry_local_question" xml:space="preserve">
-    <value>Czy interesuje Cię anonimowe zgłaszanie błędów?
+    <value>Co TEdit zapisuje na tym urządzeniu
+  • Odpowiedź „Tak” lub „Nie” określa, czy ta funkcja Cię interesuje.
+  • Zamknięcie okna pozostawia pytanie bez odpowiedzi.
 
-Wybór „Tak” zapisze na tym urządzeniu odpowiedź „Interesuje mnie”, a „Nie” zapisze „Nie interesuje mnie”. Zamknięcie okna pozostawia pytanie bez odpowiedzi.
+Co TEdit wysyła
+  • Ta wersja nie wysyła raportów o błędach.
+  • Żadna z odpowiedzi nie upoważnia do wysyłania raportów teraz ani w przyszłości.
 
-Żadna z odpowiedzi nie upoważnia aplikacji TEdit do wysyłania raportów teraz ani w przyszłości.</value>
+Czy interesuje Cię anonimowe raportowanie błędów?</value>
   </data>
   <data name="telemetry_local_only" xml:space="preserve">
     <value>Ta wersja zapisuje tylko Twój wybór. Nie wysyła żadnych raportów.</value>

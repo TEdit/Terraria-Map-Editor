@@ -5942,8 +5942,19 @@ TEdit の最大ワールドサイズ: {1}
   <data name="settings_rescan_textures" xml:space="preserve">
     <value>設定の保存時に Terraria と Mod のテクスチャを再スキャンする</value>
   </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>エラー報告は TEdit の安定性向上に役立ちます。</value>
+  </data>
   <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>未処理のエラーのレポートを TEdit から Microsoft Application Insights に送信してもよろしいですか？</value>
+    <value>報告に含まれる情報
+  • 未処理のエラーの分類、TEdit のバージョン、OS の種類、時刻（UTC）
+
+報告に含まれない情報
+  • エラーメッセージ、スタックトレース、ファイル、パス、アカウント情報
+
+報告の送信先は Microsoft Application Insights です。TEdit が接続すると、Microsoft に IP アドレスが伝わります。選択は設定の「プライバシー」で変更できます。
+
+エラー報告を有効にしますか？</value>
   </data>
   <data name="telemetry_avalonia_details" xml:space="preserve">
     <value>未処理のエラーが発生すると、エラーの分類、TEdit のバージョン、OS の種類、発生時刻が Microsoft Application Insights に送信されます。接続時には Microsoft に IP アドレスが伝わります。レポートにはエラーメッセージ、スタックトレース、ファイル、アカウント情報は含まれません。送信は任意です。設定の「プライバシー」でいつでも変更できます。</value>
@@ -5952,11 +5963,15 @@ TEdit の最大ワールドサイズ: {1}
     <value>匿名のエラーレポートに興味がある</value>
   </data>
   <data name="telemetry_local_question" xml:space="preserve">
-    <value>匿名のエラーレポートに興味がありますか？
+    <value>このデバイスに保存する内容
+  • 「はい」または「いいえ」で、この機能に関心があるかどうかを記録します。
+  • このウィンドウを閉じると未回答のままになります。
 
-「はい」を選ぶと「興味がある」、「いいえ」を選ぶと「興味がない」とこの端末に保存されます。このウィンドウを閉じると未回答のままになります。
+TEdit が送信する内容
+  • このバージョンはエラー報告を送信しません。
+  • どちらの回答も、現在または将来の報告の送信を許可するものではありません。
 
-どちらを選んでも、現在または将来にわたり TEdit にレポートの送信を許可することにはなりません。</value>
+匿名のエラー報告に関心がありますか？</value>
   </data>
   <data name="telemetry_local_only" xml:space="preserve">
     <value>このビルドでは選択内容のみが保存されます。レポートは送信されません。</value>

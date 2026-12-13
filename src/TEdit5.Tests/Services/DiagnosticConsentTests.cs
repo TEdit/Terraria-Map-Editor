@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Automation;
@@ -22,6 +23,40 @@ public class DiagnosticConsentTests
         public bool Disposed { get; private set; }
         public void TrackException(DiagnosticReport report) => Attempts++;
         public void Dispose() => Disposed = true;
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task BothPromptModesUseTheActiveEditorLanguageWithoutFallingBack()
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            foreach (var (locale, _) in MainWindow.Languages())
+            {
+                var culture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(locale);
+                var strings = Language.ResourceManager.GetResourceSet(culture, true, false)!;
+                foreach (var configured in new[] { false, true })
+                {
+                    var dialog = new DiagnosticConsentDialog(configured);
+                    try
+                    {
+                        var body = strings.GetString(configured ? "telemetry_avalonia_question" : "telemetry_local_question")!;
+                        var intro = strings.GetString("telemetry_avalonia_intro")!;
+                        await Assert.That(string.IsNullOrWhiteSpace(intro)).IsFalse().Because(locale);
+                        await Assert.That(body).Contains("•").Because(locale);
+                        await Assert.That(body.Contains("Microsoft Application Insights")).IsEqualTo(configured).Because(locale);
+                        await Assert.That(dialog.Title).IsEqualTo(strings.GetString(nameof(Language.telemetry_prompt_title)));
+                        await Assert.That(dialog.FindControl<TextBlock>("LocalOnly")!.Text).IsEqualTo(intro);
+                        await Assert.That(dialog.FindControl<TextBlock>("Question")!.Text).IsEqualTo(body);
+                        await Assert.That(dialog.FindControl<Expander>("Policy")!.Header).IsEqualTo(strings.GetString(nameof(Language.telemetry_prompt_link)));
+                        await Assert.That(dialog.FindControl<Button>("Accept")!.Content).IsEqualTo(strings.GetString(nameof(Language.common_yes)));
+                        await Assert.That(dialog.FindControl<Button>("Decline")!.Content).IsEqualTo(strings.GetString(nameof(Language.common_no)));
+                    }
+                    finally { dialog.Close(); }
+                }
+            }
+        }
+        finally { CultureInfo.CurrentUICulture = previous; }
     }
 
     [Test, TestExecutor<HeadlessExecutor>]
@@ -54,7 +89,7 @@ public class DiagnosticConsentTests
         {
             var pending = DiagnosticConsent.OfferAsync(owner, preferences);
             var dialog = owner.OwnedWindows.ShouldHaveSingleItem().ShouldBeOfType<DiagnosticConsentDialog>();
-            await Assert.That(dialog.FindControl<TextBlock>("LocalOnly")!.Text).IsEqualTo(Language.ResourceManager.GetString("telemetry_avalonia_question", Language.Culture));
+            await Assert.That(dialog.FindControl<TextBlock>("Question")!.Text).IsEqualTo(Language.ResourceManager.GetString("telemetry_avalonia_question", Language.Culture));
             dialog.Close();
             await pending;
             await Assert.That(created).IsEmpty();
@@ -198,7 +233,7 @@ public class DiagnosticConsentTests
             await Assert.That(dialog.Title).IsEqualTo(Language.telemetry_prompt_title);
             var notice = dialog.FindControl<TextBlock>("LocalOnly")!;
             await Assert.That(string.IsNullOrWhiteSpace(notice.Text)).IsFalse();
-            await Assert.That(notice.Text).IsEqualTo(Language.ResourceManager.GetString("telemetry_local_only", Language.Culture));
+            await Assert.That(notice.Text).IsEqualTo(Language.ResourceManager.GetString("telemetry_avalonia_intro", Language.Culture));
             await Assert.That(dialog.FindControl<TextBlock>("Question")!.Text).IsEqualTo(Language.ResourceManager.GetString("telemetry_local_question", Language.Culture));
             await Assert.That(dialog.GetVisualDescendants().OfType<TextBlock>()).DoesNotContain(t => t.Text == Language.telemetry_prompt_message);
             var policy = dialog.FindControl<Expander>("Policy")!;
@@ -207,7 +242,7 @@ public class DiagnosticConsentTests
             policy.IsExpanded = true;
             using var stream = typeof(App).Assembly.GetManifestResourceStream("TEdit5.PRIVACY.md")!;
             using var reader = new StreamReader(stream);
-            await Assert.That(dialog.FindControl<SelectableTextBlock>("PolicyText")!.Text).IsEqualTo(reader.ReadToEnd());
+            await Assert.That(policy.Content.ShouldBeOfType<PrivacyPolicyView>().Markdown).IsEqualTo(reader.ReadToEnd());
             dialog.Width = dialog.MinWidth;
             dialog.Height = dialog.MinHeight;
             dialog.UpdateLayout();

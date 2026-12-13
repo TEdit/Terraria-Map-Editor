@@ -6120,8 +6120,19 @@ Revisa los registros por si contienen rutas de archivos u otra información pers
   <data name="telemetry_avalonia_details" xml:space="preserve">
     <value>En caso de errores no controlados, Microsoft Application Insights recibe la categoría del error, la versión de TEdit, la familia del sistema operativo y la hora del error. Microsoft recibe tu dirección IP al establecer la conexión. Los informes no incluyen mensajes de error, trazas de la pila, archivos ni datos de la cuenta. El envío de informes es opcional. Puedes cambiar tu elección en la sección «Privacidad» de los ajustes.</value>
   </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>Los informes de error ayudan a mejorar la estabilidad de TEdit.</value>
+  </data>
   <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>¿Permitir que TEdit envíe informes de errores no controlados a Microsoft Application Insights?</value>
+    <value>Qué incluye el informe
+  • Categoría del error no controlado, versión de TEdit, familia del sistema operativo y hora UTC
+
+Qué se excluye del informe
+  • Mensajes de error, trazas de la pila, archivos, rutas y datos de la cuenta
+
+Microsoft Application Insights recibe el informe. Microsoft ve tu dirección IP cuando TEdit se conecta. Puedes cambiar tu elección en Privacidad, en la configuración.
+
+¿Te gustaría activar el envío de informes de error?</value>
   </data>
   <data name="telemetry_local_interest" xml:space="preserve">
     <value>Interés en el envío de informes de errores anónimos</value>
@@ -6130,11 +6141,15 @@ Revisa los registros por si contienen rutas de archivos u otra información pers
     <value>Esta versión solo guarda tu preferencia. No envía informes.</value>
   </data>
   <data name="telemetry_local_question" xml:space="preserve">
-    <value>¿Te interesaría enviar informes de errores anónimos?
+    <value>Qué guarda TEdit en este dispositivo
+  • Sí o No indica si te interesa enviar informes.
+  • Si cierras esta ventana, la pregunta queda sin responder.
 
-«Sí» guarda «me interesa» en este dispositivo. «No» guarda «no me interesa». Si cierras esta ventana, la pregunta quedará sin responder.
+Qué envía TEdit
+  • Esta versión no envía informes de error.
+  • Ninguna respuesta autoriza el envío de informes ahora ni en el futuro.
 
-Ninguna de las dos respuestas autoriza a TEdit a enviar informes ahora ni en el futuro.</value>
+¿Te interesaría enviar informes de error anónimos?</value>
   </data>
   <data name="tileentity_id" xml:space="preserve">
     <value>ID</value>

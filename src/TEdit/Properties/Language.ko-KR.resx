@@ -5942,8 +5942,19 @@ TEdit 최대 월드: {1}
   <data name="settings_rescan_textures" xml:space="preserve">
     <value>설정 저장 시 Terraria 및 모드 텍스처 다시 검색</value>
   </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>오류 보고서는 TEdit의 안정성을 높이는 데 도움이 됩니다.</value>
+  </data>
   <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>TEdit에서 처리되지 않은 오류 보고서를 Microsoft Application Insights로 보내도록 허용하시겠습니까?</value>
+    <value>보고서에 포함되는 정보
+  • 처리되지 않은 오류의 범주, TEdit 버전, 운영 체제 계열 및 시간(UTC)
+
+보고서에서 제외되는 정보
+  • 오류 메시지, 스택 추적, 파일, 경로 및 계정 정보
+
+Microsoft Application Insights에서 보고서를 받습니다. TEdit이 연결되면 Microsoft에서 IP 주소를 볼 수 있습니다. 설정의 프라이버시 항목에서 선택을 변경할 수 있습니다.
+
+오류 보고를 활성화하시겠습니까?</value>
   </data>
   <data name="telemetry_avalonia_details" xml:space="preserve">
     <value>처리되지 않은 오류가 발생하면 Microsoft Application Insights로 오류 분류, TEdit 버전, 운영 체제 종류 및 발생 시각이 전송됩니다. 연결 시 Microsoft에 IP 주소가 전달됩니다. 보고서에는 오류 메시지, 스택 추적, 파일 및 계정 정보가 포함되지 않습니다. 보고서 전송은 선택 사항이며 설정의 개인정보 보호 항목에서 변경할 수 있습니다.</value>
@@ -5952,11 +5963,15 @@ TEdit 최대 월드: {1}
     <value>익명 오류 보고에 관심 있음</value>
   </data>
   <data name="telemetry_local_question" xml:space="preserve">
-    <value>익명 오류 보고에 관심이 있으십니까?
+    <value>이 기기에 저장되는 내용
+  • 예 또는 아니요를 선택하면 이 기능에 관심이 있는지 기록됩니다.
+  • 이 창을 닫으면 응답하지 않은 상태로 남습니다.
 
-‘예’를 선택하면 이 기기에 ‘관심 있음’으로, ‘아니요’를 선택하면 ‘관심 없음’으로 저장됩니다. 이 창을 닫으면 응답하지 않은 상태로 유지됩니다.
+TEdit에서 보내는 내용
+  • 이 버전은 오류 보고서를 보내지 않습니다.
+  • 어느 쪽을 선택해도 현재 또는 향후 보고서 전송에 동의하는 것은 아닙니다.
 
-어느 쪽을 선택해도 현재 또는 향후에 TEdit에서 보고서를 전송하도록 허용하는 것은 아닙니다.</value>
+익명 오류 보고에 관심이 있으신가요?</value>
   </data>
   <data name="telemetry_local_only" xml:space="preserve">
     <value>이 빌드에서는 선택한 설정만 저장합니다. 보고서는 전송하지 않습니다.</value>

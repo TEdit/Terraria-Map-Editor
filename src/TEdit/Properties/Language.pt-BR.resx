@@ -5942,8 +5942,19 @@ Confira os logs para verificar se há caminhos de arquivos ou outras informaçõ
   <data name="settings_rescan_textures" xml:space="preserve">
     <value>Verificar novamente as texturas do Terraria e dos mods ao salvar as configurações</value>
   </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>Os relatórios de erros ajudam a melhorar a estabilidade do TEdit.</value>
+  </data>
   <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>Permitir que o TEdit envie relatórios de erros não tratados ao Microsoft Application Insights?</value>
+    <value>O que o relatório inclui
+  • Categoria do erro não tratado, versão do TEdit, família do sistema operacional e horário UTC
+
+O que fica de fora do relatório
+  • Mensagens de erro, rastreamentos de pilha, arquivos, caminhos e dados da conta
+
+O Microsoft Application Insights recebe o relatório. A Microsoft vê seu endereço IP quando o TEdit se conecta. Você pode mudar sua escolha em Privacidade nas configurações.
+
+Você gostaria de ativar o relatório de erros?</value>
   </data>
   <data name="telemetry_avalonia_details" xml:space="preserve">
     <value>Em caso de erros não tratados, o Microsoft Application Insights recebe a categoria do erro, a versão do TEdit, a família do sistema operacional e o horário. A Microsoft recebe seu endereço IP durante a conexão. Os relatórios não incluem mensagens de erro, rastreamentos de pilha, arquivos nem dados da conta. O envio é opcional. Você pode alterar sua escolha em Configurações, na seção Privacidade.</value>
@@ -5952,11 +5963,15 @@ Confira os logs para verificar se há caminhos de arquivos ou outras informaçõ
     <value>Tenho interesse em relatórios de erros anônimos</value>
   </data>
   <data name="telemetry_local_question" xml:space="preserve">
-    <value>Você tem interesse em relatórios de erros anônimos?
+    <value>O que o TEdit salva neste dispositivo
+  • Sim ou Não indica se você tem interesse.
+  • Se você fechar esta janela, a pergunta ficará sem resposta.
 
-Ao escolher “Sim”, você salva “tenho interesse” neste dispositivo. Ao escolher “Não”, você salva “não tenho interesse”. Se fechar esta janela, a pergunta ficará sem resposta.
+O que o TEdit envia
+  • Esta versão não envia relatórios de erros.
+  • Nenhuma resposta autoriza o envio de relatórios agora ou no futuro.
 
-Nenhuma das opções autoriza o TEdit a enviar relatórios agora ou no futuro.</value>
+Você teria interesse em enviar relatórios de erros anônimos?</value>
   </data>
   <data name="telemetry_local_only" xml:space="preserve">
     <value>Esta versão apenas salva sua preferência. Ela não envia relatórios.</value>

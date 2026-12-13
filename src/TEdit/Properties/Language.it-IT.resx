@@ -6119,8 +6119,19 @@ Prima di condividerlo, controlla nei log che non siano presenti percorsi di file
   <data name="telemetry_avalonia_details" xml:space="preserve">
     <value>In caso di errori non gestiti, Microsoft Application Insights riceve la categoria dell’errore, la versione di TEdit, la famiglia del sistema operativo e l’ora dell’errore. Al momento della connessione Microsoft riceve il tuo indirizzo IP. I rapporti non contengono messaggi di errore, tracce dello stack, file o dati dell’account. L’invio dei rapporti è facoltativo. Puoi cambiare la tua scelta nella sezione «Privacy» delle impostazioni.</value>
   </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>Le segnalazioni di errori aiutano a migliorare la stabilità di TEdit.</value>
+  </data>
   <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>Consentire a TEdit di inviare rapporti sugli errori non gestiti a Microsoft Application Insights?</value>
+    <value>Cosa include la segnalazione
+  • Categoria dell’errore non gestito, versione di TEdit, famiglia del sistema operativo e ora UTC
+
+Cosa esclude la segnalazione
+  • Messaggi di errore, tracce dello stack, file, percorsi e dati dell’account
+
+Microsoft Application Insights riceve la segnalazione. Microsoft vede il tuo indirizzo IP quando TEdit si connette. Puoi cambiare la scelta nella sezione Privacy delle impostazioni.
+
+Vuoi abilitare la segnalazione degli errori?</value>
   </data>
   <data name="telemetry_local_interest" xml:space="preserve">
     <value>Interesse per l’invio di rapporti di errore anonimi</value>
@@ -6129,11 +6140,15 @@ Prima di condividerlo, controlla nei log che non siano presenti percorsi di file
     <value>Questa versione salva solo la tua preferenza. Non invia alcun rapporto.</value>
   </data>
   <data name="telemetry_local_question" xml:space="preserve">
-    <value>Ti interesserebbe inviare rapporti di errore anonimi?
+    <value>Cosa salva TEdit su questo dispositivo
+  • Sì o No indica se ti interessa segnalare gli errori.
+  • Se chiudi la finestra, la domanda rimane senza risposta.
 
-«Sì» salva «mi interessa» su questo dispositivo. «No» salva «non mi interessa». Se chiudi questa finestra, la domanda rimane senza risposta.
+Cosa invia TEdit
+  • Questa versione non invia segnalazioni di errori.
+  • Nessuna risposta autorizza l’invio di segnalazioni ora o in futuro.
 
-Nessuna delle due risposte autorizza TEdit a inviare rapporti ora o in futuro.</value>
+Ti interesserebbe inviare segnalazioni di errori anonime?</value>
   </data>
   <data name="tileentity_id" xml:space="preserve">
     <value>ID</value>

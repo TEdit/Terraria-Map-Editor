@@ -5873,8 +5873,19 @@ Would you like to enable error reporting?</value>
   <data name="settings_rescan_textures" xml:space="preserve">
     <value>Rescan Terraria and mod textures when saving settings</value>
   </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>Error reports help improve TEdit’s stability.</value>
+  </data>
   <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>Allow TEdit to send unhandled error reports to Microsoft Application Insights?</value>
+    <value>What a report includes
+  • Category of the unhandled error, TEdit version, operating system family and UTC time
+
+What a report leaves out
+  • Error messages, stack traces, files, paths and account details
+
+Microsoft Application Insights receives the report. Microsoft sees your IP address when TEdit connects. You can change your choice in Settings under Privacy.
+
+Would you like to enable error reporting?</value>
   </data>
   <data name="telemetry_avalonia_details" xml:space="preserve">
     <value>For unhandled errors, Microsoft Application Insights receives the error category, TEdit version, operating system family and time. Microsoft receives your IP address when connecting. Reports exclude error messages, stack traces, files and account details. Reporting is optional. You can change your choice in Settings under Privacy.</value>
@@ -5883,7 +5894,15 @@ Would you like to enable error reporting?</value>
     <value>Interested in anonymous error reporting</value>
   </data>
   <data name="telemetry_local_question" xml:space="preserve">
-    <value>Would you be interested in anonymous error reporting?&#xA;&#xA;Yes saves “interested” on this device. No saves “not interested”. Closing this window leaves the question unanswered.&#xA;&#xA;Neither choice authorizes TEdit to send reports now or in the future.</value>
+    <value>What TEdit saves on this device
+  • Yes or No records whether you’re interested.
+  • Closing this window leaves the question unanswered.
+
+What TEdit sends
+  • This version sends no error reports.
+  • Neither answer gives permission to send reports now or later.
+
+Would you be interested in anonymous error reporting?</value>
   </data>
   <data name="telemetry_local_only" xml:space="preserve">
     <value>This build only saves your preference. It does not send any reports.</value>

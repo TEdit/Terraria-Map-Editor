@@ -6119,8 +6119,19 @@ Der Fehler lautet:
   <data name="telemetry_avalonia_details" xml:space="preserve">
     <value>Bei unbehandelten Fehlern erhält Microsoft Application Insights die Fehlerkategorie, die TEdit-Version, die Betriebssystemfamilie und den Zeitpunkt des Fehlers. Beim Verbindungsaufbau erhält Microsoft deine IP-Adresse. Die Berichte enthalten keine Fehlermeldungen, Stapelüberwachungen, Dateien oder Kontodaten. Das Senden von Berichten ist freiwillig. Du kannst deine Entscheidung in den Einstellungen unter „Datenschutz“ ändern.</value>
   </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>Fehlerberichte helfen, die Stabilität von TEdit zu verbessern.</value>
+  </data>
   <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>Darf TEdit Berichte über unbehandelte Fehler an Microsoft Application Insights senden?</value>
+    <value>Was ein Bericht enthält
+  • Kategorie des unbehandelten Fehlers, TEdit-Version, Betriebssystemfamilie und Uhrzeit in UTC
+
+Was ein Bericht auslässt
+  • Fehlermeldungen, Stacktraces, Dateien, Pfade und Kontodaten
+
+Microsoft Application Insights erhält den Bericht. Beim Verbindungsaufbau sieht Microsoft Ihre IP-Adresse. Sie können Ihre Auswahl in den Einstellungen unter „Datenschutz“ ändern.
+
+Möchten Sie die Fehlerberichterstattung aktivieren?</value>
   </data>
   <data name="telemetry_local_interest" xml:space="preserve">
     <value>Interesse an anonymen Fehlerberichten</value>
@@ -6129,11 +6140,15 @@ Der Fehler lautet:
     <value>Diese Version speichert nur deine Auswahl. Sie sendet keine Berichte.</value>
   </data>
   <data name="telemetry_local_question" xml:space="preserve">
-    <value>Hättest du Interesse daran, anonyme Fehlerberichte zu senden?
+    <value>Was TEdit auf diesem Gerät speichert
+  • Mit „Ja“ oder „Nein“ geben Sie an, ob Sie Interesse haben.
+  • Wenn Sie dieses Fenster schließen, bleibt die Frage offen.
 
-Mit „Ja“ wird auf diesem Gerät „interessiert“ gespeichert, mit „Nein“ „nicht interessiert“. Wenn du das Fenster schließt, bleibt die Frage unbeantwortet.
+Was TEdit sendet
+  • Diese Version sendet keine Fehlerberichte.
+  • Keine Antwort erlaubt den Versand von Berichten, auch künftig nicht.
 
-Keine der beiden Antworten berechtigt TEdit, jetzt oder in Zukunft Berichte zu senden.</value>
+Haben Sie Interesse an anonymen Fehlerberichten?</value>
   </data>
   <data name="tileentity_id" xml:space="preserve">
     <value>ID</value>

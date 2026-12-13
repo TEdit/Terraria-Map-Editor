@@ -5942,8 +5942,19 @@ TEdit 最大世界尺寸：{1}
   <data name="settings_rescan_textures" xml:space="preserve">
     <value>保存设置时重新扫描 Terraria 和模组纹理</value>
   </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>错误报告有助于提高 TEdit 的稳定性。</value>
+  </data>
   <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>允许 TEdit 向 Microsoft Application Insights 发送未处理的错误报告吗？</value>
+    <value>报告包含的内容
+  • 未处理错误的类别、TEdit 版本、操作系统类型和时间（UTC）
+
+报告不包含的内容
+  • 错误消息、堆栈跟踪、文件、路径和帐户信息
+
+报告会发送到 Microsoft Application Insights。TEdit 连接时，Microsoft 能看到您的 IP 地址。您可以在设置的“隐私”中更改选择。
+
+您想启用错误报告吗？</value>
   </data>
   <data name="telemetry_avalonia_details" xml:space="preserve">
     <value>发生未处理的错误时，Microsoft Application Insights 会收到错误类别、TEdit 版本、操作系统类型及发生时间。建立连接时，Microsoft 会收到你的 IP 地址。报告不包含错误消息、堆栈跟踪、文件或帐户详细信息。你可以自行决定是否发送报告，并可随时在设置的“隐私”中更改此选项。</value>
@@ -5952,11 +5963,15 @@ TEdit 最大世界尺寸：{1}
     <value>有兴趣匿名报告错误</value>
   </data>
   <data name="telemetry_local_question" xml:space="preserve">
-    <value>你对匿名报告错误感兴趣吗？
+    <value>TEdit 在此设备上保存的内容
+  • 选择“是”或“否”会记录您是否对此功能感兴趣。
+  • 关闭此窗口将保留未回答状态。
 
-选择“是”将在此设备上保存“感兴趣”，选择“否”将保存“不感兴趣”。关闭此窗口则保留未回答状态。
+TEdit 发送的内容
+  • 此版本不会发送任何错误报告。
+  • 无论您如何选择，都不会授权 TEdit 现在或将来发送报告。
 
-无论做出哪种选择，都不会授权 TEdit 现在或将来发送报告。</value>
+您对匿名错误报告感兴趣吗？</value>
   </data>
   <data name="telemetry_local_only" xml:space="preserve">
     <value>此版本仅保存你的偏好，不会发送任何报告。</value>
