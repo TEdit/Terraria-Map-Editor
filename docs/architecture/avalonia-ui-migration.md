@@ -162,13 +162,13 @@ Use PowerShell 7.3 or later and the latest stable .NET 11 SDK for local self-con
 ./build-avalonia.ps1 -RuntimeIdentifier win-x64,linux-x64,osx-x64,osx-arm64
 ```
 
-The default release is TEdit 5.3-beta0. ZIP and Flatpak filenames use `5.3-beta0`. The .NET product version and Velopack packages use `5.3.0-beta.0` so beta numbers sort numerically. Use `-VersionSuffix beta1` for the next beta or just `-VersionPrefix 5.3.0` for a stable build.
+The default release is TEdit 5.3-beta1. ZIP and Flatpak filenames use `5.3-beta1`. The .NET product version and Velopack packages use `5.3.0-beta.1` so beta numbers sort numerically. Use `-VersionSuffix beta2` for the next beta or just `-VersionPrefix 5.3.0` for a stable build.
 
 Outputs go to `release/` by default. Use `-ReleasePath` to choose another directory and `-Force` to replace same-name outputs. Release packaging requires the half-resolution `Content/Vanilla.tpack` and rejects full and quarter packs. Only `-Preflight` permits a missing pack, with distinct `*-preflight-*.zip` names.
 
 ### GitHub Actions
 
-[Avalonia desktop CI](../../.github/workflows/avalonia.yml) runs on pushes to `main` and `avalonia_v5`, pull requests and manual dispatch. The default version stays at `5.3-beta0` across reruns. A manual run accepts `X.Y-betaN`, `X.Y.Z-beta.N` or `X.Y.Z-beta.N.M` and preserves that spelling in filenames. Choose a higher version than the installed beta to exercise an update.
+[Avalonia desktop CI](../../.github/workflows/avalonia.yml) runs on pushes to `main` and `avalonia_v5`, pull requests and manual dispatch. The default version stays at `5.3-beta1` across reruns. A manual run accepts `X.Y-betaN`, `X.Y.Z-beta.N` or `X.Y.Z-beta.N.M` and preserves that spelling in filenames. Choose a higher version than the installed beta to exercise an update.
 
 The Linux job tests the bundled pack, cache and headless editor in Release. Git LFS supplies the `CalamitySmall.wld.zip` and `CalamitySmall.twld` fixtures. Fork pull requests stop after these tests. Other runs repeat the tests on Windows and both Mac architectures, then build ZIPs on their native runners. Headless tests do not exercise the desktop compositor or GPU.
 
@@ -176,7 +176,7 @@ Before packaging, the Windows job also runs `WpfDesktopParityTests` and `WpfTool
 
 The workflow keeps artifacts for seven days. Each `portable-<rid>` artifact contains `TEditAvalonia-<version>-<rid>.zip`. The Windows and Linux packaging jobs consume their corresponding ZIPs and produce `installer-win-x64-beta` and `flatpak-linux-x64`. The workflow has read-only repository permissions and creates no tags, releases or public feeds.
 
-The [desktop release workflow](../../.github/workflows/cut-release.yml) runs on a pushed tag. Short beta tags such as `5.3-beta0` call the same Avalonia workflow and include all four ZIPs, the Flatpak, the Windows installer and its full update package and feed alongside WPF in one GitHub prerelease. Existing three-part WPF tags such as `5.2.6-beta10` and `5.2.5` keep the WPF-only path. Only the final publication job has repository write access. It checks for missing or duplicate filenames, verifies each feed against its package and marks beta releases as prereleases before publication.
+The [desktop release workflow](../../.github/workflows/cut-release.yml) runs on a pushed tag. Short beta tags such as `5.3-beta1` call the same Avalonia workflow and include all four ZIPs, the Flatpak, the Windows installer and its full update package and feed alongside WPF in one GitHub prerelease. Existing three-part WPF tags such as `5.2.6-beta10` and `5.2.5` keep the WPF-only path. Only the final publication job has repository write access. It checks for missing or duplicate filenames, verifies each feed against its package and marks beta releases as prereleases before publication.
 
 ### Windows installer and updates
 
@@ -184,7 +184,7 @@ On Windows, use a fresh output directory for each installer build.
 
 ```powershell
 dotnet tool install --global vpk --version 1.2.161 --allow-roll-forward
-./build-avalonia-installer.ps1 -ArchivePath release/TEditAvalonia-5.3-beta0-win-x64.zip -ReleasePath release/installer -Channel beta
+./build-avalonia-installer.ps1 -ArchivePath release/TEditAvalonia-5.3-beta1-win-x64.zip -ReleasePath release/installer -Channel beta
 ```
 
 The result contains an unsigned Setup executable for new installations, a full `.nupkg` and Velopack indexes. An installed client defaults to its manifest channel unless the user has saved a preference. Windows beta updates use `releases.avalonia-win-x64-beta.json` and its exact referenced `.nupkg` on a public GitHub prerelease in `TEdit/Terraria-Map-Editor`. Avalonia uses package ID `TEditAvalonia.win-x64`. WPF keeps `TEdit` and `releases.beta.json`. Portable builds skip automatic update checks and open the releases page from File → Update.
@@ -194,7 +194,7 @@ The result contains an unsigned Setup executable for new installations, a full `
 On Ubuntu 24.04, packaging uses `flatpak`, `ostree`, `appstream`, `appstream-compose`, `desktop-file-utils` and `python3`. Use the matching Linux x64 ZIP and version.
 
 ```bash
-version=5.3-beta0
+version=5.3-beta1
 zip="release/TEditAvalonia-$version-linux-x64.zip"
 bash packaging/flatpak/build.sh "$zip" "${zip%.zip}.flatpak" "$version"
 ```

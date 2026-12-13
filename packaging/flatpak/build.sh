@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: bash packaging/flatpak/build.sh TEditAvalonia-5.3-beta0-linux-x64.zip destination.flatpak 5.3-beta0
+# Usage: bash packaging/flatpak/build.sh TEditAvalonia-5.3-beta1-linux-x64.zip destination.flatpak 5.3-beta1
 # Requires flatpak, ostree, appstream, appstream-compose, desktop-file-utils and python3.
 # This repackages a self-contained release. No remote, installed SDK or app installation is needed.
 set -euo pipefail
