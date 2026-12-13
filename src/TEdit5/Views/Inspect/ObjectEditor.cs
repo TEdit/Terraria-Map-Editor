@@ -5,6 +5,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -30,21 +31,22 @@ internal sealed class ObjectEditor : UserControl
     private readonly bool _entitiesOnly;
     private readonly TextBox _search = new() { PlaceholderText = Language.picker_search_placeholder };
     private readonly ListBox _targets = new() { MaxHeight = 160 };
-    private readonly StackPanel _fields = new() { Spacing = 6 };
+    private readonly DockPanel _body = new() { VerticalSpacing = 4 };
+    private readonly ScrollViewer _editor = new() { IsScrollChainingEnabled = false };
+    private readonly StackPanel _fields = new() { Spacing = 6, Margin = new Thickness(0, 0, 12, 0) };
     private readonly Button _save = Button(Language.specialtile_button_save);
     private readonly Button _cancel = Button(Language.specialtile_button_cancel);
-    private readonly Button _focus = Button(Language.nbt_zoom_to_tile_tooltip);
+    private readonly Button _focus;
     private readonly TextBlock _status = Label("");
     private ObjectDraft? _draft;
     private bool _rebuildingTargets;
     private ObjectTarget[] _all = [];
-    private ListBox? _slots;
-    private TextBox? _sign;
 
     public ObjectEditor(DocumentViewModel document, bool entitiesOnly)
     {
         _document = document;
         _entitiesOnly = entitiesOnly;
+        ScrollViewer.SetIsScrollChainingEnabled(_targets, false);
         _targets.ItemTemplate = new FuncDataTemplate<ObjectTarget>((target, _) =>
         {
             if (target == null) return null;
@@ -71,6 +73,7 @@ internal sealed class ObjectEditor : UserControl
             if (!_draft.Save(document.World))
             {
                 _status.Text = Language.common_error;
+                _status.IsVisible = true;
                 return;
             }
             document.MarkModified();
@@ -80,11 +83,11 @@ internal sealed class ObjectEditor : UserControl
             Refresh(_draft.Target.Source);
         };
         _cancel.Click += (_, _) => Edit(_draft?.Target);
-        _focus.Click += (_, _) =>
+        _focus = ActionButton("ZoomIn20", Language.nbt_zoom_to_tile_tooltip, () =>
         {
             if (_draft != null && document.CanFocus) document.RequestFocus(_draft.Target.X, _draft.Target.Y);
-        };
-        var refresh = Button(Language.common_refresh, () => Refresh(null));
+        });
+        var refresh = ActionButton("ArrowClockwise20", Language.common_refresh, () => Refresh(null));
         Grid searchRow;
         if (!entitiesOnly && document.World.TwldData != null)
         {
@@ -100,10 +103,13 @@ internal sealed class ObjectEditor : UserControl
         _cancel.Background = SolidColorBrush.Parse("#D74637");
         _save.Background = SolidColorBrush.Parse("#398A3E");
         _cancel.Foreground = _save.Foreground = Brushes.White;
-        var bottom = new StackPanel { Spacing = 4, Children = { _status, _focus, Row("*,*", _cancel, _save) } };
+        var bottom = new StackPanel { Spacing = 4, Children = { _status, Row("Auto,*,*", _focus, _cancel, _save) } };
+        DockPanel.SetDock(_editor, Dock.Top);
+        _body.Children.Add(_editor);
         Content = Panel(entitiesOnly ? Language.sidebar_tileentity_title : Language.editor_tabs_special,
-            new ScrollViewer { Content = _fields }, top, bottom);
-        SizeChanged += (_, _) => ResizeFields();
+            _body, top, bottom);
+        SizeChanged += (_, _) => SizeTargets();
+        _body.SizeChanged += (_, _) => SizeEditor();
         AttachedToVisualTree += (_, _) =>
         {
             document.Inspection.PropertyChanged += OnObjectChanged;
@@ -127,13 +133,13 @@ internal sealed class ObjectEditor : UserControl
         if (!_entitiesOnly) _document.Inspection.SelectedObject = _draft?.Target.Source;
     }
 
-    private void ResizeFields()
-    {
-        _targets.MaxHeight = Math.Clamp(Bounds.Height / 4, 54, 160);
-        var available = Bounds.Height - _targets.Bounds.Height - (_focus.IsVisible ? 30 : 0);
-        if (_sign != null) _sign.Height = Math.Max(145, available - 155);
-        if (_slots != null) _slots.MaxHeight = Math.Max(110, available - 345);
-    }
+    private void SizeTargets() => _targets.MaxHeight = _draft?.Target.Source is Chest && Bounds.Height < 340
+        ? 28 : Math.Clamp(Bounds.Height / 5, 50, 160);
+
+    // The inventory takes the remaining height. Even a tall mannequin editor on
+    // a short sidebar leaves room to reach a slot without scrolling its parent.
+    private void SizeEditor() => _editor.MaxHeight = _body.Children.Count == 1
+        ? double.PositiveInfinity : Math.Max(0, _body.Bounds.Height - 40);
 
     private void OnObjectChanged(object? sender, PropertyChangedEventArgs args)
     {
@@ -188,37 +194,47 @@ internal sealed class ObjectEditor : UserControl
 
     private void Edit(ObjectTarget? target)
     {
+        if (_body.Children.Count > 1) _body.Children.RemoveAt(1);
+        SizeEditor();
         _fields.Children.Clear();
-        _sign = null;
-        _slots = null;
+        _editor.Content = _fields;
+        _editor.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        _editor.Offset = default;
         _save.IsEnabled = _cancel.IsEnabled = target != null;
         _focus.IsEnabled = target != null && _document.CanFocus;
         _focus.IsVisible = _focus.IsEnabled;
-        _draft = null;
-        _status.Text = "";
-        if (target == null)
+        _draft = target == null ? null : new ObjectDraft(_document.World, target, _document.Layers.ShowAllWeaponRackItems);
+        SizeTargets();
+        _status.IsVisible = false;
+        if (target == null || _draft == null)
         {
             _fields.Children.Add(Label(_entitiesOnly ? Language.find_no_results : Language.specialtile_tooltip));
             return;
         }
 
-        var draft = _draft = new ObjectDraft(_document.World, target, _document.Layers.ShowAllWeaponRackItems);
-        var heading = Label(target.ToString());
+        var draft = _draft;
+        var heading = RowLabel(target.ToString());
         heading.FontWeight = FontWeight.Bold;
-        _fields.Children.Add(heading);
+        if (target.Source is Sign)
+        {
+            // Fit the text editor to the remaining pane. Only the text box scrolls.
+            var text = new TextBox { Text = draft.Text, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
+            text.TextChanged += (_, _) => draft.Text = text.Text ?? "";
+            ScrollViewer.SetVerticalScrollBarVisibility(text, ScrollBarVisibility.Auto);
+            DockPanel.SetDock(heading, Dock.Top);
+            _editor.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
+            _editor.Content = new DockPanel { VerticalSpacing = 6, Children = { heading, text } };
+            return;
+        }
+        if (target.Source is not Chest) _fields.Children.Add(heading);
+        TextBox? chestName = null;
         switch (target.Source)
         {
-            case Sign or Chest:
-                var sign = target.Source is Sign;
-                var text = new TextBox { Text = draft.Text, AcceptsReturn = sign, MinHeight = sign ? 150 : 24,
-                    TextWrapping = sign ? TextWrapping.Wrap : TextWrapping.NoWrap };
-                text.TextChanged += (_, _) => draft.Text = text.Text ?? "";
-                if (sign)
-                {
-                    _fields.Children.Add(_sign = text);
-                    ResizeFields();
-                }
-                else _fields.Children.Add(Row("Auto,*", Label(Language.specialtile_label_chestname), text));
+            case Chest:
+                chestName = new TextBox { Text = draft.Text, PlaceholderText = Language.specialtile_label_chestname };
+                AutomationProperties.SetName(chestName, Language.specialtile_label_chestname);
+                chestName.TextChanged += (_, _) => draft.Text = chestName.Text ?? "";
+                if (draft.Slots.Count < 2) _fields.Children.Add(Row("Auto,*", Label(Language.specialtile_label_chestname), chestName));
                 break;
             case TileEntity:
                 EntityFields(draft.Entity!);
@@ -239,7 +255,8 @@ internal sealed class ObjectEditor : UserControl
                 return;
             }
             var editor = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
-            var slots = _slots = new ListBox { ItemsSource = draft.Slots };
+            var slots = new ListBox { ItemsSource = draft.Slots };
+            ScrollViewer.SetIsScrollChainingEnabled(slots, false);
             void ShowEditor() => editor.Content = slots.SelectedItem is SlotDraft slot ?
                 ItemFields(slot, target.Source is Chest ? ApplySelected : null) : null;
             void ApplySelected(Action<SlotDraft> action)
@@ -251,11 +268,16 @@ internal sealed class ObjectEditor : UserControl
             {
                 if (slot == null) return null;
                 var label = RowLabel(slot.Label);
+                var number = Label("");
+                number.Opacity = .7;
                 var preview = ItemPreview(slot.Item.NetId);
                 void Update(object? sender, PropertyChangedEventArgs? args)
                 {
-                    label.Text = slot.Label;
-                    ToolTip.SetTip(label, slot.Label);
+                    var item = slot.Item;
+                    var prefix = item.ModPrefixName ?? (item.Prefix > 0 ? WorldConfiguration.ItemPrefix.GetValueOrDefault(item.Prefix) : null);
+                    label.Text = target.Source is Chest && !string.IsNullOrEmpty(prefix) ? $"{prefix} · {slot.Label}" : slot.Label;
+                    number.Text = item.NetId == 0 || item.IsModItem ? "" : $"[{item.NetId}]";
+                    ToolTip.SetTip(label, label.Text);
                     preview.SetItem(slot.Item);
                 }
                 label.AttachedToVisualTree += (_, _) => { Update(null, null); slot.PropertyChanged += Update; };
@@ -265,7 +287,7 @@ internal sealed class ObjectEditor : UserControl
                 {
                     if (slots.SelectedItem == slot) ShowEditor();
                 }
-                return Row("Auto,*,Auto,Auto,Auto", preview, label,
+                return Row("Auto,*,Auto,Auto,Auto,Auto", preview, label, number,
                     ActionButton("Copy20", Language.menu_edit_copy, () => _itemClipboard = slot.Item.Copy()),
                     ActionButton("ClipboardPaste20", Language.menu_edit_paste, () =>
                     {
@@ -315,16 +337,14 @@ internal sealed class ObjectEditor : UserControl
             }
             slots.SelectionChanged += (_, _) => ShowEditor();
             slots.SelectedIndex = 0;
-            _fields.Children.Add(Label(Language.specialtile_label_editselecteditem));
-            _fields.Children.Add(editor);
-            if (target.Source is Chest)
+            if (chestName != null)
             {
                 void ApplyAll(Action<SlotDraft> action)
                 {
                     foreach (var slot in draft.Slots) action(slot);
                     ShowEditor();
                 }
-                _fields.Children.Add(Row("*,Auto,Auto,Auto,Auto", Label(Language.specialtile_label_chestcontents),
+                var actions = Row("Auto,Auto,Auto,Auto",
                     ActionButton("Copy20", Language.menu_copyfirstitem, () => _itemClipboard = draft.Slots[0].Item.Copy()),
                     ActionButton("ClipboardPaste20", Language.menu_pasteall, () =>
                     {
@@ -335,10 +355,16 @@ internal sealed class ObjectEditor : UserControl
                         ApplySelected(s => s.Maximize());
                         ShowEditor();
                     }),
-                    ActionButton("Dismiss20", Language.chest_clear_all_items_tooltip, () => ApplyAll(s => s.Replace(null)))));
+                    ActionButton("Dismiss20", Language.chest_clear_all_items_tooltip, () => ApplyAll(s => s.Replace(null))));
+                _editor.Content = ChestFields(chestName, editor, actions);
             }
-            _fields.Children.Add(slots);
-            ResizeFields();
+            else
+            {
+                _fields.Children.Add(Label(Language.specialtile_label_editselecteditem));
+                _fields.Children.Add(editor);
+            }
+            _body.Children.Add(slots);
+            SizeEditor();
         }
         else if (!_entitiesOnly && target.Source is TileEntity { EntityType: TileEntityType.TeleportationPylon }) _save.IsEnabled = false;
 
@@ -358,6 +384,36 @@ internal sealed class ObjectEditor : UserControl
             };
             _fields.Children.Add(Row("Auto,*", Label(name), picker));
         }
+    }
+
+    private Control ChestFields(TextBox name, Control item, Control actions)
+    {
+        var selected = Label(Language.specialtile_label_editselecteditem);
+        var contents = Label(Language.specialtile_label_chestcontents);
+        var nameRow = Row("Auto,*", Label(Language.specialtile_label_chestname), name);
+        var fields = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto"),
+            ColumnSpacing = 6, RowSpacing = 4, Children = { nameRow, selected, item, contents, actions }
+        };
+        Grid.SetRow(selected, 1);
+        Grid.SetColumnSpan(selected, 2);
+        Grid.SetRow(item, 2);
+        Grid.SetColumnSpan(item, 2);
+        Grid.SetRow(contents, 3);
+        Grid.SetColumn(actions, 1);
+        void ArrangeChest()
+        {
+            bool compact = _body.Bounds.Height < 230;
+            fields.RowSpacing = compact ? 2 : 4;
+            selected.IsVisible = contents.IsVisible = !compact;
+            Grid.SetColumnSpan(nameRow, compact ? 1 : 2);
+            Grid.SetRow(actions, compact ? 0 : 3);
+        }
+        fields.AttachedToVisualTree += (_, _) => { _body.SizeChanged += Resize; ArrangeChest(); };
+        fields.DetachedFromVisualTree += (_, _) => _body.SizeChanged -= Resize;
+        void Resize(object? sender, SizeChangedEventArgs e) => ArrangeChest();
+        return fields;
     }
 
     private void EntityFields(TileEntity entity)
@@ -452,17 +508,46 @@ internal sealed class ObjectEditor : UserControl
         new() { Kind = "Item", Id = id, Width = 22, Height = 22 };
 
     private static readonly FuncDataTemplate<ItemProperty> ItemTemplate = new((item, _) =>
-        item == null ? null : Row("Auto,*,Auto", ItemPreview(item.Id), RowLabel(item.LocalizedName), Label($"[{item.Id}]")));
+        item == null ? null : ItemChoice(item.Id, item.LocalizedName, item));
+
+    private static Control ItemChoice(int id, string name, ItemProperty? definition, Item? instance = null)
+    {
+        var preview = ItemPreview(id);
+        if (instance != null) preview.SetItem(instance);
+        var number = Label($"[{id}]");
+        number.Opacity = .7;
+        number.IsVisible = id != 0 && instance?.IsModItem != true;
+        var row = Row("Auto,*,Auto", preview, RowLabel(name), number);
+        if (definition != null)
+        {
+            var color = definition.RarityColor;
+            row.Background = new SolidColorBrush(Color.FromArgb(color.A, color.R, color.G, color.B), .3);
+        }
+        ToolTip.SetTip(row, number.IsVisible ? $"{name} [{id}]" : name);
+        return row;
+    }
 
     private Control ItemFields(SlotDraft slot, Action<Action<SlotDraft>>? applySelected = null)
     {
         bool updating = false;
-        var search = new TextBox { PlaceholderText = Language.picker_search_items_placeholder };
-        var current = Label("");
-        var preview = ItemPreview(slot.Item.NetId);
-        var list = new ListBox { MaxHeight = 120, IsVisible = false, ItemTemplate = ItemTemplate };
-        var prefix = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
-        var prefixSearch = new TextBox { PlaceholderText = Language.picker_search_prefix_placeholder };
+        var showAll = new CheckBox { Content = Language.specialtile_show_all_items, IsVisible = slot.Choices != null };
+        var picker = new SlotPicker<ItemProperty>(Language.picker_search_items_placeholder,
+            term => slot.VisibleChoices(showAll.IsChecked == true).Where(item => item.Id > 0 &&
+                (term.Length == 0 || item.Id.ToString().Contains(term) ||
+                 item.LocalizedName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                 item.Name.Contains(term, StringComparison.OrdinalIgnoreCase))),
+            item => !slot.Item.IsModItem && slot.Item.NetId == item.Id,
+            item => ItemChoice(item.Id, item.LocalizedName, item));
+        picker.ObserveContentVersion(picker.RefreshChoices);
+        showAll.IsCheckedChanged += (_, _) => picker.RefreshChoices();
+
+        static string PrefixName(byte id) => id == 0 ? Language.common_none :
+            WorldConfiguration.ItemPrefix.GetValueOrDefault(id) ?? $"[{id}]";
+        var prefix = new SlotPicker<byte>(Language.picker_search_prefix_placeholder,
+            term => WorldConfiguration.ItemPrefix.Keys.Append((byte)0).Append(slot.Item.Prefix).Distinct().Order()
+                .Where(id => PrefixName(id).Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    $"[{id}]".Contains(term, StringComparison.Ordinal)),
+            id => id == slot.Item.Prefix, id => RowLabel(PrefixName(id)));
         var stack = Number(slot.Item.StackSize, 0, short.MaxValue, value =>
         {
             if (!updating) slot.Change(i => i.StackSize = value);
@@ -479,71 +564,41 @@ internal sealed class ObjectEditor : UserControl
             slot.Replace(id == 0 ? null : new Item(1, id));
             Update();
         };
-        var showAll = new CheckBox { Content = Language.specialtile_show_all_items, IsVisible = slot.Choices != null };
+        picker.Chosen += choice =>
+        {
+            if (!slot.Item.IsModItem && slot.Item.NetId == choice.Id) return;
+            slot.Replace(new Item(1, choice.Id));
+            Update();
+        };
 
-        byte[] prefixes = [];
-        void FilterPrefixes()
+        prefix.Chosen += id =>
         {
-            var names = WorldConfiguration.ItemPrefix;
-            var selected = slot.Item.Prefix;
-            var term = prefixSearch.Text?.Trim() ?? "";
-            string Caption(byte id) => id == 0 ? Language.common_none : $"{names.GetValueOrDefault(id)} [{id}]";
-            // Keep the actual ID (including unknown mod prefixes) until a user chooses an entry.
-            prefixes = names.Keys.Append((byte)0).Append(selected).Distinct().Order()
-                .Where(id => Caption(id).Contains(term, StringComparison.OrdinalIgnoreCase) || id.ToString() == term)
-                .ToArray();
-            updating = true;
-            prefix.ItemsSource = prefixes.Select(Caption).ToArray();
-            prefix.SelectedIndex = Array.IndexOf(prefixes, selected);
-            updating = false;
-        }
-        prefixSearch.TextChanged += (_, _) => FilterPrefixes();
-        prefix.SelectionChanged += (_, _) =>
-        {
-            if (updating || prefix.SelectedIndex < 0) return;
-            slot.Change(i =>
+            if (id == slot.Item.Prefix && slot.Item.ModPrefixName == null) return;
+            slot.Change(item =>
             {
-                i.Prefix = prefixes[prefix.SelectedIndex];
-                i.ModPrefixName = i.ModPrefixMod = null;
+                item.Prefix = id;
+                item.ModPrefixName = item.ModPrefixMod = null;
             });
-            prefixSearch.Clear();
+            Update();
         };
 
         void Update()
         {
             updating = true;
             var item = slot.Item;
-            preview.SetItem(item);
-            current.Text = item.StackSize > 0 || item.IsModItem ? $"{item.Name} [{item.NetId}]" : Language.common_none;
+            var definition = item.IsModItem ? null : WorldConfiguration.ItemLookupTable.GetValueOrDefault(item.NetId);
+            var name = item.StackSize > 0 || item.IsModItem ? item.Name : Language.common_none;
+            picker.Display(ItemChoice(item.NetId, name, definition, item), name);
+            var prefixName = item.ModPrefixName ?? PrefixName(item.Prefix);
+            prefix.Display(RowLabel(prefixName), prefixName);
             netId.Value = item.NetId;
             var max = WorldConfiguration.ItemLookupTable.GetValueOrDefault(item.NetId)?.MaxStackSize ?? 0;
             stack.Maximum = max <= 0 ? short.MaxValue : Math.Max(max, item.StackSize);
             stack.Minimum = item.StackSize == 0 ? 0 : 1;
             stack.Value = item.StackSize;
-            stack.IsEnabled = prefix.IsEnabled = prefixSearch.IsEnabled = item.StackSize > 0;
-            prefixSearch.Clear();
-            FilterPrefixes();
+            stack.IsEnabled = prefix.IsEnabled = item.StackSize > 0;
+            updating = false;
         }
-
-        void Search()
-        {
-            var term = search.Text?.Trim();
-            list.IsVisible = !string.IsNullOrEmpty(term);
-            list.ItemsSource = string.IsNullOrEmpty(term) ? null :
-                slot.VisibleChoices(showAll.IsChecked == true).Where(i => i.Id > 0 && (i.Id.ToString() == term ||
-                    i.LocalizedName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                    i.Name.Contains(term, StringComparison.OrdinalIgnoreCase))).ToArray();
-        }
-        search.TextChanged += (_, _) => Search();
-        search.ObserveContentVersion(Search);
-        showAll.IsCheckedChanged += (_, _) => Search();
-        list.SelectionChanged += (_, _) =>
-        {
-            if (list.SelectedItem is not ItemProperty choice) return;
-            slot.Replace(new Item(1, choice.Id));
-            search.Text = "";
-            Update();
-        };
         var copy = ActionButton("Copy20", Language.menu_edit_copy, () => _itemClipboard = slot.Item.Copy());
         var paste = ActionButton("ClipboardPaste20", Language.menu_edit_paste, () =>
         {
@@ -565,20 +620,19 @@ internal sealed class ObjectEditor : UserControl
         });
         Update();
 
-        var fields = new StackPanel
+        var itemRow = Row("*,Auto,Auto,Auto,Auto", picker, copy, paste, maxStack, clear);
+        if (applySelected != null)
         {
-            Spacing = 4,
-            Children =
+            return new StackPanel { Spacing = 4, Children =
             {
-                Row("Auto,*,Auto,Auto,Auto,Auto", preview, current, copy, paste, maxStack, clear),
-                search, showAll, list
-            }
-        };
+                itemRow, Row("Auto,*,Auto,110", Label(Language.tileentity_prefix), prefix, Label(Language.tileentity_stack), stack)
+            } };
+        }
+        var fields = new StackPanel { Spacing = 4, Children = { itemRow, showAll } };
         if (_entitiesOnly)
             fields.Children.Add(Row("Auto,*", Label(Language.ResourceManager.GetString("tileentity_net_id")!), netId));
         fields.Children.Add(Row("Auto,*", Label(Language.tileentity_stack), stack));
-        fields.Children.Add(Row("Auto,*", Label(Language.tileentity_prefix), prefixSearch));
-        fields.Children.Add(prefix);
+        fields.Children.Add(Row("Auto,*", Label(Language.tileentity_prefix), prefix));
         return fields;
     }
 }

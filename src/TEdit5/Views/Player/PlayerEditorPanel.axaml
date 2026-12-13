@@ -52,7 +52,14 @@
         </Style>
     </UserControl.Styles>
     <DockPanel Margin="5">
-        <TextBlock DockPanel.Dock="Top" Text="{x:Static p:Language.player_editor_load}" FontWeight="SemiBold" Margin="2,0,2,4"/>
+        <TextBlock DockPanel.Dock="Top" IsVisible="{Binding !#SwitchPane.IsVisible}" Text="{x:Static p:Language.player_editor_load}" FontWeight="SemiBold" Margin="2,0,2,4"/>
+        <Button DockPanel.Dock="Top" x:Name="SwitchPane" IsVisible="False" Click="SwitchPlayerPane"
+                HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding #PaneLabel.Text}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                <PathIcon Data="{StaticResource ArrowSwap20}" Width="14" Height="14"/>
+                <TextBlock Grid.Column="1" x:Name="PaneLabel" TextWrapping="Wrap"/>
+            </Grid>
+        </Button>
         <DockPanel DockPanel.Dock="Top">
             <Button Classes="icon" ToolTip.Tip="{x:Static p:Language.player_editor_load}" Click="OpenPlayer">
                 <PathIcon Data="{StaticResource FolderOpen20}" Width="15" Height="15"/>
@@ -66,11 +73,13 @@
             <TextBlock Margin="4,0" Text="{Binding FileDisplayName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FilePath}" Opacity="0.8"/>
         </DockPanel>
         <TextBlock DockPanel.Dock="Top" Margin="2,4" Text="{Binding Status}" TextTrimming="CharacterEllipsis" FontSize="10" Opacity="0.8"/>
-        <!-- Keep the slot list virtualized when the sidebar is shorter than the editor. -->
-        <ScrollViewer x:Name="PlayerViewport" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid x:Name="PlayerBody" RowDefinitions="Auto,*" RowSpacing="4" MinHeight="340" Height="{Binding #PlayerViewport.Viewport.Height}" Margin="0,0,6,0">
+        <!-- The outer viewport is only needed when even the compact panes cannot fit. -->
+        <ScrollViewer x:Name="PlayerViewport" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      IsScrollChainingEnabled="False">
+            <Grid x:Name="PlayerBody" RowDefinitions="Auto,*" RowSpacing="4" Height="{Binding #PlayerViewport.Viewport.Height}" Margin="0,0,6,0">
+                <ScrollViewer x:Name="AppearanceViewport" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel x:Name="Editor" IsVisible="False" Spacing="3">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" SizeChanged="FitAppearance">
                         <Border Background="#1AFFFFFF" CornerRadius="4" Padding="3"
                                 IsVisible="{Binding #Portrait.Source, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <StackPanel>
@@ -81,7 +90,7 @@
                                 </CheckBox>
                             </StackPanel>
                         </Border>
-                        <Grid Grid.Column="1" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto"
+                        <Grid Grid.Column="1" x:Name="AppearanceFields" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto"
                               ColumnSpacing="4" RowSpacing="3" VerticalAlignment="Center">
                             <TextBlock Text="{x:Static p:Language.player_editor_name}"/>
                             <TextBox Grid.Column="1" x:Name="PlayerName" Text="{Binding Player.Name, Mode=TwoWay}" MaxLength="{x:Static player:PlayerConstants.MaxNameLength}"/>
@@ -132,6 +141,7 @@
                         </ItemsControl>
                     </Expander>
                 </StackPanel>
+                </ScrollViewer>
                 <TabControl Grid.Row="1" x:Name="Tabs" IsEnabled="{Binding #Editor.IsVisible}" Padding="0,4,0,0">
                     <TabControl.ItemsPanel>
                         <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>

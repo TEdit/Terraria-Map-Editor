@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
@@ -17,11 +18,20 @@ public partial class QueryPicker : UserControl
     private void FitSearch(object? sender, SizeChangedEventArgs args)
     {
         bool narrow = args.NewSize.Width < SelectAll.DesiredSize.Width + DeselectAll.DesiredSize.Width + 100;
-        SelectAll.MaxWidth = DeselectAll.MaxWidth = System.Math.Max(1, (args.NewSize.Width - 8) / 2);
-        Grid.SetColumnSpan(SearchBox, narrow ? 3 : 1);
+        SelectAll.MaxWidth = DeselectAll.MaxWidth = System.Math.Max(1, (args.NewSize.Width - 4) / 2);
+        var grid = (Grid)sender!;
+        grid.ColumnSpacing = narrow ? 0 : 4;
+        SelectAll.Margin = narrow ? new Thickness(0, 0, 2, 0) : default;
+        DeselectAll.Margin = narrow ? new Thickness(2, 0, 0, 0) : default;
+        grid.ColumnDefinitions[1].Width = narrow ? GridLength.Star : GridLength.Auto;
+        grid.ColumnDefinitions[2].Width = narrow ? new GridLength(0) : GridLength.Auto;
+        Grid.SetColumnSpan(SearchBox, narrow ? 2 : 1);
+        Grid.SetColumn(SelectAll, narrow ? 0 : 1);
+        Grid.SetColumn(DeselectAll, narrow ? 1 : 2);
+        SelectAll.HorizontalAlignment = DeselectAll.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
         Grid.SetRow(SelectAll, narrow ? 1 : 0);
         Grid.SetRow(DeselectAll, narrow ? 1 : 0);
-        ((Grid)sender!).RowSpacing = narrow ? 4 : 0;
+        grid.RowSpacing = narrow ? 4 : 0;
     }
 
     private void SelectVisible(object? sender, RoutedEventArgs e) => SetVisible(true);

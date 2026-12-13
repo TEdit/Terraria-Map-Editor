@@ -12,6 +12,7 @@ public partial class PlayerSlotsPanel : UserControl
     public PlayerSlotsPanel()
     {
         InitializeComponent();
+        SlotList.SizeChanged += (_, e) => SlotList.Classes.Set("compact", e.NewSize.Width < 300);
         this.ObserveContentVersion(() => Slots?.RefreshContentVersion());
     }
 

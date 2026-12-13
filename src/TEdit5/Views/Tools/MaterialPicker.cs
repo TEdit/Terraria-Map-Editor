@@ -165,6 +165,8 @@ public sealed class MaterialPicker : Button
         MinWidth = 0;
         Padding = new Thickness(6, 2);
         ScrollViewer.SetHorizontalScrollBarVisibility(_results, ScrollBarVisibility.Disabled);
+        ScrollViewer.SetAllowAutoHide(_results, false);
+        ScrollViewer.SetIsScrollChainingEnabled(_results, false);
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         var popup = new Flyout
         {
@@ -267,10 +269,10 @@ public sealed class MaterialPicker : Button
         var chevron = EditorIcons.Create("ChevronDown20", 11);
         chevron.Margin = new Thickness(5, 0, 0, 0);
         DockPanel.SetDock(chevron, Dock.Right);
-        var label = Row(choice, Kind, showId: Kind != MaterialKind.Paint)
+        var label = Row(choice, Kind)
             ?? new TextBlock { Text = SelectedId.ToString() };
         Content = new DockPanel { Children = { chevron, label } };
-        ToolTip.SetTip(this, _search.PlaceholderText);
+        ToolTip.SetTip(this, choice == null ? _search.PlaceholderText : $"{choice.Name} [{choice.Id}]");
     }
 
     internal static TextBox CreateSearchBox()
@@ -301,27 +303,32 @@ public sealed class MaterialPicker : Button
         var color = choice.Color;
         var swatch = new Border
         {
-            Width = 16, Height = 16, Margin = new Thickness(0, 0, 5, 0),
+            Width = 14, Height = 14, Margin = new Thickness(0, 0, 4, 0),
             VerticalAlignment = VerticalAlignment.Center, ClipToBounds = true,
             BorderBrush = Brushes.DimGray, BorderThickness = new Thickness(color.A == 0 ? 1 : 0),
-            Background = new SolidColorBrush(Color.FromArgb(color.A, color.R, color.G, color.B)),
-            Child = Preview(choice, kind)
+            Background = new SolidColorBrush(Color.FromArgb(color.A, color.R, color.G, color.B))
         };
         var id = new TextBlock
         {
-            Text = choice.Id.ToString(), IsVisible = showId, VerticalAlignment = VerticalAlignment.Center,
+            Text = $"[{choice.Id}]", IsVisible = showId, VerticalAlignment = VerticalAlignment.Center,
             Opacity = 0.65, FontSize = 11, Margin = new Thickness(4, 0, 0, 0)
         };
         DockPanel.SetDock(id, Dock.Right);
-        var row = new DockPanel
+        // The texture and the map color are separate cues, including with opaque textures.
+        var row = new DockPanel { Children = { swatch } };
+        if (Preview(choice, kind) is { } texture)
         {
-            Children =
-            {
-                swatch, id,
-                new TextBlock { Text = choice.Name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }
-            }
-        };
-        ToolTip.SetTip(row, choice.Name);
+            texture.Width = texture.Height = 16;
+            texture.Margin = new Thickness(0, 0, 5, 0);
+            row.Children.Add(texture);
+        }
+        row.Children.Add(id);
+        row.Children.Add(new TextBlock
+        {
+            Text = showId ? choice.Name : choice.ShortName,
+            VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis
+        });
+        ToolTip.SetTip(row, $"{choice.Name} [{choice.Id}]");
         return row;
     }
 
@@ -336,7 +343,7 @@ public sealed class MaterialPicker : Button
                 return new TilePreview { Kind = "Tile", Id = choice.Id };
             case MaterialKind.Wall:
             case MaterialKind.WallMask:
-                return new TilePreview { Kind = "Wall", Id = choice.Id };
+                return choice.Id == 0 ? null : new TilePreview { Kind = "Wall", Id = choice.Id };
             case MaterialKind.Platform:
                 var frame = WorldConfiguration.PlatformProperties.FirstOrDefault(x => x.Id == choice.Id);
                 return frame == null ? null : new TilePreview

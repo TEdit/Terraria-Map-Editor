@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
@@ -23,13 +24,13 @@ internal sealed class HistoryPanel : DockPanel
         var undo = document.UndoManager;
         var title = new TextBlock { Text = Language.history_title, Classes = { "heading" } };
         var summary = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        var start = new Button { Content = Language.history_start, HorizontalAlignment = HorizontalAlignment.Stretch };
-        start.Click += (_, _) => document.NavigateHistory(0);
-        var top = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 0, 6), Children = { title, summary, start } };
+        var top = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 0, 6), Children = { title, summary } };
         SetDock(top, Dock.Top);
         Children.Add(top);
 
-        var newestFirst = new ObservableCollection<UndoHistoryEntry>();
+        // Position zero is a navigation target, never an edit or a saved checkpoint.
+        var open = new UndoHistoryEntry(0, Language.menu_file_open, TimeSpan.Zero);
+        var newestFirst = new ObservableCollection<UndoHistoryEntry> { open };
         var list = new ListBox
         {
             ItemsSource = newestFirst, Background = Brushes.Transparent,
@@ -50,9 +51,7 @@ internal sealed class HistoryPanel : DockPanel
 
         void UpdateSummary(object? sender, PropertyChangedEventArgs? args)
         {
-            start.IsVisible = undo.HasHistory;
-            start.IsEnabled = undo.CurrentIndex > 0;
-            start.FontWeight = undo.CurrentIndex == 0 ? FontWeight.SemiBold : FontWeight.Normal;
+            open.State = undo.CurrentIndex == 0 ? UndoHistoryState.Current : UndoHistoryState.Applied;
             summary.Text = !undo.HasHistory ? Language.history_empty :
                 string.Format(Language.history_undo_count, undo.CurrentIndex) + "    " +
                 string.Format(Language.history_redo_count, undo.RedoCount);
@@ -63,14 +62,15 @@ internal sealed class HistoryPanel : DockPanel
         {
             newestFirst.Clear();
             foreach (var entry in undo.History.Reverse()) newestFirst.Add(entry);
+            newestFirst.Add(open);
         }
         void HistoryChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             // UndoManager appends edits and drops the redo tail when branching.
-            if (e.Action == NotifyCollectionChangedAction.Add && e.NewStartingIndex == newestFirst.Count &&
+            if (e.Action == NotifyCollectionChangedAction.Add && e.NewStartingIndex == undo.History.Count - 1 &&
                 e.NewItems is { Count: 1 } added)
                 newestFirst.Insert(0, (UndoHistoryEntry)added[0]!);
-            else if (e.Action == NotifyCollectionChangedAction.Remove && e.OldStartingIndex == newestFirst.Count - 1 &&
+            else if (e.Action == NotifyCollectionChangedAction.Remove && e.OldStartingIndex == undo.History.Count &&
                 e.OldItems is { Count: 1 })
                 newestFirst.RemoveAt(0);
             else Rebuild();
@@ -93,7 +93,7 @@ internal sealed class HistoryPanel : DockPanel
     {
         var number = new TextBlock { Text = entry.Position.ToString(), Opacity = .7, MinWidth = 24 };
         var label = new TextBlock { Text = entry.Label, TextTrimming = TextTrimming.CharacterEllipsis };
-        var elapsed = new TextBlock { Text = entry.ElapsedText, Opacity = .7 };
+        var elapsed = new TextBlock { Text = entry.ElapsedText, Opacity = .7, IsVisible = entry.Position > 0 };
         var status = new TextBlock();
         Grid.SetColumn(label, 1);
         Grid.SetColumn(elapsed, 2);
@@ -110,7 +110,7 @@ internal sealed class HistoryPanel : DockPanel
             }
         };
         AutomationProperties.SetName(row, entry.Label);
-        ToolTip.SetTip(row, entry.Label);
+        ToolTip.SetTip(row, entry.Position == 0 ? Language.history_start : entry.Label);
         void Update(object? sender, PropertyChangedEventArgs? args)
         {
             status.Text = entry.State switch

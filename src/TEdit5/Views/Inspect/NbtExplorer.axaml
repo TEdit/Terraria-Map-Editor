@@ -8,7 +8,10 @@
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
             <TextBox x:Name="Search" PlaceholderText="{x:Static p:Language.nbt_search_tags_placeholder}"
                      KeyDown="SearchKeyDown"/>
-            <Button Grid.Column="1" Click="Refresh" Content="{x:Static p:Language.common_refresh}"/>
+            <Button Grid.Column="1" Click="Refresh" ToolTip.Tip="{x:Static p:Language.common_refresh}"
+                    AutomationProperties.Name="{x:Static p:Language.common_refresh}">
+                <PathIcon Data="{StaticResource ArrowClockwise20}" Width="14" Height="14"/>
+            </Button>
         </Grid>
         <TreeView x:Name="Tree" Grid.Row="2" SelectionChanged="SelectionChanged"
                   AutoScrollToSelectedItem="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
@@ -20,21 +23,27 @@
             <TreeView.ItemTemplate>
                 <TreeDataTemplate x:DataType="shared:NbtNodeViewModel" ItemsSource="{Binding Children}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Opacity="0.65" Text="{Binding TypeLabel}"/>
+                        <TextBlock IsVisible="{Binding IsLeaf}" Opacity="0.65" Text="{Binding TypeLabel}"/>
                         <TextBlock Text="{Binding DisplayText}"/>
                         <TextBlock IsVisible="{Binding HasCoordinates}" Text="{Binding ValuePreview}"/>
                     </StackPanel>
                 </TreeDataTemplate>
             </TreeView.ItemTemplate>
         </TreeView>
-        <WrapPanel Grid.Row="3" ItemSpacing="5" LineSpacing="4">
-            <Button x:Name="FocusTile" Click="Navigate" Content="{x:Static p:Language.nbt_zoom_to_tile_tooltip}" IsVisible="False"/>
-            <Button x:Name="Open" Click="EditObject" Content="{x:Static p:Language.nbt_open_in_editor_tooltip}" IsVisible="False"/>
-        </WrapPanel>
+        <Grid Grid.Row="3" ColumnDefinitions="Auto,*" ColumnSpacing="4">
+            <Button x:Name="FocusTile" Click="Navigate" ToolTip.Tip="{x:Static p:Language.nbt_zoom_to_tile_tooltip}"
+                    AutomationProperties.Name="{x:Static p:Language.nbt_zoom_to_tile_tooltip}" IsVisible="False">
+                <PathIcon Data="{StaticResource ZoomIn20}" Width="14" Height="14"/>
+            </Button>
+            <Button Grid.Column="1" x:Name="Open" Click="EditObject" IsVisible="False" HorizontalAlignment="Stretch">
+                <TextBlock Text="{x:Static p:Language.nbt_open_in_editor_tooltip}" TextWrapping="Wrap"/>
+            </Button>
+        </Grid>
         <Grid x:Name="Editor" Grid.Row="4" IsVisible="False" ColumnDefinitions="*,Auto" ColumnSpacing="4">
             <TextBox x:Name="Value"/>
             <Button Grid.Column="1" Click="Apply" Content="{x:Static p:Language.common_apply}"/>
         </Grid>
-        <TextBlock Grid.Row="5" x:Name="Error" TextWrapping="Wrap"/>
+        <TextBlock Grid.Row="5" x:Name="Error" TextWrapping="Wrap"
+                   IsVisible="{Binding #Error.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
     </Grid>
 </UserControl>

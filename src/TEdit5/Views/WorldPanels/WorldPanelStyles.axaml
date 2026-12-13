@@ -8,6 +8,16 @@
         <Setter Property="MinHeight" Value="26"/>
         <Setter Property="Padding" Value="4,3"/>
     </Style>
+    <Style Selector="UniformGrid > Button, Grid.actions > Button">
+        <Setter Property="VerticalAlignment" Value="Stretch"/>
+        <Setter Property="Padding" Value="2,3"/>
+    </Style>
+    <Style Selector="TextBlock.column">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="2,0"/>
+    </Style>
     <Style Selector="Button.column">
         <Setter Property="Margin" Value="0,0,1,0"/>
         <Setter Property="Padding" Value="2,2"/>

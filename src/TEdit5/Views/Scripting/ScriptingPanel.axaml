@@ -3,10 +3,15 @@
              xmlns:vm="using:TEdit5.ViewModels.Scripting"
              xmlns:script="using:TEdit5.Views.Scripting"
              xmlns:p="using:TEdit.Properties"
-             x:Class="TEdit5.Views.Scripting.ScriptingPanel"
+             x:Class="TEdit5.Views.Scripting.ScriptingPanel" MinHeight="276"
              x:DataType="vm:ScriptingViewModel">
-    <Grid Margin="6" RowDefinitions="4*,6,*" RowSpacing="4">
-        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="4" MinHeight="165" IsEnabled="{Binding !IsRunning}">
+    <Grid x:Name="Workspace" Margin="6" RowSpacing="4">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" MinHeight="148"/>
+            <RowDefinition Height="6"/>
+            <RowDefinition Height="234" MinHeight="102" MaxHeight="102"/>
+        </Grid.RowDefinitions>
+        <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="4" IsEnabled="{Binding !IsRunning}">
             <TextBlock Classes="heading" Text="{x:Static p:Language.scripting_title}" />
             <DockPanel Grid.Row="1">
                 <Button DockPanel.Dock="Right" Margin="4,0,0,0" AutomationProperties.Name="{x:Static p:Language.overflow_more_panels}">
@@ -54,7 +59,7 @@
                     <PathIcon Width="14" Height="14" Data="{StaticResource Document20}" />
                 </Button>
             </Grid>
-            <Grid Grid.Row="3" ColumnDefinitions="Auto,*" RowDefinitions="*,Auto">
+            <Grid Grid.Row="3" x:Name="EditorArea" ColumnDefinitions="Auto,*,0" RowDefinitions="*,Auto,0">
                 <Border Background="#252525" BorderBrush="#555" BorderThickness="0,0,1,0" MinWidth="28" ClipToBounds="True">
                     <TextBlock x:Name="LineNumbers" LineHeight="17" VerticalAlignment="Top" TextAlignment="Right"
                                Margin="4,3,5,0" FontFamily="Cascadia Mono,Consolas,monospace" Opacity="0.6" />
@@ -68,7 +73,8 @@
                             <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
                                 <ScrollViewer x:Name="PART_ScrollViewer" Padding="{TemplateBinding Padding}"
-                                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                              IsScrollChainingEnabled="False">
                                     <script:ScriptTextPresenter x:Name="PART_TextPresenter" Extension="{Binding Engine.Extension}"
                                         VerticalAlignment="Top" Text="{TemplateBinding Text}" TextWrapping="{TemplateBinding TextWrapping}"
                                         SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}"
@@ -80,7 +86,7 @@
                     </TextBox.Template>
                 </TextBox>
                 <ListBox x:Name="Completions" Grid.Row="1" Grid.ColumnSpan="2" MaxHeight="116" Padding="0"
-                         IsVisible="False" DoubleTapped="CompleteDoubleTapped">
+                         ScrollViewer.IsScrollChainingEnabled="False" IsVisible="False" DoubleTapped="CompleteDoubleTapped">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:ScriptCompletion">
                             <TextBlock Text="{Binding Signature}" ToolTip.Tip="{Binding Description}"
@@ -88,25 +94,31 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+                <DockPanel x:Name="ApiReference" Grid.Row="2" Grid.ColumnSpan="2" IsVisible="{Binding ShowApi}">
+                    <TextBox DockPanel.Dock="Top" Text="{Binding Query, Mode=TwoWay}" PlaceholderText="{x:Static p:Language.common_search}" />
+                    <ScrollViewer AllowAutoHide="False" IsScrollChainingEnabled="False">
+                        <ItemsControl ItemsSource="{Binding Api}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ApiGroup">
+                                    <Expander Header="{Binding Name}" Padding="4" HorizontalAlignment="Stretch">
+                                        <Expander.HeaderTemplate>
+                                            <DataTemplate x:DataType="x:String">
+                                                <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="11"/>
+                                            </DataTemplate>
+                                        </Expander.HeaderTemplate>
+                                        <SelectableTextBlock FontFamily="Cascadia Mono,Consolas,monospace" TextWrapping="Wrap"
+                                                             Text="{Binding Signatures}" FontSize="11" />
+                                    </Expander>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
             </Grid>
-            <DockPanel Grid.Row="4" IsVisible="{Binding ShowApi}" MaxHeight="180">
-                <TextBox DockPanel.Dock="Top" Text="{Binding Query, Mode=TwoWay}" PlaceholderText="{x:Static p:Language.common_search}" />
-                <ScrollViewer>
-                    <ItemsControl ItemsSource="{Binding Api}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ApiGroup">
-                                <Expander Header="{Binding Name}" Padding="4" HorizontalAlignment="Stretch">
-                                    <SelectableTextBlock FontFamily="Cascadia Mono,Consolas,monospace" TextWrapping="Wrap"
-                                                         Text="{Binding Signatures}" FontSize="11" />
-                                </Expander>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </DockPanel>
         </Grid>
-        <GridSplitter Grid.Row="1" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch" />
-        <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" RowSpacing="4" MinHeight="88">
+        <GridSplitter Grid.Row="1" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
+                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#555" />
+        <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" RowSpacing="4">
             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="6">
                 <Button x:Name="RunButton" Content="{x:Static p:Language.scripting_run}" Click="RunClicked" IsEnabled="{Binding CanRun}"
                         MinHeight="30" Background="#5CCA5C" Foreground="Black" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
@@ -117,7 +129,8 @@
             </Grid>
             <TextBlock Grid.Row="1" Text="{x:Static p:Language.scripting_output}" FontWeight="SemiBold" />
             <TextBox x:Name="OutputLog" Grid.Row="2" Text="{Binding Output, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
-                     VerticalContentAlignment="Top" AcceptsReturn="True" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                     VerticalContentAlignment="Top" AcceptsReturn="True" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     ScrollViewer.IsScrollChainingEnabled="False" />
         </Grid>
     </Grid>
 </UserControl>

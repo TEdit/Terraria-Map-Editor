@@ -102,7 +102,7 @@
                 </Grid>
             </StackPanel>
             <tools:PaintOptionsView Name="PaintOptions" IsVisible="{Binding ShowPaint}" />
-            <StackPanel IsVisible="{Binding ShowMorph}" Orientation="Horizontal" Spacing="8">
+            <StackPanel Name="MorphOptions" IsVisible="{Binding ShowMorph}" Orientation="Horizontal" Spacing="8">
                 <StackPanel MinWidth="175" Spacing="1">
                     <TextBlock Text="{x:Static p:Language.MorphBiome_Mode}" />
                     <tools:ToolOptions Options="{x:Type model:MorphMode}" ToolTip.Tip="{Binding Morph.Mode, Converter={x:Static tools:ContextStripView.MorphTooltip}}" SelectedItem="{Binding Morph.Mode, Mode=TwoWay}" />

@@ -27,17 +27,19 @@ public partial class ContextStripView : UserControl
         };
         StripScroll.ScrollChanged += (_, e) =>
         {
-            if (e.ViewportDelta.X != 0 || e.ExtentDelta.X != 0) FitPaintGroups();
+            if (e.ViewportDelta.X != 0 || e.ExtentDelta.X != 0) FitOptionGroups();
         };
-        PaintOptions.SizeChanged += (_, _) => FitPaintGroups();
+        PaintOptions.SizeChanged += (_, _) => FitOptionGroups();
+        MorphOptions.SizeChanged += (_, _) => FitOptionGroups();
     }
 
     // Keep the first page of the toolbar from ending halfway through a picker.
     // Leave the deferred group intact in the same tab order and scroll extent.
-    private void FitPaintGroups()
+    private void FitOptionGroups()
     {
-        if (!PaintOptions.IsVisible || PaintOptions.Content is not StackPanel groups ||
-            PaintOptions.TranslatePoint(default, StripScroll) is not { } origin) return;
+        var groups = MorphOptions.IsVisible ? MorphOptions : PaintOptions.Content as StackPanel;
+        if (groups == null || !groups.IsEffectivelyVisible ||
+            groups.TranslatePoint(default, StripScroll) is not { } origin) return;
         double x = origin.X + StripScroll.Offset.X;
         double end = StripScroll.Viewport.Width;
         if (end <= 0 || x < 0) return;

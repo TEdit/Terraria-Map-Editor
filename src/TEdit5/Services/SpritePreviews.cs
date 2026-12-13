@@ -210,6 +210,7 @@ internal static class SpritePreviews
         Dispatcher.UIThread.VerifyAccess();
         if (id < 0 || (id == 0 && kind != "Tile")) return ValueTask.FromResult<Bitmap?>(null);
         PixelRect crop;
+        Grid grid = default;
         switch (kind)
         {
             case "Wall":
@@ -236,13 +237,15 @@ internal static class SpritePreviews
                     return GetAsync(new Key(new Asset("Tile", id), new PixelRect(uv.X, uv.Y, 52, 70), LayeredGrid), cancellation);
                 if (Dropper(id) is int gore)
                     return GetAsync(new Key(new Asset("Gore", gore), new PixelRect(0, 80, 16, 16)), cancellation);
+                // Read the full source rectangle, then stitch its cells without the sheet gutters.
+                grid = new Grid(size.X, size.Y, tile.FrameGap.X, tile.FrameGap.Y, null);
                 crop = new PixelRect(uv.X, uv.Y, Math.Max(1, size.X * (tile.TextureGrid.X + tile.FrameGap.X) - tile.FrameGap.X),
                     Math.Max(1, size.Y * (tile.TextureGrid.Y + tile.FrameGap.Y) - tile.FrameGap.Y));
                 break;
             default:
                 return ValueTask.FromResult<Bitmap?>(null);
         }
-        return GetAsync(new Key(new Asset(kind, id, kind == "Npc" ? variant : -1), crop), cancellation);
+        return GetAsync(new Key(new Asset(kind, id, kind == "Npc" ? variant : -1), crop, grid), cancellation);
     }
 
     // Mod IDs are world-local. Cache the archive identity so the same ID in a

@@ -45,13 +45,31 @@ internal sealed class ClipboardPanel : DockPanel
             { Source = document.ToolSelection, Mode = BindingMode.TwoWay });
         ToolTip.SetTip(instant, Language.tool_clipboard_instant_paste_tooltip);
 
-        var settings = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 8, 4), Children = {
+        var options = new Tools.PasteOptionsView { DataContext = document.PasteOptions };
+        var popup = new Flyout { Content = new Tools.PasteOptionsView { DataContext = document.PasteOptions, Width = 340 } };
+        var compact = new Button { Content = EditorIcons.Create("Settings20", 16), Flyout = popup };
+        var label = $"{Language.menu_edit_paste} · {Language.menu_help_settings}";
+        ToolTip.SetTip(compact, label);
+        AutomationProperties.SetName(compact, label);
+        var header = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 0, 4), Children = {
             new TextBlock { Text = Language.editor_tabs_clipboard, Classes = { "heading" } },
-            Inspect.InspectPanelFactory.Row("*,*", empty, import), instant,
-            new Tools.PasteOptionsView { DataContext = document.PasteOptions } } };
-        // Reserve a full row for the active schematic even on short windows.
-        var header = new ScrollViewer { Content = settings };
-        SizeChanged += (_, e) => header.MaxHeight = Math.Max(64, e.NewSize.Height - 122);
+            Inspect.InspectPanelFactory.Row("*,*", empty, import),
+            Inspect.InspectPanelFactory.Row("*,Auto", instant, compact), options } };
+        // Keep all options inline unless they would crowd out the active schematic.
+        // The list retains its virtualized viewport and is the only scroll region.
+        void UpdateLayoutMode()
+        {
+            bool usePopup = _items.ItemCount > 0 && Bounds.Height < 370;
+            if (!usePopup) popup.Hide();
+            compact.IsVisible = usePopup;
+            options.IsVisible = !usePopup;
+        }
+        SizeChanged += (_, _) => UpdateLayoutMode();
+        _items.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == ItemsControl.ItemCountProperty) UpdateLayoutMode();
+        };
+        UpdateLayoutMode();
         SetDock(header, Dock.Top);
         Children.Add(header);
         Children.Add(_items);

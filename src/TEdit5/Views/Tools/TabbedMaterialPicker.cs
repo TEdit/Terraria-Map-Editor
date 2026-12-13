@@ -58,10 +58,13 @@ public sealed class TabbedMaterialPicker : Border
             tab.Click += (_, _) => SelectTab(tab == _mods);
         }
         ScrollViewer.SetHorizontalScrollBarVisibility(_list, ScrollBarVisibility.Disabled);
+        ScrollViewer.SetAllowAutoHide(_list, false);
+        // The picker owns the wheel, even when clipped or already at either end.
+        ScrollViewer.SetIsScrollChainingEnabled(_list, false);
         _list.ItemTemplate = new FuncDataTemplate<MaterialChoice>((choice, _) =>
         {
-            if (choice == null || choice.Id < ModThreshold) return MaterialPicker.Row(choice, Kind, showId: false);
-            var row = MaterialPicker.Row(choice with { Name = choice.ShortName }, Kind, showId: false)!;
+            if (choice == null || choice.Id < ModThreshold) return MaterialPicker.Row(choice, Kind);
+            var row = MaterialPicker.Row(choice, Kind, showId: false)!;
             if (!choice.StartsModGroup) return row;
             return new StackPanel { Children =
             {

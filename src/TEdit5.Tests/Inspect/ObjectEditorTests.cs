@@ -1,5 +1,7 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -123,8 +125,16 @@ public class ObjectEditorTests
                 .Single(t => t.Text == Language.ResourceManager.GetString("tileentity_net_id"));
             var input = idLabel.Parent.ShouldBeOfType<Grid>().Children.OfType<NumericUpDown>().Single();
             input.Value = 2;
-            var prefix = window.GetVisualDescendants().OfType<ComboBox>().Single();
-            prefix.SelectedIndex = 1;
+            var prefix = window.GetVisualDescendants().OfType<SlotPicker<byte>>().Single();
+            var popup = prefix.Flyout.ShouldBeOfType<Flyout>();
+            prefix.Focus();
+            popup.ShowAt(prefix);
+            Dispatcher.UIThread.RunJobs();
+            var choices = popup.Content.ShouldBeOfType<DockPanel>().Children.OfType<ListBox>().Single();
+            choices.SelectedItem = (byte)1;
+            choices.SelectedItem.ShouldBe((byte)1);
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             await Assert.That(frame.NetId).IsEqualTo(1);
             var button = window.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, Language.specialtile_button_save));
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

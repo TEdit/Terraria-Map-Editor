@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Avalonia.VisualTree;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Data.Converters;
@@ -17,7 +18,18 @@ public partial class PaletteView : UserControl
     public static readonly MaskPreset[] Presets = [MaskPreset.Off, MaskPreset.ExactMatch, MaskPreset.Custom];
     public static readonly FuncValueConverter<MaskPreset, string> PresetLabel = new(preset => ToolOptions.Label(preset));
 
-    public PaletteView() => InitializeComponent();
+    public PaletteView()
+    {
+        InitializeComponent();
+        SizeChanged += (_, e) =>
+        {
+            // Preserve a full mask result row at the minimum editor height.
+            bool compact = e.NewSize.Height < 300;
+            Heading.Margin = new Thickness(2, 0, 0, compact ? 0 : 4);
+            ReplaceActions.Margin = new Thickness(0, compact ? 2 : 6);
+            MaskActions.Margin = compact ? new Thickness(0, 2, 4, 2) : new Thickness(0, 3, 4, 6);
+        };
+    }
 
     private void FitLists(object? sender, SizeChangedEventArgs e)
     {
@@ -26,7 +38,8 @@ public partial class PaletteView : UserControl
         var pickers = content.GetVisualDescendants().OfType<TabbedMaterialPicker>().ToArray();
         if (pickers.Length == 0) return;
         double otherControls = content.DesiredSize.Height - pickers[0].ListHeight;
-        double height = Math.Max(130, Math.Floor(e.NewSize.Height - otherControls));
+        double minimum = Math.Clamp(Math.Floor(e.NewSize.Height * 0.65), 64, 130);
+        double height = Math.Max(minimum, Math.Floor(e.NewSize.Height - otherControls));
         foreach (var picker in pickers) picker.ListHeight = height;
     }
 

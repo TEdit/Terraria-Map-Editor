@@ -1,4 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TEdit.Properties;
@@ -91,14 +94,30 @@ public sealed class PlayerEditorTests : IDisposable
         {
             var viewport = panel.FindControl<ScrollViewer>("PlayerViewport")!;
             var tabs = panel.FindControl<TabControl>("Tabs")!;
+            var appearance = panel.FindControl<ScrollViewer>("AppearanceViewport")!;
+            var switchPane = panel.FindControl<Button>("SwitchPane")!;
+            var toggle = switchPane.TranslatePoint(new Point(12, 12), window)!.Value;
+            window.MouseDown(toggle, MouseButton.Left);
+            window.MouseUp(toggle, MouseButton.Left);
             var colors = panel.GetVisualDescendants().OfType<Expander>().ShouldHaveSingleItem();
             colors.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
-            await Assert.That(viewport.Extent.Height > viewport.Viewport.Height).IsTrue();
+            await Assert.That(tabs.IsVisible).IsFalse();
+            await Assert.That(appearance.IsVisible).IsTrue();
             await Assert.That(viewport.Extent.Width <= viewport.Viewport.Width + 1).IsTrue();
-            await Assert.That(tabs.Bounds.Y >= colors.Bounds.Bottom).IsTrue();
-            await Assert.That(tabs.Bounds.Height >= 320).IsTrue();
+            await Assert.That(appearance.Extent.Height > appearance.Viewport.Height).IsTrue();
+            appearance.ScrollToEnd();
+            window.UpdateLayout();
+            await Assert.That(appearance.Offset.Y > 0).IsTrue();
+            switchPane.Focus();
+            window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            await Assert.That(tabs.IsVisible).IsTrue();
+            await Assert.That(appearance.IsVisible).IsFalse();
+            await Assert.That(tabs.Bounds.Height >= 290).IsTrue();
             viewport.ScrollToEnd();
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
@@ -107,6 +126,96 @@ public sealed class PlayerEditorTests : IDisposable
             await Assert.That(list.Bounds.Height >= 40).IsTrue();
             await Assert.That(viewport.Offset.Y > 0).IsTrue();
             await Assert.That(panel.IsModified).IsFalse();
+        }
+        finally { window.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(358, 720)]
+    [Arguments(300, 380)]
+    [Arguments(230, 300)]
+    public async Task InventoryAndBankScrollIndependentlyOfAppearanceAndItemActions(int width, int height)
+    {
+        var panel = new PlayerEditorPanel { DataContext = Load() };
+        var window = new Window { Width = width, Height = height, Content = panel };
+        window.Show();
+        try
+        {
+            void Layout()
+            {
+                window.UpdateLayout();
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+            var tabs = panel.FindControl<TabControl>("Tabs")!;
+            var viewport = panel.FindControl<ScrollViewer>("PlayerViewport")!;
+            var appearance = panel.FindControl<ScrollViewer>("AppearanceViewport")!;
+            if (appearance.IsVisible) appearance.GetVisualDescendants().OfType<Expander>().Single().IsExpanded = true;
+            Layout();
+            foreach (var tab in new[] { 1, 2 })
+            {
+                tabs.SelectedIndex = tab;
+                Layout();
+                viewport.ScrollToEnd();
+                Layout();
+                var slots = tabs.GetVisualDescendants().OfType<PlayerSlotsPanel>().Single();
+                var list = slots.FindControl<ListBox>("SlotList")!;
+                var picker = slots.FindControl<AutoCompleteBox>("ItemPicker")!;
+                var start = list.TranslatePoint(default, window)!.Value;
+                var action = picker.TranslatePoint(default, window)!.Value;
+                var outerOffset = viewport.Offset;
+                var appearanceOffset = appearance.Offset;
+                var y = Math.Max(start.Y, viewport.TranslatePoint(default, window)!.Value.Y) + 10;
+                await Assert.That(list.Bounds.Height >= (height >= 700 ? 200 : 70)).IsTrue();
+                await Assert.That(y < start.Y + list.Bounds.Height).IsTrue();
+                await Assert.That(action.Y + picker.Bounds.Height <= window.Height).IsTrue();
+                var point = new Point(start.X + 20, y);
+                window.MouseMove(point);
+                window.MouseWheel(point, new Vector(0, -1));
+                Layout();
+                await Assert.That(list.Scroll!.Offset.Y).IsGreaterThan(0);
+                await Assert.That(viewport.Offset).IsEqualTo(outerOffset);
+                await Assert.That(appearance.Offset).IsEqualTo(appearanceOffset);
+                await Assert.That(picker.TranslatePoint(default, window)!.Value).IsEqualTo(action);
+                list.ScrollIntoView(list.ItemCount - 1);
+                Layout();
+                await Assert.That(list.ContainerFromIndex(list.ItemCount - 1)).IsNotNull();
+            }
+            await Assert.That(panel.IsModified).IsFalse();
+        }
+        finally { window.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task CompactAppearanceSwitchKeepsSelectionAndUnsavedFieldsAcrossResize()
+    {
+        var editor = Load();
+        var panel = new PlayerEditorPanel { DataContext = editor };
+        var window = new Window { Width = 300, Height = 380, Content = panel };
+        window.Show();
+        try
+        {
+            var tabs = panel.FindControl<TabControl>("Tabs")!;
+            var appearance = panel.FindControl<ScrollViewer>("AppearanceViewport")!;
+            var switchPane = panel.FindControl<Button>("SwitchPane")!;
+            tabs.SelectedIndex = 1;
+            window.UpdateLayout();
+            var list = panel.GetVisualDescendants().OfType<PlayerSlotsPanel>().Single().FindControl<ListBox>("SlotList")!;
+            list.SelectedIndex = 4;
+            switchPane.Focus();
+            window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
+            window.UpdateLayout();
+            await Assert.That(appearance.IsVisible && !tabs.IsVisible).IsTrue();
+            panel.FindControl<TextBox>("PlayerName")!.SetCurrentValue(TextBox.TextProperty, "Riley");
+            window.Height = 720;
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            await Assert.That(appearance.IsVisible && tabs.IsVisible && !switchPane.IsVisible).IsTrue();
+            await Assert.That(tabs.SelectedIndex).IsEqualTo(1);
+            await Assert.That(list.SelectedIndex).IsEqualTo(4);
+            await Assert.That(editor.Player.Name).IsEqualTo("Riley");
+            await Assert.That(panel.IsModified).IsTrue();
         }
         finally { window.Close(); }
     }

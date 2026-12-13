@@ -26,6 +26,8 @@ public sealed class ActivityBar : DockPanel
     };
     private readonly ScrollViewer _overflow = new()
     {
+        AllowAutoHide = false,
+        IsScrollChainingEnabled = false,
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
         VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
         HorizontalContentAlignment = HorizontalAlignment.Stretch,
@@ -59,13 +61,7 @@ public sealed class ActivityBar : DockPanel
         Children.Add(_rail);
         _overflow.Content = _panel;
         Children.Add(_overflow);
-        _overflow.SizeChanged += (_, e) =>
-        {
-            // Keep virtualized lists constrained even when the sidebar is smaller than a form.
-            bool shortPanel = e.NewSize.Height < 240;
-            _panel.Height = shortPanel ? 240 : double.NaN;
-            _overflow.VerticalScrollBarVisibility = shortPanel ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
-        };
+        _overflow.SizeChanged += (_, _) => FitPanel();
         DataContextChanged += (_, _) =>
         {
             if (_model != null) _model.Changed -= Refresh;
@@ -86,6 +82,16 @@ public sealed class ActivityBar : DockPanel
             _itemHeight = height;
             BuildRail();
         };
+    }
+
+    private void FitPanel()
+    {
+        // Keep both panes usable at small heights without unconstraining virtualized lists.
+        double minimum = _panel.Content is Control child
+            ? Math.Max(240, child.MinHeight + child.Margin.Top + child.Margin.Bottom) : 240;
+        bool shortPanel = _overflow.Bounds.Height < minimum;
+        _panel.Height = shortPanel ? minimum : double.NaN;
+        _overflow.VerticalScrollBarVisibility = shortPanel ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
     }
 
     private static string Label(string key) => Language.ResourceManager.GetString(key, Language.Culture)!;
@@ -229,6 +235,7 @@ public sealed class ActivityBar : DockPanel
             _panels.Clear();
             _document = model.Document;
         }
+        var previous = _panel.Content;
         _overflow.IsVisible = !model.IsCollapsed;
         if (model.Picking) _panel.Content = Picker(model);
         else if (model.Selected == SidebarTab.Scripting) _panel.Content = _scripts ??= new();
@@ -244,6 +251,11 @@ public sealed class ActivityBar : DockPanel
             _panel.Content = view;
         }
         else if (_panel.Content is ObjectEditor) _panel.Content = null;
+        if (!ReferenceEquals(previous, _panel.Content))
+        {
+            _overflow.Offset = default;
+            FitPanel();
+        }
         if (_scripts != null)
         {
             _scripts.Shell = TopLevel.GetTopLevel(this)?.DataContext as MainWindowViewModel;

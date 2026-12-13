@@ -1,17 +1,57 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TEdit5.ViewModels.Inspect"
-             xmlns:data="using:TEdit.Terraria.Objects"
+             xmlns:v="using:TEdit5.Views.Inspect"
              xmlns:p="using:TEdit.Properties"
-             x:Class="TEdit5.Views.Inspect.SpriteBrowser"
+             x:Class="TEdit5.Views.Inspect.SpriteBrowser" MinHeight="340"
              x:DataType="vm:SpriteBrowserViewModel" x:Name="Browser">
-    <Grid Margin="6" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,*" RowSpacing="4">
+    <UserControl.Styles>
+        <Style Selector="ListBox.sprites">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate><v:SpriteWrapPanel/></ItemsPanelTemplate>
+            </Setter>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#545454"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.sprites ListBoxItem">
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="2"/>
+            <Setter Property="Margin" Value="1"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border CornerRadius="3" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ListBox.sprites ListBoxItem:pointerover">
+            <Setter Property="BorderBrush" Value="#707070"/>
+            <Setter Property="Background" Value="#263CC83C"/>
+        </Style>
+        <Style Selector="ListBox.sprites ListBoxItem:selected">
+            <Setter Property="BorderBrush" Value="#3CC83C"/>
+            <Setter Property="Background" Value="#403CC83C"/>
+        </Style>
+    </UserControl.Styles>
+    <Grid Margin="8,4,8,8" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="4">
         <TextBlock Classes="heading" Margin="0,0,0,1" Text="{x:Static p:Language.tool_sprite2_title}"/>
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="3" RowDefinitions="Auto,Auto"
               SizeChanged="FitToolbar">
             <DockPanel x:Name="SearchGroup">
                 <TextBlock Text="{x:Static p:Language.sprite_filter_label}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                <TextBox Text="{Binding Filter, Mode=TwoWay}" PlaceholderText="{x:Static p:Language.picker_search_sprites_placeholder}"/>
+                <TextBox x:Name="Search" Text="{Binding Filter, Mode=TwoWay}" PlaceholderText="{x:Static p:Language.picker_search_sprites_placeholder}"
+                         AutomationProperties.Name="{x:Static p:Language.sprite_filter_label}"/>
             </DockPanel>
             <ToggleButton x:Name="VanillaToggle" Grid.Column="1" Content="{x:Static p:Language.sprite_vanilla_label}" IsChecked="{Binding Vanilla, Mode=TwoWay}"
                           ToolTip.Tip="{x:Static p:Language.sprite_vanilla_tooltip}"/>
@@ -24,60 +64,43 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4"
                         IsEnabled="{Binding HasThumbnails, ElementName=Browser}">
                 <TextBlock Text="{x:Static p:Language.sprite_size_label}" VerticalAlignment="Center"/>
-                <Slider Minimum="16" Maximum="128" TickFrequency="16" IsSnapToTickEnabled="True" Width="80"
+                <Slider x:Name="SizeSlider" Minimum="16" Maximum="128" TickFrequency="16" IsSnapToTickEnabled="True" Width="80"
+                        AutomationProperties.Name="{x:Static p:Language.sprite_size_label}" ToolTip.Tip="{Binding ThumbnailSize}"
                         Value="{Binding ThumbnailSize, Mode=TwoWay}"/>
             </StackPanel>
-            <TextBlock Text="{x:Static p:Language.sprite_tiletype}" VerticalAlignment="Center"/>
+            <TextBlock Text="{x:Static p:Language.sprite_tiletype}" VerticalAlignment="Center" TextWrapping="Wrap"/>
         </DockPanel>
-        <ListBox Grid.Row="3" ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet, Mode=TwoWay}">
-            <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="data:SpriteSheet">
-                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6">
-                        <ContentControl Content="{Binding Default}" ContentTemplate="{Binding ThumbnailTemplate, ElementName=Browser}"
-                                        IsVisible="{Binding HasThumbnails, ElementName=Browser}"
-                                        Width="{Binding DataContext.ThumbnailSize, ElementName=Browser}"
-                                        Height="{Binding DataContext.ThumbnailSize, ElementName=Browser}"/>
-                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Tile}" Opacity="0.7" MinWidth="28"
-                                   ToolTip.Tip="{Binding Tile, StringFormat={x:Static p:Language.sprite_tile_id_format}}"/>
-                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding LocalizedName}" TextTrimming="CharacterEllipsis"
-                                   ToolTip.Tip="{Binding LocalizedName}"/>
-                        <TextBlock Grid.Column="3" VerticalAlignment="Center" Opacity="0.7"
-                                   Text="{Binding Styles.Count, StringFormat={x:Static p:Language.sprite_styles_format}}"/>
-                    </Grid>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-        <GridSplitter Grid.Row="4" Height="5" HorizontalAlignment="Stretch" ResizeDirection="Rows"/>
-        <Grid Grid.Row="5" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5">
-            <TextBlock Text="{Binding SelectedSheet.LocalizedName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                       VerticalAlignment="Center" ToolTip.Tip="{Binding SelectedSheet.LocalizedName}"/>
-            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Static p:Language.sprite_styletype}"/>
-            <Button Grid.Column="2" x:Name="EditButton" Click="EditSprite" IsEnabled="{Binding CanEdit}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{x:Static p:Language.spriteeditor_edit_tooltip}"
-                    AutomationProperties.Name="{x:Static p:Language.spriteeditor_edit_tooltip}">
-                <PathIcon Data="{StaticResource Edit24}" Width="14" Height="14"/>
-            </Button>
+        <Grid Grid.Row="3" SizeChanged="FitPanes">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="350" MinHeight="80" MaxHeight="80"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*" MinHeight="128"/>
+            </Grid.RowDefinitions>
+            <ListBox x:Name="SheetList" Classes="sprites" ItemsSource="{Binding Sheets}"
+                     AutomationProperties.Name="{x:Static p:Language.sprite_tiletype}"
+                     SelectedItem="{Binding SelectedSheet, Mode=TwoWay}"/>
+            <GridSplitter Grid.Row="1" Height="6" Margin="0,4" Background="#555" HorizontalAlignment="Stretch"
+                          ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"/>
+            <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*" RowSpacing="4">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5">
+                    <TextBlock Text="{Binding SelectedSheet.LocalizedName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" ToolTip.Tip="{Binding SelectedSheet.LocalizedName}"/>
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Static p:Language.sprite_styletype}"/>
+                    <Button Grid.Column="2" x:Name="EditButton" Click="EditSprite" IsEnabled="{Binding CanEdit}" IsVisible="{Binding CanEdit}"
+                            ToolTip.Tip="{x:Static p:Language.spriteeditor_edit_tooltip}" Content="{x:Static p:Language.common_edit}"
+                            AutomationProperties.Name="{x:Static p:Language.spriteeditor_edit_tooltip}"/>
+                </Grid>
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" IsVisible="{Binding HasBiomes}">
+                    <TextBlock Text="{x:Static p:Language.sprite_biome_label}" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="BiomeSelection" Grid.Column="1" ItemsSource="{Binding Biomes}" SelectedIndex="{Binding SelectedBiomeIndex, Mode=TwoWay}"
+                              AutomationProperties.Name="{x:Static p:Language.sprite_biome_label}" MinWidth="0"
+                              HorizontalAlignment="Stretch" IsEnabled="{Binding !AutoBiome}"/>
+                    <CheckBox Grid.Column="2" Content="{x:Static p:Language.sprite_biome_auto}" IsChecked="{Binding AutoBiome, Mode=TwoWay}"/>
+                </Grid>
+                <ListBox x:Name="StyleList" Classes="sprites" Grid.Row="2" ItemsSource="{Binding Styles}"
+                         AutomationProperties.Name="{x:Static p:Language.sprite_styletype}"
+                         SelectedItem="{Binding SelectedStyle, Mode=TwoWay}"/>
+            </Grid>
         </Grid>
-        <Grid Grid.Row="6" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" IsVisible="{Binding HasBiomes}">
-            <TextBlock Text="{x:Static p:Language.sprite_biome_label}" VerticalAlignment="Center"/>
-            <ComboBox Grid.Column="1" ItemsSource="{Binding Biomes}" SelectedIndex="{Binding SelectedBiomeIndex, Mode=TwoWay}"
-                      HorizontalAlignment="Stretch" IsEnabled="{Binding !AutoBiome}"/>
-            <CheckBox Grid.Column="2" Content="{x:Static p:Language.sprite_biome_auto}" IsChecked="{Binding AutoBiome, Mode=TwoWay}"/>
-        </Grid>
-        <ListBox Grid.Row="7" ItemsSource="{Binding Styles}" SelectedItem="{Binding SelectedStyle, Mode=TwoWay}">
-            <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="data:SpriteItem">
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
-                        <ContentControl Content="{Binding}" ContentTemplate="{Binding ThumbnailTemplate, ElementName=Browser}"
-                                        IsVisible="{Binding HasThumbnails, ElementName=Browser}"
-                                        Width="{Binding DataContext.ThumbnailSize, ElementName=Browser}"
-                                        Height="{Binding DataContext.ThumbnailSize, ElementName=Browser}"/>
-                        <TextBlock Grid.Column="1" Text="{Binding LocalizedName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                   ToolTip.Tip="{Binding LocalizedName}"/>
-                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Opacity="0.7"
-                                   Text="{Binding Style, StringFormat={x:Static p:Language.sprite_style_format}}"/>
-                    </Grid>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
     </Grid>
 </UserControl>

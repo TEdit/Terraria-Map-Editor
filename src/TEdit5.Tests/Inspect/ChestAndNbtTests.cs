@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -7,10 +9,12 @@ using Avalonia.VisualTree;
 using TEdit.Common.IO;
 using TEdit.Properties;
 using TEdit.Terraria;
+using TEdit.Terraria.Objects;
 using TEdit.Terraria.TModLoader;
 using TEdit.ViewModel;
 using TEdit5.ViewModels;
 using TEdit5.ViewModels.Inspect;
+using TEdit5.Views;
 using TEdit5.Views.Inspect;
 
 namespace TEdit5.Tests.Inspect;
@@ -27,6 +31,198 @@ public class ChestAndNbtTests
         var doc = new DocumentViewModel(world, tools, tools.TilePicker);
         doc.Inspection.OpenObject(chest);
         return doc;
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(358, 280)]
+    [Arguments(392, 740)]
+    public void ChestWheelMovesOnlyThePointedListAndKeepsTheDraftInPlace(int width, int height)
+    {
+        using var doc = Document();
+        doc.SetFocusHandler((_, _) => { });
+        doc.World.Chests[0].Name = "Treasures";
+        for (int i = 0; i < 8; i++) doc.World.Chests.Add(new Chest(5, i));
+        var sign = new Sign(6, 7, string.Join('\n', Enumerable.Repeat("line", 64)));
+        doc.World.Signs.Add(sign);
+        var editor = InspectPanelFactory.Create(SidebarTab.SpecialTiles, doc);
+        var window = new Window { Width = width, Height = height, Content = editor };
+        try
+        {
+            window.Show();
+            void Arrange()
+            {
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+            Arrange();
+            var lists = editor.GetVisualDescendants().OfType<ListBox>();
+            var list = lists.Single(l => l.ItemsSource is List<SlotDraft>);
+            var targets = lists.Single(l => l.ItemsSource is ObjectTarget[]);
+            var scroll = list.GetVisualDescendants().OfType<ScrollViewer>().First();
+            var targetScroll = targets.GetVisualDescendants().OfType<ScrollViewer>().First();
+            var name = editor.GetVisualDescendants().OfType<TextBox>().Single(t => t.Text == "Treasures");
+            var picker = editor.GetVisualDescendants().OfType<SlotPicker<ItemProperty>>().Single();
+            var buttons = editor.GetVisualDescendants().OfType<Button>();
+            var save = buttons.Single(b => Equals(b.Content, Language.specialtile_button_save));
+            var cancel = buttons.Single(b => Equals(b.Content, Language.specialtile_button_cancel));
+            name.Focus();
+            name.Text = "Pending";
+            Arrange();
+            var fields = name.GetVisualAncestors().OfType<ScrollViewer>().Last();
+            fields.Extent.Height.ShouldBeLessThanOrEqualTo(fields.Viewport.Height);
+            var controls = new Control[] { name, picker, list, save, cancel };
+            var points = controls.Select(c => c.TranslatePoint(default, window)!.Value).ToArray();
+            scroll.Viewport.Height.ShouldBeGreaterThanOrEqualTo(30);
+            void Wheel(Control over, int delta)
+            {
+                var point = over.TranslatePoint(new Point(10, 10), window)!.Value;
+                window.MouseMove(point);
+                window.MouseWheel(point, new Vector(0, delta));
+                Arrange();
+                controls.Select(c => c.TranslatePoint(default, window)!.Value).ShouldBe(points);
+                fields.Offset.Y.ShouldBe(0);
+                name.IsFocused.ShouldBeTrue();
+                name.Text.ShouldBe("Pending");
+                list.SelectedIndex.ShouldBe(0);
+            }
+            Wheel(list, -2);
+            scroll.Offset.Y.ShouldBeGreaterThan(0);
+            targetScroll.Offset.Y.ShouldBe(0);
+            var inventoryOffset = scroll.Offset;
+            Wheel(targets, -1);
+            targetScroll.Offset.Y.ShouldBeGreaterThan(0);
+            scroll.Offset.ShouldBe(inventoryOffset);
+            Wheel(targets, -100);
+            Wheel(targets, -1);
+            scroll.Offset.ShouldBe(inventoryOffset);
+            var targetOffset = targetScroll.Offset;
+            Wheel(list, -100);
+            Wheel(list, -1);
+            targetScroll.Offset.ShouldBe(targetOffset);
+            var last = list.ContainerFromIndex(list.ItemCount - 1).ShouldNotBeNull();
+            last.TranslatePoint(default, scroll)!.Value.Y.ShouldBeInRange(0, scroll.Viewport.Height - last.Bounds.Height);
+            Wheel(list, 100);
+            Wheel(list, 1);
+            scroll.Offset.Y.ShouldBe(0);
+            targetScroll.Offset.ShouldBe(targetOffset);
+            Wheel(picker, -1);
+            scroll.Offset.Y.ShouldBe(0);
+            targetScroll.Offset.ShouldBe(targetOffset);
+            Wheel(targets, 100);
+            Wheel(targets, 1);
+            targetScroll.Offset.Y.ShouldBe(0);
+            doc.World.Chests[0].Name.ShouldBe("Treasures");
+
+            doc.Inspection.OpenObject(sign);
+            Arrange();
+            var text = editor.GetVisualDescendants().OfType<TextBox>().Single(t => t.AcceptsReturn);
+            text.Bounds.Height.ShouldBeGreaterThan(80);
+            text.GetVisualAncestors().OfType<ScrollViewer>().Any(s => s.Extent.Height > s.Viewport.Height).ShouldBeFalse();
+            text.GetVisualDescendants().OfType<ScrollViewer>().Any(s => s.Extent.Height > s.Viewport.Height).ShouldBeTrue();
+        }
+        finally { window.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(358, 280)]
+    [Arguments(392, 740)]
+    public async Task SlotPickerShowsTheSamePreviewWhenClosedAndBrowsing(int width, int height)
+    {
+        using var doc = Document();
+        var editor = InspectPanelFactory.Create(SidebarTab.SpecialTiles, doc);
+        var window = new Window { Width = width, Height = height, Content = editor };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var picker = editor.GetVisualDescendants().OfType<SlotPicker<ItemProperty>>().Single();
+            var flyout = picker.Flyout.ShouldBeOfType<Flyout>();
+            var body = flyout.Content.ShouldBeOfType<DockPanel>();
+            var choices = body.Children.OfType<ListBox>().Single();
+            var point = picker.TranslatePoint(new Point(12, 10), window)!.Value;
+            void Click(Point p)
+            {
+                window.MouseMove(p);
+                window.MouseDown(p, MouseButton.Left);
+                window.MouseUp(p, MouseButton.Left);
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+            Click(point);
+            flyout.IsOpen.ShouldBeTrue();
+            var selected = choices.ContainerFromIndex(choices.SelectedIndex).ShouldNotBeNull();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            foreach (var view in new Control[] { picker, selected })
+            {
+                var preview = view.GetVisualDescendants().OfType<TilePreview>().Single();
+                preview.Id.ShouldBe(2);
+                while (preview.Source == null) await Task.Delay(10, timeout.Token);
+                var row = preview.Parent.ShouldBeOfType<Grid>();
+                row.Background!.Opacity.ShouldBe(.3);
+                row.Children.OfType<TextBlock>().Select(label => label.Text)
+                    .ShouldBe(new[] { WorldConfiguration.ItemLookupTable[2].LocalizedName, "[2]" });
+            }
+            var next = choices.ContainerFromIndex(0).ShouldNotBeNull();
+            Click(next.TranslatePoint(new Point(12, 12), window)!.Value);
+            flyout.IsOpen.ShouldBeFalse();
+            picker.GetVisualDescendants().OfType<TilePreview>().Single().Id.ShouldBe(1);
+            doc.World.Chests[0].Items[0].NetId.ShouldBe(2);
+        }
+        finally { window.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public void ItemSearchChangesTheDraftOnlyOnCommit()
+    {
+        using var doc = Document();
+        var editor = InspectPanelFactory.Create(SidebarTab.SpecialTiles, doc);
+        var window = new Window { Width = 358, Height = 280, Content = editor };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var picker = editor.GetVisualDescendants().OfType<SlotPicker<ItemProperty>>().Single();
+            var flyout = picker.Flyout.ShouldBeOfType<Flyout>();
+            var body = flyout.Content.ShouldBeOfType<DockPanel>();
+            var list = body.Children.OfType<ListBox>().Single();
+            var text = body.Children.OfType<TextBox>().Single();
+            void Open()
+            {
+                picker.Focus();
+                flyout.ShowAt(picker);
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                text.IsFocused.ShouldBeTrue();
+            }
+            var slots = editor.GetVisualDescendants().OfType<ListBox>()
+                .Select(list => list.ItemsSource).OfType<List<SlotDraft>>().Single();
+            void Press(PhysicalKey key)
+            {
+                window.KeyPressQwerty(key, RawInputModifiers.None);
+                window.KeyReleaseQwerty(key, RawInputModifiers.None);
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+            Open();
+            list.SelectedItem.ShouldBeOfType<ItemProperty>().Id.ShouldBe(2);
+            window.KeyTextInput(WorldConfiguration.ItemLookupTable[3].LocalizedName);
+            Dispatcher.UIThread.RunJobs();
+            flyout.IsOpen.ShouldBeTrue();
+            Press(PhysicalKey.Escape);
+            flyout.IsOpen.ShouldBeFalse();
+            slots[0].Item.NetId.ShouldBe(2);
+            Open();
+            window.KeyTextInput("1");
+            Dispatcher.UIThread.RunJobs();
+            Press(PhysicalKey.ArrowDown);
+            slots[0].Item.NetId.ShouldBe(2);
+            slots[0].Item.Prefix.ShouldBe((byte)3);
+            Press(PhysicalKey.Enter);
+            slots[0].Item.NetId.ShouldBe(1);
+            flyout.IsOpen.ShouldBeFalse();
+            doc.World.Chests[0].Items[0].NetId.ShouldBe(2);
+        }
+        finally { window.Close(); }
     }
 
     [Test, TestExecutor<HeadlessExecutor>]

@@ -2,7 +2,10 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
+using TEdit.Editor;
 using TEdit.Properties;
 using TEdit.Terraria;
 using TEdit.Terraria.Loaders;
@@ -129,6 +132,103 @@ public class MaterialPickerTests
                     await Assert.That(list.GetVisualDescendants().OfType<TilePreview>()).Contains(preview => preview.Kind == expected);
                 }
             }
+        }
+        finally { window.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(MaterialKind.Tile)]
+    [Arguments(MaterialKind.TileMask)]
+    [Arguments(MaterialKind.Wall)]
+    [Arguments(MaterialKind.WallMask)]
+    public async Task PickerKeepsMapColorTextureAndIdSeparateInButtonAndPopup(MaterialKind kind)
+    {
+        var picker = new MaterialPicker { Kind = kind, SelectedId = 1 };
+        var window = new Window { Content = picker, Width = 156, Height = 36 };
+        window.Show();
+        try
+        {
+            void Check(Control owner, int id)
+            {
+                var choice = MaterialChoice.Catalog(kind).Single(item => item.Id == id);
+                var texture = owner.GetVisualDescendants().OfType<TilePreview>().Single(p => p.Id == id);
+                var row = texture.Parent.ShouldBeOfType<DockPanel>();
+                var swatch = row.Children.OfType<Border>().ShouldHaveSingleItem();
+                var c = choice.Color;
+                swatch.Background.ShouldBeOfType<SolidColorBrush>().Color.ShouldBe(Color.FromArgb(c.A, c.R, c.G, c.B));
+                swatch.Bounds.Right.ShouldBeLessThanOrEqualTo(texture.Bounds.Left);
+                var number = row.Children.OfType<TextBlock>().Single(x => x.Text == $"[{id}]");
+                number.Bounds.Left.ShouldBeGreaterThan(texture.Bounds.Right);
+                number.Bounds.Right.ShouldBeLessThanOrEqualTo(row.Bounds.Width + 1);
+                ToolTip.GetTip(row).ShouldBe($"{choice.Name} [{id}]");
+            }
+
+            Check(picker, 1);
+            var flyout = picker.Flyout.ShouldBeOfType<Flyout>();
+            flyout.ShowAt(picker);
+            Dispatcher.UIThread.RunJobs();
+            var popup = flyout.Content.ShouldBeOfType<DockPanel>();
+            popup.UpdateLayout();
+            Check(popup, 1);
+            flyout.Hide();
+            picker.SelectedId = 2;
+            window.Width = 240;
+            window.UpdateLayout();
+            Check(picker, 2);
+            await Assert.That(picker.SelectedId).IsEqualTo(2);
+        }
+        finally { window.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task MaskModesKeepTheirIconAndLabelWhenResized()
+    {
+        var picker = new ToolOptions { Options = typeof(MaskMode) };
+        var window = new Window { Content = picker, Width = 180, Height = 36 };
+        window.Show();
+        try
+        {
+            foreach (var mode in Enum.GetValues<MaskMode>())
+            {
+                picker.SelectedItem = mode;
+                window.UpdateLayout();
+                var label = picker.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == ToolOptions.Label(mode));
+                var row = label.Parent.ShouldBeOfType<DockPanel>();
+                var icon = row.Children[0];
+                icon.Bounds.Width.ShouldBe(14);
+                ToolTip.GetTip(row).ShouldBe(ToolOptions.Label(mode));
+                picker.Width = 54;
+                window.UpdateLayout();
+                icon.Bounds.Width.ShouldBe(14);
+                await Assert.That(label.IsVisible).IsFalse();
+                picker.Width = 160;
+                window.UpdateLayout();
+                await Assert.That(label.IsVisible).IsTrue();
+            }
+        }
+        finally { window.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task BrickStylePickerShowsSixDistinctShapes()
+    {
+        var picker = new ToolOptions { Options = typeof(BrickStyle) };
+        var window = new Window { Content = picker, Width = 156, Height = 36 };
+        window.Show();
+        try
+        {
+            var icons = new HashSet<string>();
+            foreach (var brick in Enum.GetValues<BrickStyle>())
+            {
+                picker.SelectedItem = brick;
+                window.UpdateLayout();
+                var icon = picker.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(x => x.Width == 14);
+                icon.Bounds.Height.ShouldBe(14);
+                icon.Data!.Bounds.Height.ShouldBe(brick == BrickStyle.HalfBrick ? 7 : 14);
+                icons.Add(string.Join(",", new[] { new Point(7, 2), new Point(7, 12), new Point(2, 5), new Point(12, 5) }
+                    .Select(point => icon.Data.FillContains(point))));
+            }
+            await Assert.That(icons.Count).IsEqualTo(6);
         }
         finally { window.Close(); }
     }

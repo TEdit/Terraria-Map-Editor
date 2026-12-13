@@ -89,6 +89,44 @@ public class ClipboardPanelTests
     }
 
     [Test, TestExecutor<HeadlessExecutor>]
+    public void CompactClipboardShowsAllPasteOptionsAndMakesRoomForTheFirstSchematic()
+    {
+        using var doc = Create();
+        var panel = new ClipboardPanel(doc);
+        var owner = new Window { Width = 358, Height = 280, Content = panel };
+        try
+        {
+            owner.Show();
+            owner.UpdateLayout();
+            var options = panel.GetVisualDescendants().OfType<CheckBox>().Where(c => c.IsEffectivelyVisible).ToArray();
+            options.Length.ShouldBe(7);
+            foreach (var option in options)
+            {
+                (option.TranslatePoint(default, owner)!.Value.Y + option.Bounds.Height).ShouldBeLessThanOrEqualTo(owner.Bounds.Height);
+                option.FindAncestorOfType<ScrollViewer>().ShouldBeNull();
+            }
+            doc.Schematics.Add(new ClipboardBuffer(new(8, 4)));
+            owner.UpdateLayout();
+            var button = panel.GetVisualDescendants().OfType<Button>().Single(b => b.Flyout is Flyout);
+            button.IsEffectivelyVisible.ShouldBeTrue();
+            var flyout = button.Flyout.ShouldBeOfType<Flyout>();
+            flyout.ShowAt(button);
+            try
+            {
+                var view = flyout.Content.ShouldBeOfType<TEdit5.Views.Tools.PasteOptionsView>();
+                view.DataContext.ShouldBeSameAs(doc.PasteOptions);
+                view.GetVisualDescendants().OfType<CheckBox>().Count().ShouldBe(7);
+            }
+            finally { flyout.Hide(); }
+            doc.Schematics.Clear();
+            owner.UpdateLayout();
+            button.IsVisible.ShouldBeFalse();
+            options.All(c => c.IsEffectivelyVisible).ShouldBeTrue();
+        }
+        finally { owner.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task CompactRowKeepsAllActionsVisibleAndReleasesImageOnReplacement()
     {
         using var doc = Create();

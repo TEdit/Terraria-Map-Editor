@@ -1,10 +1,14 @@
 using System;
 using System.ComponentModel;
 using System.Reflection;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Layout;
 using Avalonia.Media;
+using TEdit.Editor;
 using TEdit.Properties;
+using TEdit.Terraria;
 using TEdit.Terraria.DataModel;
 
 namespace TEdit5.Views.Tools;
@@ -25,10 +29,58 @@ public sealed class ToolOptions : ComboBox
         {
             if (option == null) return null;
             var label = Label(option);
-            var text = new TextBlock { Text = label, TextTrimming = TextTrimming.CharacterEllipsis };
-            ToolTip.SetTip(text, label);
-            return text;
+            var text = new TextBlock { Text = label, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+            var icon = option switch
+            {
+                BrickStyle brick => BrickIcon(brick),
+                MaskMode mode => MaskIcon(mode),
+                _ => null
+            };
+            Control content = icon != null
+                ? new DockPanel { Children = { icon, text } }
+                : text;
+            if (option is MaskMode)
+                content.SizeChanged += (_, e) => text.IsVisible = e.NewSize.Width > 36;
+            ToolTip.SetTip(content, label);
+            return content;
         });
+    }
+
+    private static Control MaskIcon(MaskMode mode)
+    {
+        const string circle = "M7,1 A6,6 0 1 1 7,13 A6,6 0 1 1 7,1 Z";
+        Control icon = mode switch
+        {
+            MaskMode.Off => EditorIcons.Create("Dismiss20", 14),
+            MaskMode.Match => EditorIcons.Create("Checkmark20", 14),
+            _ => new Avalonia.Controls.Shapes.Path
+            {
+                Width = 14, Height = 14, Stretch = Stretch.None, Stroke = Brushes.White, StrokeThickness = 1.4,
+                Data = Geometry.Parse(mode == MaskMode.Empty ? circle : circle + " M3,3 L11,11")
+            }
+        };
+        icon.Margin = new Thickness(0, 0, 6, 0);
+        icon.VerticalAlignment = VerticalAlignment.Center;
+        return icon;
+    }
+
+    private static Control BrickIcon(BrickStyle style)
+    {
+        // Preserve the empty upper half of a half brick when rendering at 14 DIP.
+        var outline = style switch
+        {
+            BrickStyle.HalfBrick => "M0,7 H14 V14 H0 Z",
+            BrickStyle.SlopeTopRight => "M0,0 L14,14 H0 Z",
+            BrickStyle.SlopeTopLeft => "M14,0 V14 H0 Z",
+            BrickStyle.SlopeBottomRight => "M0,0 H14 L0,14 Z",
+            BrickStyle.SlopeBottomLeft => "M0,0 H14 V14 Z",
+            _ => "M0,0 H14 V14 H0 Z"
+        };
+        return new Avalonia.Controls.Shapes.Path
+        {
+            Width = 14, Height = 14, Stretch = Stretch.None, Data = Geometry.Parse(outline),
+            Fill = Brushes.White, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center
+        };
     }
 
     public static string Label(Enum option) => option switch

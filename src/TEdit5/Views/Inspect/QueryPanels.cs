@@ -26,11 +26,37 @@ internal static class QueryPanels
         return button;
     }
 
-    private static Control WithPicker(string title, QueryPickerViewModel picker, StackPanel options)
+    private static Control WithPicker(string title, QueryPickerViewModel picker, StackPanel options, Grid buttons,
+        ListBox? results = null, StackPanel? resultsPanel = null)
     {
-        var actions = new ScrollViewer { Content = options };
-        var panel = Panel(title, new QueryPicker { DataContext = picker }, bottom: actions);
-        panel.SizeChanged += (_, e) => actions.MaxHeight = Math.Max(72, e.NewSize.Height - (e.NewSize.Width < 260 ? 195 : 165));
+        foreach (var button in buttons.Children) button.VerticalAlignment = VerticalAlignment.Stretch;
+        var actions = new ScrollViewer { Content = options, AllowAutoHide = false, IsScrollChainingEnabled = false };
+        var footer = new DockPanel();
+        DockPanel.SetDock(buttons, Dock.Bottom);
+        buttons.Margin = new Thickness(0, 5, 0, 0);
+        footer.Children.Add(buttons);
+        footer.Children.Add(actions);
+        var panel = Panel(title, new QueryPicker { DataContext = picker }, bottom: footer);
+        // Reserve space for wrapped category tabs, selection actions and at least one result row.
+        panel.MinHeight = 264;
+        panel.SizeChanged += (_, e) =>
+        {
+            footer.MaxHeight = Math.Max(92, e.NewSize.Height - (e.NewSize.Width < 300 ? 178 : 148));
+            if (results == null || resultsPanel == null) return;
+
+            // WPF places results below Search and Clear. In compact layouts keep the
+            // buttons pinned and let navigation share the options' overflow instead.
+            bool compact = footer.MaxHeight < 228;
+            results.Height = compact ? Math.Clamp(footer.MaxHeight - 48, 40, 150)
+                                     : Math.Clamp(footer.MaxHeight - 228, 48, 150);
+            Panel target = compact ? options : footer;
+            if (resultsPanel.Parent == target) return;
+            (resultsPanel.Parent as Panel)?.Children.Remove(resultsPanel);
+            DockPanel.SetDock(resultsPanel, Dock.Bottom);
+            if (compact) options.Children.Add(resultsPanel);
+            else footer.Children.Insert(0, resultsPanel);
+            actions.ScrollToHome();
+        };
         return panel;
     }
 
@@ -75,6 +101,7 @@ internal static class QueryPanels
                     Id = choice.Id, U = choice.U, V = choice.V }, text);
             })
         };
+        ScrollViewer.SetIsScrollChainingEnabled(results, false);
         var prev = Button(Language.find_prev);
         var next = Button(Language.find_next);
         prev.MinWidth = next.MinWidth = 52;
@@ -169,7 +196,7 @@ internal static class QueryPanels
             state.PropertyChanged += OnResultsChanged;
             if (!ReferenceEquals(results.ItemsSource, state.Results.Rows))
                 Show(state.Results, state.CurrentResult);
-            else if (state.CurrentResult != null && results.SelectedItem != state.CurrentResult)
+            else if (state.CurrentResult != null && !ReferenceEquals(results.SelectedItem, state.CurrentResult))
                 results.SelectedItem = state.CurrentResult;
         };
         results.DetachedFromVisualTree += (_, _) => state.PropertyChanged -= OnResultsChanged;
@@ -178,12 +205,16 @@ internal static class QueryPanels
             Spacing = 6,
             Children =
             {
-                Summary(picker), new WrapPanel { ItemSpacing = 5, Children = { distance, autoZoom, selection } },
-                Row("*,Auto", search, clear), Row("Auto,*,Auto", prev, summary, next),
-                results, Row("Auto,*", focus, edit)
+                Summary(picker), new WrapPanel { ItemSpacing = 5, Children = { distance, autoZoom, selection } }
             }
         };
-        return WithPicker(Language.sidebar_find_title, picker, controls);
+        var resultSection = new StackPanel
+        {
+            Spacing = 6,
+            Margin = new Thickness(0, 6, 0, 0),
+            Children = { Row("Auto,*,Auto", prev, summary, next), results, Row("Auto,*", focus, edit) }
+        };
+        return WithPicker(Language.sidebar_find_title, picker, controls, Row("*,Auto", search, clear), results, resultSection);
     }
 
     internal static Grid ColorChooser(TextBox hex)
@@ -313,10 +344,10 @@ internal static class QueryPanels
                 Row("115,*", Label(Language.menu_filter_desaturate_label), desaturate),
                 Row("115,*", Label(Language.menu_filter_backgroundmode), background), chooser,
                 new WrapPanel { ItemSpacing = 6, Children = { clipboard, enabled } },
-                Row("*,*", clear, apply), status
+                status
             }
         };
-        var panel = WithPicker(Language.menu_filter, picker, controls);
+        var panel = WithPicker(Language.menu_filter, picker, controls, Row("*,*", clear, apply));
         void OnFilterChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
         {
             if (args.PropertyName == nameof(state.Filter)) status.Text = "";

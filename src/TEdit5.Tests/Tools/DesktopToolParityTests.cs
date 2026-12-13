@@ -2,6 +2,7 @@ using TUnit.Assertions.Enums;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -162,6 +163,62 @@ public class DesktopToolParityTests
     }
 
     [Test, TestExecutor<HeadlessExecutor>]
+    public async Task OpenRowNavigatesTheWholeDocumentWithoutCreatingAnEditOrChangingTheSavePoint()
+    {
+        using var model = Create();
+        using var other = Create();
+        var doc = model.SelectedDocument!;
+        var panel = new HistoryPanel(doc);
+        var list = panel.Children.OfType<ListBox>().Single();
+        var window = new Window { Content = panel, Width = 248, Height = 320 };
+        try
+        {
+            window.Show();
+            var open = list.Items.Cast<UndoHistoryEntry>().ShouldHaveSingleItem();
+            await Assert.That(open.Position).IsEqualTo(0);
+            await Assert.That(open.Label).IsEqualTo(Language.menu_file_open);
+            await Assert.That(open.State).IsEqualTo(UndoHistoryState.Current);
+            await Assert.That(doc.UndoManager.HasHistory).IsFalse();
+
+            void Edit(DocumentViewModel target, ushort wall)
+            {
+                target.UndoManager.SaveTile(5, 5);
+                target.World.Tiles[5, 5].Wall = wall;
+                target.UndoManager.SaveUndo(wall.ToString());
+            }
+            void Click(string name)
+            {
+                window.UpdateLayout();
+                var row = list.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == name);
+                row.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }
+
+            Edit(other.SelectedDocument!, 3);
+            Edit(doc, 1);
+            doc.MarkSaved("test.wld");
+            Edit(doc, 2);
+            Click(open.Label);
+            await Assert.That(doc.World.Tiles[5, 5].Wall).IsEqualTo(0);
+            await Assert.That(open.State).IsEqualTo(UndoHistoryState.Current);
+            await Assert.That(doc.UndoManager.RedoCount).IsEqualTo(2);
+            await Assert.That(doc.IsModified).IsTrue();
+            await Assert.That(other.SelectedDocument!.World.Tiles[5, 5].Wall).IsEqualTo(3);
+            Click("1");
+            await Assert.That(doc.IsModified).IsFalse();
+            await Assert.That(open.State).IsEqualTo(UndoHistoryState.Applied);
+            Click("2");
+            await Assert.That(doc.World.Tiles[5, 5].Wall).IsEqualTo(2);
+            Click(open.Label);
+            Edit(doc, 4);
+            await Assert.That(doc.IsModified).IsTrue();
+            await Assert.That(doc.UndoManager.RedoCount).IsEqualTo(0);
+            await Assert.That(list.Items.Cast<UndoHistoryEntry>().Last()).IsSameReferenceAs(open);
+            await Assert.That(list.Items.Count).IsEqualTo(2);
+        }
+        finally { window.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task InstantPasteStampsRepeatAndHistoryShowsNewestFirstAcrossBranches()
     {
         using var model = Create();
@@ -188,7 +245,7 @@ public class DesktopToolParityTests
             await paste.AcceptAsync();
             await Assert.That(doc.Paste).IsNull();
             await Assert.That(doc.World.Tiles[7, 5].Wall).IsEqualTo(3);
-            await Assert.That(Entries().Select(e => e.Position)).IsEquivalentTo([2, 1], CollectionOrdering.Matching);
+            await Assert.That(Entries().Select(e => e.Position)).IsEquivalentTo([2, 1, 0], CollectionOrdering.Matching);
             doc.NavigateHistory(1);
             await Assert.That(Entries()[0].State).IsEqualTo(UndoHistoryState.Undone);
             await Assert.That(doc.World.Tiles[7, 5].Wall).IsEqualTo(0);
@@ -196,7 +253,7 @@ public class DesktopToolParityTests
             doc.Paste!.X = 9;
             doc.Paste.Y = 5;
             await doc.Paste.AcceptAsync();
-            await Assert.That(Entries().Select(e => e.Position)).IsEquivalentTo([2, 1], CollectionOrdering.Matching);
+            await Assert.That(Entries().Select(e => e.Position)).IsEquivalentTo([2, 1, 0], CollectionOrdering.Matching);
             await Assert.That(Entries()[0].State).IsEqualTo(UndoHistoryState.Current);
             doc.NavigateHistory(0);
             await Assert.That(doc.World.Tiles[5, 5].Wall).IsEqualTo(0);
@@ -290,12 +347,18 @@ public class DesktopToolParityTests
         {
             window.Show();
             window.UpdateLayout();
-            var search = window.GetVisualDescendants().OfType<TextBox>().Single(b => b.PlaceholderText == Language.picker_search_prefix_placeholder);
-            search.Text = "[2]";
+            var picker = window.GetVisualDescendants().OfType<SlotPicker<byte>>().Single();
+            var flyout = picker.Flyout.ShouldBeOfType<Flyout>();
+            picker.Focus();
+            flyout.ShowAt(picker);
             Dispatcher.UIThread.RunJobs();
-            var prefix = window.GetVisualDescendants().OfType<ComboBox>().Single();
+            var body = flyout.Content.ShouldBeOfType<DockPanel>();
+            window.KeyTextInput("[2]");
+            Dispatcher.UIThread.RunJobs();
+            var prefix = body.Children.OfType<ListBox>().Single();
             await Assert.That(prefix.Items).HasSingleItem();
-            prefix.SelectedIndex = 0;
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             await Assert.That(frame.Prefix).IsEqualTo(0);
             SaveObject(window);
             await Assert.That(frame.Prefix).IsEqualTo(2);

@@ -27,9 +27,45 @@ public partial class PlayerEditorPanel : UserControl
     {
         DataContext = null;
         InitializeComponent();
-        DataContextChanged += (_, _) => Editor.IsVisible = DataContext is PlayerEditorViewModel;
-        // Keep the list and item actions reachable as one scrollable surface, even with colors expanded.
-        Editor.SizeChanged += (_, e) => PlayerBody.MinHeight = e.NewSize.Height + 340;
+        DataContextChanged += (_, _) =>
+        {
+            Editor.IsVisible = DataContext is PlayerEditorViewModel;
+            FitPanes();
+        };
+        SizeChanged += (_, _) => FitPanes();
+        PlayerViewport.SizeChanged += (_, _) => FitPanes();
+    }
+
+    private bool _showAppearance;
+
+    private void SwitchPlayerPane(object? sender, RoutedEventArgs args)
+    {
+        _showAppearance = !_showAppearance;
+        FitPanes();
+        PlayerViewport.Offset = default;
+    }
+
+    private void FitPanes()
+    {
+        // Keep the existing controls alive so changing panes or resizing never loses edits.
+        bool compact = Bounds.Height < 580 && Editor.IsVisible;
+        SwitchPane.IsVisible = compact;
+        AppearanceViewport.IsVisible = !compact || _showAppearance;
+        Tabs.IsVisible = !compact || !_showAppearance;
+        PaneLabel.Text = _showAppearance ? (Tabs.SelectedItem as TabItem)?.Header?.ToString()
+            : Language.player_editor_name + " / " + Language.player_editor_appearance_colors;
+        // Keep room for a 200-pixel inventory list plus the tab headers and editing actions.
+        double height = PlayerViewport.Bounds.Height;
+        AppearanceViewport.MaxHeight = compact ? height : Math.Max(150, height - 400);
+        PlayerBody.MinHeight = Tabs.IsVisible ? 300 : 0;
+    }
+
+    private void FitAppearance(object? sender, SizeChangedEventArgs args)
+    {
+        bool narrow = args.NewSize.Width < 280;
+        Grid.SetRow(AppearanceFields, narrow ? 1 : 0);
+        Grid.SetColumn(AppearanceFields, narrow ? 0 : 1);
+        Grid.SetColumnSpan(AppearanceFields, narrow ? 2 : 1);
     }
 
     public bool IsModified => DataContext is PlayerEditorViewModel { IsModified: true };

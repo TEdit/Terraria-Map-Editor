@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -34,12 +35,37 @@ public partial class ScriptingPanel : UserControl
         CodeEditor.AddHandler(KeyDownEvent, CompletionKeyDown, RoutingStrategies.Tunnel);
         CodeEditor.AddHandler(TextInputEvent, CompletionTextEntered, RoutingStrategies.Bubble, handledEventsToo: true);
         CodeEditor.PointerPressed += (_, _) => Completions.IsVisible = false;
+        Workspace.SizeChanged += (_, e) =>
+        {
+            var rows = Workspace.RowDefinitions;
+            rows[2].MaxHeight = Math.Max(rows[2].MinHeight,
+                e.NewSize.Height - rows[0].MinHeight - rows[1].Height.Value - 2 * Workspace.RowSpacing);
+        };
+        EditorArea.SizeChanged += (_, _) => ArrangeReference();
         _model.PropertyChanged += (_, args) =>
         {
+            if (args.PropertyName == nameof(_model.ShowApi)) ArrangeReference();
             if (args.PropertyName is nameof(_model.Engine) or nameof(_model.FileName) or nameof(_model.IsRunning))
                 Completions.IsVisible = false;
         };
         OutputLog.TextChanged += (_, _) => OutputLog.CaretIndex = OutputLog.Text?.Length ?? 0;
+    }
+
+    private void ArrangeReference()
+    {
+        // Keep the WPF editor / API / output order unless the splitter leaves too little
+        // height for two readable panes. Then share the available width above the splitter.
+        var height = EditorArea.Bounds.Height;
+        bool beside = _model.ShowApi && height < 156;
+        double below = _model.ShowApi && !beside ? Math.Min(250, Math.Floor(height / 2)) : 0;
+        EditorArea.ColumnDefinitions[2].Width = beside ? new GridLength(0.85, GridUnitType.Star) : new GridLength(0);
+        EditorArea.RowDefinitions[2].Height = new GridLength(below);
+        Grid.SetRow(ApiReference, beside ? 0 : 2);
+        Grid.SetColumn(ApiReference, beside ? 2 : 0);
+        Grid.SetColumnSpan(ApiReference, beside ? 1 : 2);
+        Grid.SetRowSpan(ApiReference, beside ? 2 : 1);
+        ApiReference.Margin = beside ? new Thickness(4, 0, 0, 0) : new Thickness(0, 4, 0, 0);
+        Completions.MaxHeight = Math.Clamp(height - below - 28, 24, 116);
     }
 
     private void CompletionTextEntered(object? sender, TextInputEventArgs args)
