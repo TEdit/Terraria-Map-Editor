@@ -5915,4 +5915,28 @@ TEdit 最大世界尺寸：{1}
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit 无法再访问图形设备。请保存世界，然后重新打开 TEdit，以继续渲染地图。</value>
   </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>内容版本</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>筛选此世界的选择列表和搜索结果，不会更改世界或其存档版本。</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>最新版</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>锁定为世界版本</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>指定版本</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>在原版世界中按世界版本筛选物块</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>在 tModLoader 世界中按世界版本筛选物块</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>如果未为此世界单独设置版本，则自动将选择列表和搜索结果锁定为已加载的世界版本。</value>
+  </data>
 </root>

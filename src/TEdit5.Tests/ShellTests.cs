@@ -171,12 +171,21 @@ public class ShellTests
     [Fact]
     public void AllDesktopLanguagesResolveWpfResourceSets()
     {
+        string[] contentVersionKeys =
+        [
+            nameof(Language.settings_content_version), nameof(Language.settings_content_version_desc),
+            nameof(Language.settings_content_version_latest), nameof(Language.settings_content_version_world),
+            nameof(Language.settings_content_version_specific), nameof(Language.settings_filter_vanilla_world),
+            nameof(Language.settings_filter_tmodloader_world), nameof(Language.settings_filter_world_desc)
+        ];
         foreach (var (locale, name) in MainWindow.Languages())
         {
             var resources = Language.ResourceManager.GetResourceSet(CultureInfo.GetCultureInfo(locale), true, false);
             Assert.NotNull(resources);
             Assert.False(string.IsNullOrWhiteSpace(name));
             Assert.False(string.IsNullOrWhiteSpace(resources.GetString(nameof(Language.menu_file_open))), locale);
+            foreach (var key in contentVersionKeys)
+                Assert.False(string.IsNullOrWhiteSpace(resources.GetString(key)), $"{locale} {key}");
         }
         foreach (var panel in SidebarDefinition.DefaultOrder)
         {

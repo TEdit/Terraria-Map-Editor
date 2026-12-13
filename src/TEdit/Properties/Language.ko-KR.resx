@@ -5915,4 +5915,28 @@ TEdit 최대 월드: {1}
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
   </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>콘텐츠 버전</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>이 월드의 선택 목록과 검색 결과를 필터링합니다. 월드나 저장 버전은 변경되지 않습니다.</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>최신</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>월드 버전으로 고정</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>특정 버전</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>바닐라 월드에서 월드 버전에 따라 타일 필터링</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>tModLoader 월드에서 월드 버전에 따라 타일 필터링</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>이 월드에 별도로 지정한 설정이 없으면 선택 목록과 검색 결과를 불러온 월드의 버전으로 자동 고정합니다.</value>
+  </data>
 </root>
