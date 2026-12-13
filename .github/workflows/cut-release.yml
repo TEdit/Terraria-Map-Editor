@@ -44,6 +44,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Require the tagged commit to be on main
+        shell: pwsh
+        run: |
+          $main = git show-ref --verify --hash refs/remotes/origin/main
+          if ($LASTEXITCODE -ne 0 -or !$main) { throw 'Cannot verify this release without origin/main.' }
+          git merge-base --is-ancestor HEAD $main
+          if ($LASTEXITCODE -ne 0) { throw 'The tagged commit must be part of the history of main.' }
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '11.0.x'
