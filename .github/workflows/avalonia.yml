@@ -4,6 +4,11 @@ on:
   push:
     branches: [main, avalonia_v5]
   pull_request:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       version:
@@ -55,15 +60,15 @@ jobs:
       - &setup-dotnet
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
       - &select-sdk
-        name: Select .NET 10 on runners with newer SDKs
+        name: Select .NET 11 on runners with newer SDKs
         shell: pwsh
         run: |
           if (!(Test-Path -LiteralPath global.json)) {
-            dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+            dotnet new globaljson --sdk-version 11.0.101 --roll-forward latestFeature
           }
-          if ((dotnet --version) -notlike '10.0.*') { throw 'Expected the .NET 10 SDK.' }
+          if ((dotnet --version) -notlike '11.0.*') { throw 'Expected the .NET 11 SDK.' }
 
       - name: Test bundled textures and cache
         run: dotnet test src/TEdit.TexturePacks.Tests/TEdit.TexturePacks.Tests.csproj -c Release
@@ -137,7 +142,7 @@ jobs:
           name: portable-win-x64
           path: release
       - name: Install Velopack CLI
-        run: dotnet tool install --global vpk --version 1.2.161
+        run: dotnet tool install --global vpk --version 1.2.161 --allow-roll-forward
       - name: Build unsigned beta packages
         shell: pwsh
         run: |

@@ -18,14 +18,14 @@ jobs:
   crowdin:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: false
 
       - name: Ignore non-localization changes
         run: git ls-files -m | grep -v 'src/TEdit/Properties/' | xargs -r git update-index --assume-unchanged
 
-      - uses: crowdin/github-action@v3
+      - uses: crowdin/github-action@c056ce8775da27bb0648edc1b2164349b2a25cc0 # v3.6.1
         with:
           upload_sources: true
           upload_translations: ${{ github.event.inputs.upload_translations == 'true' }}

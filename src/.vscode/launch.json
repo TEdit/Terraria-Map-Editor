@@ -5,11 +5,11 @@
     "version": "0.2.0",
     "configurations": [    
         {
-            "name": ".NET Launch (console)",
-            "type": "clr",
+            "name": "Launch TEdit (WPF)",
+            "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
-            "program": "${workspaceFolder}/TEdit/bin/Debug/net462/TEdit.exe",
+            "program": "${workspaceFolder}/TEdit/bin/Debug/net11.0-windows10.0.19041.0/win-x64/TEdit.exe",
             "args": [],
             "cwd": "${workspaceFolder}",
             "console": "internalConsole",
@@ -18,7 +18,7 @@
         },
         {
             "name": ".NET Attach",
-            "type": "clr",
+            "type": "coreclr",
             "request": "attach",
             "processId": "${command:pickProcess}"
         }

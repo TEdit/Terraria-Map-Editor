@@ -20,7 +20,7 @@ Related issue: #533
 | `morphBiomes.json` | `TEdit.Terraria/Data/morphBiomes.json` | Safe, non-destructive conversion rules |
 | `morphBiomes.generate.json` | `TEdit.Terraria/Data/` | Pinned original broad rules for explicit biome generation |
 
-`TEdit.Editor` is a shared library (`net10.0`) with no WPF dependency. `MorphBiomeDataApplier` accepts `World` as a parameter, making it usable from both the WPF app and Avalonia (TEdit5).
+`TEdit.Editor` is a shared library (`net11.0`) with no WPF dependency. `MorphBiomeDataApplier` accepts `World` as a parameter, making it usable from both the WPF app and Avalonia (TEdit5).
 
 ### 1.2 Data Loading
 

@@ -3,7 +3,7 @@
 .SYNOPSIS
 Build local, self-contained Avalonia ZIPs without touching the WPF release path.
 .DESCRIPTION
-Run with PowerShell 7.3+ and the .NET 10 SDK. Each runtime is built in a fresh
+Run with PowerShell 7.3+ and the .NET 11 SDK. Each runtime is built in a fresh
 temporary folder. By default the script checks all listed runtimes and writes
 ZIPs under release beside this script. Use -RuntimeIdentifier for a subset,
 -ReleasePath for another directory and -Force to replace matching ZIPs.

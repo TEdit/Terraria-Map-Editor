@@ -62,7 +62,7 @@ dotnet run -c Release --project src/TEdit5.RenderSpike -- --preview-check --wayl
 dotnet run -c Release --project src/TEdit5.RenderSpike -- --editor --check --world sample.wld --wayland
 ```
 
-Use the [render spike](../../src/TEdit5.RenderSpike) from the repository root with .NET 10. Substitute a local world path. Only the benchmark replaces the editor's document template. The interactive editor and editor checks exercise the normal application control.
+Use the [render spike](../../src/TEdit5.RenderSpike) from the repository root with .NET 11. Substitute a local world path. Only the benchmark replaces the editor's document template. The interactive editor and editor checks exercise the normal application control.
 
 ```sh
 dotnet run -c Release --project src/TEdit5.RenderSpike -- --check

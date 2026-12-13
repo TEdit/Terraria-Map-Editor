@@ -4,7 +4,7 @@
     <Product>TEdit</Product>
     <VersionSuffix Condition="'$(Version)' == '' and '$(VersionPrefix)' == '' and '$(VersionSuffix)' == ''">beta.0</VersionSuffix>
     <VersionPrefix Condition="'$(VersionPrefix)' == ''">5.3.0</VersionPrefix>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
@@ -37,7 +37,7 @@
 	<PackageReference Include="ReactiveUI" Version="28.1.0" />
 	<PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0" PrivateAssets="all" />
 
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" Condition="!Exists('Mcp/Mcp.props')" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" Condition="!Exists('Mcp/Mcp.props')" />
 
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
     <!-- SkiaSharp brings matching Windows and macOS binaries. Avalonia.Skia otherwise selects Linux 3.119.4. -->

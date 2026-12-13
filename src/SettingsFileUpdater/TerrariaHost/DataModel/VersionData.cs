@@ -6,7 +6,7 @@ namespace SettingsFileUpdater.TerrariaHost.DataModel;
 /// <summary>
 /// Mirrors TEdit.Terraria.DataModel.SaveVersionData but uses int[] for FramedTileIds
 /// so InlineNumericArrayConverter produces inline JSON arrays.
-/// Cannot reference TEdit.Terraria directly (net10.0 vs net48 TFM mismatch).
+/// The .NET Framework updater cannot reference the modern .NET TEdit.Terraria assembly directly.
 /// </summary>
 public class VersionData
 {
