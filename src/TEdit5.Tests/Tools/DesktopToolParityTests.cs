@@ -1,5 +1,7 @@
 using TUnit.Assertions.Enums;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -138,6 +140,25 @@ public class DesktopToolParityTests
         doc.NavigateHistory(0);
         await Assert.That(doc.World.Tiles[6, 5].IsActive).IsFalse();
         await Assert.That(doc.World.Tiles[7, 5].IsActive).IsFalse();
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task HistoryTemplateClearsRecycledRowBeforeDisplayingReplacementEdit()
+    {
+        using var model = Create();
+        var panel = new HistoryPanel(model.SelectedDocument!);
+        var list = panel.Children.OfType<ListBox>().Single();
+        var template = list.ItemTemplate as IRecyclingDataTemplate;
+        await Assert.That(template).IsNotNull();
+        var redo = new UndoHistoryEntry(2, "Discarded", TimeSpan.Zero) { State = UndoHistoryState.Undone };
+        var row = template.Build(redo, null).ShouldBeOfType<Button>();
+
+        // A virtualized list can clear the old item before supplying the new branch.
+        await Assert.That(template.Build(null, row)).IsNull();
+
+        var edit = new UndoHistoryEntry(2, "Replacement", TimeSpan.Zero);
+        var replacement = template.Build(edit, row).ShouldBeOfType<Button>();
+        await Assert.That(AutomationProperties.GetName(replacement)).IsEqualTo(edit.Label);
     }
 
     [Test, TestExecutor<HeadlessExecutor>]

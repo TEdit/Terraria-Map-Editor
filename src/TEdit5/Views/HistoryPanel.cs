@@ -33,7 +33,9 @@ internal sealed class HistoryPanel : DockPanel
         var list = new ListBox
         {
             ItemsSource = newestFirst, Background = Brushes.Transparent,
-            ItemTemplate = new FuncDataTemplate<UndoHistoryEntry>((entry, _) => HistoryRow(document, entry))
+            // Dropping the redo branch can briefly leave a recycled item without an entry.
+            ItemTemplate = new FuncDataTemplate<UndoHistoryEntry>((entry, _) =>
+                entry is null ? null : HistoryRow(document, entry))
         };
         list.Styles.Add(new Style(selector => selector.OfType<ListBoxItem>())
         {
