@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using TUnit.Assertions.Enums;
 using Avalonia;
 using Avalonia.Controls;
@@ -18,7 +19,7 @@ namespace TEdit5.Tests.Inspect;
 public class WorldExplorerTests : IDisposable
 {
     // macOS temp paths can start at /var or /tmp, both links into /private.
-    // Give ordinary fixtures a physical path so the explorer's ancestor checks still apply.
+    // Give recovery fixtures a physical path so cache deletion guards still apply.
     private readonly DirectoryInfo _root = PhysicalDirectory(Directory.CreateTempSubdirectory("TEdit5-explorer-"));
 
     private static DirectoryInfo PhysicalDirectory(DirectoryInfo directory)
@@ -174,6 +175,78 @@ public class WorldExplorerTests : IDisposable
         await Assert.That(File.Exists(real)).IsTrue();
         await Assert.That(File.Exists(nested)).IsTrue();
         await Assert.That(new FileInfo(link).LinkTarget).IsNotNull();
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task LinkedHomeShowsVanillaAndModdedWorldsAndAllowsPreview()
+    {
+        // Bazzite and other Fedora Atomic desktops expose /home through /var/home.
+        var home = Path.Combine(_root.FullName, "home");
+        var physical = _root.CreateSubdirectory("var/home");
+        try { Directory.CreateSymbolicLink(home, physical.FullName); }
+        catch (UnauthorizedAccessException) { Skip.Test("The test user cannot create symbolic links."); }
+        var terraria = Path.Combine(home, "player", ".local", "share", "Terraria");
+        var vanilla = Directory.CreateDirectory(Path.Combine(terraria, "Worlds")).FullName;
+        var mods = Directory.CreateDirectory(Path.Combine(terraria, "tModLoader", "Worlds")).FullName;
+        var path = Path.Combine(vanilla, "local.wld");
+        var model = new NewWorldViewModel();
+        var draft = model.Draft;
+        draft.Title = "Local world";
+        draft.TilesWide = 200;
+        draft.TilesHigh = 450;
+        draft.GroundLevel = 100;
+        draft.RockLevel = 190;
+        draft.GenerateCaves = draft.GenerateUnderworld = false;
+        draft.HillSize = 0;
+        await World.SaveAsync(await model.CreateAsync(null, default), path);
+        File.CreateSymbolicLink(Path.Combine(vanilla, "alias.wld"), path);
+        var modPath = Path.Combine(mods, "CalamitySmall.wld");
+        var fixture = Path.Combine(AppContext.BaseDirectory, "WorldFiles", "CalamitySmall");
+        using (var archive = ZipFile.OpenRead(fixture + ".wld.zip"))
+            archive.Entries.Single().ExtractToFile(modPath);
+        File.Copy(fixture + ".twld", Path.ChangeExtension(modPath, ".twld"));
+
+        var explorer = Explore(vanilla);
+        var dialog = new WorldExplorerDialog(explorer);
+        var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        explorer.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(explorer.IsLoading) && !explorer.IsLoading) loaded.TrySetResult();
+        };
+        try
+        {
+            dialog.Show();
+            await loaded.Task.WaitAsync(TimeSpan.FromSeconds(15));
+            var list = dialog.FindControl<ListBox>("WorldList")!;
+            void CheckRow(string expected)
+            {
+                Dispatcher.UIThread.RunJobs();
+                dialog.UpdateLayout();
+                explorer.Error.ShouldBeNull();
+                explorer.IsEmpty.ShouldBeFalse();
+                var world = explorer.Visible.ShouldHaveSingleItem();
+                world.FilePath.ShouldBe(expected);
+                world.IsCorrupt.ShouldBeFalse();
+                var row = list.ContainerFromIndex(0).ShouldNotBeNull();
+                row.IsEffectivelyVisible.ShouldBeTrue();
+                row.Bounds.Height.ShouldBeGreaterThan(0);
+                row.GetVisualDescendants().OfType<TextBlock>().ShouldContain(t => t.Text == world.Title);
+                list.SelectedIndex = 0;
+                dialog.FindControl<Button>("OpenButton")!.IsEnabled.ShouldBeTrue();
+            }
+            CheckRow(path);
+            await explorer.GeneratePreviewAsync(path);
+            explorer.PreviewWorld?.Title.ShouldBe("Local world");
+            explorer.ClearPreview();
+            dialog.GetVisualDescendants().OfType<RadioButton>()
+                .Single(b => Equals(b.Content, Language.world_explorer_tab_tmodloader)).IsChecked = true;
+            CheckRow(modPath);
+            explorer.Search = "CalamitySmall";
+            CheckRow(modPath);
+            await explorer.RefreshAsync(new CancellationToken(canceled: true));
+            CheckRow(modPath);
+        }
+        finally { dialog.Close(); }
     }
 
     [Test]

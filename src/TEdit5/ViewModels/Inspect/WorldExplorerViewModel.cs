@@ -119,8 +119,7 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
         IsPreviewLoading = true;
         try
         {
-            if (!WorldCache.IsPlainDirectory(Path.GetDirectoryName(path)!) ||
-                !WorldCache.IsPlainFile(new FileInfo(path)) || new FileInfo(DocumentService.SidecarPath(path)).LinkTarget != null)
+            if (!WorldCache.IsPlainFile(new FileInfo(path)) || new FileInfo(DocumentService.SidecarPath(path)).LinkTarget != null)
                 throw new IOException(Language.world_explorer_modified_missing);
             var (world, error) = await World.LoadWorldAsync(path);
             if (request != _previewRequest) return;
@@ -249,7 +248,10 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
         var worlds = new List<WorldEntryViewModel>();
         foreach (string directory in new[] { WorldFolder, ModFolder })
         {
-            if (!WorldCache.IsPlainDirectory(directory)) continue;
+            // Read-only discovery and previews can traverse a linked home (e.g. /home
+            // -> /var/home). Keep the displayed path, skip file links and leave the
+            // stricter ancestor checks in place for backup writes and cache deletion.
+            if (!Directory.Exists(directory)) continue;
             var files = new Dictionary<string, List<BackupEntryViewModel>>(Paths);
             foreach (var path in Directory.EnumerateFiles(directory))
             {
@@ -328,7 +330,7 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
                 if (!cloud) worlds.Add(new WorldEntryViewModel(path));
                 return;
             }
-            if (!WorldCache.IsPlainDirectory(info.DirectoryName!) || !WorldCache.IsPlainFile(info)) return;
+            if (!WorldCache.IsPlainFile(info)) return;
             var header = World.ReadWorldHeader(path);
             if (header == null) return;
             var entry = new WorldEntryViewModel(header, isRecent: !cloud, isCloudSave: cloud, cloudUserId: account);
@@ -343,7 +345,7 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
             try
             {
                 var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
-                if (!roots.Add(root) || !WorldCache.IsPlainDirectory(root)) return;
+                if (!roots.Add(root) || !Directory.Exists(root)) return;
                 foreach (var file in Directory.EnumerateFiles(root))
                     try { Add(file, true, user); }
                     catch (Exception ex) when (Unavailable(ex)) { System.Diagnostics.Trace.TraceWarning(ex.Message); }
