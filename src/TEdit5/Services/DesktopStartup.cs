@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -22,7 +23,7 @@ namespace TEdit5.Services;
 
 internal static class DesktopStartup
 {
-    private const string Repository = "https://github.com/TEdit/Terraria-Map-Editor";
+    internal const string Repository = "https://github.com/TEdit/Terraria-Map-Editor";
     private static readonly SemaphoreSlim UpdateLock = new(1, 1);
     private static bool Standalone => Assembly.GetEntryAssembly() == typeof(App).Assembly;
 
@@ -64,15 +65,54 @@ internal static class DesktopStartup
         Enum.GetValues<UpdateChannel>().Where(channel => channel <= tier)
             .Select(channel => ChannelName(channel, rid)).ToArray();
 
-    // A stored channel overrides this default during JSON deserialization. An installed
-    // beta must be able to discover subsequent betas even before a stable feed exists.
-    internal static UpdateChannel DefaultUpdateChannel() => Standalone
-        ? InstallationChannel(VelopackLocator.Current, RuntimeInformation.RuntimeIdentifier)
-        : UpdateChannel.Stable;
+    internal enum Distribution { Installed, Zip, Flatpak, Unsupported }
+
+    internal static Distribution CurrentDistribution => !Standalone ? Distribution.Unsupported :
+        DistributionFor(VelopackLocator.Current, RuntimeInformation.RuntimeIdentifier,
+            Environment.GetEnvironmentVariable("FLATPAK_ID"), File.Exists("/.flatpak-info"),
+            Environment.ProcessPath, Environment.GetEnvironmentVariable("APPIMAGE"));
+
+    internal static Distribution DistributionFor(IVelopackLocator? locator, string rid,
+        string? flatpakId = null, bool flatpakInfo = false, string? processPath = null, string? appImage = null)
+    {
+        if (flatpakId == "dev.tedit.TEdit" || flatpakInfo) return Distribution.Flatpak;
+        if (locator?.CurrentlyInstalledVersion == null)
+        {
+            // A broken installed bundle must not fall back to an unrelated ZIP.
+            if (processPath?.Contains(".app/Contents/MacOS/", StringComparison.OrdinalIgnoreCase) == true ||
+                (!string.IsNullOrEmpty(appImage) && processPath?.Contains("/usr/bin/") == true))
+                return Distribution.Unsupported;
+            return Distribution.Zip;
+        }
+
+        if (!Compatible(locator.AppId, rid)) return Distribution.Unsupported;
+        if (rid.StartsWith("win-", StringComparison.Ordinal))
+            return locator.IsPortable ? Distribution.Zip : Distribution.Installed;
+
+        // Velopack 1.2 reports IsPortable even for managed .app and AppImage bundles.
+        // Its native locators populate the version only after validating the updater and manifest.
+        if (!Channels(UpdateChannel.Alpha, rid).Contains(locator.Channel)) return Distribution.Unsupported;
+        var updater = rid switch
+        {
+            "osx-x64" or "osx-arm64" => ".app/Contents/MacOS/UpdateMac",
+            "linux-x64" => "/usr/bin/UpdateNix",
+            _ => null
+        };
+        return updater != null && locator.UpdateExePath?.EndsWith(updater, StringComparison.Ordinal) == true
+            ? Distribution.Installed : Distribution.Unsupported;
+    }
+
+    // A stored preference overrides this default during JSON deserialization.
+    internal static UpdateChannel DefaultUpdateChannel() => CurrentDistribution switch
+    {
+        Distribution.Zip => PortableUpdates.ChannelFor(MainWindowViewModel.DisplayVersion),
+        Distribution.Installed => InstallationChannel(VelopackLocator.Current, RuntimeInformation.RuntimeIdentifier),
+        _ => UpdateChannel.Stable
+    };
 
     internal static UpdateChannel InstallationChannel(IVelopackLocator? locator, string rid)
     {
-        if (locator?.CurrentlyInstalledVersion == null || locator.IsPortable || !Compatible(locator.AppId, rid))
+        if (locator == null || DistributionFor(locator, rid) != Distribution.Installed)
             return UpdateChannel.Stable;
         return Enum.GetValues<UpdateChannel>().FirstOrDefault(
             channel => ChannelName(channel, rid) == locator.Channel, UpdateChannel.Stable);
@@ -81,10 +121,13 @@ internal static class DesktopStartup
     internal static bool Compatible(string? package, string rid) =>
         string.Equals(package, PackageId(rid), StringComparison.OrdinalIgnoreCase);
 
-    internal enum UpdateAction { None, ReleasePage, Notify, Download, Prompt }
-    internal static UpdateAction ActionFor(bool manual, bool installed, UpdateMode mode)
+    internal enum UpdateAction { None, ReleasePage, CheckZip, Notify, Download, Prompt }
+    internal static UpdateAction ActionFor(bool manual, Distribution distribution, UpdateMode mode)
     {
-        if (!installed) return manual ? UpdateAction.ReleasePage : UpdateAction.None;
+        if (!manual && mode == UpdateMode.Disabled) return UpdateAction.None;
+        if (distribution == Distribution.Flatpak) return manual ? UpdateAction.ReleasePage : UpdateAction.None;
+        if (distribution == Distribution.Zip) return UpdateAction.CheckZip;
+        if (distribution == Distribution.Unsupported) return UpdateAction.None;
         if (manual) return UpdateAction.Prompt;
         return mode switch
         {
@@ -100,10 +143,13 @@ internal static class DesktopStartup
 
     internal interface IUpdateHost
     {
+        Distribution Distribution { get; }
         string? InstalledPackage { get; }
         SemanticVersion? InstalledVersion { get; }
         bool CanRestart { get; }
         Task<UpdateOffer?> CheckAsync(string channel, bool prerelease);
+        Task<PortableRelease?> CheckZipAsync(UpdateChannel tier, CancellationToken cancellation);
+        void NotifyZip(PortableRelease release);
         void OpenReleasePage();
         void SetBadge(bool available);
         void Notify(string message);
@@ -114,18 +160,18 @@ internal static class DesktopStartup
 
     private sealed class UpdateHost(MainWindow owner, MainWindowViewModel model, string rid) : IUpdateHost
     {
-        private readonly UpdateManager _stable = Manager(Channels(UpdateChannel.Stable, rid)[0], false);
         private static UpdateManager Manager(string channel, bool prerelease) => new(
             new GithubSource(Repository, null, prerelease),
             new UpdateOptions { ExplicitChannel = channel, MaximumDeltasBeforeFallback = 0 });
 
-        public string? InstalledPackage => _stable.IsInstalled && !_stable.IsPortable ? _stable.AppId : null;
-        public SemanticVersion? InstalledVersion => _stable.CurrentVersion;
+        public Distribution Distribution => CurrentDistribution;
+        public string? InstalledPackage => VelopackLocator.Current.AppId;
+        public SemanticVersion? InstalledVersion => VelopackLocator.Current.CurrentlyInstalledVersion;
         public bool CanRestart => owner.IsVisible && model.IsIdle && model.SelectedDocument?.Paste == null;
 
         public async Task<UpdateOffer?> CheckAsync(string channel, bool prerelease)
         {
-            var manager = prerelease ? Manager(channel, true) : _stable;
+            var manager = Manager(channel, prerelease);
             var update = await manager.CheckForUpdatesAsync();
             if (update == null || update.IsDowngrade) return null;
             var release = update.TargetFullRelease;
@@ -134,6 +180,9 @@ internal static class DesktopStartup
                 () => manager.WaitExitThenApplyUpdates(release, silent: false, restart: true));
         }
 
+        public Task<PortableRelease?> CheckZipAsync(UpdateChannel tier, CancellationToken cancellation) =>
+            PortableUpdates.CheckAsync(rid, MainWindowViewModel.DisplayVersion, tier, cancellation);
+        public void NotifyZip(PortableRelease release) => owner.ShowPortableUpdate(release);
         public void OpenReleasePage() => Process.Start(new ProcessStartInfo(Repository + "/releases") { UseShellExecute = true });
         public void SetBadge(bool available) => owner.SetUpdateAvailable(available);
         public void Notify(string message) => owner.ShowUpdateNotice(message);
@@ -173,18 +222,33 @@ internal static class DesktopStartup
             var tier = preferences.UpdateChannel;
             bool Current() => !cancellation.IsCancellationRequested && preferences.UpdateChannel == tier &&
                 (manual || preferences.UpdateMode == mode);
-            var installed = host.InstalledPackage;
-            var action = ActionFor(manual, installed != null, mode);
+            var distribution = host.Distribution;
+            var action = ActionFor(manual, distribution, mode);
+            if (manual && distribution == Distribution.Unsupported) host.Notify(Language.update_check_failed);
             if (action == UpdateAction.None) return;
             if (action == UpdateAction.ReleasePage) { host.OpenReleasePage(); return; }
-            if (!Compatible(installed, rid))
+            var selected = Enum.IsDefined(tier) ? tier : UpdateChannel.Stable;
+            if (action == UpdateAction.CheckZip)
+            {
+                if (manual) host.Notify(Language.update_checking);
+                var release = await host.CheckZipAsync(selected, cancellation);
+                if (!Current()) return;
+                if (release != null) host.NotifyZip(release);
+                else
+                {
+                    host.SetBadge(false);
+                    if (manual) host.Notify(Language.update_up_to_date);
+                }
+                return;
+            }
+            if (!Compatible(host.InstalledPackage, rid))
             {
                 if (manual) host.Notify(Language.update_check_failed);
                 return;
             }
 
             if (manual) host.Notify(Language.update_checking);
-            var channels = Channels(Enum.IsDefined(tier) ? tier : UpdateChannel.Stable, rid);
+            var channels = Channels(selected, rid);
             UpdateOffer? best = null;
             bool failed = false;
             for (int i = 0; i < channels.Length; i++)

@@ -6159,4 +6159,10 @@ TEdit の最大ワールドサイズ: {1}
   <data name="world_explorer_recent" xml:space="preserve">
     <value>最近開いたワールド</value>
   </data>
+  <data name="update_download_version" xml:space="preserve">
+    <value>{0} をダウンロード</value>
+  </data>
+  <data name="settings_update_zip_desc" xml:space="preserve">
+    <value>ポータブル ZIP 版では更新の通知のみを行います。起動時の確認を停止するには「無効」を選択してください。</value>
+  </data>
 </root>

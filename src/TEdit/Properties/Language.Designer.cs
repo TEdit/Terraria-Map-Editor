@@ -16544,6 +16544,24 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Download {0}.
+        /// </summary>
+        public static string update_download_version {
+            get {
+                return ResourceManager.GetString("update_download_version", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up the update mode description for portable ZIP builds.
+        /// </summary>
+        public static string settings_update_zip_desc {
+            get {
+                return ResourceManager.GetString("settings_update_zip_desc", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Update downloaded. Use File &gt; Check for Updates to install..
         /// </summary>
         public static string update_downloaded_toast {

@@ -6161,4 +6161,10 @@ Review the logs for file paths or other personal information before sharing. Ope
   <data name="world_explorer_recent" xml:space="preserve">
     <value>Recently opened</value>
   </data>
+  <data name="update_download_version" xml:space="preserve">
+    <value>Download {0}</value>
+  </data>
+  <data name="settings_update_zip_desc" xml:space="preserve">
+    <value>Portable ZIP builds only notify you about updates. Choose Disabled to turn off startup checks.</value>
+  </data>
 </root>

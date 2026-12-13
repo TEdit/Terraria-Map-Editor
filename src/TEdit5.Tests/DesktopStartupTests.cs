@@ -11,10 +11,23 @@ using static TEdit5.Services.DesktopStartup;
 
 namespace TEdit5.Tests;
 
-public class DesktopStartupTests
+public partial class DesktopStartupTests
 {
     private sealed class LocalHost : IUpdateHost
     {
+        public Distribution Distribution { get; set; } = Distribution.Installed;
+        public Func<UpdateChannel, CancellationToken, Task<PortableRelease?>>? ZipLookup { get; set; }
+        public PortableRelease? Notified { get; private set; }
+        public Task<PortableRelease?> CheckZipAsync(UpdateChannel tier, CancellationToken cancellation)
+        {
+            Events.Add("ZIP " + tier);
+            return ZipLookup!(tier, cancellation);
+        }
+        public void NotifyZip(PortableRelease release)
+        {
+            Notified = release;
+            Events.Add("notify " + release.Version);
+        }
         public string? InstalledPackage { get; set; } = PackageId("linux-x64");
         public Velopack.SemanticVersion? InstalledVersion { get; init; }
         public bool CanRestart { get; set; } = true;
@@ -29,10 +42,10 @@ public class DesktopStartupTests
             Events.Add($"{channel} {prerelease}");
             return Feeds.TryGetValue(channel, out var read) ? read() : Task.FromResult<UpdateOffer?>(null);
         }
-        public void Offer(string version, string tier = "stable", string? package = null)
+        public void Offer(string version, string tier = "stable", string? package = null, string rid = "linux-x64")
         {
-            Feeds["avalonia-linux-x64-" + tier] = () => Task.FromResult<UpdateOffer?>(new(
-                package ?? PackageId("linux-x64"), Velopack.SemanticVersion.Parse(version),
+            Feeds[$"avalonia-{rid}-" + tier] = () => Task.FromResult<UpdateOffer?>(new(
+                package ?? PackageId(rid), Velopack.SemanticVersion.Parse(version),
                 token =>
                 {
                     Events.Add("download " + version);
@@ -143,15 +156,16 @@ public class DesktopStartupTests
     }
 
     [Test]
-    public async Task PortableAndForeignInstallationsNeverUsePackageFeeds()
+    public async Task FlatpakAndForeignInstallationsNeverUsePackageFeeds()
     {
         var settings = new EditorPreferences();
-        var host = new LocalHost { InstalledPackage = null };
+        var host = new LocalHost { Distribution = Distribution.Flatpak, InstalledPackage = null };
         await RunUpdateAsync(host, settings, "linux-x64", false, default);
         await Assert.That(host.Events).IsEmpty();
         await RunUpdateAsync(host, settings, "linux-x64", true, default);
         await Assert.That(host.Events).IsEquivalentTo(new[] { "open releases" }, CollectionOrdering.Matching);
         host.Events.Clear();
+        host.Distribution = Distribution.Installed;
         host.InstalledPackage = "TEdit";
         await RunUpdateAsync(host, settings, "linux-x64", true, default);
         await Assert.That(host.Events).IsEquivalentTo(new[] { Language.update_check_failed }, CollectionOrdering.Matching);
@@ -260,14 +274,17 @@ public class DesktopStartupTests
     {
         foreach (var mode in Enum.GetValues<UpdateMode>())
         {
-            await Assert.That(ActionFor(false, false, mode)).IsEqualTo(UpdateAction.None);
-            await Assert.That(ActionFor(true, false, mode)).IsEqualTo(UpdateAction.ReleasePage);
-            await Assert.That(ActionFor(true, true, mode)).IsEqualTo(UpdateAction.Prompt);
+            await Assert.That(ActionFor(false, Distribution.Flatpak, mode)).IsEqualTo(UpdateAction.None);
+            await Assert.That(ActionFor(true, Distribution.Flatpak, mode)).IsEqualTo(UpdateAction.ReleasePage);
+            await Assert.That(ActionFor(false, Distribution.Zip, mode)).IsEqualTo(
+                mode == UpdateMode.Disabled ? UpdateAction.None : UpdateAction.CheckZip);
+            await Assert.That(ActionFor(true, Distribution.Zip, mode)).IsEqualTo(UpdateAction.CheckZip);
+            await Assert.That(ActionFor(true, Distribution.Installed, mode)).IsEqualTo(UpdateAction.Prompt);
         }
-        await Assert.That(ActionFor(false, true, UpdateMode.Disabled)).IsEqualTo(UpdateAction.None);
-        await Assert.That(ActionFor(false, true, UpdateMode.NotifyOnly)).IsEqualTo(UpdateAction.Notify);
-        await Assert.That(ActionFor(false, true, UpdateMode.AutoDownload)).IsEqualTo(UpdateAction.Download);
-        await Assert.That(ActionFor(false, true, UpdateMode.AutoInstall)).IsEqualTo(UpdateAction.Prompt);
+        await Assert.That(ActionFor(false, Distribution.Installed, UpdateMode.Disabled)).IsEqualTo(UpdateAction.None);
+        await Assert.That(ActionFor(false, Distribution.Installed, UpdateMode.NotifyOnly)).IsEqualTo(UpdateAction.Notify);
+        await Assert.That(ActionFor(false, Distribution.Installed, UpdateMode.AutoDownload)).IsEqualTo(UpdateAction.Download);
+        await Assert.That(ActionFor(false, Distribution.Installed, UpdateMode.AutoInstall)).IsEqualTo(UpdateAction.Prompt);
     }
 
     [Test]

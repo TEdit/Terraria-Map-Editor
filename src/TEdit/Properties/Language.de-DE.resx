@@ -6159,4 +6159,10 @@ Keine der beiden Antworten berechtigt TEdit, jetzt oder in Zukunft Berichte zu s
   <data name="world_explorer_recent" xml:space="preserve">
     <value>Zuletzt geöffnet</value>
   </data>
+  <data name="update_download_version" xml:space="preserve">
+    <value>{0} herunterladen</value>
+  </data>
+  <data name="settings_update_zip_desc" xml:space="preserve">
+    <value>Portable ZIP-Versionen melden nur verfügbare Updates. Wähle „Deaktiviert“, um die Suche beim Start auszuschalten.</value>
+  </data>
 </root>

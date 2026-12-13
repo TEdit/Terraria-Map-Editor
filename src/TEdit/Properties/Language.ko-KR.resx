@@ -6159,4 +6159,10 @@ TEdit 최대 월드: {1}
   <data name="world_explorer_recent" xml:space="preserve">
     <value>최근에 연 월드</value>
   </data>
+  <data name="update_download_version" xml:space="preserve">
+    <value>{0} 다운로드</value>
+  </data>
+  <data name="settings_update_zip_desc" xml:space="preserve">
+    <value>휴대용 ZIP 버전은 업데이트 알림만 제공합니다. 시작할 때 확인하지 않으려면 사용 안 함을 선택하세요.</value>
+  </data>
 </root>

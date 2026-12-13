@@ -6159,4 +6159,10 @@ TEdit الإصدار {0}
   <data name="world_explorer_recent" xml:space="preserve">
     <value>المفتوحة مؤخرًا</value>
   </data>
+  <data name="update_download_version" xml:space="preserve">
+    <value>تنزيل {0}</value>
+  </data>
+  <data name="settings_update_zip_desc" xml:space="preserve">
+    <value>تكتفي إصدارات ZIP المحمولة بإشعارك بالتحديثات. اختر «معطّل» لإيقاف التحقق عند بدء التشغيل.</value>
+  </data>
 </root>

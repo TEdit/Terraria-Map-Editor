@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <Product>TEdit</Product>
-    <VersionSuffix Condition="'$(Version)' == '' and '$(VersionPrefix)' == '' and '$(VersionSuffix)' == ''">beta.1</VersionSuffix>
+    <VersionSuffix Condition="'$(Version)' == '' and '$(VersionPrefix)' == '' and '$(VersionSuffix)' == ''">beta.2</VersionSuffix>
     <VersionPrefix Condition="'$(VersionPrefix)' == ''">5.3.0</VersionPrefix>
     <TargetFramework>net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>

@@ -6160,4 +6160,10 @@ Ninguna de las dos respuestas autoriza a TEdit a enviar informes ahora ni en el 
   <data name="world_explorer_recent" xml:space="preserve">
     <value>Abiertos recientemente</value>
   </data>
+  <data name="update_download_version" xml:space="preserve">
+    <value>Descargar {0}</value>
+  </data>
+  <data name="settings_update_zip_desc" xml:space="preserve">
+    <value>Las versiones ZIP portátiles solo avisan de las actualizaciones. Elige «Desactivado» para no buscarlas al iniciar.</value>
+  </data>
 </root>
