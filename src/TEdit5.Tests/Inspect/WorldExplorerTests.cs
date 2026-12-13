@@ -17,7 +17,17 @@ namespace TEdit5.Tests.Inspect;
 
 public class WorldExplorerTests : IDisposable
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("TEdit5-explorer-");
+    // macOS temp paths can start at /var or /tmp, both links into /private.
+    // Give ordinary fixtures a physical path so the explorer's ancestor checks still apply.
+    private readonly DirectoryInfo _root = PhysicalDirectory(Directory.CreateTempSubdirectory("TEdit5-explorer-"));
+
+    private static DirectoryInfo PhysicalDirectory(DirectoryInfo directory)
+    {
+        if (directory.Parent is not { } parent) return directory;
+        var path = new DirectoryInfo(Path.Combine(PhysicalDirectory(parent).FullName, directory.Name));
+        return path.ResolveLinkTarget(returnFinalTarget: true) as DirectoryInfo ?? path;
+    }
+
     private string Worlds => _root.CreateSubdirectory("Worlds").FullName;
     private string Mods => _root.CreateSubdirectory("tModLoader/Worlds").FullName;
     private string Favorites => Path.Combine(_root.FullName, "settings", "favorites.json");
@@ -152,7 +162,11 @@ public class WorldExplorerTests : IDisposable
         }
         var directory = Directory.CreateDirectory(Path.Combine(Worlds, "folder"));
         var nested = Fixture(directory.FullName, "nested.autosave");
-        Assert.Empty(new WorldCache(Backups, Path.Combine(linkedFolder, "folder")).Scan(default));
+        var alias = new DirectoryInfo(Path.Combine(linkedFolder, "folder"));
+        Assert.Empty(new WorldCache(Backups, alias.FullName).Scan(default));
+        var physical = PhysicalDirectory(alias);
+        var entry = Assert.Single(new WorldCache(Backups, physical.FullName).Scan(default));
+        Assert.Equal(nested, entry.World.Path, ignoreCase: OperatingSystem.IsWindows());
         var explorer = Explore(Worlds);
         await explorer.RefreshAsync(default);
         Assert.False(explorer.HasCache);
