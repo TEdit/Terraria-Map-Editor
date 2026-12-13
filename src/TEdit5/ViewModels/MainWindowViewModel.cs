@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using TEdit;
 using TEdit.Properties;
@@ -16,9 +17,18 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
     public ToolSelectionViewModel ToolSelection { get; }
     public EditorPreferences Preferences { get; }
     public SidebarViewModel Sidebar { get; }
-    public static string Product => typeof(App).Assembly.GetCustomAttribute<AssemblyProductAttribute>()!.Product;
+    public static string Product { get; } = typeof(App).Assembly.GetCustomAttribute<AssemblyProductAttribute>()!.Product;
+    public static string DisplayVersion { get; } = FormatVersion(
+        typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+        ?? typeof(App).Assembly.GetName().Version!.ToString(3));
+    public static string ProductTitle { get; } = $"{Product} {DisplayVersion}";
+
+    // Keep the beta number a separate SemVer identifier for updates, but use the short release label in the UI.
+    internal static string FormatVersion(string version) => Regex.Replace(version.Split('+', 2)[0],
+        @"^([0-9]+\.[0-9]+)\.0-beta\.?(0|[1-9][0-9]*)$", "$1-beta$2");
+
     public string WindowTitle => SelectedDocument is { } doc
-        ? $"{(doc.IsModified ? "*" : "")}{doc.World.Title} — {Product}" : Product;
+        ? $"{(doc.IsModified ? "*" : "")}{doc.World.Title} — {ProductTitle}" : ProductTitle;
     public bool IsIdle => !_busy && SelectedDocument?.Operation == null;
     public bool CanEdit => IsIdle && SelectedDocument != null;
     public bool HasWorld => SelectedDocument != null;

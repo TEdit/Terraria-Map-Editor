@@ -1,3 +1,5 @@
+using System.Reflection;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using TEdit.Properties;
 using TEdit.ViewModel;
@@ -14,6 +16,7 @@ public class DesktopStartupTests
     private sealed class LocalHost : IUpdateHost
     {
         public string? InstalledPackage { get; set; } = PackageId("linux-x64");
+        public Velopack.SemanticVersion? InstalledVersion { get; init; }
         public bool CanRestart { get; set; } = true;
         public bool Consents { get; set; }
         public bool? Badge { get; set; }
@@ -51,6 +54,58 @@ public class DesktopStartupTests
             schedule();
             return Task.CompletedTask;
         }
+    }
+
+    [Theory]
+    [InlineData("5.3.0-beta.0", "5.3.0-beta.1")]
+    [InlineData("5.3.0-beta.9", "5.3.0-beta.10")]
+    public async Task InstalledBetaAcceptsNewerBetasAndStableButRejectsRepeatedAndOlderOffers(string installed, string newer)
+    {
+        var settings = new EditorPreferences { UpdateChannel = UpdateChannel.Beta, UpdateMode = UpdateMode.AutoDownload };
+        var host = new LocalHost { InstalledVersion = Velopack.SemanticVersion.Parse(installed) };
+        host.Offer("5.2.6");
+        host.Offer(installed, "beta");
+        await RunUpdateAsync(host, settings, "linux-x64", false, default);
+        Assert.False(host.Badge);
+        Assert.DoesNotContain(host.Events, e => e.StartsWith("download "));
+        host.Offer(newer, "beta");
+        await RunUpdateAsync(host, settings, "linux-x64", false, default);
+        Assert.Contains("download " + newer, host.Events);
+        host.Events.Clear();
+        host.Offer("5.3.0");
+        await RunUpdateAsync(host, settings, "linux-x64", false, default);
+        Assert.Contains("download 5.3.0", host.Events);
+        Assert.DoesNotContain("download " + newer, host.Events);
+    }
+
+    [Theory]
+    [InlineData("5.3.0-beta.0+5e8021", "5.3-beta0")]
+    [InlineData("5.3.0-beta.10", "5.3-beta10")]
+    [InlineData("5.3.0-beta0+5e8021", "5.3-beta0")]
+    [InlineData("5.3.0-beta10", "5.3-beta10")]
+    [InlineData("5.3.0-beta01", "5.3.0-beta01")]
+    [InlineData("5.3.0-beta.1.7", "5.3.0-beta.1.7")]
+    [InlineData("5.3.1-beta0", "5.3.1-beta0")]
+    [InlineData("5.3.0+release", "5.3.0")]
+    [InlineData("6.0.0-rc.1+custom", "6.0.0-rc.1")]
+    public void DisplayVersionUsesReleaseLabelsWithoutChangingManualOverrides(string version, string label)
+    {
+        Assert.Equal(label, MainWindowViewModel.FormatVersion(version));
+    }
+
+    [AvaloniaFact]
+    public void WindowAndAboutShowTheSameBuildIncludingItsPrerelease()
+    {
+        var version = typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+        var title = $"TEdit {MainWindowViewModel.FormatVersion(version)}";
+        using var model = new MainWindowViewModel(new DocumentService(), new ToolSelectionViewModel([new ArrowTool()]));
+        Assert.Equal(title, model.WindowTitle);
+        var about = new AboutWindow();
+        try { Assert.StartsWith(title + Environment.NewLine, about.FindControl<SelectableTextBlock>("Info")!.Text); }
+        finally { about.Close(); }
+        var world = new TEdit.Terraria.World(80, 100, "Example") { Tiles = new TEdit.Terraria.Tile[100, 80] };
+        model.ReplaceDocument(new(world, model.ToolSelection, model.ToolSelection.TilePicker));
+        Assert.Equal($"Example — {title}", model.WindowTitle);
     }
 
     [Fact]

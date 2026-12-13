@@ -418,7 +418,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             await DialogService.MessageAsync(this, Language.common_error, string.Format(Language.dialog_world_read_error,
-                typeof(App).Assembly.GetName().Version, WorldConfiguration.CompatibleVersion, Language.common_not_determined, ex.Message));
+                MainWindowViewModel.DisplayVersion, WorldConfiguration.CompatibleVersion, Language.common_not_determined, ex.Message));
         }
     }
 

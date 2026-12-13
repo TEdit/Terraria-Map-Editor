@@ -19,7 +19,7 @@ public partial class AboutWindow : Window
         string? exe = content == null ? null : Path.Combine(Path.GetDirectoryName(content)!, "Terraria.exe");
         string? terrariaVersion = File.Exists(exe) ? FileVersionInfo.GetVersionInfo(exe).FileVersion : null;
         var info = new StringBuilder();
-        info.AppendLine($"{MainWindowViewModel.Product} {typeof(App).Assembly.GetName().Version}").AppendLine();
+        info.AppendLine(MainWindowViewModel.ProductTitle).AppendLine();
         void Field(string name, string value) => info.AppendLine($"{name}  {value}");
         Field(Language.about_compatible_version, WorldConfiguration.CompatibleVersion.ToString());
         Field(Language.about_terraria_version, terrariaVersion ?? Language.about_terraria_not_found);

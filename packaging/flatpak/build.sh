@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Usage: bash packaging/flatpak/build.sh TEditAvalonia-5.2.6-beta.0.1-linux-x64.zip destination.flatpak 5.2.6-beta.0.1
+# Usage: bash packaging/flatpak/build.sh TEditAvalonia-5.3-beta0-linux-x64.zip destination.flatpak 5.3-beta0
 # Requires flatpak, ostree, appstream, appstream-compose, desktop-file-utils and python3.
 # This repackages a self-contained release. No remote, installed SDK or app installation is needed.
 set -euo pipefail
 
-if [[ $# != 3 || $2 != *.flatpak || ! $3 =~ ^[0-9]+(\.[0-9]+){2,3}(-[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*)?$ ]]; then
+full='^[0-9]+(\.[0-9]+){2,3}(-[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*)?$'
+short='^(0|[1-9][0-9]{0,4})[.](0|[1-9][0-9]{0,4})-beta(0|[1-9][0-9]{0,8})$'
+if [[ $# != 3 || $2 != *.flatpak || ! ( $3 =~ $full || $3 =~ $short ) ]]; then
     echo "Usage: $0 ZIP OUTPUT.flatpak VERSION" >&2
     exit 2
 fi

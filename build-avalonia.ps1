@@ -8,13 +8,14 @@ temporary folder. By default the script checks all listed runtimes and writes
 ZIPs under release beside this script. Use -RuntimeIdentifier for a subset,
 -ReleasePath for another directory and -Force to replace matching ZIPs.
 A failed runtime stops the build without replacing its existing archive.
+The default is TEdit 5.3-beta0. Set only -VersionPrefix for a stable build.
 
 Normal builds require Content/Vanilla.tpack. The -Preflight switch permits
 its absence and marks archives with -preflight. Debug texture packs are
 always rejected. ZIPs are portable builds. They do not create an installer,
 publish update feeds, sign packages or verify native runtime compatibility.
 .EXAMPLE
-./build-avalonia.ps1 -RuntimeIdentifier win-x64,linux-x64 -VersionSuffix beta1
+./build-avalonia.ps1 -RuntimeIdentifier win-x64,linux-x64
 .EXAMPLE
 ./build-avalonia.ps1 -RuntimeIdentifier osx-arm64 -ReleasePath ./local -Preflight
 #>
@@ -22,7 +23,7 @@ publish update feeds, sign packages or verify native runtime compatibility.
 param(
     [string] $ReleasePath = (Join-Path $PSScriptRoot 'release'),
     [ValidatePattern('^\d+\.\d+\.\d+(\.\d+)?$')]
-    [string] $VersionPrefix = '5.0.0',
+    [string] $VersionPrefix = '5.3.0',
     [ValidatePattern('^([A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*)?$')]
     [string] $VersionSuffix = '',
     [Alias('Rid', 'Platforms')]
@@ -38,7 +39,16 @@ param(
 Set-StrictMode -Version 3
 $ErrorActionPreference = 'Stop'
 $project = Join-Path $PSScriptRoot 'src/TEdit5/TEdit5.csproj'
+if (!$PSBoundParameters.ContainsKey('VersionPrefix') -and !$PSBoundParameters.ContainsKey('VersionSuffix')) {
+    $VersionSuffix = 'beta0'
+}
+# Keep explicit dotted versions intact. Short beta labels use a numeric SemVer identifier for updates.
 $version = if ($VersionSuffix) { "$VersionPrefix-$VersionSuffix" } else { $VersionPrefix }
+if ($version -cmatch '^([0-9]+\.[0-9]+)\.0-beta(0|[1-9][0-9]{0,8})$') {
+    $version = "$($Matches[1])-beta$($Matches[2])"
+    $VersionSuffix = "beta.$($Matches[2])"
+}
+$packageVersion = if ($VersionSuffix) { "$VersionPrefix-$VersionSuffix" } else { $VersionPrefix }
 if ($Preflight) { $version += '-preflight' }
 if ([string]::IsNullOrWhiteSpace($ReleasePath)) { throw 'ReleasePath cannot be empty.' }
 $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ReleasePath)
@@ -160,7 +170,7 @@ foreach ($rid in ($RuntimeIdentifier | Select-Object -Unique)) {
         $artifacts = Join-Path $stage.FullName 'artifacts'
         $buildArgs = @('publish', $project, '-c', 'Release', '-r', $rid, '--self-contained', 'true',
             '--disable-build-servers', '-m:1', '--artifacts-path', $artifacts, '-o', $output, '-p:PublishSingleFile=true',
-            "-p:VersionPrefix=$VersionPrefix", "-p:VersionSuffix=$VersionSuffix")
+            "-p:VersionPrefix=$VersionPrefix", "-p:VersionSuffix=$VersionSuffix", "-p:Version=$packageVersion")
         & dotnet @buildArgs
         if ($LASTEXITCODE -ne 0) { throw "Avalonia publish failed for $rid with exit code $LASTEXITCODE." }
         [void][IO.Directory]::CreateDirectory((Join-Path $output 'schematics'))

@@ -9,7 +9,7 @@ update package and Velopack indexes. No network deployment or installer launch.
 The ZIP stays portable. Installed clients look for releases.avalonia-win-x64-<channel>.json
 and the referenced .nupkg together on a public TEdit GitHub release.
 .EXAMPLE
-./build-avalonia-installer.ps1 -ArchivePath release/TEditAvalonia-5.2.6-beta.1.1-win-x64.zip -Channel beta
+./build-avalonia-installer.ps1 -ArchivePath release/TEditAvalonia-5.3-beta0-win-x64.zip -Channel beta
 #>
 [CmdletBinding()]
 param(
@@ -28,10 +28,13 @@ $archive = Get-Item -LiteralPath $ArchivePath
 $component = '(?:0|[1-9][0-9]{0,4})'
 $number = '(?:0|[1-9][0-9]{0,8})'
 $suffix = if ($Channel -eq 'beta') { "-beta\.$number(?:\.$number)?" } else { '' }
-if ($archive.Name -cnotmatch "^TEditAvalonia-($component\.$component\.$component$suffix)-win-x64\.zip$") {
-    throw "Expected a $Channel win-x64 ZIP from build-avalonia.ps1 (beta versions use X.Y.Z-beta.N or X.Y.Z-beta.N.M)."
+if ($Channel -eq 'beta' -and $archive.Name -cmatch "^TEditAvalonia-($component\.$component)-beta($number)-win-x64\.zip$") {
+    $version = "$($Matches[1]).0-beta.$($Matches[2])"
+} elseif ($archive.Name -cmatch "^TEditAvalonia-($component\.$component\.$component$suffix)-win-x64\.zip$") {
+    $version = $Matches[1]
+} else {
+    throw "Expected a $Channel win-x64 ZIP from build-avalonia.ps1 (beta versions use X.Y-betaN, X.Y.Z-beta.N or X.Y.Z-beta.N.M)."
 }
-$version = $Matches[1]
 $id = 'TEditAvalonia.win-x64'
 $feed = "avalonia-win-x64-$Channel"
 

@@ -33,7 +33,7 @@ internal static class DesktopStartup
         var bitmap = new Bitmap(source);
         var splash = new Window
         {
-            Title = MainWindowViewModel.Product, Width = 280, Height = 280,
+            Title = MainWindowViewModel.ProductTitle, Width = 280, Height = 280,
             ShowInTaskbar = false, ShowActivated = false, WindowDecorations = WindowDecorations.None,
             CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterScreen,
             Background = Brushes.Transparent, TransparencyLevelHint = [WindowTransparencyLevel.Transparent],
@@ -101,6 +101,7 @@ internal static class DesktopStartup
     internal interface IUpdateHost
     {
         string? InstalledPackage { get; }
+        SemanticVersion? InstalledVersion { get; }
         bool CanRestart { get; }
         Task<UpdateOffer?> CheckAsync(string channel, bool prerelease);
         void OpenReleasePage();
@@ -119,6 +120,7 @@ internal static class DesktopStartup
             new UpdateOptions { ExplicitChannel = channel, MaximumDeltasBeforeFallback = 0 });
 
         public string? InstalledPackage => _stable.IsInstalled && !_stable.IsPortable ? _stable.AppId : null;
+        public SemanticVersion? InstalledVersion => _stable.CurrentVersion;
         public bool CanRestart => owner.IsVisible && model.IsIdle && model.SelectedDocument?.Paste == null;
 
         public async Task<UpdateOffer?> CheckAsync(string channel, bool prerelease)
@@ -193,6 +195,8 @@ internal static class DesktopStartup
                     var offer = await host.CheckAsync(channels[i], i > 0);
                     if (offer == null) continue;
                     if (!Compatible(offer.Package, rid)) { failed = true; continue; }
+                    // Compare the installed package's full SemVer, including the prerelease label.
+                    if (host.InstalledVersion is { } current && offer.Version <= current) continue;
                     if (best == null || offer.Version > best.Version) best = offer;
                 }
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { return; }

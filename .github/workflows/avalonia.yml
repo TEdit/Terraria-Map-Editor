@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Optional beta version (for example 5.2.6-beta.11). Leave blank for a numbered CI build.
+        description: Optional beta version (for example 5.3-beta1). Leave blank for 5.3-beta0.
         type: string
         required: false
 
@@ -30,13 +30,14 @@ jobs:
         id: version
         shell: bash
         env:
-          VERSION: ${{ inputs.version || format('5.2.6-beta.{0}.{1}', github.run_number, github.run_attempt) }}
+          VERSION: ${{ inputs.version || '5.3-beta0' }}
         run: |
           component='(0|[1-9][0-9]{0,4})'
           number='(0|[1-9][0-9]{0,8})'
           pattern="^$component[.]$component[.]$component-beta[.]$number([.]$number)?$"
-          if ! [[ "$VERSION" =~ $pattern ]]; then
-            echo 'Expected X.Y.Z-beta.N or X.Y.Z-beta.N.M without leading zeroes.' >&2
+          short="^$component[.]$component-beta$number$"
+          if ! [[ "$VERSION" =~ $pattern || "$VERSION" =~ $short ]]; then
+            echo 'Expected X.Y-betaN, X.Y.Z-beta.N or X.Y.Z-beta.N.M without leading zeroes.' >&2
             exit 1
           fi
           IFS=. read -r major minor patch <<< "${VERSION%%-*}"
@@ -85,7 +86,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     env:
-      VERSION: ${{ needs.verify.outputs.version }}
+      ARTIFACT_VERSION: ${{ needs.verify.outputs.version }}
       RID: ${{ matrix.rid }}
     steps:
       - *checkout-tests
@@ -106,12 +107,13 @@ jobs:
       - name: Build and validate Release ZIP
         shell: pwsh
         run: |
-          $prefix, $suffix = $env:VERSION.Split('-', 2)
+          $prefix, $suffix = $env:ARTIFACT_VERSION.Split('-', 2)
+          if ($prefix.Split('.').Length -eq 2) { $prefix += '.0' }
           ./build-avalonia.ps1 -RuntimeIdentifier $env:RID -VersionPrefix $prefix -VersionSuffix $suffix
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: portable-${{ matrix.rid }}
-          path: release/TEditAvalonia-${{ env.VERSION }}-${{ matrix.rid }}.zip
+          path: release/TEditAvalonia-${{ env.ARTIFACT_VERSION }}-${{ matrix.rid }}.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 7

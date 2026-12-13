@@ -65,7 +65,7 @@ public partial class MainWindowViewModel
                 catch (RecoverableWorldException error)
                 {
                     if (!await Confirm(Language.dialog_invalid_world_title, string.Format(Language.dialog_invalid_world_prompt,
-                        typeof(App).Assembly.GetName().Version, WorldConfiguration.CompatibleVersion, check.Version,
+                        DisplayVersion, WorldConfiguration.CompatibleVersion, check.Version,
                         error.InnerException?.Message ?? error.Message))) return;
                     world = error.World;
                 }
