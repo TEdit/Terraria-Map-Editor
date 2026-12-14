@@ -154,21 +154,13 @@ public static class TwldFile
         if (data.VirtualTileIdToMapIndex.Count == 0 && data.TileMap.Count > 0)
             AssignVirtualIds(data);
 
-        var modColors = LoadModColorsFromDefaultPaths();
-
         for (int i = 0; i < data.TileMap.Count; i++)
         {
             var entry = data.TileMap[i];
             if (!data.MapIndexToVirtualTileId.TryGetValue(i, out ushort virtualId))
                 continue;
 
-            TEditColor color;
-            if (modColors.TryGetValue(entry.FullName, out var scraped))
-                color = scraped;
-            else
-                color = GenerateModColor(entry.FullName);
-
-            RegisterModTileProperty(virtualId, entry.FullName, color, entry.FrameImportant);
+            RegisterModTileProperty(virtualId, entry.FullName, ResolveModColor(entry.FullName), entry.FrameImportant);
         }
 
         for (int i = 0; i < data.WallMap.Count; i++)
@@ -177,13 +169,7 @@ public static class TwldFile
             if (!data.MapIndexToVirtualWallId.TryGetValue(i, out ushort virtualId))
                 continue;
 
-            TEditColor color;
-            if (modColors.TryGetValue(entry.FullName, out var scraped))
-                color = scraped;
-            else
-                color = GenerateModColor(entry.FullName);
-
-            RegisterModWallProperty(virtualId, entry.FullName, color);
+            RegisterModWallProperty(virtualId, entry.FullName, ResolveModColor(entry.FullName));
         }
     }
 
@@ -1509,7 +1495,7 @@ public static class TwldFile
             : Path.ChangeExtension(wldPath, ".twld");
     }
 
-    internal static string GetTwldPath(string wldPath)
+    public static string GetTwldPath(string wldPath)
     {
         string paired = PairedSidecarPath(wldPath);
         if (File.Exists(paired)) return paired;
@@ -1519,6 +1505,10 @@ public static class TwldFile
             System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
         return original == wldPath ? paired : Path.ChangeExtension(original, ".twld");
     }
+
+    /// <summary>Resolves a mod material's color without registering a virtual ID in the editor.</summary>
+    public static TEditColor ResolveModColor(string fullName) =>
+        LoadModColorsFromDefaultPaths().TryGetValue(fullName, out var color) ? color : GenerateModColor(fullName);
 
     /// <summary>
     /// Generates a stable color from a mod:name string using a hash.

@@ -1014,7 +1014,7 @@
     <value>تراكب حدود العالم</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>لصق في جميع الفتحات</value>
+    <value>لصق في الفتحات المحددة</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>الإضافات</value>

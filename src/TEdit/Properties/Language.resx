@@ -1014,7 +1014,7 @@ Press retry to pick a new folder or cancel to use {0} as your terraria path.</va
     <value>World Border Overlay</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>Paste to all slots</value>
+    <value>Paste to selected slots</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>Plugins</value>

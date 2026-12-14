@@ -1014,7 +1014,7 @@ Naciśnij spróbuj ponownie aby wybrać nowy folder lub anuluj aby użyć {0} ja
     <value>Nakładka Granicy Świata</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>Wklej do wszystkich miejsc</value>
+    <value>Wklej do zaznaczonych miejsc</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>Pluginy</value>

@@ -160,8 +160,8 @@
                 <TextBlock Text="{x:Static p:Language.tool_paint_wire_header}" />
                 <UniformGrid Columns="2">
                     <CheckBox Content="{x:Static p:Language.tool_paint_wire_red}" IsChecked="{Binding TilePicker.RedWireActive, Mode=TwoWay}" />
-                    <CheckBox Content="{x:Static p:Language.tool_paint_wire_blue}" IsChecked="{Binding TilePicker.BlueWireActive, Mode=TwoWay}" />
                     <CheckBox Content="{x:Static p:Language.tool_paint_wire_green}" IsChecked="{Binding TilePicker.GreenWireActive, Mode=TwoWay}" />
+                    <CheckBox Content="{x:Static p:Language.tool_paint_wire_blue}" IsChecked="{Binding TilePicker.BlueWireActive, Mode=TwoWay}" />
                     <CheckBox Content="{x:Static p:Language.tool_paint_wire_yellow}" IsChecked="{Binding TilePicker.YellowWireActive, Mode=TwoWay}" />
                 </UniformGrid>
                 <StackPanel Orientation="Horizontal" Spacing="4">
@@ -179,12 +179,12 @@
                         <tools:ToolOptions IsEnabled="{Binding TilePicker.WireReplaceRed}" Options="{x:Type editor:WireReplaceMode}" SelectedItem="{Binding TilePicker.WireReplaceModeRed, Mode=TwoWay}" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="2" Spacing="4">
-                        <CheckBox Content="{x:Static p:Language.tool_paint_wire_blue}" IsChecked="{Binding TilePicker.WireReplaceBlue, Mode=TwoWay}" />
-                        <tools:ToolOptions IsEnabled="{Binding TilePicker.WireReplaceBlue}" Options="{x:Type editor:WireReplaceMode}" SelectedItem="{Binding TilePicker.WireReplaceModeBlue, Mode=TwoWay}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="2" Spacing="4">
                         <CheckBox Content="{x:Static p:Language.tool_paint_wire_green}" IsChecked="{Binding TilePicker.WireReplaceGreen, Mode=TwoWay}" />
                         <tools:ToolOptions IsEnabled="{Binding TilePicker.WireReplaceGreen}" Options="{x:Type editor:WireReplaceMode}" SelectedItem="{Binding TilePicker.WireReplaceModeGreen, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="2" Spacing="4">
+                        <CheckBox Content="{x:Static p:Language.tool_paint_wire_blue}" IsChecked="{Binding TilePicker.WireReplaceBlue, Mode=TwoWay}" />
+                        <tools:ToolOptions IsEnabled="{Binding TilePicker.WireReplaceBlue}" Options="{x:Type editor:WireReplaceMode}" SelectedItem="{Binding TilePicker.WireReplaceModeBlue, Mode=TwoWay}" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="2" Spacing="4">
                         <CheckBox Content="{x:Static p:Language.tool_paint_wire_yellow}" IsChecked="{Binding TilePicker.WireReplaceYellow, Mode=TwoWay}" />

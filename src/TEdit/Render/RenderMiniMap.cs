@@ -32,6 +32,16 @@ public class RenderMiniMap
         return bmp;
     }
 
+    // Explorer can preview a different-sized world while an editor minimap is alive.
+    internal static WriteableBitmap RenderPreview(World world)
+    {
+        int resolution = Math.Max((world.TilesWide + 599) / 600, (world.TilesHigh + 199) / 200);
+        var bitmap = new WriteableBitmap(Math.Max(1, world.TilesWide / resolution),
+            Math.Max(1, world.TilesHigh / resolution), 96, 96, PixelFormats.Bgra32, null);
+        DrawMinimap(world, bitmap, true, resolution, PixelMap.CreatePreviewPalette(world));
+        return bitmap;
+    }
+
     /// <summary>
     /// Returns the background color for a given world Y coordinate based on depth zone.
     /// </summary>
@@ -58,7 +68,10 @@ public class RenderMiniMap
     }
 
     // Normal function.
-    public static void UpdateMinimap(World w, ref WriteableBitmap bmp, bool showBackground = false)
+    public static void UpdateMinimap(World w, ref WriteableBitmap bmp, bool showBackground = false) =>
+        DrawMinimap(w, bmp, showBackground, Resolution, null);
+
+    private static void DrawMinimap(World w, WriteableBitmap bmp, bool showBackground, int resolution, PixelMap.Palette palette)
     {
         bmp.Lock();
         unsafe
@@ -71,14 +84,14 @@ public class RenderMiniMap
                 int x = i % bmp.PixelWidth;
                 int y = i / bmp.PixelWidth;
 
-                int worldX = x * Resolution;
-                int worldY = y * Resolution;
+                int worldX = x * resolution;
+                int worldY = y * resolution;
 
                 var bgColor = showBackground
                     ? GetBackgroundColor(w, worldY)
                     : Microsoft.Xna.Framework.Color.Transparent;
 
-                var tileColor = PixelMap.GetTileColor(w.Tiles[worldX, worldY], bgColor);
+                var tileColor = PixelMap.GetTileColor(w.Tiles[worldX, worldY], bgColor, palette: palette);
 
                 if (showBackground && tileColor.A < 255)
                 {

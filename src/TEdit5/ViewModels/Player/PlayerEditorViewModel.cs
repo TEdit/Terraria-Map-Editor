@@ -19,7 +19,7 @@ public sealed partial class PlayerEditorViewModel : ReactiveObject
     [Reactive] private bool _isModified;
     [Reactive] private string _status;
     [Reactive] private PlayerItem? _clipboard;
-    internal PlayerItem? ClipboardDye { get; set; }
+    internal (PlayerItem Item, PlayerItem Dye)? EquipmentClipboard { get; set; }
     public static string BuffFormat => Language.ResourceManager.GetString("player_buff_format", Language.Culture)!;
     [Reactive] private PlayerSlotsViewModel _equipment;
     [Reactive] private PlayerSlotsViewModel _bank;

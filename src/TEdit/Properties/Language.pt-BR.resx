@@ -1014,7 +1014,7 @@ Clique em tentar novamente para escolher uma nova pasta ou cancelar para usar {0
     <value>Sobreposição do Limite do Mundo</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>Colar em todos os slots</value>
+    <value>Colar nos slots selecionados</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>Plug-ins</value>

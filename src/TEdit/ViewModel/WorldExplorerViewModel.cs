@@ -22,6 +22,7 @@ namespace TEdit.ViewModel;
 public partial class WorldExplorerViewModel
 {
     private readonly WorldViewModel _worldViewModel;
+    private int _previewRequest;
 
     public WorldExplorerViewModel(WorldViewModel worldViewModel)
     {
@@ -496,20 +497,29 @@ public partial class WorldExplorerViewModel
         }
     }
 
+    internal static string PreviewCacheFile(string filePath)
+    {
+        // A paired sidecar can change independently, including a .bak using the live sidecar.
+        if (File.Exists(TwldFile.GetTwldPath(filePath))) return null;
+        var file = new FileInfo(filePath);
+        string key = $"vanilla:{file.FullName}:{file.Length}:{file.LastWriteTimeUtc.Ticks}";
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(key));
+        return Path.Combine(PreviewCachePath, $"{Convert.ToHexString(hash)}.png");
+    }
+
     public async Task GeneratePreviewAsync(string filePath)
     {
+        ClearPreview();
         if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
             return;
 
+        int request = _previewRequest;
         IsPreviewLoading = true;
         PreviewTitle = Path.GetFileName(filePath);
 
         try
         {
-            // Compute cache path
-            var hash = SHA256.HashData(Encoding.UTF8.GetBytes(filePath));
-            var hashStr = Convert.ToHexString(hash);
-            var cachePath = Path.Combine(PreviewCachePath, $"{hashStr}.png");
+            var cachePath = PreviewCacheFile(filePath);
 
             // Check cache
             if (File.Exists(cachePath))
@@ -526,6 +536,7 @@ public partial class WorldExplorerViewModel
 
             // Load world on background thread
             var (world, error) = await Task.Run(() => World.LoadWorld(filePath));
+            if (request != _previewRequest) return;
 
             if (error != null || world == null)
             {
@@ -533,39 +544,34 @@ public partial class WorldExplorerViewModel
                 return;
             }
 
-            // Register mod properties on UI thread (ObservableCollections are UI-bound)
-            // then render and save (WriteableBitmap requires UI thread too)
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
-                if (world.TwldData != null)
-                    TwldFile.RegisterModProperties(world.TwldData);
-
-                var bmp = RenderMiniMap.Render(world, showBackground: true, targetWidth: 600, targetHeight: 200);
-                Directory.CreateDirectory(PreviewCachePath);
-                bmp.SavePng(cachePath);
-
-                var result = new BitmapImage();
-                result.BeginInit();
-                result.CacheOption = BitmapCacheOption.OnLoad;
-                result.UriSource = new Uri(cachePath);
-                result.EndInit();
-                result.Freeze();
-                PreviewImage = result;
+                if (request != _previewRequest) return;
+                var bmp = RenderMiniMap.RenderPreview(world);
+                if (cachePath != null && world.TwldData == null)
+                {
+                    Directory.CreateDirectory(PreviewCachePath);
+                    bmp.SavePng(cachePath);
+                }
+                bmp.Freeze();
+                PreviewImage = bmp;
             });
         }
         catch (Exception ex)
         {
             ErrorLogging.LogException(ex);
-            PreviewTitle = $"Error: {ex.Message}";
+            if (request == _previewRequest) PreviewTitle = $"Error: {ex.Message}";
         }
         finally
         {
-            IsPreviewLoading = false;
+            if (request == _previewRequest) IsPreviewLoading = false;
         }
     }
 
     public void ClearPreview()
     {
+        _previewRequest++;
+        IsPreviewLoading = false;
         PreviewImage = null;
         PreviewTitle = null;
     }

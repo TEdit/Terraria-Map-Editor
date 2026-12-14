@@ -265,6 +265,163 @@ public class ChestAndNbtTests
     }
 
     [Test, TestExecutor<HeadlessExecutor>]
+    public void ChestHeaderPasteAndMaxOnlyCommitSelectedSlots()
+    {
+        using var doc = Document();
+        var chest = doc.World.Chests[0];
+        for (int i = 1; i < chest.Items.Count; i++) chest.Items[i] = new Item(1, i + 2);
+        var panel = InspectPanelFactory.Create(SidebarTab.SpecialTiles, doc);
+        var window = new Window { Width = 368, Height = 620, Content = panel };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var list = panel.GetVisualDescendants().OfType<ListBox>().Single(l => l.ItemsSource is List<SlotDraft>);
+            var buttons = panel.GetVisualDescendants().OfType<Button>();
+            var paste = buttons.Single(b => AutomationProperties.GetName(b) == Language.menu_pasteall);
+            var max = buttons.Single(b => b.Parent == paste.Parent && AutomationProperties.GetName(b) == Language.chest_max_stack);
+            void Click(Control control, RawInputModifiers modifiers = RawInputModifiers.None)
+            {
+                var point = control.TranslatePoint(new Point(10, 10), window)!.Value;
+                window.MouseMove(point);
+                window.MouseDown(point, MouseButton.Left, modifiers);
+                window.MouseUp(point, MouseButton.Left, modifiers);
+                window.UpdateLayout();
+            }
+            Click(buttons.Single(b => AutomationProperties.GetName(b) == Language.menu_copyfirstitem));
+            Click(list.ContainerFromIndex(1)!);
+            Click(list.ContainerFromIndex(2)!, RawInputModifiers.Control);
+            list.SelectedItems!.Count.ShouldBe(2);
+            Click(paste);
+            Click(max);
+            chest.Items[1].NetId.ShouldBe(3);
+            Click(buttons.Single(b => Equals(b.Content, Language.specialtile_button_save)));
+            foreach (int i in new[] { 1, 2 })
+            {
+                chest.Items[i].NetId.ShouldBe(2);
+                chest.Items[i].Prefix.ShouldBe((byte)3);
+                chest.Items[i].StackSize.ShouldBe(WorldConfiguration.ItemLookupTable[2].MaxStackSize);
+            }
+            chest.Items[0].StackSize.ShouldBe(2);
+            for (int i = 3; i < chest.Items.Count; i++)
+            {
+                chest.Items[i].NetId.ShouldBe(i + 2);
+                chest.Items[i].StackSize.ShouldBe(1);
+            }
+        }
+        finally { window.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public void FilteredChestDraftsStaySeparateUntilSavedOrCancelled()
+    {
+        using var doc = Document();
+        var first = doc.World.Chests[0];
+        first.Name = "Treasure";
+        var second = new Chest(6, 4, "Supplies");
+        doc.World.Chests.Add(second);
+        var panel = InspectPanelFactory.Create(SidebarTab.SpecialTiles, doc);
+        var window = new Window { Width = 368, Height = 620, Content = panel };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var search = panel.GetVisualDescendants().OfType<TextBox>().Single(t => t.PlaceholderText == Language.picker_search_placeholder);
+            var targets = panel.GetVisualDescendants().OfType<ListBox>().Single(l => l.ItemsSource is ObjectTarget[]);
+            TextBox Name() => panel.GetVisualDescendants().OfType<TextBox>().Single(t =>
+                AutomationProperties.GetName(t) == Language.specialtile_label_chestname);
+            List<SlotDraft> Slots() => panel.GetVisualDescendants().OfType<ListBox>().Select(l =>
+                l.ItemsSource).OfType<List<SlotDraft>>().Single();
+            void Filter(string value)
+            {
+                search.Text = value;
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+            void Select(int index)
+            {
+                targets.SelectedIndex = index;
+                window.UpdateLayout();
+            }
+            void Click(string label)
+            {
+                panel.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, label))
+                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                window.UpdateLayout();
+            }
+            Name().Text = "First draft";
+            Slots()[1].Replace(new Item(3, 2));
+            Filter("Supplies");
+            targets.SelectedIndex.ShouldBe(-1);
+            doc.Inspection.SelectedObject.ShouldBeNull();
+            Filter("");
+            Select(0);
+            Name().Text.ShouldBe("First draft");
+            Slots()[1].Item.StackSize.ShouldBe(3);
+            Select(1);
+            Name().Text.ShouldBe("Supplies");
+            Name().Text = "Second draft";
+            Select(0);
+            Name().Text.ShouldBe("First draft");
+            doc.IsModified.ShouldBeFalse();
+            Click(Language.specialtile_button_cancel);
+            Filter("Supplies");
+            Filter("");
+            Select(0);
+            Name().Text.ShouldBe("Treasure");
+            Slots()[1].Item.NetId.ShouldBe(0);
+            Select(1);
+            Name().Text.ShouldBe("Second draft");
+            Click(Language.specialtile_button_save);
+            second.Name.ShouldBe("Second draft");
+            first.Name.ShouldBe("Treasure");
+            first.Items[1].NetId.ShouldBe(0);
+        }
+        finally { window.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public void SignEnterStopsAtTenDisplayedLinesWithoutTruncatingExistingText()
+    {
+        using var doc = Document();
+        var sign = new Sign { X = 6, Y = 4, Text = string.Join("\n", Enumerable.Range(1, 12)) };
+        doc.World.Signs.Add(sign);
+        doc.Inspection.OpenObject(sign);
+        var panel = InspectPanelFactory.Create(SidebarTab.SpecialTiles, doc);
+        var window = new Window { Width = 368, Height = 620, Content = panel };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var input = panel.GetVisualDescendants().OfType<TextBox>().Single(t => t.AcceptsReturn);
+            input.Focus();
+            void Enter()
+            {
+                input.CaretIndex = input.Text!.Length;
+                window.UpdateLayout();
+                window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+                window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+                window.UpdateLayout();
+            }
+            Enter();
+            input.Text.ShouldBe(sign.Text);
+            input.Text = string.Join("\n", Enumerable.Range(1, 9));
+            Enter();
+            input.GetLineCount().ShouldBe(10);
+            var ten = input.Text;
+            Enter();
+            input.Text.ShouldBe(ten);
+            input.Text = string.Join(" ", Enumerable.Repeat("wrapped", 120));
+            window.UpdateLayout();
+            input.GetLineCount().ShouldBeGreaterThan(10);
+            var wrapped = input.Text;
+            Enter();
+            input.Text.ShouldBe(wrapped);
+        }
+        finally { window.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task ClipboardShortcutsAndBulkActionsChangeOnlySelectedChestDraftSlots()
     {
         using var doc = Document();

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -40,6 +41,9 @@ internal sealed class ObjectEditor : UserControl
     private readonly Button _cancel = Button(Language.specialtile_button_cancel);
     private readonly Button _focus;
     private readonly TextBlock _status = Label("");
+    // Keep edits attached to the original world object, never to a filtered row
+    // index or coordinates that a different object could occupy after an edit.
+    private readonly ConditionalWeakTable<object, ObjectDraft> _pending = new();
     private ObjectDraft? _draft;
     private bool _rebuildingTargets;
     private ObjectTarget[] _all = [];
@@ -87,9 +91,16 @@ internal sealed class ObjectEditor : UserControl
             document.NotifyRegion(_draft.Target.X, _draft.Target.Y);
             if (_draft.Entity is { } entity && (entity.PosX != _draft.Target.X || entity.PosY != _draft.Target.Y))
                 document.NotifyRegion(entity.PosX, entity.PosY);
-            Refresh(_draft.Target.Source);
+            var source = _draft.Target.Source;
+            _draft = null;
+            Refresh(source);
         };
-        _cancel.Click += (_, _) => Edit(_draft?.Target);
+        _cancel.Click += (_, _) =>
+        {
+            var target = _draft?.Target;
+            _draft = null;
+            Edit(target);
+        };
         _focus = ActionButton("ZoomIn20", Language.nbt_zoom_to_tile_tooltip, () =>
         {
             if (_draft != null && document.CanFocus) document.RequestFocus(_draft.Target.X, _draft.Target.Y);
@@ -201,6 +212,7 @@ internal sealed class ObjectEditor : UserControl
 
     private void Edit(ObjectTarget? target)
     {
+        if (_draft is { HasChanges: true }) _pending.AddOrUpdate(_draft.Target.Source, _draft);
         if (_body.Children.Count > 1) _body.Children.RemoveAt(1);
         SizeEditor();
         _fields.Children.Clear();
@@ -210,7 +222,8 @@ internal sealed class ObjectEditor : UserControl
         _save.IsEnabled = _cancel.IsEnabled = target != null;
         _focus.IsEnabled = target != null && _document.CanFocus;
         _focus.IsVisible = _focus.IsEnabled;
-        _draft = target == null ? null : new ObjectDraft(_document.World, target, _document.Layers.ShowAllWeaponRackItems);
+        _draft = target == null ? null : _pending.Remove(target.Source, out var pending)
+            ? pending : new ObjectDraft(_document.World, target, _document.Layers.ShowAllWeaponRackItems);
         SizeTargets();
         _status.IsVisible = false;
         if (target == null || _draft == null)
@@ -226,7 +239,13 @@ internal sealed class ObjectEditor : UserControl
         {
             // Fit the text editor to the remaining pane. Only the text box scrolls.
             var text = new TextBox { Text = draft.Text, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
-            text.TextChanged += (_, _) => draft.Text = text.Text ?? "";
+            text.TextChanging += (_, _) => draft.Text = text.Text ?? "";
+            // Match WPF's Enter guard, including wrapped lines. Existing text
+            // and pasted text are left intact even when longer than ten lines.
+            text.AddHandler(KeyDownEvent, (_, e) =>
+            {
+                if (e.Key == Key.Enter && text.GetLineCount() >= 10) e.Handled = true;
+            }, RoutingStrategies.Tunnel);
             ScrollViewer.SetVerticalScrollBarVisibility(text, ScrollBarVisibility.Auto);
             DockPanel.SetDock(heading, Dock.Top);
             _editor.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
@@ -240,7 +259,7 @@ internal sealed class ObjectEditor : UserControl
             case Chest:
                 chestName = new TextBox { Text = draft.Text, PlaceholderText = Language.specialtile_label_chestname };
                 AutomationProperties.SetName(chestName, Language.specialtile_label_chestname);
-                chestName.TextChanged += (_, _) => draft.Text = chestName.Text ?? "";
+                chestName.TextChanging += (_, _) => draft.Text = chestName.Text ?? "";
                 if (draft.Slots.Count < 2) _fields.Children.Add(Row("Auto,*", Label(Language.specialtile_label_chestname), chestName));
                 break;
             case TileEntity:
@@ -270,6 +289,12 @@ internal sealed class ObjectEditor : UserControl
             {
                 if (slots.SelectedItems == null) return;
                 foreach (var selected in slots.SelectedItems.OfType<SlotDraft>()) action(selected);
+            }
+            void PasteSelected()
+            {
+                if (_itemClipboard == null) return;
+                ApplySelected(slot => slot.Replace(_itemClipboard));
+                ShowEditor();
             }
             slots.ItemTemplate = new FuncDataTemplate<SlotDraft>((slot, _) =>
             {
@@ -331,11 +356,7 @@ internal sealed class ObjectEditor : UserControl
                             }
                             break;
                         case Key.V:
-                            if (_itemClipboard != null)
-                            {
-                                ApplySelected(s => s.Replace(_itemClipboard));
-                                ShowEditor();
-                            }
+                            PasteSelected();
                             break;
                         default: return;
                     }
@@ -353,10 +374,7 @@ internal sealed class ObjectEditor : UserControl
                 }
                 var actions = Row("Auto,Auto,Auto,Auto",
                     ActionButton("Copy20", Language.menu_copyfirstitem, () => _itemClipboard = draft.Slots[0].Item.Copy()),
-                    ActionButton("ClipboardPaste20", Language.menu_pasteall, () =>
-                    {
-                        if (_itemClipboard != null) ApplyAll(s => s.Replace(_itemClipboard));
-                    }),
+                    ActionButton("ClipboardPaste20", Language.menu_pasteall, PasteSelected),
                     ActionButton("ArrowUp20", Language.chest_max_stack, () =>
                     {
                         ApplySelected(s => s.Maximize());

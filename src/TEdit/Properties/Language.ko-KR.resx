@@ -1014,7 +1014,7 @@
     <value>세계 경계 오버레이</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>모든 슬롯에 붙여넣기</value>
+    <value>선택한 슬롯에 붙여넣기</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>플러그인</value>

@@ -10,6 +10,7 @@ using System.Threading;
 using TEdit5.Controls.WorldRenderEngine.Layers;
 using TEdit5.Controls.WorldRenderEngine;
 using TEdit5.ViewModels;
+using TEdit.Render;
 using TEdit.Terraria;
 
 namespace TEdit5.Controls;
@@ -18,11 +19,13 @@ public class SkiaMinimapRenderBox : Control
 {
     private readonly GlyphRun _noSkia = NoSkiaCustomDrawOp.CreateMessage();
     private DocumentViewModel? _document;
+    private PixelMap.Palette? _previewPalette;
     private int _refreshPending;
 
     static SkiaMinimapRenderBox()
     {
         FocusableProperty.OverrideDefaultValue(typeof(SkiaMinimapRenderBox), true);
+        WorldProperty.Changed.AddClassHandler<SkiaMinimapRenderBox>((box, _) => box._previewPalette = null);
         AffectsRender<SkiaMinimapRenderBox>(
             ViewPortProperty,
             WorldProperty);
@@ -88,9 +91,13 @@ public class SkiaMinimapRenderBox : Control
         var viewport = new Rect(Bounds.Size);
         context.Custom(new NoSkiaCustomDrawOp(viewport, _noSkia));
         context.Custom(new BackgroundGridCustomDrawOp(viewport, 4));
-        if (World != null && viewport.Width > 0 && viewport.Height > 0)
-            context.Custom(new MinimapPixelsCustomDrawOp(viewport, World, _document?.Layers.MinimapBackground ?? true,
-                WorldPalettes.Get(_document?.Layers.ColorMode ?? default)));
+        if (World is { } world && viewport.Width > 0 && viewport.Height > 0)
+        {
+            var palette = _document == null
+                ? _previewPalette ??= PixelMap.CreatePreviewPalette(world)
+                : WorldPalettes.Get(_document.Layers.ColorMode);
+            context.Custom(new MinimapPixelsCustomDrawOp(viewport, world, _document?.Layers.MinimapBackground ?? true, palette));
+        }
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)

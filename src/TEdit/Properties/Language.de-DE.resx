@@ -1014,7 +1014,7 @@ Klicke auf „Wiederholen“, um einen neuen Ordner auszuwählen, oder auf „Ab
     <value>Weltgrenzenüberlagerung</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>In alle Slots einfügen</value>
+    <value>In ausgewählte Slots einfügen</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>Plugins</value>

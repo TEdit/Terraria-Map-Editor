@@ -1,7 +1,9 @@
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TEdit.Terraria.Objects;
+using TEdit.Terraria.TModLoader;
 using TEdit.Common;
 using TEdit.Terraria;
 using TEdit.ViewModel;
@@ -234,6 +236,35 @@ public static class PixelMap
     }
 
     public sealed record Palette(IReadOnlyList<TileProperty> Tiles, IReadOnlyList<WallProperty> Walls, IReadOnlyList<PaintProperty> Paints);
+
+    // Only vanilla IDs are shared. Each sidecar assigns its own meaning to the IDs above them.
+    internal static Palette CreatePreviewPalette(World world)
+    {
+        var tiles = WorldConfiguration.TileProperties.Take(WorldConfiguration.TileCount).ToList();
+        var walls = WorldConfiguration.WallProperties.Take(WorldConfiguration.WallCount).ToList();
+        if (world.TwldData is { } data)
+        {
+            foreach (var (id, index) in data.VirtualTileIdToMapIndex)
+            {
+                if (id < WorldConfiguration.TileCount || (uint)index >= data.TileMap.Count) continue;
+                while (tiles.Count < id) tiles.Add(new TileProperty { Color = TEditColor.Magenta });
+                var entry = data.TileMap[index];
+                var prop = new TileProperty { Id = id, Color = TwldFile.ResolveModColor(entry.FullName) };
+                if (tiles.Count == id) tiles.Add(prop);
+                else tiles[id] = prop;
+            }
+            foreach (var (id, index) in data.VirtualWallIdToMapIndex)
+            {
+                if (id < WorldConfiguration.WallCount || (uint)index >= data.WallMap.Count) continue;
+                while (walls.Count < id) walls.Add(new WallProperty { Color = TEditColor.Magenta });
+                var entry = data.WallMap[index];
+                var prop = new WallProperty { Id = id, Color = TwldFile.ResolveModColor(entry.FullName) };
+                if (walls.Count == id) walls.Add(prop);
+                else walls[id] = prop;
+            }
+        }
+        return new Palette(tiles, walls, WorldConfiguration.PaintProperties.ToArray());
+    }
 
     public static Color GetTileColor(Tile tile, Color background, bool showWall = true, bool showTile = true, bool showLiquid = true, bool showRedWire = true, bool showBlueWire = true, bool showGreenWire = true, bool showYellowWire = true, bool showCoatings = true,
         bool wallDarken = false, bool tileDarken = false, bool liquidDarken = false,

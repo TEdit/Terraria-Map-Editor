@@ -1014,7 +1014,7 @@
     <value>Накладка границы мира</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>Вставить во все слоты</value>
+    <value>Вставить в выбранные слоты</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>Плагины</value>

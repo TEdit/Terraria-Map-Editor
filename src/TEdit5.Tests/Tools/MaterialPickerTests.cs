@@ -1,6 +1,8 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -58,13 +60,152 @@ public class MaterialPickerTests
             var choice = MaterialChoice.Catalog(MaterialKind.Tile).Single(item => item.Id == tile.Id);
             await Assert.That(choice.Name).IsEqualTo(stone);
             await Assert.That(choice.Matches(stone)).IsTrue();
+            await Assert.That(choice.Matches(tile.Name.ToUpperInvariant())).IsTrue();
             await Assert.That(choice.Matches("1")).IsTrue();
-            await Assert.That(MaterialChoice.Catalog(MaterialKind.Wall).Single(item => item.Id == 1).Name).IsEqualTo(names.Walls["Stone"]);
-            await Assert.That(MaterialChoice.Catalog(MaterialKind.Paint).Single(item => item.Id == 1).Name).IsEqualTo(names.Items["RedPaint"]);
+            var wall = MaterialChoice.Catalog(MaterialKind.Wall).Single(item => item.Id == 1);
+            await Assert.That(wall.Name).IsEqualTo(names.Walls["Stone"]);
+            await Assert.That(wall.Matches(WorldConfiguration.WallProperties.Single(item => item.Id == 1).Name)).IsTrue();
+            var paint = MaterialChoice.Catalog(MaterialKind.Paint).Single(item => item.Id == 1);
+            await Assert.That(paint.Name).IsEqualTo(names.Items["RedPaint"]);
+            await Assert.That(paint.Matches(WorldConfiguration.PaintProperties.Single(item => item.Id == 1).Name)).IsTrue();
             await Assert.That(TerrariaDataStore.Instance).IsSameReferenceAs(store);
             await Assert.That((store.CurrentLocale, tile.Name, tile.LocalizedName)).IsEqualTo(before);
         }
         finally { CultureInfo.CurrentUICulture = previous; }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task LocalizedPickerEditsTheQueryFromResultsAndCommitsOnlyTheHighlightedRow()
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        var window = new Window { Width = 460, Height = 420 };
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
+            var picker = new MaterialPicker { Kind = MaterialKind.Tile, SelectedId = 2 };
+            var next = new Button { Content = Language.common_clear };
+            window.Content = new StackPanel { Children = { picker, next } };
+            window.Show();
+            var popup = picker.Flyout.ShouldBeOfType<Flyout>();
+            var panel = popup.Content.ShouldBeOfType<DockPanel>();
+            var search = panel.Children.OfType<TextBox>().Single();
+            var results = panel.Children.OfType<ListBox>().Single();
+            MaterialChoice Highlight() => results.SelectedItem.ShouldBeOfType<MaterialChoice>();
+            void Press(PhysicalKey key)
+            {
+                window.KeyPressQwerty(key, RawInputModifiers.None);
+                window.KeyReleaseQwerty(key, RawInputModifiers.None);
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            picker.Focus();
+            Press(PhysicalKey.Enter);
+            search.IsFocused.ShouldBeTrue();
+            Highlight().Id.ShouldBe(2);
+            window.KeyTextInput("Dir");
+            Press(PhysicalKey.ArrowDown);
+            results.IsKeyboardFocusWithin.ShouldBeTrue();
+            Press(PhysicalKey.T);
+            search.IsFocused.ShouldBeTrue();
+            window.KeyTextInput("t");
+            Press(PhysicalKey.ArrowDown);
+            Press(PhysicalKey.Space);
+            search.IsFocused.ShouldBeTrue();
+            window.KeyTextInput(" Blo");
+            search.Text.ShouldBe("Dirt Blo");
+            Press(PhysicalKey.ArrowDown);
+            Press(PhysicalKey.Backspace);
+            search.Text.ShouldBe("Dirt Bl");
+            search.IsFocused.ShouldBeTrue();
+            window.KeyTextInput("ock");
+            Highlight().Id.ShouldBe(0);
+            Highlight().Name.ShouldBe("Dreckblock");
+            picker.SelectedId.ShouldBe(2);
+            Press(PhysicalKey.Tab);
+            popup.IsOpen.ShouldBeFalse();
+            picker.SelectedId.ShouldBe(0);
+            next.IsFocused.ShouldBeTrue();
+
+            picker.Focus();
+            Press(PhysicalKey.ArrowDown);
+            results.IsKeyboardFocusWithin.ShouldBeTrue();
+            results.SelectedIndex.ShouldBe(0);
+            Press(PhysicalKey.ArrowDown);
+            results.SelectedIndex.ShouldBe(1);
+            window.KeyTextInput("Steinblock");
+            Highlight().Id.ShouldBe(1);
+            Press(PhysicalKey.Escape);
+            popup.IsOpen.ShouldBeFalse();
+            picker.SelectedId.ShouldBe(0);
+
+            foreach (var key in new[] { PhysicalKey.Enter, PhysicalKey.Tab })
+            {
+                picker.Focus();
+                Press(PhysicalKey.Enter);
+                window.KeyTextInput("no such material");
+                results.ItemCount.ShouldBe(0);
+                Press(key);
+                popup.IsOpen.ShouldBeFalse();
+                picker.SelectedId.ShouldBe(0);
+            }
+
+            picker.Focus();
+            window.KeyTextInput("Steinblock");
+            search.IsFocused.ShouldBeTrue();
+            Press(PhysicalKey.ArrowDown);
+            Highlight().Id.ShouldBe(1);
+            Press(PhysicalKey.Enter);
+            await Assert.That(picker.SelectedId).IsEqualTo(1);
+        }
+        finally
+        {
+            window.Close();
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task WireToolbarAndReplacementUseRedGreenOverBlueYellow()
+    {
+        var tools = new ToolSelectionViewModel([]);
+        tools.TilePicker.PaintMode = PaintMode.Wire;
+        var toolbar = new PaintOptionsView { DataContext = tools };
+        var window = new Window { Content = toolbar, Width = 1700, Height = 160 };
+        window.Show();
+        try
+        {
+            Point Position(CheckBox box) => box.TranslatePoint(default, window)!.Value;
+            CheckBox[] Boxes(string label) => toolbar.GetVisualDescendants().OfType<CheckBox>()
+                .Where(box => box.IsEffectivelyVisible && Equals(box.Content, label))
+                .OrderBy(box => Position(box).X).ToArray();
+
+            var red = Boxes(Language.tool_paint_wire_red);
+            var green = Boxes(Language.tool_paint_wire_green);
+            var blue = Boxes(Language.tool_paint_wire_blue);
+            var yellow = Boxes(Language.tool_paint_wire_yellow);
+            red.Length.ShouldBe(2);
+            for (int i = 0; i < 2; i++)
+            {
+                Position(green[i]).Y.ShouldBe(Position(red[i]).Y);
+                Position(green[i]).X.ShouldBeGreaterThan(Position(red[i]).X);
+                Position(blue[i]).Y.ShouldBeGreaterThan(Position(red[i]).Y);
+                Position(blue[i]).X.ShouldBe(Position(red[i]).X);
+                Position(yellow[i]).Y.ShouldBe(Position(blue[i]).Y);
+                Position(yellow[i]).X.ShouldBe(Position(green[i]).X);
+            }
+            green[0].IsChecked = true;
+            blue[0].IsChecked = false;
+            tools.TilePicker.GreenWireActive.ShouldBeTrue();
+            tools.TilePicker.BlueWireActive.ShouldBeFalse();
+            green[1].IsChecked = true;
+            blue[1].IsChecked = false;
+            var mode = green[1].Parent.ShouldBeOfType<StackPanel>().Children.OfType<ToolOptions>().Single();
+            mode.IsEnabled.ShouldBeTrue();
+            mode.SelectedItem = WireReplaceMode.Yellow;
+            tools.TilePicker.WireReplaceBlue.ShouldBeFalse();
+            await Assert.That(tools.TilePicker.WireReplaceModeGreen).IsEqualTo(WireReplaceMode.Yellow);
+        }
+        finally { window.Close(); }
     }
 
     [Test, TestExecutor<HeadlessExecutor>]

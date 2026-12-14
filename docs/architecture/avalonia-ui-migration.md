@@ -46,7 +46,11 @@ Diagnostic ZIPs reuse the WPF session writer and include a bounded session log o
 
 The bundled texture pack serves previews without an installed game. A partial installation can override individual sheets while the rest come from the pack. Vanilla and mod readiness each refresh attached previews. The selected world's mod maps supply the material picker entries. A missing mod asset leaves its preview empty. The player file model currently supplies vanilla item IDs only.
 
-The player editor asks for confirmation when the open player file has changed or disappeared, or when Save As targets an existing file. Chest editing supports multiple selected slots, bulk actions and clipboard shortcuts. The visible editor publishes its selected chest for the viewport. Collapsing the panel clears the open-chest frame and keeps the draft for reopening. The object editor can focus its target in the NBT explorer. Local scripts use the same filtered selection copy helper as the editor clipboard.
+WPF and Avalonia isolate modded preview colors by world so browsing another world leaves the open document’s palette unchanged. Material pickers match localized names, English names and IDs. Down opens the list, Tab accepts the highlighted result and typing in the list resumes search. The Wire and Wire Replacement toolbars place red and green above blue and yellow. The Palette panel keeps the WPF sidebar order.
+
+Special Tiles keeps each object’s draft when filtering or switching targets. Save commits the active draft and Cancel discards it. Chest Paste and Max Stack affect selected slots. Ctrl+A selects the whole chest. Collapsing the panel clears the viewport’s open-chest frame and keeps the draft. Enter stops adding sign lines at ten displayed lines, including wrapped text. Longer existing text stays intact. The editor can focus its target in the NBT explorer.
+
+The player editor asks for confirmation when the open player file has changed or disappeared, or when Save As targets an existing file. Equipment and its dye share a clipboard separate from inventory and banks. Paste preserves the destination slot’s favorite flag. Local scripts use the same filtered selection copy helper as the editor clipboard.
 
 Headless tests use the bundled pack by default. Set `TEDIT_TEST_CONTENT` to a Terraria Content directory for installed texture coverage. The test host creates a separate cache under its output directory. The modded round-trip test needs both Git LFS fixtures in `src/TEdit.Tests/WorldFiles`, `CalamitySmall.wld.zip` and `CalamitySmall.twld`.
 

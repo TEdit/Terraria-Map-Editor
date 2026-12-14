@@ -10,8 +10,10 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using TEdit.Common;
 using TEdit.Configuration;
 using TEdit.Properties;
@@ -28,7 +30,10 @@ public enum MaterialKind { Tile, TileMask, Wall, WallMask, Paint, Platform, Moss
 
 public sealed record MaterialChoice(int Id, string Name, TEditColor Color)
 {
+    private string? EnglishName { get; init; }
+
     public bool Matches(string query) => Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+        || EnglishName?.Contains(query, StringComparison.OrdinalIgnoreCase) == true
         || Id.ToString().Contains(query, StringComparison.Ordinal);
 
     internal string ModName => Name.Contains(':') ? Name[..Name.IndexOf(':')] : string.Empty;
@@ -88,7 +93,7 @@ public sealed record MaterialChoice(int Id, string Name, TEditColor Color)
             var name = tile.Id < 0 ? Language.common_air
                 : labels == null || tile.Key == null ? tile.LocalizedName
                 : labels.Tiles.GetValueOrDefault(tile.Key) ?? labels.Items.GetValueOrDefault(tile.Key) ?? tile.Name;
-            return new(tile.Id, name, tile.Color);
+            return new(tile.Id, name, tile.Color) { EnglishName = tile.Name };
         }
 
         MaterialChoice Wall(WallProperty wall)
@@ -97,7 +102,7 @@ public sealed record MaterialChoice(int Id, string Name, TEditColor Color)
                 : labels == null || wall.Key == null ? wall.LocalizedName
                 : labels.Walls.GetValueOrDefault(wall.Key) ?? labels.Items.GetValueOrDefault(wall.Key)
                     ?? labels.Items.GetValueOrDefault(wall.Key + "Wall") ?? wall.Name;
-            return new(wall.Id, name, wall.Color);
+            return new(wall.Id, name, wall.Color) { EnglishName = wall.Name };
         }
 
         MaterialChoice Paint(PaintProperty paint)
@@ -105,7 +110,7 @@ public sealed record MaterialChoice(int Id, string Name, TEditColor Color)
             var name = paint.Id == 0 ? Language.common_none
                 : labels == null || paint.Key == null ? paint.LocalizedName
                 : labels.Items.GetValueOrDefault(paint.Key) ?? paint.Name;
-            return new(paint.Id, name, paint.Color);
+            return new(paint.Id, name, paint.Color) { EnglishName = paint.Name };
         }
 
         return kind switch
@@ -115,16 +120,18 @@ public sealed record MaterialChoice(int Id, string Name, TEditColor Color)
             MaterialKind.Wall => WorldConfiguration.WallProperties.Select(Wall),
             MaterialKind.WallMask => WorldConfiguration.WallPropertiesMask.Select(Wall),
             MaterialKind.Paint => WorldConfiguration.PaintProperties.Select(Paint),
-            MaterialKind.Platform => WorldConfiguration.PlatformProperties.Select(x => new MaterialChoice(x.Id, x.LocalizedName, x.Color)),
+            MaterialKind.Platform => WorldConfiguration.PlatformProperties.Select(x =>
+                new MaterialChoice(x.Id, x.LocalizedName, x.Color) { EnglishName = x.Name }),
             MaterialKind.Exclusion => WorldConfiguration.TileProperties.Select(Tile),
             MaterialKind.Moss => WorldConfiguration.MossTypesWithNone.Select(x => new MaterialChoice(x.Value,
-                Language.ResourceManager.GetString($"morph_moss_{x.Key}", culture) ?? x.Key, TEditColor.Transparent)),
+                Language.ResourceManager.GetString($"morph_moss_{x.Key}", culture) ?? x.Key, TEditColor.Transparent)
+                { EnglishName = Language.ResourceManager.GetString($"morph_moss_{x.Key}", CultureInfo.InvariantCulture) ?? x.Key }),
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
     }
 }
 
-/// <summary>Filter by localized name or numeric ID. Typing and canceling preserve the original ID.</summary>
+/// <summary>Filter by localized name, English name or numeric ID. Typing and canceling preserve the original ID.</summary>
 public sealed class MaterialPicker : Button
 {
     public static readonly StyledProperty<int> SelectedIdProperty =
@@ -168,41 +175,24 @@ public sealed class MaterialPicker : Button
         ScrollViewer.SetAllowAutoHide(_results, false);
         ScrollViewer.SetIsScrollChainingEnabled(_results, false);
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
-        var popup = new Flyout
-        {
-            Content = new DockPanel { Width = 300, MaxHeight = 320, Children = { _search, _results } }
-        };
+        var panel = new DockPanel { Width = 300, MaxHeight = 320, Children = { _search, _results } };
+        var popup = new Flyout { Content = panel };
         DockPanel.SetDock(_search, Dock.Top);
         _search.Margin = new Thickness(0, 0, 0, 5);
         Flyout = popup;
         _results.ItemTemplate = new FuncDataTemplate<MaterialChoice>((item, _) => Row(item, Kind));
-        _search.TextChanged += (_, _) => Filter();
-        _search.KeyDown += (_, e) =>
+        _search.TextChanging += (_, _) => Filter();
+        panel.AddHandler(KeyDownEvent, OnPopupKeyDown, RoutingStrategies.Tunnel);
+        _results.AddHandler(TextInputEvent, ResumeSearch, RoutingStrategies.Tunnel);
+        _results.Tapped += (_, e) =>
         {
-            if (e.Key == Key.Down)
-            {
-                _results.SelectedIndex = 0;
-                _results.Focus();
-                e.Handled = true;
-            }
-            if (e.Key == Key.Enter && _results.Items.Count != 0)
-            {
-                _results.SelectedIndex = 0;
+            if (e.Source is Control source && source.FindAncestorOfType<ListBoxItem>(includeSelf: true) != null)
                 Commit();
-                e.Handled = true;
-            }
-        };
-        _results.Tapped += (_, _) => Commit();
-        _results.KeyDown += (_, e) =>
-        {
-            if (e.Key != Key.Enter) return;
-            Commit();
-            e.Handled = true;
         };
         popup.Opened += (_, _) =>
         {
-            _search.Text = string.Empty;
-            Filter();
+            if (string.IsNullOrEmpty(_search.Text)) Filter();
+            else _search.Clear();
             _search.Focus();
         };
         popup.Closed += (_, _) => _results.ItemsSource = null;
@@ -215,6 +205,83 @@ public sealed class MaterialPicker : Button
                 if (popup.IsOpen) Filter();
             }
         });
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Down && Flyout is { IsOpen: false } popup)
+        {
+            popup.ShowAt(this);
+            FocusFirstResult();
+            e.Handled = true;
+            return;
+        }
+        base.OnKeyDown(e);
+    }
+
+    protected override void OnTextInput(TextInputEventArgs e)
+    {
+        if (IsFocused && Flyout is { IsOpen: false } popup && !string.IsNullOrWhiteSpace(e.Text))
+        {
+            popup.ShowAt(this);
+            ResumeSearch(this, e);
+            return;
+        }
+        base.OnTextInput(e);
+    }
+
+    // Forward composed text rather than interpreting key codes as characters.
+    private void ResumeSearch(object? sender, TextInputEventArgs e)
+    {
+        if (string.IsNullOrEmpty(e.Text)) return;
+        _search.Focus();
+        _search.RaiseEvent(new TextInputEventArgs { RoutedEvent = TextInputEvent, Text = e.Text });
+        e.Handled = true;
+    }
+
+    private void FocusFirstResult()
+    {
+        if (_results.ItemCount == 0) return;
+        _results.SelectedIndex = 0;
+        _results.ScrollIntoView(0);
+        _results.UpdateLayout();
+        _results.ContainerFromIndex(0)?.Focus();
+    }
+
+    private void OnPopupKeyDown(object? sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Down when _search.IsKeyboardFocusWithin:
+                FocusFirstResult();
+                break;
+            case >= Key.A and <= Key.Z or >= Key.D0 and <= Key.D9 or Key.Space
+                when _results.IsKeyboardFocusWithin && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift:
+                _search.Focus();
+                return;
+            case Key.Back when _results.IsKeyboardFocusWithin:
+                _search.Focus();
+                _search.RaiseEvent(new KeyEventArgs
+                {
+                    RoutedEvent = KeyDownEvent, Key = e.Key, KeyModifiers = e.KeyModifiers, PhysicalKey = e.PhysicalKey
+                });
+                break;
+            case Key.Escape:
+                Flyout?.Hide();
+                Focus();
+                break;
+            case Key.Enter:
+            case Key.Tab:
+                Commit();
+                Focus();
+                if (e.Key == Key.Tab)
+                    TopLevel.GetTopLevel(this)?.FocusManager?.TryMoveFocus(
+                        e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? NavigationDirection.Previous : NavigationDirection.Next);
+                break;
+            default:
+                return;
+        }
+        e.Handled = true;
     }
 
     internal static void ObserveWorld(Control picker, Action changed)
@@ -242,17 +309,17 @@ public sealed class MaterialPicker : Button
         var query = _search.Text?.Trim() ?? string.Empty;
         var choices = MaterialChoice.VisibleCatalog(Kind, this).Where(choice => choice.Matches(query)).ToArray();
         _results.ItemsSource = choices;
-        if (query.Length == 0 && choices.FirstOrDefault(item => item.Id == SelectedId) is { } selected)
-        {
-            _results.SelectedItem = selected;
-            _results.ScrollIntoView(selected);
-        }
+        _results.SelectedItem = query.Length == 0
+            ? choices.FirstOrDefault(item => item.Id == SelectedId)
+            : choices.FirstOrDefault();
+        if (_results.SelectedIndex >= 0)
+            _results.ScrollIntoView(_results.SelectedIndex);
     }
 
     private void Commit()
     {
-        if (_results.SelectedItem is not MaterialChoice choice) return;
-        SetCurrentValue(SelectedIdProperty, choice.Id);
+        if (_results.SelectedItem is MaterialChoice choice)
+            SetCurrentValue(SelectedIdProperty, choice.Id);
         Flyout?.Hide();
     }
 

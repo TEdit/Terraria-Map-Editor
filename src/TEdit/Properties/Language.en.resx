@@ -2418,7 +2418,7 @@ Please check that this folder exists and TEdit has read access.
     <value>World Border Overlay</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>Paste to all slots</value>
+    <value>Paste to selected slots</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>Plugins</value>

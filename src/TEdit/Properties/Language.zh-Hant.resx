@@ -1014,7 +1014,7 @@
     <value>世界邊界覆蓋</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>貼上到所有插槽</value>
+    <value>貼上到選取的插槽</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>插件</value>

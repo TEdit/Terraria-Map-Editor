@@ -502,7 +502,7 @@ public sealed class PlayerEditorTests : IDisposable
             editor.BankIndex = i;
             editor.Bank.Paste();
             await Assert.That(editor.Bank.Selected.Item.StackSize).IsEqualTo(33);
-            await Assert.That(editor.Bank.Selected.Item.Favorited).IsEqualTo(i == 3);
+            await Assert.That(editor.Bank.Selected.Item.Favorited).IsFalse();
             editor.Bank.Selected.Item.StackSize = i + 1;
         }
         editor.SaveCopy(_copy);
@@ -513,7 +513,74 @@ public sealed class PlayerEditorTests : IDisposable
         await Assert.That(result.Bank2[0].StackSize).IsEqualTo(2);
         await Assert.That(result.Bank3[0].StackSize).IsEqualTo(3);
         await Assert.That(result.Bank4[0].StackSize).IsEqualTo(4);
-        await Assert.That(result.Bank4[0].Favorited).IsTrue();
+        await Assert.That(result.Bank4[0].Favorited).IsFalse();
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    public async Task InventoryAndVoidVaultPasteKeepDestinationFavoritesEvenForEmptySlots(
+        bool sourceFavorite, bool destinationFavorite)
+    {
+        var editor = Load();
+        editor.BankIndex = 3;
+        var inventory = editor.Inventory;
+        var vault = editor.Bank;
+        inventory.Selected.Item.Favorited = sourceFavorite;
+        inventory.Selected.Item.Prefix = 3;
+        inventory.Copy();
+        vault.Assign(new PlayerItem(1, 7, favorited: destinationFavorite));
+        vault.Paste();
+        vault.Selected.Item.NetId.ShouldBe(2);
+        vault.Selected.Item.StackSize.ShouldBe(33);
+        vault.Selected.Item.Prefix.ShouldBe((byte)3);
+        vault.Selected.Item.Favorited.ShouldBe(destinationFavorite);
+
+        // Copying an empty slot is different from having no clipboard yet.
+        vault.Copy(vault.Slots[1]);
+        inventory.Paste();
+        inventory.Selected.Item.NetId.ShouldBe(0);
+        inventory.Selected.Item.StackSize.ShouldBe(0);
+        inventory.Selected.Item.Prefix.ShouldBe((byte)0);
+        inventory.Selected.Item.Favorited.ShouldBe(sourceFavorite);
+        editor.SaveCopy(_copy);
+        var result = PlayerFile.Load(_copy);
+        await Assert.That(result.Bank4[0].Favorited).IsEqualTo(destinationFavorite);
+        await Assert.That(result.Inventory[0].Favorited).IsEqualTo(sourceFavorite);
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task EquipmentAndDyeClipboardSurvivesInventoryCopyAndLoadoutChanges()
+    {
+        var editor = Load();
+        var equipment = editor.Equipment;
+        equipment.Assign(new PlayerItem(3, 1, 2, favorited: true));
+        equipment.AssignDye(new PlayerItem(4, 1));
+        equipment.Copy();
+        equipment.Clear();
+        editor.Inventory.Paste();
+        editor.Inventory.Selected.Item.NetId.ShouldBe(2);
+        editor.Inventory.Copy();
+        editor.Inventory.Clear();
+
+        editor.LoadoutIndex = 2;
+        var target = editor.Equipment.Selected;
+        target.Dye!.Favorited = true;
+        editor.Equipment.Paste();
+        target.Item.NetId.ShouldBe(3);
+        target.Item.Prefix.ShouldBe((byte)2);
+        target.Item.Favorited.ShouldBeFalse();
+        target.Dye.NetId.ShouldBe(4);
+        target.Dye.Favorited.ShouldBeTrue();
+
+        editor.Equipment.Copy(editor.Equipment.Slots[1]);
+        editor.Equipment.Paste();
+        target.Item.NetId.ShouldBe(0);
+        target.Dye.NetId.ShouldBe(0);
+        target.Dye.Favorited.ShouldBeTrue();
+        editor.Bank.Paste();
+        await Assert.That(editor.Bank.Selected.Item.NetId).IsEqualTo(2);
+        await Assert.That(editor.Bank.Selected.Item.StackSize).IsEqualTo(33);
     }
 
     public void Dispose()

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -89,6 +90,14 @@ public class ObjectEditorTests
                 Dispatcher.UIThread.RunJobs();
             }
             Click(Language.menu_copyfirstitem);
+            var list = editor.GetVisualDescendants().OfType<ListBox>().Single(l => l.ItemsSource is List<SlotDraft>);
+            var row = list.ContainerFromIndex(0)!.TranslatePoint(new Point(10, 10), window)!.Value;
+            window.MouseMove(row);
+            window.MouseDown(row, MouseButton.Left);
+            window.MouseUp(row, MouseButton.Left);
+            window.KeyPressQwerty(PhysicalKey.A, RawInputModifiers.Control);
+            window.KeyReleaseQwerty(PhysicalKey.A, RawInputModifiers.Control);
+            list.SelectedItems!.Count.ShouldBe(chest.Items.Count);
             Click(Language.menu_pasteall);
             await Assert.That(chest.Items[1].NetId).IsEqualTo(0);
             Click(Language.specialtile_button_save);

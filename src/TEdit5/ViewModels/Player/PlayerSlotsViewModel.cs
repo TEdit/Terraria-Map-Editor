@@ -105,17 +105,31 @@ public sealed class PlayerSlotsViewModel : ReactiveObject
     public void Copy(PlayerSlot? slot = null)
     {
         slot ??= Selected;
-        Editor.Clipboard = slot.Item.Copy();
-        Editor.ClipboardDye = slot.Dye?.Copy();
+        if (slot.Dye is { } dye)
+            Editor.EquipmentClipboard = (slot.Item.Copy(), dye.Copy());
+        else
+            Editor.Clipboard = slot.Item.Copy();
     }
 
     public void Paste(PlayerSlot? slot = null)
     {
-        if (Editor.Clipboard is not { } source) return;
         slot ??= Selected;
-        AssignTo(slot.Item, source, slot.CanFavorite);
-        if (slot.Dye is { } dye && Editor.ClipboardDye is { } dyeSource)
-            AssignTo(dye, dyeSource, slot.CanFavorite);
+        if (slot.Dye is { } dye)
+        {
+            if (Editor.EquipmentClipboard is not { } equipment) return;
+            PasteItem(slot.Item, equipment.Item);
+            PasteItem(dye, equipment.Dye);
+        }
+        else if (Editor.Clipboard is { } source)
+            PasteItem(slot.Item, source);
+
+        // Like the WPF editor, paste keeps the destination's favorite flag.
+        static void PasteItem(PlayerItem target, PlayerItem source)
+        {
+            target.NetId = source.NetId;
+            target.Prefix = source.Prefix;
+            target.StackSize = source.StackSize;
+        }
     }
 
     public void Clear(PlayerSlot? slot = null)

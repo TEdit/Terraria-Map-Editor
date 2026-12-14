@@ -1014,7 +1014,7 @@
     <value>世界边界范围</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>粘贴到所有栏位</value>
+    <value>粘贴到所选栏位</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>插件</value>

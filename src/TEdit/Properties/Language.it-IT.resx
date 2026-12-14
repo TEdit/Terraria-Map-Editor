@@ -1014,7 +1014,7 @@ Premi riprova per scegliere una nuova cartella o annulla per usare {0} come perc
     <value>Sovrapposizione del Confine del Mondo</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>Incolla in tutti gli slot</value>
+    <value>Incolla negli slot selezionati</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>Plugin</value>

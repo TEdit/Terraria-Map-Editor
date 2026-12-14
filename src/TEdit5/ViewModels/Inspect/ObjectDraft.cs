@@ -66,6 +66,12 @@ internal sealed class SlotDraft(string label, Item item, Action<Item> commit,
 /// <summary>Cancel discards the draft. Keep untouched slots intact, including opaque mod data.</summary>
 internal sealed class ObjectDraft
 {
+    private readonly string _originalText;
+    private readonly int _originalTreeData;
+    private bool _entityEdited;
+    public bool HasChanges => Text != _originalText || TreeData != _originalTreeData ||
+        _entityEdited || Slots.Any(slot => slot.Edited);
+
     public ObjectTarget Target { get; }
     public string Text { get; set; } = "";
     public TileEntity? Entity { get; }
@@ -92,6 +98,7 @@ internal sealed class ObjectDraft
                 Entity = entity.Copy();
                 // TileEntity.Copy intentionally omits the instance ID for paste.
                 Entity.Id = entity.Id;
+                Entity.PropertyChanged += (_, _) => _entityEdited = true;
                 if (entity.EntityType is TileEntityType.ItemFrame or TileEntityType.WeaponRack or
                     TileEntityType.FoodPlatter or TileEntityType.DeadCellsDisplayJar)
                     Slots.Add(new(Language.tileentity_items, entity.ToItem(), entity.FromItem, entity.EntityType switch
@@ -114,6 +121,8 @@ internal sealed class ObjectDraft
                 TreeData = world.Tiles[tree.X, tree.Y].V;
                 break;
         }
+        _originalText = Text;
+        _originalTreeData = TreeData;
     }
 
     private void AddSlots(IList<TileEntityItem> slots, bool dye)
