@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Optional beta version (for example 5.3-beta6). Leave blank for 5.3-beta5.
+        description: Optional beta version (for example 5.3-beta7). Leave blank for 5.3-beta6.
         type: string
         required: false
 
@@ -39,7 +39,7 @@ jobs:
         id: version
         shell: bash
         env:
-          VERSION: ${{ inputs.version || '5.3-beta5' }}
+          VERSION: ${{ inputs.version || '5.3-beta6' }}
         run: |
           component='(0|[1-9][0-9]{0,4})'
           number='(0|[1-9][0-9]{0,8})'
