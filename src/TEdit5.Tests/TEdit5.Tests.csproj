@@ -9,7 +9,7 @@
   <ItemGroup>
     <PackageReference Include="TUnit" Version="1.94.0" />
     <PackageReference Include="Shouldly" Version="4.3.0" />
-    <PackageReference Include="Avalonia.Headless" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
     <ProjectReference Include="..\TEdit5\TEdit5.csproj" />
     <Using Include="Shouldly" />
     <Compile Include="..\TEdit.Tests\Mcp\DesktopParity.cs" Link="Mcp\DesktopParity.cs" />
