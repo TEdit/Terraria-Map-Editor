@@ -43,7 +43,14 @@ public abstract class DesktopGlSurface : OpenGlControlBase
     {
         GlVersion[] profiles = [new(GlProfileType.OpenGL, 3, 3, true), new(GlProfileType.OpenGL, 2, 1)];
         if (OperatingSystem.IsWindows())
-            return builder.With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Wgl], WglProfiles = profiles });
+            return builder.With(new Win32PlatformOptions
+            {
+                RenderingMode = [Win32RenderingMode.Wgl],
+                WglProfiles = profiles,
+                // Keep ServerCompositor and SwapBuffers on the UI thread (HWND owner) to avoid
+                // cross-thread WGL presentation stalls on the UI-thread-owned window.
+                ShouldRenderOnUIThread = true
+            });
         if (OperatingSystem.IsMacOS())
             return builder.With(new AvaloniaNativePlatformOptions { RenderingMode = [AvaloniaNativeRenderingMode.OpenGl] });
         if (wayland)
