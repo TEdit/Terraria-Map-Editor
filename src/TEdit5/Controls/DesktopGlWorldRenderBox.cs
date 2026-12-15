@@ -43,6 +43,7 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
     private PointerPoint? _last;
     private IMouseTool? _pressedTool;
     private bool _hover;
+    private KeyModifiers _lastModifiers;
     // The toolbar displays whole percentages. The map API accepts fractional zooms such as 0.125.
     private double? _mapZoom;
     private double Zoom => _mapZoom ?? (_document?.Zoom ?? 100) / 100.0;
@@ -268,7 +269,7 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         double distance = (fast ? 50 : 10) / Zoom;
         _center = new Point(Math.Clamp(_center.X + dx * distance, 0, doc.World.TilesWide),
             Math.Clamp(_center.Y + dy * distance, 0, doc.World.TilesHigh));
-        if (_last is { } point && IsPointerOver) Track(point);
+        RefreshTracked(doc);
         RequestNextFrameRendering();
     }
 
@@ -422,88 +423,130 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         if (e.Handled || _document is not { } doc) return;
         Focus();
         var (point, modifiers, holdPan) = ResolvePointer(e);
+        _lastModifiers = modifiers;
         var tile = Track(point);
-        if (holdPan || point.Properties.IsMiddleButtonPressed)
-            _pan = point.Position;
-        else if (!point.Properties.IsLeftButtonPressed && !point.Properties.IsRightButtonPressed) return;
-        else if (doc.Paste is { } paste)
+        bool pan = holdPan || point.Properties.IsMiddleButtonPressed;
+        if (point.Properties.IsMiddleButtonPressed) _pan = point.Position;
+        if (!pan && _pressedTool == null && _drag == null)
         {
-            e.Handled = true;
-            if (point.Properties.IsRightButtonPressed)
+            if (!point.Properties.IsLeftButtonPressed && !point.Properties.IsRightButtonPressed) return;
+            if (doc.Paste is { } paste)
             {
-                paste.Cancel();
-                return;
+                e.Handled = true;
+                if (point.Properties.IsRightButtonPressed)
+                {
+                    paste.Cancel();
+                    return;
+                }
+                if (!point.Properties.IsLeftButtonPressed) return;
+                if (doc.InstantPaste)
+                {
+                    if (!_hover || doc.Operation != null) return;
+                    try { await paste.StampAsync(); }
+                    catch (Exception ex) { await DialogService.MessageAsync(this, Language.common_error, ex.Message); }
+                    return;
+                }
+                var edge = PasteDrag.HitTest(paste, point.Position, Origin, Zoom, Scale);
+                if (!_hover && edge == default) return;
+                if (edge == default && (tile.X < paste.X || tile.X >= paste.X + paste.Width ||
+                    tile.Y < paste.Y || tile.Y >= paste.Y + paste.Height))
+                {
+                    paste.X = (int)tile.X;
+                    paste.Y = (int)tile.Y;
+                }
+                _drag = new PasteDrag(paste.X, paste.Y, paste.Width, paste.Height, (int)tile.X, (int)tile.Y, edge.X, edge.Y);
             }
-            if (!point.Properties.IsLeftButtonPressed) return;
-            if (doc.InstantPaste)
+            else if (_hover)
             {
-                if (!_hover || doc.Operation != null) return;
-                try { await paste.StampAsync(); }
-                catch (Exception ex) { await DialogService.MessageAsync(this, Language.common_error, ex.Message); }
-                return;
+                _pressedTool = doc.ToolSelection.ActiveTool;
+                _pressedTool?.Press(doc.WorldEditor, point, tile, modifiers);
             }
-            var edge = PasteDrag.HitTest(paste, point.Position, Origin, Zoom, Scale);
-            if (!_hover && edge == default) return;
-            if (edge == default && (tile.X < paste.X || tile.X >= paste.X + paste.Width ||
-                tile.Y < paste.Y || tile.Y >= paste.Y + paste.Height))
-            {
-                paste.X = (int)tile.X;
-                paste.Y = (int)tile.Y;
-            }
-            _drag = new PasteDrag(paste.X, paste.Y, paste.Width, paste.Height, (int)tile.X, (int)tile.Y, edge.X, edge.Y);
+            else return;
         }
-        else if (_hover)
-        {
-            _pressedTool = doc.ToolSelection.ActiveTool;
-            _pressedTool?.Press(doc.WorldEditor, point, tile, modifiers);
-        }
-        else return;
         e.Pointer.Capture(this);
         e.Handled = true;
+    }
+
+    private void UpdatePan(DocumentViewModel doc, PointerPoint point, bool holdPan)
+    {
+        Vector delta;
+        if (point.Properties.IsMiddleButtonPressed)
+        {
+            if (_pan is not { } last) { _pan = point.Position; return; }
+            delta = (last - point.Position) / Zoom;
+            _pan = point.Position;
+        }
+        else
+        {
+            _pan = null;
+            if (!holdPan || (!_hover && _pressedTool == null && _drag == null) || _last is not { } last) return;
+            delta = (last.Position - point.Position) / Zoom;
+        }
+        _center = new Point(Math.Clamp(_center.X + delta.X, 0, doc.World.TilesWide),
+            Math.Clamp(_center.Y + delta.Y, 0, doc.World.TilesHigh));
+        RequestNextFrameRendering();
+    }
+
+    private void MoveActive(DocumentViewModel doc, PointerPoint point, Point tile, KeyModifiers modifiers)
+    {
+        if (doc.Paste is { } paste)
+        {
+            if (point.Properties.IsLeftButtonPressed && _drag is { } drag)
+                drag.Move(paste, (int)tile.X, (int)tile.Y);
+        }
+        else if (_hover || _pressedTool != null)
+            (_pressedTool ?? doc.ToolSelection.ActiveTool)?.Move(doc.WorldEditor, point, tile, modifiers);
+    }
+
+    private void ReleaseTool(DocumentViewModel doc, PointerPoint point, Point tile, KeyModifiers modifiers)
+    {
+        // Track clamps the cursor for drawing tools. Inspection needs a visible release target.
+        if (!_hover && _pressedTool is ArrowTool arrow) arrow.LeaveWindow(doc.WorldEditor, point, tile);
+        else _pressedTool?.Release(doc.WorldEditor, point, tile, modifiers);
+        _pressedTool = null;
+    }
+
+    private void RefreshTracked(DocumentViewModel doc, bool force = false)
+    {
+        if (_last is not { } point || (!force && !IsPointerOver && _pressedTool == null && _drag == null)) return;
+        var tile = Track(point);
+        if (_pan == null && TopLevel.GetTopLevel(this) is not Views.MainWindow { IsPanHeld: true } &&
+            (_pressedTool != null || _drag != null))
+            MoveActive(doc, point, tile, _lastModifiers);
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         if (_document is not { } doc) return;
         var (point, modifiers, holdPan) = ResolvePointer(e);
-        bool keyboardPan = holdPan && _pressedTool == null && _drag == null;
-        var previous = _pan ?? (keyboardPan && _hover ? _last?.Position : null);
-        if (previous is { } last)
-        {
-            var delta = (last - point.Position) / Zoom;
-            _center = new Point(Math.Clamp(_center.X + delta.X, 0, doc.World.TilesWide),
-                Math.Clamp(_center.Y + delta.Y, 0, doc.World.TilesHigh));
-            if (_pan != null) _pan = point.Position;
-            else RequestNextFrameRendering();
-        }
+        _lastModifiers = modifiers;
+        // Avalonia dispatches chorded button presses and intermediate releases via PointerMoved.
+        UpdatePan(doc, point, holdPan);
         var tile = Track(point);
-        if (_pan != null || keyboardPan) return;
-        if (doc.Paste is { } paste)
+        bool panning = holdPan || point.Properties.IsMiddleButtonPressed;
+        if (!point.Properties.IsLeftButtonPressed && !point.Properties.IsRightButtonPressed)
         {
-            if (point.Properties.IsLeftButtonPressed && e.Pointer.Captured == this)
-                _drag?.Move(paste, (int)tile.X, (int)tile.Y);
+            if (_pressedTool != null) ReleaseTool(doc, point, tile, modifiers);
+            _drag = null;
         }
-        else if (_hover || _pressedTool != null)
-            (_pressedTool ?? doc.ToolSelection.ActiveTool)?.Move(doc.WorldEditor, point, tile, modifiers);
+        if (panning) return;
+        MoveActive(doc, point, tile, modifiers);
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         if (_document is not { } doc) return;
         var (point, modifiers, _) = ResolvePointer(e);
+        _lastModifiers = modifiers;
         var tile = Track(point);
-        // Track clamps the cursor for drawing tools. Inspection needs a visible release target.
-        if (!_hover && _pressedTool is ArrowTool arrow)
+        if (!point.Properties.IsMiddleButtonPressed) _pan = null;
+        bool primary = point.Properties.IsLeftButtonPressed || point.Properties.IsRightButtonPressed;
+        if (!primary)
         {
-            arrow.LeaveWindow(doc.WorldEditor, point, tile);
-            _pressedTool = null;
+            ReleaseTool(doc, point, tile, modifiers);
+            _drag = null;
         }
-        else _pressedTool?.Release(doc.WorldEditor, point, tile, modifiers);
-        if (point.Properties.IsLeftButtonPressed || point.Properties.IsRightButtonPressed) return;
-        _pressedTool = null;
-        _pan = null;
-        _drag = null;
-        e.Pointer.Capture(null);
+        if (!primary && !point.Properties.IsMiddleButtonPressed) e.Pointer.Capture(null);
     }
 
     private void CancelGesture()
@@ -513,6 +556,7 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         _pressedTool = null;
         _pan = null;
         _drag = null;
+        _lastModifiers = KeyModifiers.None;
         _last = null;
         _hover = false;
     }
@@ -536,12 +580,14 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         if (e.Handled || _document == null || e.Delta.Y == 0) return;
-        ZoomAt(Math.Sign(e.Delta.Y), e.GetPosition(this), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
-        Track(e.GetCurrentPoint(this));
+        var (point, modifiers, _) = ResolvePointer(e);
+        _last = point;
+        _lastModifiers = modifiers;
+        ZoomAt(Math.Sign(e.Delta.Y), point.Position, e.KeyModifiers.HasFlag(KeyModifiers.Shift), forceTrack: true);
         e.Handled = true;
     }
 
-    private void ZoomAt(int direction, Point? cursor, bool recenter)
+    private void ZoomAt(int direction, Point? cursor, bool recenter, bool forceTrack = false)
     {
         if (_document is not { } doc || direction == 0) return;
         var middle = new Point(Bounds.Width / 2, Bounds.Height / 2);
@@ -549,7 +595,7 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         var anchor = _center + offset / Zoom;
         SetCameraZoom(doc, Zoom * (direction > 0 ? 2 : .5));
         _center = recenter ? anchor : anchor - offset / Zoom;
-        if (_last is { } point && IsPointerOver) Track(point);
+        RefreshTracked(doc, forceTrack);
         RequestNextFrameRendering();
     }
 }
