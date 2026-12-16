@@ -1,11 +1,18 @@
 namespace TEdit.TexturePacks;
 
+public enum TextureSource { Bundle, Vanilla, Mods }
+
+/// <summary>One result per load, without archive names, asset keys or filesystem locations.</summary>
+public readonly record struct TextureLoadSummary(TextureSource Source, int Count = 0, int Rebuilt = 0,
+    int Skipped = 0, bool MemoryOnly = false, bool InvalidCache = false);
+
 /// <summary>Thread-safe CPU lookup shared by the editor's renderer and preview services.</summary>
 public sealed class TextureCatalog : IDisposable
 {
     private readonly string? _content;
     private readonly string _cache;
     private readonly Action<string>? _log;
+    private readonly Action<TextureLoadSummary, Exception?>? _observe;
     private readonly CancellationTokenSource _shutdown = new();
     private readonly string[] _modRoots;
     private readonly SemaphoreSlim _modRefresh = new(1);
@@ -25,16 +32,18 @@ public sealed class TextureCatalog : IDisposable
     public bool HasContent => _disposed == 0 && (_content != null || _sample.Value != null);
 
     public TextureCatalog(string? contentDirectory, string cacheDirectory,
-        IEnumerable<string>? modRoots = null, Action<string>? log = null)
-        : this(contentDirectory, cacheDirectory, modRoots, log, Path.Combine(AppContext.BaseDirectory, "Content"))
+        IEnumerable<string>? modRoots = null, Action<string>? log = null,
+        Action<TextureLoadSummary, Exception?>? observe = null)
+        : this(contentDirectory, cacheDirectory, modRoots, log, Path.Combine(AppContext.BaseDirectory, "Content"), observe)
     {
     }
 
     internal TextureCatalog(string? contentDirectory, string cacheDirectory, IEnumerable<string>? modRoots,
-        Action<string>? log, string bundleDirectory)
+        Action<string>? log, string bundleDirectory, Action<TextureLoadSummary, Exception?>? observe = null)
     {
         _cache = cacheDirectory;
         _log = log;
+        _observe = observe;
         string file = TexturePack.FileName;
         bool forced = false;
 #if DEBUG
@@ -45,9 +54,15 @@ public sealed class TextureCatalog : IDisposable
         _content = forced || string.IsNullOrWhiteSpace(contentDirectory) ? null : contentDirectory;
         _sample = new Lazy<TexturePack?>(() =>
         {
-            try { return new TexturePack(File.ReadAllBytes(Path.Combine(bundleDirectory, file))); }
+            try
+            {
+                var pack = new TexturePack(File.ReadAllBytes(Path.Combine(bundleDirectory, file)));
+                Report(new(TextureSource.Bundle, pack.Count));
+                return pack;
+            }
             catch (Exception ex)
             {
+                Report(new(TextureSource.Bundle), ex);
                 _log?.Invoke($"Cannot load {file}: {ex.Message}");
                 return null;
             }
@@ -55,6 +70,13 @@ public sealed class TextureCatalog : IDisposable
         Ready = RefreshAsync();
         _modRoots = modRoots?.ToArray() ?? [];
         ModsReady = RefreshModsAsync();
+        if (_modRoots.Length == 0) Report(new(TextureSource.Mods));
+    }
+
+    private void Report(TextureLoadSummary summary, Exception? error = null)
+    {
+        try { _observe?.Invoke(summary, error); }
+        catch (Exception) { /* An observer cannot invalidate a successful load. */ }
     }
 
     /// <summary>Re-scan installed mod archives independently from vanilla sheets.</summary>
@@ -68,13 +90,18 @@ public sealed class TextureCatalog : IDisposable
             {
                 var token = _shutdown.Token;
                 token.ThrowIfCancellationRequested();
-                var mods = ModTexturePack.Build(_modRoots, _cache, _log, token);
+                var mods = ModTexturePack.Build(_modRoots, _cache, _log, token, out int skipped);
                 token.ThrowIfCancellationRequested();
                 _mods = mods;
                 Interlocked.Increment(ref _modGeneration);
+                Report(new(TextureSource.Mods, mods.Count, Skipped: skipped));
             }
             catch (OperationCanceledException) when (_shutdown.IsCancellationRequested) { }
-            catch (Exception ex) { _log?.Invoke($"Mod texture cache unavailable: {ex.Message}"); }
+            catch (Exception ex)
+            {
+                Report(new(TextureSource.Mods), ex);
+                _log?.Invoke($"Mod texture cache unavailable: {ex.Message}");
+            }
             finally { _modRefresh.Release(); }
         });
     }
@@ -90,14 +117,16 @@ public sealed class TextureCatalog : IDisposable
             {
                 var token = _shutdown.Token;
                 token.ThrowIfCancellationRequested();
-                var next = NativeTexturePack.Refresh(_content, Path.Combine(_cache, "Vanilla.tcache"), _log, token);
+                var next = NativeTexturePack.Refresh(_content, Path.Combine(_cache, "Vanilla.tcache"), _log, token, out var summary);
                 token.ThrowIfCancellationRequested();
                 _native = next;
                 Interlocked.Increment(ref _generation);
+                Report(summary);
             }
             catch (OperationCanceledException) when (_shutdown.IsCancellationRequested) { }
             catch (Exception ex)
             {
+                Report(new(TextureSource.Vanilla), ex);
                 _log?.Invoke($"Full texture cache unavailable: {ex.Message}");
                 _native = null;
                 Interlocked.Increment(ref _generation);

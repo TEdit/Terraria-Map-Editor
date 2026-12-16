@@ -23,7 +23,7 @@ internal static class AppTextures
         get
         {
             if (Volatile.Read(ref _catalog) is { } existing) return existing;
-            var sample = new TextureCatalog(null, TexturePaths.CacheDirectory, log: Log);
+            var sample = CreateCatalog(null, TexturePaths.CacheDirectory, []);
             if (Interlocked.CompareExchange(ref _catalog, sample, null) is not { } winner) return sample;
             sample.Dispose();
             return winner;
@@ -66,7 +66,7 @@ internal static class AppTextures
     internal static void Start(string? content, string cache, IEnumerable<string> modRoots)
     {
         Dispatcher.UIThread.VerifyAccess();
-        var catalog = new TextureCatalog(content, cache, modRoots, Log);
+        var catalog = CreateCatalog(content, cache, modRoots);
         var previous = Interlocked.Exchange(ref _catalog, catalog);
         previous?.Dispose();
         ContentDirectory = content;
@@ -115,5 +115,45 @@ internal static class AppTextures
         ContentDirectory = null;
     }
 
-    private static void Log(string message) => Trace.TraceInformation(message);
+    internal static TextureCatalog CreateCatalog(string? content, string cache, IEnumerable<string> modRoots)
+    {
+        DesktopDiagnostics.Info("textures.start", string.IsNullOrWhiteSpace(content) ? "source=bundle" : "source=installed");
+        // Detailed pack traces can include paths, mod names and exception text.
+        // Keep them in the debugger only, separate from the local diagnostics log.
+        return new TextureCatalog(content, cache, modRoots,
+#if DEBUG
+            log: message => Debug.WriteLine(message),
+#endif
+            observe: ReportLoad);
+    }
+
+    internal static void ReportLoad(TextureLoadSummary load, Exception? error)
+    {
+        if (error != null)
+        {
+            DesktopDiagnostics.Warn(load.Source switch
+            {
+                TextureSource.Bundle => "textures.bundle.failed",
+                TextureSource.Vanilla => "textures.cache.failed",
+                _ => "textures.mods.failed"
+            }, error);
+            return;
+        }
+
+        switch (load.Source)
+        {
+            case TextureSource.Bundle:
+                DesktopDiagnostics.Info("textures.bundle.ready", $"sheets={load.Count}");
+                break;
+            case TextureSource.Vanilla:
+                if (load.InvalidCache) DesktopDiagnostics.Warn("textures.cache.invalid");
+                var storage = load.MemoryOnly ? "memory" : load.Count == 0 ? "empty" : "disk";
+                DesktopDiagnostics.Info("textures.cache.ready",
+                    $"sheets={load.Count} rebuilt={load.Rebuilt} skipped={load.Skipped} storage={storage}");
+                break;
+            case TextureSource.Mods:
+                DesktopDiagnostics.Info("textures.mods.ready", $"archives={load.Count} skipped={load.Skipped}");
+                break;
+        }
+    }
 }

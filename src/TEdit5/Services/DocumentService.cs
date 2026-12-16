@@ -2,7 +2,6 @@ using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using TEdit.Terraria.TModLoader;
 using System.Threading.Tasks;
@@ -99,7 +98,7 @@ public sealed class DocumentService : IDocumentService
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 // As in WPF, a read-only backup directory must not prevent opening a world.
-                Trace.TraceWarning(ex.ToString());
+                DesktopDiagnostics.Warn("world.snapshot.failed", ex);
             }
         }
         var source = FileState.Read(path);
@@ -117,22 +116,44 @@ public sealed class DocumentService : IDocumentService
 
     public async Task SaveAsync(DocumentViewModel document, string path, IProgress<ProgressChangedEventArgs> progress, SaveTarget? target = null)
     {
-        path = Path.GetFullPath(path);
-        if (path != CanonicalPath(path) || WorldFiles.SamePath(document.OriginalBackupPath, path))
-            throw new IOException(path);
-        await WriteAsync(document, path, progress, target, autosave: false);
-        SavedFiles.AddOrUpdate(document.World, FileState.Read(path));
-        document.MarkSaved(path);
+        string code = "world.save-as";
+        try
+        {
+            path = Path.GetFullPath(path);
+            if (target == null && document.OriginalBackupPath == null && string.Equals(document.FilePath, path,
+                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                code = "world.save";
+            if (path != CanonicalPath(path) || WorldFiles.SamePath(document.OriginalBackupPath, path))
+                throw new IOException(path);
+            await WriteAsync(document, path, progress, target, autosave: false);
+            SavedFiles.AddOrUpdate(document.World, FileState.Read(path));
+            document.MarkSaved(path);
+            DesktopDiagnostics.Info(code, "status=ok");
+        }
+        catch (Exception error)
+        {
+            DesktopDiagnostics.Warn(code + ".failed", error);
+            throw;
+        }
     }
 
-    public Task AutosaveAsync(DocumentViewModel document, IProgress<ProgressChangedEventArgs> progress)
+    public async Task AutosaveAsync(DocumentViewModel document, IProgress<ProgressChangedEventArgs> progress)
     {
-        Directory.CreateDirectory(_autosaves);
-        string name = Path.GetFileNameWithoutExtension(document.FilePath) ?? $"newworld-{document.World.WorldId}";
-        string path = Path.Combine(_autosaves, name + ".autosave");
-        if (WorldFiles.SamePath(document.OriginalBackupPath, path))
-            path = Path.Combine(_autosaves, name + ".recovered.autosave");
-        return WriteAsync(document, path, progress, null, autosave: true);
+        try
+        {
+            Directory.CreateDirectory(_autosaves);
+            string name = Path.GetFileNameWithoutExtension(document.FilePath) ?? $"newworld-{document.World.WorldId}";
+            string path = Path.Combine(_autosaves, name + ".autosave");
+            if (WorldFiles.SamePath(document.OriginalBackupPath, path))
+                path = Path.Combine(_autosaves, name + ".recovered.autosave");
+            await WriteAsync(document, path, progress, null, autosave: true);
+            DesktopDiagnostics.Info("world.autosave", "status=ok");
+        }
+        catch (Exception error)
+        {
+            DesktopDiagnostics.Warn("world.autosave.failed", error);
+            throw;
+        }
     }
 
     private async Task WriteAsync(DocumentViewModel document, string path, IProgress<ProgressChangedEventArgs> progress,

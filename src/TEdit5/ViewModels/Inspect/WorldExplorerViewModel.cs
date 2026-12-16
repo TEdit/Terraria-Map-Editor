@@ -18,6 +18,7 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
     private static readonly StringComparer Paths = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
     private readonly string _favoritesPath;
     private readonly WorldCache _cache;
+    private readonly bool _selectedFolder;
     private readonly string? _steamWorlds;
     private readonly string[] _recent;
     private readonly Func<IEnumerable<(string UserId, string WorldsPath)>>? _discoverCloud;
@@ -49,6 +50,7 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
         Func<IEnumerable<(string UserId, string WorldsPath)>>? discoverCloud = null)
     {
         _cache = cache;
+        _selectedFolder = !string.IsNullOrWhiteSpace(folder);
         _steamWorlds = preferences?.SteamWorldsPath;
         _recent = preferences?.RecentWorlds?.Take(20).ToArray() ?? [];
         _discoverCloud = discoverCloud;
@@ -158,6 +160,7 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(Visible));
         this.RaisePropertyChanged(nameof(IsEmpty));
         SelectedWorld = Visible.FirstOrDefault(w => Paths.Equals(w.FilePath, previous));
+        if (!IsLoading) ReportFilter();
     }
 
     public async Task RefreshAsync(CancellationToken token)
@@ -187,15 +190,30 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
         ClearPreview();
         var cached = new Dictionary<BackupEntryViewModel, WorldCache.Entry>();
         var sidecars = new Dictionary<BackupEntryViewModel, WorldCache.Snapshot>();
-        var entries = await Task.Run(() => Scan(cached, sidecars, token), token);
-        token.ThrowIfCancellationRequested();
-        _worlds = entries;
+        var scan = new ScanSummary();
+        try
+        {
+            var entries = await Task.Run(() => Scan(cached, sidecars, scan, token), token);
+            token.ThrowIfCancellationRequested();
+            _worlds = entries;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            ReportScan("status=cancelled");
+            throw;
+        }
+        catch (Exception error)
+        {
+            ReportScan("failed", error);
+            throw;
+        }
         _cachedBackups = cached;
         _sidecars = sidecars;
         HasCache = cached.Count != 0;
         if (!_worlds.Any(w => w.IsTModLoader == Modded) && _worlds.Length != 0)
             Modded = !Modded;
         else UpdateVisible();
+        ReportScan(scan.Describe(_selectedFolder, cached.Count, _worlds.Length) + " " + FilterSummary());
     }
 
     internal async Task<string?> ClearCacheAsync(Func<string, Task<bool>> confirm, CancellationToken token)
@@ -231,7 +249,7 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
     }
 
     private WorldEntryViewModel[] Scan(Dictionary<BackupEntryViewModel, WorldCache.Entry> cached,
-        Dictionary<BackupEntryViewModel, WorldCache.Snapshot> sidecars, CancellationToken token)
+        Dictionary<BackupEntryViewModel, WorldCache.Snapshot> sidecars, ScanSummary scan, CancellationToken token)
     {
         if (File.Exists(_favoritesPath))
         {
@@ -246,18 +264,18 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
         var cacheEntries = _cache.Scan(token);
         var generated = cacheEntries.Select(e => e.World.Path).ToHashSet(Paths);
         var worlds = new List<WorldEntryViewModel>();
-        foreach (string directory in new[] { WorldFolder, ModFolder })
+        foreach (var (directory, source) in new[] { (WorldFolder, scan.Vanilla), (ModFolder, scan.Mods) })
         {
             // Read-only discovery and previews can traverse a linked home (e.g. /home
             // -> /var/home). Keep the displayed path, skip file links and leave the
             // stricter ancestor checks in place for backup writes and cache deletion.
-            if (!Directory.Exists(directory)) continue;
+            token.ThrowIfCancellationRequested();
             var files = new Dictionary<string, List<BackupEntryViewModel>>(Paths);
-            foreach (var path in Directory.EnumerateFiles(directory))
+            source.Enumerate(directory, path =>
             {
                 token.ThrowIfCancellationRequested();
                 if (generated.Contains(path) || WorldPath(path) is not { } key ||
-                    !WorldCache.IsPlainFile(new FileInfo(path))) continue;
+                    !WorldCache.IsPlainFile(new FileInfo(path))) return;
                 if (!files.TryGetValue(key, out var backups)) files[key] = backups = [];
                 if (!Paths.Equals(path, key))
                 {
@@ -265,7 +283,7 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
                     backups.Add(backup);
                     if (Sidecar(path) is { } sidecar) sidecars.Add(backup, sidecar);
                 }
-            }
+            });
 
             foreach (var (path, backups) in files)
             {
@@ -279,10 +297,11 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
                 foreach (var backup in backups.OrderByDescending(b => b.Timestamp))
                     world.Backups.Add(backup);
                 worlds.Add(world);
+                source.Found++;
             }
         }
 
-        AddExternalWorlds(worlds, generated, token);
+        AddExternalWorlds(worlds, generated, scan, token);
 
         // Cache names omit both the source directory and the original extension.
         // Keep vanilla and modded recovery files separate even when names collide.
@@ -310,13 +329,10 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
         return worlds.ToArray();
     }
 
-    private void AddExternalWorlds(List<WorldEntryViewModel> worlds, HashSet<string> generated, CancellationToken token)
+    private void AddExternalWorlds(List<WorldEntryViewModel> worlds, HashSet<string> generated, ScanSummary scan, CancellationToken token)
     {
         var seen = worlds.Select(w => w.FilePath).ToHashSet(Paths);
         var roots = new HashSet<string>(Paths) { WorldFolder, ModFolder };
-
-        static bool Unavailable(Exception ex) => ex is IOException or UnauthorizedAccessException
-            or System.Security.SecurityException or ArgumentException or NotSupportedException;
 
         void Add(string file, bool cloud, string? account)
         {
@@ -327,7 +343,11 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
             var info = new FileInfo(path);
             if (!info.Exists)
             {
-                if (!cloud) worlds.Add(new WorldEntryViewModel(path));
+                if (!cloud)
+                {
+                    scan.Recent.Missing = true;
+                    worlds.Add(new WorldEntryViewModel(path));
+                }
                 return;
             }
             if (!WorldCache.IsPlainFile(info)) return;
@@ -337,6 +357,8 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
             entry.IsTModLoader |= WorldCache.IsPlainFile(new FileInfo(DocumentService.SidecarPath(path)));
             if (_favorites.TryGetValue(path, out bool favorite)) entry.IsFavorite = favorite;
             worlds.Add(entry);
+            if (cloud) scan.Cloud.Found++;
+            else scan.Recent.Found++;
         }
 
         void ScanCloud(string? folder, string? user)
@@ -345,12 +367,14 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
             try
             {
                 var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
-                if (!roots.Add(root) || !Directory.Exists(root)) return;
-                foreach (var file in Directory.EnumerateFiles(root))
+                if (!roots.Add(root)) return;
+                scan.Cloud.Enumerate(root, file =>
+                {
                     try { Add(file, true, user); }
-                    catch (Exception ex) when (Unavailable(ex)) { System.Diagnostics.Trace.TraceWarning(ex.Message); }
+                    catch (Exception ex) when (Unavailable(ex)) { scan.Cloud.Inaccessible = true; }
+                });
             }
-            catch (Exception ex) when (Unavailable(ex)) { System.Diagnostics.Trace.TraceWarning(ex.Message); }
+            catch (Exception ex) when (Unavailable(ex)) { scan.Cloud.Inaccessible = true; }
         }
 
         ScanCloud(_steamWorlds, null);
@@ -359,12 +383,13 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
             if (_discoverCloud != null)
                 foreach (var (user, folder) in _discoverCloud()) ScanCloud(folder, user);
         }
-        catch (Exception ex) when (Unavailable(ex)) { System.Diagnostics.Trace.TraceWarning(ex.Message); }
+        catch (Exception ex) when (Unavailable(ex)) { scan.Cloud.Inaccessible = true; }
 
         // Never enumerate the parent directory of a recent external file.
+        scan.Recent.Attempted = _recent.Length != 0;
         foreach (var path in _recent)
             try { Add(path, false, null); }
-            catch (Exception ex) when (Unavailable(ex)) { System.Diagnostics.Trace.TraceWarning(ex.Message); }
+            catch (Exception ex) when (Unavailable(ex)) { scan.Recent.Inaccessible = true; }
     }
 
     private static WorldCache.Snapshot? Sidecar(string path)

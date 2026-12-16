@@ -473,7 +473,11 @@ public partial class MainWindow : Window
                 FileTypeChoices = types, ShowOverwritePrompt = true
             });
             path = result.File?.TryGetLocalPath();
-            if (path == null) return false;
+            if (path == null)
+            {
+                DesktopDiagnostics.Info("world.save-as", "status=cancelled");
+                return false;
+            }
             if (result.SelectedFileType is { } chosen && versions.TryGetValue(chosen.Name, out var selected))
                 target = selected;
             if (target == null && path.EndsWith(".world", StringComparison.OrdinalIgnoreCase))
@@ -483,7 +487,11 @@ public partial class MainWindow : Window
         {
             if (!saveAs && DocumentService.ExternalChange(doc, path!) is string changedPath &&
                 !await DialogService.ConfirmAsync(this, Language.dialog_world_modified_title,
-                    string.Format(Language.dialog_world_modified_prompt, changedPath))) return false;
+                    string.Format(Language.dialog_world_modified_prompt, changedPath)))
+            {
+                DesktopDiagnostics.Info("world.save", "status=overwrite-declined");
+                return false;
+            }
             await Model.SaveAsync(path!, target);
             return true;
         }
