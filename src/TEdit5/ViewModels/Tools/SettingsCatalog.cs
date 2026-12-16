@@ -132,5 +132,19 @@ public sealed partial class SettingsViewModel
         }
         category = string.Format(Language.settings_category_keybindings_format, Language.input_category_tools);
         Add("picker_hold_threshold", SettingKind.Slider, nameof(PickerHoldThresholdMs));
+        if (OperatingSystem.IsBrowser()) RemoveDesktopRows();
+    }
+
+    // These settings control the installed app, its native window or folders outside the page.
+    private void RemoveDesktopRows()
+    {
+        foreach (var (category, rows) in Categories.ToArray())
+        {
+            rows.RemoveAll(row => row.Layer is nameof(UpdateMode) or nameof(UpdateChannel) or nameof(ShowNews)
+                or nameof(ShowSplashScreen) or nameof(ShowCrashReportPrompt) or nameof(EnableMica)
+                or nameof(ScriptTimeoutSeconds) or nameof(EnableTelemetry) or nameof(TerrariaPath)
+                or nameof(SteamWorldsPath) or nameof(SteamWorkshopPath) or nameof(ModFolder));
+            if (rows.Count == 0) Categories.Remove(category);
+        }
     }
 }

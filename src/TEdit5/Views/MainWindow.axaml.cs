@@ -352,14 +352,18 @@ public partial class MainWindow : Window
         Add(help, Language.menu_help_about, () => new AboutWindow().ShowDialog(this));
     }
 
-    internal static (string, string)[] Languages() =>
-    [
+    /// <summary>The browser has no system fonts, and the bundled Inter font lacks these scripts.</summary>
+    internal static bool CanDisplay(string language) =>
+        !OperatingSystem.IsBrowser() || language.Split('-')[0] is not ("ar" or "zh" or "ja" or "ko");
+
+    internal static (string, string)[] Languages() => new[]
+    {
         ("en", Language.menu_language_en), ("ru-RU", Language.menu_language_ru), ("ar-BH", Language.menu_language_ar),
         ("zh-Hans", Language.menu_language_zh), ("pl-PL", Language.menu_language_pl), ("de-DE", Language.menu_language_de),
         ("pt-BR", Language.menu_language_pt), ("es-ES", Language.menu_language_es), ("fr-FR", Language.menu_language_fr),
         ("it-IT", Language.menu_language_it), ("ja-JP", Language.menu_language_ja), ("ko-KR", Language.menu_language_ko),
         ("zh-Hant", Language.menu_language_zh_hant)
-    ];
+    }.Where(language => CanDisplay(language.Item1)).ToArray();
 
     private void SelectAll()
     {

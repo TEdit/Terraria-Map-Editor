@@ -1,0 +1,8 @@
+html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #2d2d2d; }
+#splash {
+  position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 24px; background: #2d2d2d; color: #ccc; font: 14px system-ui, sans-serif;
+}
+#splash p { margin: 0; max-width: 40em; padding: 0 1em; text-align: center; }
+#splash progress { width: 240px; accent-color: #3cc83c; }
+#splash.failed progress { display: none; }

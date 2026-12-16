@@ -81,6 +81,7 @@ src/TEdit.Tests/WorldFiles/**/*.wld
 /artifacts/
 *.flatpak
 *.tcache
+.wrangler/
 
 # Optional texture pack comparisons generated from a local installation
 /src/TEdit.TexturePacks/Content/Vanilla.full.tpack

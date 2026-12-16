@@ -479,7 +479,9 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         else
         {
             _pan = null;
-            if (!holdPan || (!_hover && _pressedTool == null && _drag == null) || _last is not { } last) return;
+            // A held button captures the pointer, so a drag may start or continue in the margin around the world.
+            bool dragging = point.Properties.IsLeftButtonPressed || point.Properties.IsRightButtonPressed;
+            if (!holdPan || (!_hover && !dragging) || _last is not { } last) return;
             delta = (last.Position - point.Position) / Zoom;
         }
         _center = new Point(Math.Clamp(_center.X + delta.X, 0, doc.World.TilesWide),
@@ -572,7 +574,8 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
     protected override void OnPointerExited(PointerEventArgs e)
     {
         _hover = false;
-        if (e.Pointer.Captured != this && _document is { } doc)
+        // Browsers send the wheel through a second pointer, which never holds the capture of an active drag.
+        if (_pressedTool == null && e.Pointer.Captured != this && _document is { } doc)
             doc.ToolSelection.ActiveTool?.LeaveWindow(doc.WorldEditor, e.GetCurrentPoint(this), doc.CursorTileCoordinate);
         RequestNextFrameRendering();
     }

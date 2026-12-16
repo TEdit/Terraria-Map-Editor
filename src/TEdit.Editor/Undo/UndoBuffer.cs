@@ -27,9 +27,15 @@ public class UndoBuffer : IDisposable
     private readonly Channel<FlushBatch> _flushQueue = Channel.CreateUnbounded<FlushBatch>(
         new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
     private readonly Task _writerTask;
+    // Undo, redo and disposal wait synchronously for pending writes. A single-threaded browser
+    // runtime cannot wait, so it finishes every write before returning to the caller.
+    private readonly bool _inline;
 
-    public UndoBuffer(string fileName, World world)
+    public UndoBuffer(string fileName, World world) : this(fileName, world, OperatingSystem.IsBrowser()) { }
+
+    internal UndoBuffer(string fileName, World world, bool inline)
     {
+        _inline = inline;
         file = Path.GetFileNameWithoutExtension(fileName);
         Debug.WriteLine($"Creating UNDO file {fileName}");
         _writer = new BinaryWriter(new FileStream(fileName, FileMode.Create), System.Text.Encoding.UTF8, false);
@@ -37,40 +43,43 @@ public class UndoBuffer : IDisposable
         _world = world;
 
         // Start background writer
-        _writerTask = BackgroundWriterAsync();
+        _writerTask = _inline ? Task.CompletedTask : BackgroundWriterAsync();
     }
 
     private async Task BackgroundWriterAsync()
     {
         await foreach (var batch in _flushQueue.Reader.ReadAllAsync().ConfigureAwait(false))
+            WriteBatch(batch);
+    }
+
+    private void WriteBatch(FlushBatch batch)
+    {
+        foreach (var tile in batch.TileOrder)
         {
-            foreach (var tile in batch.TileOrder)
+            if (!batch.UndoTiles.TryGetValue(tile, out var locations))
+                continue;
+
+            // Serialize tile data
+            byte[] tileData = World.SerializeTileData(
+                tile,
+                (int)batch.Version,
+                batch.MaxTileId,
+                batch.MaxWallId,
+                batch.TileFrameImportant,
+                out int dataIndex,
+                out int headerIndex);
+
+            _writer.Write(tileData, headerIndex, dataIndex - headerIndex);
+
+            // Write location count and locations
+            _writer.Write(locations.Count);
+            foreach (var loc in locations)
             {
-                if (!batch.UndoTiles.TryGetValue(tile, out var locations))
-                    continue;
-
-                // Serialize tile data
-                byte[] tileData = World.SerializeTileData(
-                    tile,
-                    (int)batch.Version,
-                    batch.MaxTileId,
-                    batch.MaxWallId,
-                    batch.TileFrameImportant,
-                    out int dataIndex,
-                    out int headerIndex);
-
-                _writer.Write(tileData, headerIndex, dataIndex - headerIndex);
-
-                // Write location count and locations
-                _writer.Write(locations.Count);
-                foreach (var loc in locations)
-                {
-                    _writer.Write(loc.X);
-                    _writer.Write(loc.Y);
-                }
+                _writer.Write(loc.X);
+                _writer.Write(loc.Y);
             }
-            _uniqueTileGroupsWritten += batch.UndoTiles.Count;
         }
+        _uniqueTileGroupsWritten += batch.UndoTiles.Count;
     }
 
     private readonly Dictionary<Tile, HashSet<Vector2Int32>> _undoTiles = new();
@@ -253,7 +262,8 @@ public class UndoBuffer : IDisposable
         }
 
         // Queue for background serialization + writing — returns instantly
-        if (!_flushQueue.Writer.TryWrite(batch))
+        if (_inline) WriteBatch(batch);
+        else if (!_flushQueue.Writer.TryWrite(batch))
             throw new InvalidOperationException("The undo buffer is closed.");
         _hasQueuedTiles = true;
     }
@@ -280,9 +290,21 @@ public class UndoBuffer : IDisposable
         var modWalls = _modWallOverlays.ToList();
 
         // Chain finalization after background writer completes
+        if (_inline)
+        {
+            FinishFile();
+            return _closeTask = Task.CompletedTask;
+        }
         _closeTask = Task.Run(async () =>
         {
             await _writerTask.ConfigureAwait(false);
+            FinishFile();
+        });
+
+        return _closeTask;
+
+        void FinishFile()
+        {
             World.SaveChests(chests, _writer, (int)version);
             World.SaveSigns(signs, _writer, (int)version);
             World.SaveTileEntities(tileEntities, _writer, version);
@@ -292,9 +314,7 @@ public class UndoBuffer : IDisposable
             _writer.Close();
             _writer.Dispose();
             _writer = null;
-        });
-
-        return _closeTask;
+        }
     }
 
     /// <summary>

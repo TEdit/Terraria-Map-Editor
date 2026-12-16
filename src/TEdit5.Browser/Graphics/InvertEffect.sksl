@@ -1,0 +1,8 @@
+// Port of TEdit/Content/InvertEffect.fx. For premultiplied color, inverted = A - RGB.
+uniform shader sprite;
+uniform half4 tint;
+
+half4 main(float2 uv) {
+    half4 color = sprite.eval(uv) * tint;
+    return half4(color.aaa - color.rgb, color.a);
+}

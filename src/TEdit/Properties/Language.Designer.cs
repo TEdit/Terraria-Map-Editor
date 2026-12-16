@@ -1132,6 +1132,42 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} is already saved in this browser. Replace it?.
+        /// </summary>
+        public static string browser_overwrite_prompt {
+            get {
+                return ResourceManager.GetString("browser_overwrite_prompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Format.
+        /// </summary>
+        public static string browser_save_format {
+            get {
+                return ResourceManager.GetString("browser_save_format", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to File name.
+        /// </summary>
+        public static string browser_save_name {
+            get {
+                return ResourceManager.GetString("browser_save_name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to TEdit could not keep your files in this browser. Download your world before you close this page. {0}.
+        /// </summary>
+        public static string browser_storage_failed {
+            get {
+                return ResourceManager.GetString("browser_storage_failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Crescent.
         /// </summary>
         public static string BrushShape_Crescent {

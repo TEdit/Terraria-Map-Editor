@@ -59,6 +59,31 @@ public class ModTileUndoTests : IDisposable
         return new List<TagCompound> { g };
     }
 
+    // The browser build has one thread, so it writes inline. Both paths must produce the same file.
+    [Test]
+    public void UndoBuffer_InlineWritesMatchBackgroundWrites()
+    {
+        byte[] Write(bool inline)
+        {
+            var fileName = GetTestFileName();
+            using (var buffer = new UndoBuffer(fileName, null!, inline))
+            {
+                for (int batch = 0; batch < 3; batch++)
+                {
+                    for (int i = 0; i < 500; i++)
+                        buffer.Add(new Vector2Int32(i, batch), new Tile { IsActive = true, Type = (ushort)(i % 7), Wall = (ushort)batch });
+                    buffer.SaveTileData();
+                }
+                buffer.Close();
+            }
+            return File.ReadAllBytes(fileName);
+        }
+
+        var inlineFile = Write(true);
+        inlineFile.Length.ShouldBeGreaterThan(1500 * 8);
+        inlineFile.ShouldBe(Write(false));
+    }
+
     [Test]
     public void UndoBuffer_RoundTrip_ModTilePreservesVirtualId()
     {

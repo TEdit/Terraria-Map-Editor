@@ -21,7 +21,9 @@ public class SidebarViewModel(EditorPreferences preferences)
     public bool Available(SidebarTab id) => id switch
     {
         SidebarTab.NbtExplorer => Document?.World.TwldData != null,
-        SidebarTab.PlayerEditor => Preferences.EnablePlayerEditor,
+        // Player files need AES, and scripts need a second thread that can interrupt them. Browsers provide neither.
+        SidebarTab.PlayerEditor => Preferences.EnablePlayerEditor && !OperatingSystem.IsBrowser(),
+        SidebarTab.Scripting => !OperatingSystem.IsBrowser(),
         _ => Enum.IsDefined(id)
     };
 
