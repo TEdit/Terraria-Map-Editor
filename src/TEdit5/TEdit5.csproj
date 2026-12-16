@@ -34,7 +34,7 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
     <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
-    <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.23" />
+    <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.24" />
 
 	<PackageReference Include="ReactiveUI" Version="28.1.0" />
 	<PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0" PrivateAssets="all" />
