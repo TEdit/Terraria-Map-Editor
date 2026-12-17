@@ -76,13 +76,97 @@ public sealed class WorldSaveSafetyTests : IDisposable
         {
             if (args.PropertyName == nameof(World.FileRevision)) File.WriteAllBytes(changed, external);
         }
+        uint revision = vm.CurrentWorld.FileRevision;
         vm.CurrentWorld.PropertyChanged += Change;
         try { (await vm.SaveUnattendedAsync()).ShouldBe("file_changed"); }
         finally { vm.CurrentWorld.PropertyChanged -= Change; }
         File.ReadAllBytes(changed).ShouldBe(external);
         File.ReadAllBytes(other).ShouldBe(untouched);
-        Directory.GetFiles(_folder.FullName, "*.tmp").ShouldBeEmpty();
+        vm.CurrentWorld.FileRevision.ShouldBe(revision);
+        Directory.GetFileSystemEntries(_folder.FullName).Length.ShouldBe(2);
     }, modded: true);
+
+    [Test]
+    [Arguments("world.twld")]
+    [Arguments("world.wld")]
+    [Arguments("world.twld.TEdit")]
+    public Task ALockedFileNeverLeavesHalfASave(string locked) => Run(async vm =>
+    {
+        (await vm.SaveUnattendedAsync()).ShouldBeNull();
+        var before = Contents();
+        before.Count.ShouldBe(4);
+        uint revision = vm.CurrentWorld.FileRevision;
+        vm.CurrentWorld.Title = "Changed";
+        vm.CurrentWorld.TwldData.RawTag.Set("generation", "changed");
+        // Other programs may still read the file, but not replace it.
+        using (File.Open(Path.Combine(_folder.FullName, locked), FileMode.Open, FileAccess.Read, FileShare.Read))
+            (await vm.SaveUnattendedAsync()).ShouldBe("save_failed");
+        var after = Contents();
+        after["world.wld"].ShouldBe(before["world.wld"]);
+        after["world.twld"].ShouldBe(before["world.twld"]);
+        // Older backups may have moved up, but only as pairs. Nothing temporary is left.
+        after.Keys.ShouldAllBe(name => name.StartsWith("world."));
+        after.Keys.Where(name => name.StartsWith("world.wld")).Select(name => name.Replace(".wld", ".twld"))
+            .ShouldBe(after.Keys.Where(name => name.StartsWith("world.twld")), ignoreOrder: true);
+        vm.CurrentWorld.FileRevision.ShouldBe(revision);
+        vm.HasUnsavedUserChanges.ShouldBeTrue();
+        (await vm.SaveUnattendedAsync()).ShouldBeNull();
+
+        Dictionary<string, string> Contents() => Directory.GetFileSystemEntries(_folder.FullName)
+            .ToDictionary(path => Path.GetFileName(path), path => Convert.ToHexString(File.ReadAllBytes(path)));
+    }, modded: true);
+
+    [Test]
+    public Task AWorldFromElsewhereIsNotSavedOverTheOpenFile() => Run(async vm =>
+    {
+        // As when a replay replaces the open world.
+        var bytes = File.ReadAllBytes(WorldPath);
+        var other = ExecutionWorldFixture.Create();
+        other.LastSave = DateTime.UtcNow.AddHours(1);
+        vm.CurrentWorld = other;
+        (await vm.SaveUnattendedAsync()).ShouldBe("save_path_required");
+        File.ReadAllBytes(WorldPath).ShouldBe(bytes);
+    });
+
+    [Test]
+    public Task AFailedSaveAsKeepsTheCurrentFile() => Run(async vm =>
+    {
+        string blocked = Path.Combine(_folder.FullName, "blocked.wld");
+        Directory.CreateDirectory(blocked);
+        (await vm.SaveWorldFileAsync(279, unattended: true, saveAs: blocked)).ShouldBeFalse();
+        vm.CurrentFile.ShouldBe(WorldPath);
+        string other = Path.Combine(_folder.FullName, "other.wld");
+        (await vm.SaveWorldFileAsync(279, saveAs: other)).ShouldBeTrue();
+        vm.CurrentFile.ShouldBe(other);
+        (await vm.SaveUnattendedAsync()).ShouldBeNull();
+    });
+
+    [Test]
+    public Task APhoneExportKeepsAChangeMadeWhileConverting() => Run(async vm =>
+    {
+        string phone = Path.Combine(_folder.FullName, "phone.world");
+        byte[] external = [1, 2, 3];
+        var accepted = WorldFileState.Read(phone);
+        File.WriteAllBytes(phone, external);
+        await Should.ThrowAsync<WorldFileChangedException>(() =>
+            WorldFiles.SaveAsync(vm.CurrentWorld, phone, 2, winPhone: true, accepted: accepted));
+        File.ReadAllBytes(phone).ShouldBe(external);
+        vm.CurrentWorld.IsWinPhone.ShouldBeFalse();
+        (await vm.SaveWorldFileAsync(saveAsWinPhone: true, saveAs: Path.Combine(_folder.FullName, "new.world"))).ShouldBeTrue();
+        vm.CurrentWorld.IsWinPhone.ShouldBeTrue();
+    });
+
+    [Test]
+    public Task AnUnreadSidecarIsKept() => Run(async vm =>
+    {
+        // For example a damaged sidecar, after the user chose to open the world without it.
+        byte[] unread = [1, 2, 3];
+        File.WriteAllBytes(SidecarPath, unread);
+        WorldFileState.Read(WorldPath).Track(vm.CurrentWorld);
+        (await vm.SaveUnattendedAsync()).ShouldBeNull();
+        File.ReadAllBytes(SidecarPath).ShouldBe(unread);
+        File.ReadAllBytes(SidecarPath + ".TEdit").ShouldBe(unread);
+    });
 
     [Test]
     public Task AWindowsPhoneWorldIsNotReplaced() => Run(async vm =>
@@ -132,8 +216,8 @@ public sealed class WorldSaveSafetyTests : IDisposable
         // Saving as a version converts. After that the open world is a desktop world.
         var bytes = File.ReadAllBytes(phone);
         string desktop = Path.Combine(_folder.FullName, "desktop.wld");
-        vm.CurrentFile = desktop;
-        (await vm.SaveWorldFileAsync(279)).ShouldBeTrue();
+        (await vm.SaveWorldFileAsync(279, saveAs: desktop)).ShouldBeTrue();
+        vm.CurrentFile.ShouldBe(desktop);
         Load(desktop).ShouldBe((false, "Autosaved"));
         world.Title = "Desktop";
         await vm.SaveBeforeCloseAsync();

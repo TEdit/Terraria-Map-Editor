@@ -73,6 +73,8 @@ public class DesktopMcpTests
         await Assert.That(await Run("save")).IsEqualTo("save_path_required");
         doc.FilePath = "phone.world";
         await Assert.That(await Run("save")).IsEqualTo("save_path_required");
+        doc.FilePath = "never-loaded.wld";
+        await Assert.That(await Run("save")).IsEqualTo("save_path_required");
         doc.FilePath = "backup.wld";
         doc.OriginalBackupPath = "backup.wld.bak";
         await Assert.That(await Run("save")).IsEqualTo("save_path_required");

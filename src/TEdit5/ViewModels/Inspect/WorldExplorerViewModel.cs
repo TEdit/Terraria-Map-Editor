@@ -1,3 +1,4 @@
+using TEdit.Terraria.IO;
 using System;
 using System.Collections.Generic;
 using System.IO;

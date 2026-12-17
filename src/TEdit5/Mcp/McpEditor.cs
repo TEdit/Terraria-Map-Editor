@@ -47,7 +47,8 @@ internal sealed class McpEditor(MainWindowViewModel model)
     {
         var document = WorldOperations.Document!;
         if (document.OriginalBackupPath != null || document.FilePath is not { } path ||
-            !Path.GetExtension(path).Equals(".wld", StringComparison.OrdinalIgnoreCase)) return "save_path_required";
+            !Path.GetExtension(path).Equals(".wld", StringComparison.OrdinalIgnoreCase) ||
+            !WorldFileState.IsTracked(document.World, path)) return "save_path_required";
         if (DocumentService.ExternalChange(document, path) != null) return "file_changed";
         try { await model.RunAsync(progress => model.DocumentService.SaveAsync(document, path, progress)); }
         catch (WorldFileChangedException) { return "file_changed"; }

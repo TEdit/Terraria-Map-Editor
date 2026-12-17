@@ -451,7 +451,7 @@ public partial class MainWindow : Window
     {
         if (_current is not { } doc || !Model.CanEdit) return false;
         string? path = doc.FilePath;
-        bool saveAs = choose || doc.OriginalBackupPath != null || !string.Equals(Path.GetExtension(path), ".wld", StringComparison.OrdinalIgnoreCase);
+        bool saveAs = choose || !DocumentService.CanSaveInPlace(doc);
         if (saveAs)
         {
             var types = new List<FilePickerFileType> { WorldType };

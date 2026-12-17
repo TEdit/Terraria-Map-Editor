@@ -43,10 +43,14 @@ public sealed class WorldFileState
     /// <summary>Records the files that <paramref name="world"/> was loaded from or saved to.</summary>
     public void Track(World world) => Tracked.AddOrUpdate(world, this);
 
+    /// <summary>Whether <paramref name="world"/> was loaded from or saved to <paramref name="path"/>.</summary>
+    public static bool IsTracked(World world, string path) =>
+        Tracked.TryGetValue(world, out var state) && WorldFiles.SamePath(state._path, path);
+
     /// <summary>Returns the file that changed since <paramref name="world"/> was loaded or saved, or null.</summary>
     public string? ExternalChange(World world)
     {
-        if (Tracked.TryGetValue(world, out var previous) && SamePath(previous._path, _path))
+        if (Tracked.TryGetValue(world, out var previous) && WorldFiles.SamePath(previous._path, _path))
             return Difference(previous);
         return _world is { } stamp && stamp.Modified > world.LastSave ? _path : null;
     }
@@ -59,7 +63,4 @@ public sealed class WorldFileState
 
     private string? Difference(WorldFileState other) =>
         _world != other._world ? _path : _sidecar != other._sidecar ? TwldFile.PairedSidecarPath(_path) : null;
-
-    private static bool SamePath(string left, string right) => string.Equals(left, right,
-        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 }

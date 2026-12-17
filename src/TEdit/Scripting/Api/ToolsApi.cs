@@ -191,11 +191,12 @@ public class ToolsApi
             System.Windows.Application.Current.Dispatcher.InvokeAsync(() => _wvm.UndoManager.SaveUndoAsync(Properties.Language.history_script))
                 .Task.Unwrap().GetAwaiter().GetResult();
 
-            World.SaveAsync(
+            TEdit.Terraria.IO.WorldFiles.SaveAsync(
                 _wvm.CurrentWorld,
                 filename,
-                versionOverride: (int)version,
-                progress: new Progress<ProgressChangedEventArgs>(_ => { })
+                TEdit.Configuration.UserSettingsService.Current.MaxBackups,
+                version: (int)version,
+                keepSidecar: true
             ).GetAwaiter().GetResult();
 
             System.Windows.Application.Current.Dispatcher.Invoke(() => _wvm.MarkScriptSaveCompleted(filename));
