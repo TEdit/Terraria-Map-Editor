@@ -1103,10 +1103,9 @@ public partial class World
         if (version < 58)
         {
             ushort storedType = tile.Type == 500 ? (ushort)150 : tile.Type;
-            if (storedType > byte.MaxValue)
-                storedType = 0;
-            world.WinPhoneStoredTileTypes![index] = storedType;
-            world.WinPhoneTileHeader1![index] = tile.IsActive && storedType != 0 ? (byte)1 : (byte)0;
+            bool canStore = storedType <= byte.MaxValue;
+            world.WinPhoneStoredTileTypes![index] = canStore ? storedType : (ushort)0;
+            world.WinPhoneTileHeader1![index] = tile.IsActive && canStore ? (byte)1 : (byte)0;
             world.WinPhoneLegacyTileFlags![index] = (byte)(
                 (world.WinPhoneLegacyTileFlags[index] & ~0x70) |
                 (tile.WireRed ? 0x10 : 0) |
