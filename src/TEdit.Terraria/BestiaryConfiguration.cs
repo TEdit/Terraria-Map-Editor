@@ -1,5 +1,6 @@
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using TEdit.Terraria.DataModel;
@@ -18,6 +19,7 @@ public class BestiaryConfiguration
     public List<string> BestiaryNearIDs { get; private set; } = new();
     public List<string> BestiaryKilledIDs { get; private set; } = new();
 
+    [RequiresUnreferencedCode("Newtonsoft.Json finds the members by reflection.")]
     public static BestiaryConfiguration LoadJson(string fileName)
     {
         using (StreamReader file = File.OpenText(fileName))

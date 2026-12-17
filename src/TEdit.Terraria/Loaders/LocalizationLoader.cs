@@ -75,7 +75,7 @@ public static class LocalizationLoader
         try
         {
             using var stream = JsonDataLoader.GetDataStream(resourceName, dataPath);
-            var data = JsonSerializer.Deserialize<LocalizationData>(stream)
+            var data = JsonSerializer.Deserialize(stream, TerrariaJsonContext.Default.LocalizationData)
                 ?? new LocalizationData();
 
             ResolveReferences(data);

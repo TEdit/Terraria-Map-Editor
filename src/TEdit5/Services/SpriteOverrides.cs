@@ -3,9 +3,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using TEdit.Common.Serialization;
 using TEdit.Properties;
 using TEdit.Terraria;
+using TEdit.Terraria.Loaders;
 using TEdit.Terraria.Objects;
 using TEdit.Terraria.TModLoader;
 
@@ -79,7 +79,7 @@ internal sealed class SpriteOverrides(string? dataDirectory)
         try
         {
             using (var stream = new FileStream(staging, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                JsonSerializer.Serialize(stream, file, TEditJsonSerializer.DefaultOptions);
+                JsonSerializer.Serialize(stream, file, TerrariaJsonContext.Shared.ModTileOverrideFile);
             File.Move(staging, path, overwrite: true);
         }
         finally

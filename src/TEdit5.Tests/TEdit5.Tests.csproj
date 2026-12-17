@@ -13,6 +13,7 @@
     <ProjectReference Include="..\TEdit5\TEdit5.csproj" />
     <Using Include="Shouldly" />
     <Compile Include="..\TEdit.Tests\Mcp\DesktopParity.cs" Link="Mcp\DesktopParity.cs" />
+    <Compile Include="..\TEdit.Terraria.Tests\Loaders\JsonMetadataParity.cs" Link="Services\JsonMetadataParity.cs" />
     <None Include="..\TEdit.Tests\WorldFiles\CalamitySmall.wld.zip;..\TEdit.Tests\WorldFiles\CalamitySmall.twld"
           Link="WorldFiles\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

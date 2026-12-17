@@ -25,7 +25,7 @@ public sealed class WorldViewStateStore
         try
         {
             if (!File.Exists(_file)) return;
-            var states = JsonSerializer.Deserialize<Dictionary<string, WorldViewState?>>(File.ReadAllText(_file));
+            var states = JsonSerializer.Deserialize(File.ReadAllText(_file), EditorJsonContext.Default.DictionaryStringWorldViewState);
             if (states == null) return;
             foreach (var (path, state) in states)
                 if (state != null && Key(path) is { } key) _states[key] = state;
@@ -75,7 +75,7 @@ public sealed class WorldViewStateStore
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
-            File.WriteAllText(_file + ".tmp", JsonSerializer.Serialize(_states));
+            File.WriteAllText(_file + ".tmp", JsonSerializer.Serialize(_states, EditorJsonContext.Default.DictionaryStringWorldViewState));
             File.Move(_file + ".tmp", _file, overwrite: true);
             _dirty = false;
         }

@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using TEdit.Common.Serialization;
+using TEdit.Terraria.Loaders;
 
 namespace TEdit.Terraria.DataModel;
 
@@ -132,7 +132,7 @@ public class BackgroundStyleConfiguration
 
     public static BackgroundStyleConfiguration Load(Stream stream)
     {
-        var config = JsonSerializer.Deserialize<BackgroundStyleConfiguration>(stream, TEditJsonSerializer.DefaultOptions)
+        var config = JsonSerializer.Deserialize(stream, TerrariaJsonContext.Shared.BackgroundStyleConfiguration)
             ?? new BackgroundStyleConfiguration();
         config.BuildIndexes();
         return config;

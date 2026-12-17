@@ -6,10 +6,10 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using TEdit.Common.Serialization;
 using TEdit.Geometry;
 using TEdit.Properties;
 using TEdit.Terraria;
+using TEdit.Terraria.Loaders;
 using TEdit.Terraria.Objects;
 using TEdit.Terraria.TModLoader;
 using TEdit.ViewModel;
@@ -270,7 +270,7 @@ public sealed partial class SpriteSheetEditorViewModel : ReactiveObject
     {
         if (!string.Equals(Path.GetExtension(path), ".json", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException(Language.menu_file_saveas);
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(BuildCopy(), TEditJsonSerializer.DefaultOptions);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(BuildCopy(), TerrariaJsonContext.Shared.ModTileOverrideFile);
         await using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, true);
         await stream.WriteAsync(bytes);
     }

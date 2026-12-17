@@ -92,7 +92,7 @@ public sealed partial class EditorPreferences
         var views = new WorldViewStateStore(Path.Combine(Path.GetDirectoryName(PathName)!, "worldViewState.json"));
         try
         {
-            if (File.Exists(PathName) && JsonSerializer.Deserialize<EditorPreferences>(File.ReadAllText(PathName)) is { } settings)
+            if (File.Exists(PathName) && JsonSerializer.Deserialize(File.ReadAllText(PathName), EditorJsonContext.Default.EditorPreferences) is { } settings)
             {
                 settings.PanelOrder ??= [];
                 settings.Layers ??= new();
@@ -119,7 +119,7 @@ public sealed partial class EditorPreferences
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(PathName)!);
-            File.WriteAllText(PathName + ".tmp", JsonSerializer.Serialize(this));
+            File.WriteAllText(PathName + ".tmp", JsonSerializer.Serialize(this, EditorJsonContext.Default.EditorPreferences));
             File.Move(PathName + ".tmp", PathName, true);
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)

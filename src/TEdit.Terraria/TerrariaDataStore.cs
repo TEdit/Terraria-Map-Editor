@@ -161,7 +161,7 @@ public class TerrariaDataStore
         // Load tiles directly to TileProperty
         try
         {
-            var tiles = JsonDataLoader.LoadListFromResource<TileProperty>("tiles.json", dataPath);
+            var tiles = JsonDataLoader.LoadListFromResource("tiles.json", TerrariaJsonContext.Shared.ListTileProperty, dataPath);
             PopulateTiles(tiles);
         }
         catch (FileNotFoundException) { /* optional file */ }
@@ -169,7 +169,7 @@ public class TerrariaDataStore
         // Load walls directly to WallProperty
         try
         {
-            var walls = JsonDataLoader.LoadListFromResource<WallProperty>("walls.json", dataPath);
+            var walls = JsonDataLoader.LoadListFromResource("walls.json", TerrariaJsonContext.Shared.ListWallProperty, dataPath);
             PopulateWalls(walls);
         }
         catch (FileNotFoundException) { }
@@ -177,7 +177,7 @@ public class TerrariaDataStore
         // Load items directly to ItemProperty
         try
         {
-            var items = JsonDataLoader.LoadListFromResource<ItemProperty>("items.json", dataPath);
+            var items = JsonDataLoader.LoadListFromResource("items.json", TerrariaJsonContext.Shared.ListItemProperty, dataPath);
             PopulateItems(items);
         }
         catch (FileNotFoundException) { }
@@ -185,7 +185,7 @@ public class TerrariaDataStore
         // Load NPCs (still uses NpcData as it's simple)
         try
         {
-            var npcs = JsonDataLoader.LoadListFromResource<NpcData>("npcs.json", dataPath);
+            var npcs = JsonDataLoader.LoadListFromResource("npcs.json", TerrariaJsonContext.Shared.ListNpcData, dataPath);
             PopulateNpcs(npcs);
         }
         catch (FileNotFoundException) { }
@@ -193,7 +193,7 @@ public class TerrariaDataStore
         // Load paints directly to PaintProperty
         try
         {
-            var paints = JsonDataLoader.LoadListFromResource<PaintProperty>("paints.json", dataPath);
+            var paints = JsonDataLoader.LoadListFromResource("paints.json", TerrariaJsonContext.Shared.ListPaintProperty, dataPath);
             PopulatePaints(paints);
         }
         catch (FileNotFoundException) { }
@@ -201,7 +201,7 @@ public class TerrariaDataStore
         // Load prefixes
         try
         {
-            var prefixes = JsonDataLoader.LoadListFromResource<PrefixData>("prefixes.json", dataPath);
+            var prefixes = JsonDataLoader.LoadListFromResource("prefixes.json", TerrariaJsonContext.Shared.ListPrefixData, dataPath);
             PopulatePrefixes(prefixes);
         }
         catch (FileNotFoundException) { }
@@ -209,7 +209,7 @@ public class TerrariaDataStore
         // Load global colors
         try
         {
-            var colors = JsonDataLoader.LoadListFromResource<GlobalColorEntry>("globalColors.json", dataPath);
+            var colors = JsonDataLoader.LoadListFromResource("globalColors.json", TerrariaJsonContext.Shared.ListGlobalColorEntry, dataPath);
             PopulateGlobalColors(colors);
         }
         catch (FileNotFoundException) { }
@@ -225,7 +225,7 @@ public class TerrariaDataStore
         // Load bestiary
         try
         {
-            var bestiary = JsonDataLoader.LoadFromResource<BestiaryNpcConfiguration>("bestiaryNpcs.json", dataPath);
+            var bestiary = JsonDataLoader.LoadFromResource("bestiaryNpcs.json", TerrariaJsonContext.Shared.BestiaryNpcConfiguration, dataPath);
             PopulateBestiary(bestiary);
         }
         catch (FileNotFoundException) { }
@@ -261,7 +261,7 @@ public class TerrariaDataStore
         // Load dye color data
         try
         {
-            var dyes = JsonDataLoader.LoadListFromResource<DyeProperty>("dyes.json", dataPath);
+            var dyes = JsonDataLoader.LoadListFromResource("dyes.json", TerrariaJsonContext.Shared.ListDyeProperty, dataPath);
             PopulateDyes(dyes);
         }
         catch (FileNotFoundException) { }
@@ -269,7 +269,7 @@ public class TerrariaDataStore
         // Load secret seed codes
         try
         {
-            var secretSeeds = JsonDataLoader.LoadListFromResource<SecretSeedProperty>("secretSeeds.json", dataPath);
+            var secretSeeds = JsonDataLoader.LoadListFromResource("secretSeeds.json", TerrariaJsonContext.Shared.ListSecretSeedProperty, dataPath);
             PopulateSecretSeeds(secretSeeds);
         }
         catch (FileNotFoundException) { }

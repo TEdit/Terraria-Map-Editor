@@ -56,7 +56,7 @@ public class TextureWrap
     /// <summary>
     /// Which axis to wrap on (U = horizontal, V = vertical).
     /// </summary>
-    [JsonConverter(typeof(JsonStringEnumConverter))]
+    [JsonConverter(typeof(JsonStringEnumConverter<TextureWrapAxis>))]
     public TextureWrapAxis Axis { get; set; } = TextureWrapAxis.None;
 
     /// <summary>
@@ -105,7 +105,7 @@ public class TileProperty : ITile
     public Vector2Short TextureGrid { get; set; } = new Vector2Short(16, 16);
     public Vector2Short FrameGap { get; set; } = new Vector2Short(2, 2);
 
-    [JsonConverter(typeof(JsonStringEnumConverter))]
+    [JsonConverter(typeof(JsonStringEnumConverter<FramePlacement>))]
     public FramePlacement Placement { get; set; }
 
     public bool IsAnimated { get; set; }
@@ -144,7 +144,7 @@ public class TileProperty : ITile
     /// When set, the preview system uses tree-specific texture assembly (tops, branches, trunks)
     /// instead of standard frame-based preview.
     /// </summary>
-    [JsonConverter(typeof(JsonStringEnumConverter))]
+    [JsonConverter(typeof(JsonStringEnumConverter<TreeMode>))]
     public TreeMode TreeMode { get; set; } = TreeMode.None;
 
     /// <summary>

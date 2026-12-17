@@ -2,6 +2,7 @@ using System;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace TEdit.Common.Serialization;
 
@@ -52,7 +53,9 @@ public class InlineNumericArrayConverter<T> : JsonConverter<T>
             if (converter is not InlineNumericArrayConverterFactory)
                 tempOptions.Converters.Add(converter);
         }
-        return JsonSerializer.Deserialize<T>(ref reader, tempOptions);
+        // The copy keeps the caller's metadata source, whether generated or reflection.
+        tempOptions.MakeReadOnly();
+        return JsonSerializer.Deserialize(ref reader, (JsonTypeInfo<T>)tempOptions.GetTypeInfo(typeof(T)));
     }
 
     public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)

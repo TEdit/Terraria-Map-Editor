@@ -4,8 +4,9 @@ using System.IO;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using TEdit.Common.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using TEdit.Geometry;
+using TEdit.Terraria.Loaders;
 using TEdit.Terraria.Objects;
 
 namespace TEdit.Terraria.TModLoader;
@@ -29,7 +30,7 @@ public class ModTileOverride
     /// </summary>
     public short[]? CoordinateHeights { get; set; }
 
-    [JsonConverter(typeof(JsonStringEnumConverter))]
+    [JsonConverter(typeof(JsonStringEnumConverter<TreeMode>))]
     public TreeMode TreeMode { get; set; } = TreeMode.None;
 }
 
@@ -52,7 +53,7 @@ public class ModTileOverrideFile
 public class ModTileConfigStore
 {
     private readonly string _overrideDir;
-    private static readonly JsonSerializerOptions Options = TEditJsonSerializer.DefaultOptions;
+    private static readonly JsonTypeInfo<ModTileOverrideFile> FileInfo = TerrariaJsonContext.Shared.ModTileOverrideFile;
 
     // Cache to avoid repeated disk/resource reads within a session.
     private readonly Dictionary<string, ModTileOverrideFile> _userCache = new();
@@ -101,7 +102,7 @@ public class ModTileConfigStore
         else
         {
             var json = File.ReadAllText(path);
-            result = JsonSerializer.Deserialize<ModTileOverrideFile>(json, Options)
+            result = JsonSerializer.Deserialize(json, FileInfo)
                      ?? new ModTileOverrideFile();
         }
 
@@ -125,7 +126,7 @@ public class ModTileConfigStore
         ModTileOverrideFile? result = null;
         if (stream != null)
         {
-            result = JsonSerializer.Deserialize<ModTileOverrideFile>(stream, Options);
+            result = JsonSerializer.Deserialize(stream, FileInfo);
         }
 
         _bundledCache[modName] = result;
@@ -140,7 +141,7 @@ public class ModTileConfigStore
     {
         Directory.CreateDirectory(_overrideDir);
         var path = GetUserFilePath(modName);
-        var json = JsonSerializer.Serialize(overrideFile, Options);
+        var json = JsonSerializer.Serialize(overrideFile, FileInfo);
         File.WriteAllText(path, json);
         _userCache[modName] = overrideFile; // update cache
     }
