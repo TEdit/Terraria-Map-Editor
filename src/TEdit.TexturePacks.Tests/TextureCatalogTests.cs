@@ -10,6 +10,54 @@ public sealed class TextureCatalogTests : IDisposable
     public void Dispose() => _root.Delete(recursive: true);
 
     [Test]
+    public async Task ReportsOneSummaryPerLoadEvenWhenAssetsAreUnreadable()
+    {
+        WriteXnb("Tiles_0", 42);
+        File.WriteAllBytes(Path.Combine(Images, "Wall_1.xnb"), [1, 2, 3]);
+        WriteMod(12);
+        File.WriteAllBytes(Path.Combine(_root.FullName, "bad.tmod"), [1, 2, 3]);
+        Directory.CreateDirectory(Cache);
+        File.WriteAllBytes(FilePath, [1, 2, 3]);
+        var summaries = new System.Collections.Concurrent.ConcurrentQueue<TextureLoadSummary>();
+        using var catalog = new TextureCatalog(_root.FullName, Cache, [_root.FullName],
+            observe: (result, error) => { if (error == null) summaries.Enqueue(result); });
+        await Task.WhenAll(catalog.Ready, catalog.ModsReady);
+        await Assert.That(summaries.Count).IsEqualTo(2);
+        await Assert.That(summaries.Single(s => s.Source == TextureSource.Vanilla))
+            .IsEqualTo(new TextureLoadSummary(TextureSource.Vanilla, 1, Rebuilt: 1, Skipped: 1, InvalidCache: true));
+        await Assert.That(summaries.Single(s => s.Source == TextureSource.Mods))
+            .IsEqualTo(new TextureLoadSummary(TextureSource.Mods, 1, Skipped: 1));
+
+        for (int i = 0; i < 3; i++)
+        {
+            using var fallback = catalog.Open("Wall_1");
+            await Assert.That(fallback).IsNotNull();
+        }
+        await Assert.That(summaries.Count).IsEqualTo(3);
+        await Assert.That(summaries.Single(s => s.Source == TextureSource.Bundle).Count).IsGreaterThan(0);
+        await catalog.RefreshAsync();
+        await Assert.That(summaries.Last()).IsEqualTo(new TextureLoadSummary(TextureSource.Vanilla, 1, Skipped: 1));
+    }
+
+    [Test]
+    public async Task MissingBundleIsReportedOnceAndObserverCannotChangeLookup()
+    {
+        Exception? failure = null;
+        int loads = 0;
+        using var catalog = new TextureCatalog(null, Cache, null, null, _root.FullName, (result, error) =>
+        {
+            if (result.Source != TextureSource.Bundle) return;
+            failure = error;
+            loads++;
+            throw new InvalidOperationException();
+        });
+        await Assert.That(catalog.HasContent).IsFalse();
+        await Assert.That(catalog.Open("Tiles_0")).IsNull();
+        await Assert.That(loads).IsEqualTo(1);
+        await Assert.That(failure is FileNotFoundException).IsTrue();
+    }
+
+    [Test]
     public async Task OfflineUsesBundledVanillaOnly()
     {
         using var catalog = new TextureCatalog(null, Cache);

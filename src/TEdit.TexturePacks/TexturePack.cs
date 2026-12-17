@@ -16,6 +16,7 @@ internal sealed class TexturePack
     public const int MaxPixels = 32 * 1024 * 1024;
     private readonly byte[] _data;
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.OrdinalIgnoreCase);
+    public int Count => _entries.Count;
     private readonly record struct Entry(int Width, int Height, int Offset, int Length);
 
     // Code zero is transparent. All other codes are local to this sheet.

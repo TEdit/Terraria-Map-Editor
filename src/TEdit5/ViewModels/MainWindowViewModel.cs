@@ -103,12 +103,25 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
 
     public async Task OpenAsync(string path)
     {
-        if (!IsIdle) return;
-        await RunAsync(async progress =>
+        if (!IsIdle)
         {
-            var world = await DocumentService.OpenAsync(path, progress);
-            InstallWorld(world, path);
-        });
+            ReportOpen(WorldLoadResult.Busy);
+            return;
+        }
+        try
+        {
+            await RunAsync(async progress =>
+            {
+                var world = await DocumentService.OpenAsync(path, progress);
+                InstallWorld(world, path);
+            });
+            ReportOpen(WorldLoadResult.Loaded);
+        }
+        catch (Exception error)
+        {
+            DesktopDiagnostics.Warn("world.open.failed", error);
+            throw;
+        }
     }
 
     public void ReplaceDocument(DocumentViewModel next)

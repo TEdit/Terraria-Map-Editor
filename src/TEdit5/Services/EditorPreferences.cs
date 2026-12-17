@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -109,7 +108,7 @@ public sealed partial class EditorPreferences
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
         {
-            Trace.TraceWarning(e.ToString());
+            DesktopDiagnostics.Warn("preferences.load.failed", e);
         }
         return new() { Persist = true, WorldViews = views, SpriteDataDirectory = Path.GetDirectoryName(PathName) };
     }
@@ -123,9 +122,9 @@ public sealed partial class EditorPreferences
             File.WriteAllText(PathName + ".tmp", JsonSerializer.Serialize(this));
             File.Move(PathName + ".tmp", PathName, true);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
         {
-            Trace.TraceWarning(e.ToString());
+            DesktopDiagnostics.Warn("preferences.save.failed", e);
         }
     }
 }

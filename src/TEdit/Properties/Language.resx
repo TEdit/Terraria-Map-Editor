@@ -6194,4 +6194,16 @@ Review the logs for file paths or other personal information before sharing. Ope
   <data name="settings_update_zip_desc" xml:space="preserve">
     <value>Portable ZIP builds only notify you about updates. Choose Disabled to turn off startup checks.</value>
   </data>
+  <data name="browser_save_name" xml:space="preserve">
+    <value>File name</value>
+  </data>
+  <data name="browser_save_format" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="browser_overwrite_prompt" xml:space="preserve">
+    <value>{0} is already saved in this browser. Replace it?</value>
+  </data>
+  <data name="browser_storage_failed" xml:space="preserve">
+    <value>TEdit could not keep your files in this browser. Download your world before you close this page. {0}</value>
+  </data>
 </root>

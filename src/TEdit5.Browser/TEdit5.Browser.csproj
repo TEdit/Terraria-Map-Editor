@@ -1,0 +1,161 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- The Avalonia desktop app, compiled for WebAssembly. Shared sources and markup are linked from TEdit5.
+       See docs/architecture/avalonia-web.md. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <!-- Shared markup addresses avares://TEdit5/. Keep the same assembly name and root namespace. -->
+    <AssemblyName>TEdit5</AssemblyName>
+    <RootNamespace>TEdit5</RootNamespace>
+    <Product>TEdit</Product>
+    <VersionSuffix Condition="'$(Version)' == '' and '$(VersionPrefix)' == '' and '$(VersionSuffix)' == ''">beta.6</VersionSuffix>
+    <VersionPrefix Condition="'$(VersionPrefix)' == ''">5.3.0</VersionPrefix>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);TEDIT_AVALONIA;TEDIT_BROWSER</DefineConstants>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- CS0436: the Skia graphics types intentionally replace MonoGame's types of the same name.
+         CA1416: shared code guards its Windows calls at run time. -->
+    <NoWarn>$(NoWarn);CS0436;CA1416</NoWarn>
+    <!-- A large world needs about 1 GB. 4 GB is the WebAssembly limit. -->
+    <EmccMaximumHeapSize>4294967296</EmccMaximumHeapSize>
+    <!-- Reflection-based JSON preferences, view models and markup are not trim-safe. -->
+    <TrimMode>partial</TrimMode>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>
+    <!-- Smaller native code. Hosts such as Cloudflare Workers reject files over 25 MiB. -->
+    <WasmBitcodeCompileOptimizationFlag>-Oz</WasmBitcodeCompileOptimizationFlag>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Browser" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <!-- Only the managed assembly is used, for value types such as Color, Vector2 and Rectangle. -->
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" ExcludeAssets="native;build;buildTransitive" />
+    <PackageReference Include="BrotliSharpLib" Version="0.3.3" />
+    <PackageReference Include="ReactiveUI" Version="28.1.0" />
+    <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.9" />
+    <PackageReference Include="ReactiveUI.Binding.Avalonia" Version="12.2.0" />
+    <PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" Version="4.159.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TEdit.Common\TEdit.Common.csproj" />
+    <ProjectReference Include="..\TEdit.Editor\TEdit.Editor.csproj" />
+    <ProjectReference Include="..\TEdit.Png\TEdit.Png.csproj" />
+    <ProjectReference Include="..\TEdit.Terraria\TEdit.Terraria.csproj" />
+  </ItemGroup>
+
+  <!-- Shared editor sources. The exclusions are desktop services that Desktop/ and Graphics/ replace. -->
+  <ItemGroup>
+    <Compile Include="..\TEdit5\**\*.cs" LinkBase="Shared"
+             Exclude="..\TEdit5\bin\**;..\TEdit5\obj\**;..\TEdit5\Mcp\**;..\TEdit5\Program.cs;..\TEdit5\App.axaml.cs;
+                      ..\TEdit5\Controls\WorldRenderEngine\DesktopGlContext.cs;..\TEdit5\Controls\WorldRenderEngine\DesktopGlSurface.cs;
+                      ..\TEdit5\Services\DesktopStartup.cs;..\TEdit5\Services\PortableUpdates.cs;
+                      ..\TEdit5\Services\ApplicationInsightsTransport.cs;
+                      ..\TEdit5\ViewModels\MainWindowViewModel.Mcp.cs;..\TEdit5\Views\Tools\SettingsDialog.Mcp.cs;
+                      ..\TEdit5\Views\MainWindow.Placement.cs;..\TEdit5\Views\MainWindow.Language.cs;..\TEdit5\Views\MainWindow.Update.cs" />
+    <Compile Include="..\TEdit5\Mcp\DocumentViewModel.Map.cs" Link="Shared\ViewModels\DocumentViewModel.Map.cs" />
+    <!-- The bundled tpack is the only texture source, so the readers for installed game files, mods and the
+         texture cache stay out. Linked instead of referenced, so the Brotli alias applies. -->
+    <Compile Include="..\TEdit.TexturePacks\TexturePack.cs;..\TEdit.TexturePacks\TextureSheet.cs" LinkBase="TexturePacks" />
+
+    <Compile Include="..\TEdit\Properties\Language.Designer.cs" Link="Properties\Language.Designer.cs" />
+    <Compile Include="..\TEdit\UiLabelResolver.cs;..\TEdit\ProgressLocalization.cs;..\TEdit\Helper\BackgroundNameLocalizer.cs;
+                      ..\TEdit\ViewModel\NpcListItem.cs;..\TEdit\ViewModel\NbtNodeViewModel.cs;..\TEdit\ViewModel\UpdateOptions.cs;
+                      ..\TEdit\ViewModel\WorldEntryViewModel.cs;..\TEdit\ViewModel\BackupEntryViewModel.cs;
+                      ..\TEdit\ViewModel\PointItem.cs;..\TEdit\ViewModel\PaletteTargets.cs;..\TEdit\ViewModel\FilterManager.cs;
+                      ..\TEdit\UI\MouseTile.cs;..\TEdit\View\WorldRenderXna.Layers.cs;
+                      ..\TEdit\Editor\Undo\UndoManager.cs;..\TEdit\Editor\Undo\UndoHistoryEntry.cs;
+                      ..\TEdit\DependencyChecker.Content.cs;..\TEdit\Services\CrashReportSession.cs;
+                      ..\TEdit\Configuration\WindowBounds.cs;..\TEdit\Configuration\PaintToolPreferences.cs;
+                      ..\TEdit\Configuration\ContentVersionFilter.cs;
+                      ..\TEdit\Render\WorldGrid.cs;..\TEdit\Render\GeometryUtils.cs;..\TEdit\Render\PixelMap.cs;
+                      ..\TEdit\Render\BuffTileCache.cs;..\TEdit\Render\BlendRules.cs;..\TEdit\Render\GlowMaskData.cs;
+                      ..\TEdit\Editor\Plugins\PerlinNoise.cs;..\TEdit\Editor\Plugins\ReplayPluginFile.cs;
+                      ..\TEdit\Editor\Plugins\ReplayPluginPlayer.cs;
+                      ..\TEdit\Export\PngExporter.cs;..\TEdit\Export\LeafletTileExporter.cs;
+                      ..\TEdit\Scripting\ScriptApiMetadata.cs;..\TEdit\Scripting\ScriptApiDocGenerator.cs"
+             LinkBase="SharedWpf" />
+
+    <EmbeddedResource Include="..\TEdit\Properties\Language*.resx" Link="Properties\%(Filename)%(Extension)"
+                      ManifestResourceName="TEdit.Properties.%(Filename)" />
+    <EmbeddedResource Include="..\..\PRIVACY.md" LogicalName="TEdit5.PRIVACY.md" />
+    <EmbeddedResource Include="..\TEdit\Resources\JavaScript.xshd;..\TEdit\Resources\Lua.xshd" LogicalName="TEdit.Resources.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\TEdit\Images\favicon-96x96.png" LogicalName="TEdit.Images.favicon-96x96.png" />
+    <EmbeddedResource Include="..\TEdit\Images\Overlays\spawn_marker.png;..\TEdit\Images\Overlays\dungeon_marker.png;..\TEdit\Images\Overlays\grid.png"
+                      LogicalName="TEdit.Images.Overlays.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\TEdit\Scripting\Examples\*.js;..\TEdit\Scripting\Examples\*.lua"
+                      Link="Scripting\Examples\%(Filename)%(Extension)" />
+    <!-- Shared code loads compiled MonoGame effects by these names. Skia compiles the SkSL source at run time. -->
+    <EmbeddedResource Include="Graphics\*.sksl" LogicalName="%(Filename).mgfxo" />
+
+    <AvaloniaResource Include="..\TEdit5\Assets\**" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\TEdit\Images\te.ico" Link="Assets\te.ico" />
+    <AvaloniaResource Include="..\TEdit\Images\te5-logo.png" Link="Assets\te5-logo.png" />
+    <AvaloniaResource Include="..\TEdit\Images\Pixelart\globeTest.png" Link="Assets\globeTest.png" />
+
+    <!-- Program.cs downloads these into the application directory, where shared code reads them. -->
+    <SharedData Include="..\TEdit.TexturePacks\Content\Vanilla.tpack;..\TEdit\MapColors.xml" />
+    <Content Remove="wwwroot\data\**" />
+    <Content Include="@(SharedData->'wwwroot\data\%(Filename)%(Extension)')" />
+  </ItemGroup>
+  <Import Project="..\TEdit5\Scripting\Scripting.props" />
+
+  <!-- Markup with a Window root is copied with BrowserWindow as its root. Everything else is linked unchanged. -->
+  <ItemGroup>
+    <WindowMarkup Include="..\TEdit5\Views\AboutWindow.axaml" Folder="Views\" />
+    <WindowMarkup Include="..\TEdit5\Views\DiagnosticConsentDialog.axaml" Folder="Views\" />
+    <WindowMarkup Include="..\TEdit5\Views\MainWindow.axaml" Folder="Views\" />
+    <WindowMarkup Include="..\TEdit5\Views\Inspect\SpriteSheetEditorWindow.axaml" Folder="Views\Inspect\" />
+    <WindowMarkup Include="..\TEdit5\Views\Inspect\WorldExplorerDialog.axaml" Folder="Views\Inspect\" />
+    <WindowMarkup Include="..\TEdit5\Views\Tools\InputCaptureWindow.axaml" Folder="Views\Tools\" />
+    <WindowMarkup Include="..\TEdit5\Views\Tools\SettingsDialog.axaml" Folder="Views\Tools\" />
+    <WindowMarkup Include="..\TEdit5\Views\WorldPanels\ExpandWorldDialog.axaml" Folder="Views\WorldPanels\" />
+    <WindowMarkup Include="..\TEdit5\Views\WorldPanels\NewWorldDialog.axaml" Folder="Views\WorldPanels\" />
+    <AvaloniaXaml Include="..\TEdit5\**\*.axaml" Link="%(RecursiveDir)%(Filename)%(Extension)"
+                  Exclude="..\TEdit5\bin\**;..\TEdit5\obj\**;..\TEdit5\App.axaml;@(WindowMarkup)" />
+    <AvaloniaXaml Include="@(WindowMarkup->'$(BaseIntermediateOutputPath)markup\%(Folder)%(Filename)%(Extension)')"
+                  Link="%(Folder)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- The development server only serves linked content that also exists under wwwroot. Git ignores the copies. -->
+  <Target Name="CopySharedData" BeforeTargets="BeforeBuild;AssignTargetPaths;ResolveProjectStaticWebAssets">
+    <Copy SourceFiles="@(SharedData)" DestinationFolder="wwwroot\data" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="RewriteWindowMarkup" BeforeTargets="BeforeBuild;GenerateAvaloniaResources;GenerateMSBuildEditorConfigFileCore;CoreCompile"
+          Inputs="%(WindowMarkup.FullPath);$(MSBuildProjectFullPath)"
+          Outputs="$(BaseIntermediateOutputPath)markup\%(WindowMarkup.Folder)%(WindowMarkup.Filename)%(WindowMarkup.Extension)">
+    <PropertyGroup>
+      <_Markup>$([System.IO.File]::ReadAllText('%(WindowMarkup.FullPath)'))</_Markup>
+      <_Markup>$(_Markup.Replace('&lt;Window xmlns=', '&lt;platform:BrowserWindow xmlns:platform="using:TEdit5.Platform" xmlns='))</_Markup>
+      <_Markup>$(_Markup.Replace('&lt;/Window&gt;', '&lt;/platform:BrowserWindow&gt;'))</_Markup>
+      <_Markup>$(_Markup.Replace('&lt;Window.', '&lt;platform:BrowserWindow.').Replace('&lt;/Window.', '&lt;/platform:BrowserWindow.'))</_Markup>
+      <!-- A page cannot show a folder in the system's file manager. -->
+      <_Markup>$(_Markup.Replace('Click="OpenFolder"', 'Click="OpenFolder" IsVisible="False"'))</_Markup>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(BaseIntermediateOutputPath)markup\%(WindowMarkup.Folder)%(WindowMarkup.Filename)%(WindowMarkup.Extension)"
+                      Lines="$([MSBuild]::Escape($(_Markup)))" Overwrite="true" Encoding="UTF-8" />
+  </Target>
+  <ItemGroup>
+    <!-- World loading, saving, editing and rendering. Everything else runs interpreted, which keeps the download small. -->
+    <NativeCode Include="TEdit5;TEdit.Common;TEdit.Editor;TEdit.Terraria;System.Private.CoreLib;System.Collections;System.Linq;
+                         Avalonia.Base;SkiaSharp;BrotliSharpLib" />
+  </ItemGroup>
+
+  <Target Name="SelectNativeCode" BeforeTargets="_WasmAotCompileApp">
+    <ItemGroup>
+      <_AssemblyName Include="@(_WasmAssembliesInternal->'%(Filename)')" />
+      <_AOT_InternalForceInterpretAssemblies Include="@(_AssemblyName->'%(Identity).dll')" Exclude="@(NativeCode->'%(Identity).dll')" />
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -28,7 +28,11 @@ public partial class App : Application
                 System.Globalization.CultureInfo.CurrentUICulture = culture;
                 System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
             }
-            catch (System.Globalization.CultureNotFoundException) { preferences.Language = null; }
+            catch (System.Globalization.CultureNotFoundException error)
+            {
+                DesktopDiagnostics.Warn("preferences.language.failed", error);
+                preferences.Language = null;
+            }
         }
         TEdit.Terraria.LocalizationUiLabels.Resolver = TEdit.UiLabelResolver.Resolve;
         AvaloniaXamlLoader.Load(this);
@@ -81,14 +85,15 @@ public partial class App : Application
 #if !DEBUG
                 DiagnosticConsent.Configure(vm.Preferences, AppContext.GetData("TEdit5.ApplicationInsightsKey") as string);
 #endif
-                var session = DesktopDiagnostics.Start(vm.Preferences.Reporting);
+                DesktopDiagnostics.SetReporting(vm.Preferences.Reporting);
                 desktop.Exit += (_, _) =>
                 {
+                    DesktopDiagnostics.SetReporting(null);
                     vm.Preferences.Reporting?.Dispose();
-                    session?.Discard();
                 };
                 window.Opened += async (_, _) =>
                 {
+                    DesktopDiagnostics.Info("shell.ready");
                     splash?.Close();
                     _ = window.ShowTextureNoticeAsync(vm.Preferences, System.Threading.Tasks.Task.WhenAll(
                         AppTextures.Ready, AppTextures.ModsReady));
@@ -98,14 +103,18 @@ public partial class App : Application
                     {
                         // Camera state is independent of recovery copies and the world's dirty flag.
                         try { vm.SelectedDocument?.SaveCamera?.Invoke(); }
-                        catch (Exception error) { System.Diagnostics.Trace.TraceError(error.ToString()); }
+                        catch (Exception error) { DesktopDiagnostics.Warn("camera.save.failed", error); }
                         try { await vm.AutosaveAsync(); }
-                        catch (Exception error) { System.Diagnostics.Trace.TraceError(error.ToString()); }
+                        catch (Exception) { /* DocumentService records the sanitized autosave failure. */ }
                     };
                     window.Closed += (_, _) => autosave.Stop();
                     autosave.Start();
                     try { await vm.InitializeMcpAsync(); }
-                    catch (Exception ex) { await DialogService.MessageAsync(window, TEdit.Properties.Language.common_error, ex.Message); }
+                    catch (Exception ex)
+                    {
+                        DesktopDiagnostics.Warn("mcp.start.failed", ex);
+                        await DialogService.MessageAsync(window, TEdit.Properties.Language.common_error, ex.Message);
+                    }
                     if (!window.IsVisible) return;
                     await DiagnosticConsent.OfferAsync(window, vm.Preferences);
                     if (!window.IsVisible) return;

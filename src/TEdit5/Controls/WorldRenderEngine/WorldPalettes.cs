@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -77,7 +76,7 @@ internal static class WorldPalettes
                 }
                 catch (Exception ex)
                 {
-                    Trace.TraceWarning(ex.ToString());
+                    DesktopDiagnostics.Warn("renderer.palette.failed", ex);
                     return null;
                 }
             });

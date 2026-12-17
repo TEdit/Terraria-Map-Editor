@@ -53,8 +53,9 @@ internal sealed class ModTexturePack(string path, DateTime stamp, NativeTextureP
     }
 
     public static Dictionary<string, ModTexturePack> Build(string[] roots, string directory,
-        Action<string>? log, CancellationToken token)
+        Action<string>? log, CancellationToken token, out int skipped)
     {
+        skipped = 0;
         var result = new Dictionary<string, ModTexturePack>(StringComparer.OrdinalIgnoreCase);
         var search = new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = true,
             MaxRecursionDepth = 2, AttributesToSkip = FileAttributes.ReparsePoint, MatchCasing = MatchCasing.CaseInsensitive };
@@ -87,6 +88,7 @@ internal sealed class ModTexturePack(string path, DateTime stamp, NativeTextureP
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
+                    skipped++;
                     log?.Invoke($"Cannot cache {file}: {ex.Message}");
                 }
             }

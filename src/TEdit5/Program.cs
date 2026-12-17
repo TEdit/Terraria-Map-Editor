@@ -2,6 +2,7 @@
 using ReactiveUI.Avalonia;
 using System;
 using TEdit5.Controls.WorldRenderEngine;
+using TEdit5.Services;
 
 namespace TEdit5;
 
@@ -17,15 +18,28 @@ class Program
         }
         // Handle installer callbacks before graphics startup. Apply updates only on an approved restart.
         Velopack.VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
+        DesktopDiagnostics.Start();
+        Environment.ExitCode = RunDesktop(args);
+        DesktopDiagnostics.Stop(Environment.ExitCode);
+    }
+
+    private static int RunDesktop(string[] args)
+    {
+        bool wayland = OperatingSystem.IsLinux() && Array.IndexOf(args, "--wayland") >= 0;
+        DesktopDiagnostics.Info("graphics.start", wayland ? "renderer=desktopgl backend=wayland" : "renderer=desktopgl backend=auto");
         // Initialize MonoGame's UI thread and adapter discovery without running its game loop.
         using var platform = new Microsoft.Xna.Framework.Game();
-        bool wayland = OperatingSystem.IsLinux() && Array.IndexOf(args, "--wayland") >= 0;
+        DesktopDiagnostics.Info("graphics.platform.ready");
         try
         {
-            var app = BuildAvaloniaApp().AfterSetup(_ => Services.AppTextures.Start());
-            Environment.ExitCode = DesktopGlSurface.StartDesktop(app, wayland, args);
+            var app = BuildAvaloniaApp().AfterSetup(_ =>
+            {
+                DesktopDiagnostics.Info("avalonia.ready");
+                AppTextures.Start();
+            });
+            return DesktopGlSurface.StartDesktop(app, wayland, args);
         }
-        finally { Services.AppTextures.Shutdown(); }
+        finally { AppTextures.Shutdown(); }
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.

@@ -49,7 +49,12 @@
                             <CheckBox Margin="4,0" Content="{x:Static p:Language.npc_label_partying}" IsChecked="{Binding IsPartying}"/>
                         </WrapPanel>
                         <Button Grid.Column="3" IsVisible="{Binding IsOnMap}" IsEnabled="{Binding CanFocus}" Click="GoTo"
-                                ToolTip.Tip="{x:Static p:Language.nbt_zoom_to_tile_tooltip}" Content="◎" Width="26"/>
+                                ToolTip.Tip="{x:Static p:Language.nbt_zoom_to_tile_tooltip}" Width="26" Padding="0"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                            <!-- Drawn because the bundled font has no bullseye, and browsers offer no system fonts. -->
+                            <Path Width="13" Height="13" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1"
+                                  Data="M6.5,1 A5.5,5.5 0 1 1 6.49,1 Z M6.5,4 A2.5,2.5 0 1 1 6.49,4 Z"/>
+                        </Button>
                     </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>

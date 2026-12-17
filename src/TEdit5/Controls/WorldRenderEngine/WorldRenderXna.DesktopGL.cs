@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using TEdit.Terraria;
 using TEdit.Render;
 using TEdit5.ViewModels;
+using TEdit5.Services;
 using TEdit5.Controls.WorldRenderEngine;
 
 namespace TEdit.View;
@@ -48,7 +49,13 @@ internal sealed partial class WorldRenderXna : IDisposable
     private int LayerViewportHeight => _spriteBatch.GraphicsDevice.Viewport.Height;
     private bool _exporting;
     private bool AreTexturesVisible() => _exporting || (_wvm.Layers.ShowTextures && _zoom > _wvm.Layers.TextureVisibilityZoomLevel);
-    private static void LogTileError(Exception ex) => System.Diagnostics.Trace.TraceWarning(ex.Message);
+    private bool _tileErrorReported;
+    private void LogTileError(Exception ex)
+    {
+        if (_tileErrorReported) return;
+        _tileErrorReported = true;
+        DesktopDiagnostics.Warn("renderer.tile.failed", ex);
+    }
 
     public WorldRenderXna(World world, WorldTextures textures, SpriteBatch batch, LayerSettings? layers = null)
     {

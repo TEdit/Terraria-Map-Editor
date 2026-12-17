@@ -1,0 +1,17 @@
+// Port of TEdit/Content/DarkenEffect.fx. The sprite is a mask; the world is sampled in viewport pixels.
+// Runtime effects cannot read the fragment position, so the coordinates are viewport pixels and
+// spriteMap (scale, offset) converts them to the sprite's texture.
+uniform shader sprite;
+uniform shader WorldTexture;
+uniform half4 tint;
+uniform float4 spriteMap;
+uniform float DarkenAmount;
+uniform float DesaturateAmount;
+
+half4 main(float2 position) {
+    half mask = sprite.eval(position * spriteMap.xy + spriteMap.zw).a * tint.a;
+    half4 world = WorldTexture.eval(position);
+    half lum = dot(world.rgb, half3(0.299, 0.587, 0.114));
+    half3 color = mix(world.rgb, half3(lum), mask * half(DesaturateAmount));
+    return half4(color * (1 - mask * half(DarkenAmount)), world.a);
+}

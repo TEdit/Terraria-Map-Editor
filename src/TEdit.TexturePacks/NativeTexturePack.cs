@@ -57,15 +57,18 @@ internal sealed class NativeTexturePack
         return XnbTextureReader.Read(key, input);
     }
 
-    public static NativeTexturePack Refresh(string root, string cachePath, Action<string>? log, CancellationToken token)
+    public static NativeTexturePack Refresh(string root, string cachePath, Action<string>? log, CancellationToken token,
+        out TextureLoadSummary summary)
     {
         var timer = Stopwatch.StartNew();
         var previous = new NativeTexturePack();
+        bool invalidCache = false, memoryOnly = false;
         if (File.Exists(cachePath))
         {
             try { previous.Load(cachePath); }
             catch (Exception ex)
             {
+                invalidCache = true;
                 log?.Invoke($"Ignoring invalid texture cache: {ex.Message}");
                 previous._sheets.Clear();
             }
@@ -121,9 +124,14 @@ internal sealed class NativeTexturePack
         if (rebuilt > 0 || pack.Count != previous.Count)
         {
             try { TextureCacheFile.Write(cachePath, Magic, pack.Save); }
-            catch (Exception ex) { log?.Invoke($"Keeping texture cache in memory: {ex.Message}"); }
+            catch (Exception ex)
+            {
+                memoryOnly = true;
+                log?.Invoke($"Keeping texture cache in memory: {ex.Message}");
+            }
         }
         log?.Invoke($"Full texture pack ready. {pack.Count} sheets, {rebuilt} rebuilt in {timer.ElapsedMilliseconds} ms.");
+        summary = new(TextureSource.Vanilla, pack.Count, rebuilt, pack._paths.Count - pack.Count, memoryOnly, invalidCache);
         return pack;
     }
 

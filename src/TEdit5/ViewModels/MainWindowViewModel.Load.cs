@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
@@ -23,14 +22,19 @@ public partial class MainWindowViewModel
 
     internal async Task<WorldLoadResult> LoadWorldCoreAsync(string filename, bool unattended, CancellationToken cancellation = default)
     {
-        if (!IsIdle) return WorldLoadResult.Busy;
+        if (!IsIdle) return ReportOpen(WorldLoadResult.Busy);
         ToolSelection.FinishGesture();
-        if (unattended && HasUnsavedUserChanges) return WorldLoadResult.ConfirmationRequired;
+        if (unattended && HasUnsavedUserChanges) return ReportOpen(WorldLoadResult.ConfirmationRequired);
 
         var result = WorldLoadResult.Failed;
+        bool declined = false;
         async Task<bool> Confirm(string title, string message)
         {
-            if (!unattended && ConfirmLoad != null && await ConfirmLoad(title, message)) return true;
+            if (!unattended && ConfirmLoad != null)
+            {
+                if (await ConfirmLoad(title, message)) return true;
+                declined = true;
+            }
             result = WorldLoadResult.ConfirmationRequired;
             return false;
         }
@@ -80,10 +84,31 @@ public partial class MainWindowViewModel
                 result = WorldLoadResult.Loaded;
             });
         }
-        catch (Exception error) when (unattended && error is not OperationCanceledException)
+        catch (OperationCanceledException)
         {
-            Trace.TraceError(error.ToString());
+            DesktopDiagnostics.Info("world.open", "status=cancelled");
+            throw;
         }
+        catch (Exception error)
+        {
+            DesktopDiagnostics.Warn("world.open.failed", error);
+            if (!unattended) throw;
+            return WorldLoadResult.Failed;
+        }
+        return ReportOpen(result, declined);
+    }
+
+    private WorldLoadResult ReportOpen(WorldLoadResult result, bool declined = false)
+    {
+        DesktopDiagnostics.Info("world.open", result switch
+        {
+            WorldLoadResult.Loaded when SelectedDocument?.World.IsTModLoader == true => "status=ok kind=tmod",
+            WorldLoadResult.Loaded => "status=ok kind=vanilla",
+            WorldLoadResult.Busy => "status=busy",
+            WorldLoadResult.ConfirmationRequired when declined => "status=declined",
+            WorldLoadResult.ConfirmationRequired => "status=confirmation-required",
+            _ => "status=failed"
+        });
         return result;
     }
 

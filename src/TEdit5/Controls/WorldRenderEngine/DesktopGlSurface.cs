@@ -7,6 +7,7 @@ using Avalonia.OpenGL.Controls;
 using Avalonia.Wayland;
 using Microsoft.Xna.Framework.Graphics;
 using TEdit.Properties;
+using TEdit5.Services;
 
 namespace TEdit5.Controls.WorldRenderEngine;
 
@@ -15,6 +16,7 @@ public abstract class DesktopGlSurface : OpenGlControlBase
 {
     private DesktopGlContext? _context;
     private GraphicsDevice? _device;
+    private bool _drawErrorReported;
     protected double Scale => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
 
     // Match OpenGlControlBase.GetPixelSize in Avalonia 12.2.1. PixelSize.FromSize
@@ -32,6 +34,7 @@ public abstract class DesktopGlSurface : OpenGlControlBase
         }
         catch (AvaloniaWaylandException ex) when (wayland && !initialized)
         {
+            DesktopDiagnostics.Warn("renderer.wayland.failed", ex);
             // A forced Wayland launch must remain distinguishable from a successful X11 run.
             Console.Error.WriteLine(Language.ResourceManager.GetString("renderer_wayland_start_failed", Language.Culture));
             Console.Error.WriteLine(ex.Message);
@@ -66,12 +69,13 @@ public abstract class DesktopGlSurface : OpenGlControlBase
 
     protected override void OnOpenGlInit(GlInterface gl)
     {
-        Console.WriteLine($"Avalonia DesktopGL: {gl.Version}, {gl.GetString(0x1F01)}");
-        if (GlVersion.Type != GlProfileType.OpenGL)
-            throw new NotSupportedException("MonoGame DesktopGL needs desktop OpenGL.");
-        _context = new DesktopGlContext(gl);
+        _drawErrorReported = false;
         try
         {
+            Console.WriteLine($"Avalonia DesktopGL: {gl.Version}, {gl.GetString(0x1F01)}");
+            if (GlVersion.Type != GlProfileType.OpenGL)
+                throw new NotSupportedException("MonoGame DesktopGL needs desktop OpenGL.");
+            _context = new DesktopGlContext(gl);
             var size = FramebufferSize(Bounds.Size, Scale);
             _device = new GraphicsDevice(GraphicsAdapter.DefaultAdapter, GraphicsProfile.HiDef,
                 new PresentationParameters
@@ -83,10 +87,12 @@ public abstract class DesktopGlSurface : OpenGlControlBase
                     PresentationInterval = PresentInterval.Immediate
                 });
             Load(_device);
+            DesktopDiagnostics.Info("renderer.ready", $"backend=desktopgl version={GlVersion.Major}.{GlVersion.Minor}");
         }
-        catch
+        catch (Exception error)
         {
-            Release(true);
+            DesktopDiagnostics.Warn("renderer.init.failed", error);
+            if (_context != null) Release(true);
             throw;
         }
     }
@@ -96,6 +102,17 @@ public abstract class DesktopGlSurface : OpenGlControlBase
     protected abstract void Unload();
 
     protected override void OnOpenGlRender(GlInterface gl, int fb)
+    {
+        try { RenderFrame(gl, fb); }
+        catch (Exception error)
+        {
+            if (!_drawErrorReported) DesktopDiagnostics.Warn("renderer.draw.failed", error);
+            _drawErrorReported = true;
+            throw;
+        }
+    }
+
+    private void RenderFrame(GlInterface gl, int fb)
     {
         var device = _device!;
         var size = FramebufferSize(Bounds.Size, Scale);
@@ -116,7 +133,11 @@ public abstract class DesktopGlSurface : OpenGlControlBase
     }
 
     protected override void OnOpenGlDeinit(GlInterface gl) => Release(true);
-    protected override void OnOpenGlLost() => Release(false);
+    protected override void OnOpenGlLost()
+    {
+        DesktopDiagnostics.Warn("renderer.context.lost");
+        Release(false);
+    }
 
     private void Release(bool current)
     {

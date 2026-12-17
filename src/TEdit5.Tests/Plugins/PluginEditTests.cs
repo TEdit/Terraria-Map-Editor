@@ -22,7 +22,7 @@ public class PluginEditTests
         var plugins = window.FindControl<Menu>("MainMenu")!.Items.OfType<MenuItem>()
             .Single(item => Equals(item.Header, Language.menu_plugins)).Items.OfType<MenuItem>().ToArray();
 #if DEBUG
-        Assert.Equal(16, plugins.Length);
+        await Assert.That(plugins.Length).IsEqualTo(16);
 #else
         await Assert.That(plugins.Length).IsEqualTo(15);
 #endif

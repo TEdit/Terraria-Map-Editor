@@ -73,20 +73,13 @@ Values: `-1` = not yet asked (default on first run), `0` = disabled, `1` = enabl
 
 ### Local logs
 
-Independent of telemetry, TEdit writes local diagnostic logs to:
+Local logging works independently of telemetry. TEdit does not upload these log files. You choose whether to share a saved diagnostic ZIP.
 
-```
-%TEMP%\TEdit\Logs\TEdit_<timestamp>.txt
-```
+**Avalonia** writes logs in `TEdit5/logs` under your application data directory. This is normally `%APPDATA%` on Windows, `~/Library/Application Support` on macOS and `$XDG_CONFIG_HOME` or `~/.config` on Linux. Choose **Help → Open Log File** to see the current session or **Help → Save diagnostic ZIP** to export it.
 
-These logs:
+The log records UTC times, app and runtime versions, operating system family, processor architecture, startup and shutdown, graphics and texture cache status, world counts, operation outcomes and exception types. It excludes file paths, world contents, search text, credentials, exception messages and stack traces. Each session keeps up to three files of 2 MiB each. At startup, TEdit attempts to remove completed session logs older than seven days. Cleanup skips pending crash reports and linked files or folders.
 
-- Stay on your machine and are **never transmitted** to TEdit, Microsoft, or anyone else.
-- Have the same username scrubbing applied before each line is written.
-- Roll over at 100 MB per file.
-- Are automatically deleted after 7 days.
-
-You can open the current log from the application via **Help → View Log**.
+**WPF** writes logs in `%APPDATA%\TEdit\Logs` for installed copies or `Data\Logs` beside the executable in portable mode. It scrubs usernames before writing, rolls over at 100 MiB per file and attempts to remove logs older than seven days at startup.
 
 ### Where the data goes
 

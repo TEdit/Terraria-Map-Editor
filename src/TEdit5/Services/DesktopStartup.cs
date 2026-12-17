@@ -186,7 +186,7 @@ internal static class DesktopStartup
         public void OpenReleasePage() => Process.Start(new ProcessStartInfo(Repository + "/releases") { UseShellExecute = true });
         public void SetBadge(bool available) => owner.SetUpdateAvailable(available);
         public void Notify(string message) => owner.ShowUpdateNotice(message);
-        public void Record(Exception error) => DesktopDiagnostics.Record(error);
+        public void Record(Exception error) => DesktopDiagnostics.Warn("update.check", error);
         public Task<bool> ConfirmRestartAsync() => DialogService.ConfirmAsync(owner, Language.update_title, Language.update_restart_prompt);
         public Task RestartAsync(Action schedule) => owner.RestartForUpdateAsync(schedule);
     }
@@ -204,7 +204,7 @@ internal static class DesktopStartup
         }
         catch (Exception error)
         {
-            DesktopDiagnostics.Record(error);
+            DesktopDiagnostics.Warn("update.check", error);
             if (manual && owner.IsVisible) owner.ShowUpdateNotice(Language.update_check_failed);
         }
         finally { owner.Closed -= Cancel; }
