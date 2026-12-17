@@ -352,9 +352,9 @@ public partial class MainWindow : Window
         Add(help, Language.menu_help_about, () => new AboutWindow().ShowDialog(this));
     }
 
-    /// <summary>The browser has no system fonts, and the bundled Inter font lacks these scripts.</summary>
+    /// <summary>Browser layout is LTR-only and only ar-BH resources exist, so Arabic stays hidden there.</summary>
     internal static bool CanDisplay(string language) =>
-        !OperatingSystem.IsBrowser() || language.Split('-')[0] is not ("ar" or "zh" or "ja" or "ko");
+        !OperatingSystem.IsBrowser() || !language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
 
     internal static (string, string)[] Languages() => new[]
     {

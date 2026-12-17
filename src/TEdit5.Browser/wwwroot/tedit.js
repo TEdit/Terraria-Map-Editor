@@ -35,8 +35,10 @@ export async function loadFile(path) {
   loaded.set(path, entry.bytes);
   return entry.modified;
 }
-export async function fetchFile(url) {
-  const response = await fetch(new URL(url, import.meta.url));
+export async function fetchFile(url, timeoutMs = 0) {
+  const response = await fetch(
+    new URL(url, import.meta.url),
+    timeoutMs > 0 ? { signal: AbortSignal.timeout(timeoutMs) } : undefined);
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
   loaded.set(url, new Uint8Array(await response.arrayBuffer()));
 }

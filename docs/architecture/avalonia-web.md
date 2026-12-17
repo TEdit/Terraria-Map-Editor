@@ -77,7 +77,19 @@ npx wrangler@4.175.0 dev --config deploy/web/wrangler.beta.jsonc
 | Files | An in-memory file system, copied to IndexedDB after each save. Opening a file imports a copy |
 | Saving | Writes to browser storage and downloads the `.wld`, plus the `.twld` of a modded world |
 | Threads | One. The page does not respond while a world loads or saves, and undo data is written inline |
-| Fonts | Inter only. Arabic, Chinese, Japanese and Korean are hidden because it lacks those scripts |
+| Fonts | Inter, plus Noto Sans CJK fetched at startup for `zh`/`ja`/`ko`. Arabic (`ar`) stays hidden pending RTL (`FlowDirection=RightToLeft`) layout and additional locale resources |
 | Removed | Scripting, MCP, the player editor, updates, map tile export, and settings for installed files |
 
 The desktop and browser projects must use the same Avalonia version. Update both when one changes.
+
+### Web fonts
+
+- **Startup fetch and fallback**: `Program.Main` resolves the active language once (`BrowserFonts.ResolveLanguage`), fetches the matching static Noto CJK font from `fonts/` before `App` starts (with a 60s timeout in `tedit.js`), and falls back to `"en"` for the current session (without overwriting saved preferences) if the font fails to download or register in `FontManager`. English and European locales download 0 bytes of CJK fonts.
+- **Language selector subset**: `Assets/Fonts/menu-cjk.otf` (`TEdit Menu CJK`) is embedded so native CJK language names in `File → Language` never render as boxes. It was generated from `NotoSansCJKsc-Regular.otf` (`Sans2.004`) with `fonttools`:
+
+```powershell
+pyftsubset NotoSansCJKsc-Regular.otf --text="中文 (简体)繁體日本語한국어" --output-file=menu-cjk.otf
+python -c "from fontTools.ttLib import TTFont; f=TTFont('menu-cjk.otf'); fam,ps='TEdit Menu CJK','TEditMenuCJK-Regular'; [setattr(r,'string',fam if r.nameID in (1,16) else f'{fam} Regular' if r.nameID==4 else ps if r.nameID==6 else f'TEdit;{ps}' if r.nameID==3 else r.string) for r in f['name'].names]; f['CFF '].cff.fontNames=[ps]; td=f['CFF '].cff.topDictIndex[0]; td.FamilyName=fam; td.FullName=f'{fam} Regular'; f.save('menu-cjk.otf')"
+```
+
+- **Build-time download**: `TEdit5.Browser.csproj` downloads the 4 static Noto CJK fonts (~66 MB total in `wwwroot/fonts/`, gitignored) from immutable commit SHAs with SHA-256 verification. Local Debug builds can pass `-p:SkipWebFontDownload=true` to work offline; Release builds and `build-web.ps1` always require verified fonts.

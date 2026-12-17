@@ -20,7 +20,7 @@ internal static partial class Page
         Array.ConvertAll((object[])await ListFilesCore(), name => (string)name);
 
     [JSImport("loadFile", Module)] public static partial Task<double> LoadFileAsync(string path);
-    [JSImport("fetchFile", Module)] public static partial Task FetchFileAsync(string url);
+    [JSImport("fetchFile", Module)] public static partial Task FetchFileAsync(string url, int timeoutMs = 0);
     [JSImport("takeFile", Module)] public static partial byte[] TakeFile(string path);
     [JSImport("storeFile", Module)]
     public static partial Task StoreFileAsync(string path, [JSMarshalAs<JSType.MemoryView>] ArraySegment<byte> bytes, double modified);
