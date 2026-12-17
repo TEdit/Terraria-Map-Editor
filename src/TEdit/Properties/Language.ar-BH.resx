@@ -6204,4 +6204,7 @@ TEdit الإصدار {0}
   <data name="browser_storage_failed" xml:space="preserve">
     <value>تعذّر على TEdit الاحتفاظ بملفاتك في هذا المتصفح. نزّل عالمك قبل إغلاق هذه الصفحة. {0}</value>
   </data>
+  <data name="browser_storage_location" xml:space="preserve">
+    <value>العوالم المخزنة في هذا المتصفح</value>
+  </data>
 </root>

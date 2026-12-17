@@ -6204,4 +6204,7 @@ TEdit v{0}
   <data name="browser_storage_failed" xml:space="preserve">
     <value>TEdit не удалось сохранить ваши файлы в этом браузере. Скачайте свой мир, прежде чем закрыть эту страницу. {0}</value>
   </data>
+  <data name="browser_storage_location" xml:space="preserve">
+    <value>Миры, сохранённые в этом браузере</value>
+  </data>
 </root>

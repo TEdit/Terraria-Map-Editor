@@ -17,8 +17,8 @@
                           IsChecked="{Binding Modded, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.world_explorer_toggle_tmodloader_tooltip}"/>
             <Button Grid.Column="3" Click="Browse" Content="{x:Static p:Language.world_explorer_browse}"/>
         </Grid>
-        <TextBlock Grid.Row="1" Text="{Binding CurrentFolder}" Opacity="0.7" TextTrimming="CharacterEllipsis"
-                   ToolTip.Tip="{Binding CurrentFolder}"/>
+        <TextBlock Grid.Row="1" Text="{Binding LocationText}" Opacity="0.7" TextTrimming="CharacterEllipsis"
+                   ToolTip.Tip="{Binding LocationText}"/>
         <Grid Grid.Row="2" RowDefinitions="*,Auto" RowSpacing="6">
             <Grid x:Name="Results" RowDefinitions="Auto,*,Auto" RowSpacing="6">
                 <Grid ColumnDefinitions="34,1.4*,*,1.1*,70,66,98,90" ColumnSpacing="6" Margin="6,0">
