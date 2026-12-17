@@ -27,10 +27,10 @@ concurrency:
 
 jobs:
   build:
-    # Outside pull requests, forks without a Cloudflare account skip this.
+    # Forks build pull requests only, because they have nowhere to deploy to.
     if: >-
       github.event_name == 'pull_request' ||
-      (github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != '')
+      (github.ref == 'refs/heads/main' && github.repository == 'TEdit/Terraria-Map-Editor')
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
