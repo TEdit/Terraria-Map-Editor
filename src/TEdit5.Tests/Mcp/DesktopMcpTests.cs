@@ -61,6 +61,29 @@ public class DesktopMcpTests
     }
 
     [Test, TestExecutor<HeadlessExecutor>]
+    public async Task SavingNeverPicksAFileForTheUser()
+    {
+        using var model = CreateEditor();
+        var doc = model.SelectedDocument!;
+        var editor = new McpEditor(model);
+        var host = new WorldCommandHost(editor, Dispatcher.UIThread);
+        async Task<string?> Run(string command) =>
+            (await host.Run(command, editor.WorldOperations.Revision!.Value, default))!.ErrorCode;
+
+        await Assert.That(await Run("save")).IsEqualTo("save_path_required");
+        doc.FilePath = "phone.world";
+        await Assert.That(await Run("save")).IsEqualTo("save_path_required");
+        doc.FilePath = "backup.wld";
+        doc.OriginalBackupPath = "backup.wld.bak";
+        await Assert.That(await Run("save")).IsEqualTo("save_path_required");
+        await Assert.That(await Run("undo")).IsEqualTo("nothing_to_undo");
+        await Assert.That(await Run("redo")).IsEqualTo("nothing_to_redo");
+        await Assert.That(doc.IsModified).IsFalse();
+        await Assert.That(doc.Operation).IsNull();
+        editor.Detach();
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task FloatingPasteExposesCommittedTilesUntilAcceptedAndKeepsMutationsBlocked()
     {
         using var model = CreateEditor();

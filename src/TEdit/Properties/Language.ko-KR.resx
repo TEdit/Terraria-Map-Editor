@@ -5526,7 +5526,7 @@ TEdit 최대 월드: {1}
     <value>로컬 MCP 서버 사용</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>그리기 도구 허용</value>
+    <value>편집, 실행 취소 및 저장 허용</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>포트(1024~65535)</value>
@@ -5598,7 +5598,7 @@ TEdit 최대 월드: {1}
     <value>JavaScript 및 Lua 스크립트도 허용</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>수신 대기 중 · 그리기 및 스크립트 사용</value>
+    <value>수신 대기 중 · 편집 및 스크립트 사용</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>모든 로컬 클라이언트에 토큰 없이 접근 허용</value>
@@ -5607,7 +5607,7 @@ TEdit 최대 월드: {1}
     <value>인증 없이 Streamable HTTP로 {0}의 TEdit에 연결하고 get_status로 연결을 확인하세요.</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>실행 중 · 그리기 허용</value>
+    <value>실행 중 · 편집 허용</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>에이전트 연결</value>

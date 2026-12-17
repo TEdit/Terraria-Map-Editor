@@ -5526,7 +5526,7 @@ L’errore è:
     <value>Abilita il server MCP locale</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>Consenti strumenti di disegno</value>
+    <value>Consenti modifica, annullamento e salvataggio</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>Porta (1024–65535)</value>
@@ -5598,7 +5598,7 @@ L’errore è:
     <value>Consenti anche gli script JavaScript e Lua</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>In ascolto · disegno e script abilitati</value>
+    <value>In ascolto · modifica e script abilitati</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>Condividi l’accesso senza token con tutti i client locali</value>
@@ -5607,7 +5607,7 @@ L’errore è:
     <value>Collegati a TEdit su {0} tramite Streamable HTTP senza autenticazione. Verifica la connessione con get_status.</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>Attivo · disegno abilitato</value>
+    <value>Attivo · modifica abilitata</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>Connetti un agente</value>

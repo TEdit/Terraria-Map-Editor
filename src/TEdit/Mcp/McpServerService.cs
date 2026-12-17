@@ -72,14 +72,16 @@ internal sealed partial class McpServerService(WorldViewModel world, Dispatcher 
             var mcp = builder.Services.AddMcpServer(options => options.ServerInstructions =
                 "Before the first edit in every editing session, recommend that the user save a separate backup copy " +
                 "of the current world in TEdit. Give this reminder in the user's language, including when switching " +
-                "from inspection to drawing or running a script that may change the world.")
+                "from inspection to drawing or running a script that may change the world. " +
+                "Save the world file only when the user asks for it.")
                 .WithHttpTransport(o => o.SessionMode = HttpServerSessionMode.Stateless)
                 .WithTools<InspectionTools>()
                 .WithTools<MapViewTools>();
             if (preferences.AllowEdits)
             {
                 builder.Services.AddSingleton(new DrawingHost(world, dispatcher));
-                mcp.WithTools<DrawingTools>();
+                builder.Services.AddSingleton(new WorldCommandHost(world, dispatcher));
+                mcp.WithTools<DrawingTools>().WithTools<WorldTools>();
                 if (preferences.AllowScripts)
                 {
 #if TEDIT_AVALONIA

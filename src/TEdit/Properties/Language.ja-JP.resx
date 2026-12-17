@@ -5526,7 +5526,7 @@ TEdit の最大ワールドサイズ: {1}
     <value>ローカル MCP サーバーを有効にする</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>描画ツールを許可</value>
+    <value>編集、元に戻す、保存を許可</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>ポート（1024～65535）</value>
@@ -5598,7 +5598,7 @@ TEdit の最大ワールドサイズ: {1}
     <value>JavaScript と Lua のスクリプトも許可する</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>待機中 · 描画とスクリプトが有効</value>
+    <value>待機中 · 編集とスクリプトが有効</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>すべてのローカルクライアントにトークンなしでアクセスを許可</value>
@@ -5607,7 +5607,7 @@ TEdit の最大ワールドサイズ: {1}
     <value>認証なしの Streamable HTTP で {0} の TEdit に接続し、get_status で接続を確認してください。</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>稼働中・描画可能</value>
+    <value>稼働中・編集可能</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>エージェントを接続</value>

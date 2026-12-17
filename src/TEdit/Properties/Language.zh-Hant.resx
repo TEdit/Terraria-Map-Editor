@@ -5526,7 +5526,7 @@ TEdit 最大世界尺寸：{1}
     <value>啟用本機 MCP 伺服器</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>允許繪圖工具</value>
+    <value>允許編輯、復原和儲存</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>連接埠（1024–65535）</value>
@@ -5598,7 +5598,7 @@ TEdit 最大世界尺寸：{1}
     <value>同時允許 JavaScript 和 Lua 指令碼</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>正在接聽 · 已啟用繪製和指令碼</value>
+    <value>正在接聽 · 已啟用編輯和指令碼</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>允許所有本機用戶端免權杖存取</value>
@@ -5607,7 +5607,7 @@ TEdit 最大世界尺寸：{1}
     <value>透過 Streamable HTTP 連線到 {0} 的 TEdit，無須驗證。呼叫 get_status 檢查連線。</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>接聽中 · 允許繪圖</value>
+    <value>接聽中 · 允許編輯</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>連線至代理程式</value>

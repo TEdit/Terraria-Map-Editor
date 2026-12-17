@@ -392,17 +392,20 @@ public partial class WorldViewModel
     [ReactiveCommand]
     private Task NavigateUndoHistory(int position) => ReplayUndoHistory("History", position: position);
 
-    private async Task ReplayUndoHistory(string name, int? position = null, int offset = 0)
+    internal Task<int> ReplayHistoryAsync(int position) => ReplayUndoHistory("History", position);
+
+    // Returns the number of distinct tiles restored.
+    private async Task<int> ReplayUndoHistory(string name, int? position = null, int offset = 0)
     {
         var undo = UndoManager;
         var world = CurrentWorld;
-        if (undo == null || world == null) return;
+        if (undo == null || world == null) return 0;
 
         var target = position ?? (undo.CurrentIndex + offset);
-        if (target < 0 || target > undo.History.Count || target == undo.CurrentIndex) return;
+        if (target < 0 || target > undo.History.Count || target == undo.CurrentIndex) return 0;
 
         using var operation = BeginWorldOperation(name);
-        if (operation == null) return;
+        if (operation == null) return 0;
 
         var changed = new HashSet<Vector2Int32>();
         try
@@ -425,6 +428,7 @@ public partial class WorldViewModel
                 _renderBlender?.UpdateTiles(tiles);
             }
         }
+        return changed.Count;
     }
 
     private bool CanCopy()

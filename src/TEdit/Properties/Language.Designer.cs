@@ -5729,7 +5729,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Listening · drawing enabled.
+        ///   Looks up a localized string similar to Listening · edits enabled.
         /// </summary>
         public static string mcp_drawing_enabled {
             get {
@@ -5738,7 +5738,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Allow drawing tools.
+        ///   Looks up a localized string similar to Allow edits, undo and saving.
         /// </summary>
         public static string mcp_edit {
             get {
@@ -5891,7 +5891,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Listening · drawing and scripts enabled.
+        ///   Looks up a localized string similar to Listening · edits and scripts enabled.
         /// </summary>
         public static string mcp_scripts_enabled {
             get {

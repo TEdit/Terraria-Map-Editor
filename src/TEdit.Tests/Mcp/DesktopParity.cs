@@ -15,7 +15,7 @@ internal sealed class DesktopParity(McpClient client, CancellationToken token, A
         "cancel_operation", "capture_world_region", "dismiss_editor_prompt", "draw_ellipse", "draw_line",
         "draw_rectangle", "execute_script", "fill_region", "get_api_reference", "get_map_view", "get_operation",
         "get_script_reference", "get_selection", "get_status", "get_world_info", "load_world", "place_sprite",
-        "read_region", "search_metadata", "set_map_view", "set_map_view_option"
+        "read_region", "redo", "save_world", "search_metadata", "set_map_view", "set_map_view_option", "undo"
     ];
 
     private async Task<JsonElement> Call(string name, Dictionary<string, object?>? args = null, string? error = null)
@@ -52,7 +52,7 @@ internal sealed class DesktopParity(McpClient client, CancellationToken token, A
         status.GetProperty("scriptExecution").GetBoolean().ShouldBeFalse();
         var tools = await client.ListToolsAsync(cancellationToken: token);
         string[] restricted = ["draw_ellipse", "draw_line", "draw_rectangle", "fill_region", "place_sprite",
-            "get_script_reference", "execute_script"];
+            "get_script_reference", "execute_script", "save_world", "undo", "redo"];
         tools.Select(t => t.Name).Order(StringComparer.Ordinal).ToArray().ShouldBe(Inventory.Except(restricted).ToArray());
         await Call("dismiss_editor_prompt", new() { ["promptId"] = Guid.NewGuid() }, "editing_disabled");
         await Call("set_map_view", new() { ["x"] = 10, ["y"] = 10, ["zoom"] = 1 }, "editing_disabled");
@@ -183,6 +183,82 @@ internal sealed class DesktopParity(McpClient client, CancellationToken token, A
         }
         finally { await paste(false); }
         File.ReadAllBytes(backup).SequenceEqual(File.ReadAllBytes(path)).ShouldBeTrue();
+        await HistoryAndSaveAsync(path, backup);
+    }
+
+    private async Task HistoryAndSaveAsync(string path, string original)
+    {
+        var before = await Region(10, 10);
+        await Command("fill_region", changed: 16, args: new()
+        {
+            ["x"] = 10, ["y"] = 10, ["endX"] = 13, ["endY"] = 13, ["layer"] = "tile", ["material"] = 1,
+            ["selectionOnly"] = false, ["matchId"] = -1
+        });
+        var after = await Region(10, 10);
+        JsonElement.DeepEquals(before, after).ShouldBeFalse();
+        await Command("redo", error: "nothing_to_redo");
+        await Command("undo", changed: 16);
+        JsonElement.DeepEquals(before, await Region(10, 10)).ShouldBeTrue();
+
+        // Neither history command writes the file.
+        File.ReadAllBytes(original).SequenceEqual(File.ReadAllBytes(path)).ShouldBeTrue();
+
+        // A retried request must not run a second time.
+        Dictionary<string, object?> redo = [];
+        await Identify(redo);
+        var id = (await Call("redo", redo)).GetProperty("id").GetGuid();
+        (await Finish(id)).GetProperty("changedTiles").GetInt32().ShouldBe(16);
+        (await Call("redo", redo)).GetProperty("id").GetGuid().ShouldBe(id);
+        Content(await Region(10, 10)).ShouldBe(Content(after));
+
+        Dictionary<string, object?> stale = [];
+        await Identify(stale);
+        stale["worldRevision"] = -1L;
+        (await Finish((await Call("save_world", stale)).GetProperty("id").GetGuid()))
+            .GetProperty("errorCode").GetString().ShouldBe("stale_world");
+        File.ReadAllBytes(original).SequenceEqual(File.ReadAllBytes(path)).ShouldBeTrue();
+
+        await Command("load_world", error: "unsaved_changes", args: new() { ["path"] = path }, operation: false);
+        await Command("save_world");
+        File.ReadAllBytes(path + ".TEdit").SequenceEqual(File.ReadAllBytes(original)).ShouldBeTrue();
+        var (saved, failure) = await World.LoadWorldAsync(path);
+        failure.ShouldBeNull();
+        for (int x = 0; x < 100; x++)
+        for (int y = 0; y < 100; y++)
+        {
+            bool filled = x is >= 10 and <= 13 && y is >= 10 and <= 13 || x == 0 && y == 0;
+            saved.Tiles[x, y].IsActive.ShouldBe(filled, $"({x}, {y})");
+            if (filled) saved.Tiles[x, y].Type.ShouldBe((ushort)1);
+        }
+
+        // A file changed by another program is never overwritten.
+        await Command("undo", changed: 16);
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddHours(1));
+        var external = File.ReadAllBytes(path);
+        await Command("save_world", error: "file_changed");
+        File.ReadAllBytes(path).SequenceEqual(external).ShouldBeTrue();
+
+        // Returning to the saved step leaves no unsaved changes, so another load is allowed.
+        await Command("redo", changed: 16);
+        await Command("load_world", args: new() { ["path"] = path }, operation: false);
+        Content(await Region(10, 10)).ShouldBe(Content(after));
+        await Command("undo", error: "nothing_to_undo");
+    }
+
+    // History restores the unused frame of an unframed tile as 0 instead of -1.
+    private static string[] Content(JsonElement cells) => cells.EnumerateArray().Select(c =>
+        $"{c.GetProperty("active")} {c.GetProperty("tile")} {c.GetProperty("wall")} {c.GetProperty("liquid")}").ToArray();
+
+    private async Task Command(string tool, string? error = null, int changed = 0,
+        Dictionary<string, object?>? args = null, bool operation = true)
+    {
+        args ??= [];
+        if (!operation) { await Call(tool, args, error); return; }
+        await Identify(args);
+        var result = await Finish((await Call(tool, args)).GetProperty("id").GetGuid());
+        (result.GetProperty("errorCode").GetString() == error).ShouldBeTrue($"{tool}: {result}");
+        result.GetProperty("status").GetString().ShouldBe(error == null ? "succeeded" : "failed");
+        result.GetProperty("changedTiles").GetInt32().ShouldBe(changed);
     }
 
     private async Task<JsonElement> Region(int x, int y) =>
