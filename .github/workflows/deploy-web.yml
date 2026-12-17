@@ -1,27 +1,36 @@
-name: Deploy web beta
+name: Web version
 
-# Every merge to main updates beta.tedit.dev. Changes that cannot affect the site are skipped.
+# Pull requests only build the site. Every merge to main also deploys it to beta.tedit.dev.
+# Changes that cannot affect the site are skipped.
 on:
   push:
     branches: [main]
-    paths:
+    paths: &paths
       - src/**
       - deploy/web/**
       - build-web.ps1
       - global.json
       - .github/workflows/deploy-web.yml
+  pull_request:
+    branches: [main]
+    paths: *paths
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Finish the current deploy, then build only the newest commit that is waiting.
-concurrency: web-beta
+# On main, finish the current deploy, then build only the newest commit that is waiting.
+# In a pull request, a new push replaces the running build.
+concurrency:
+  group: web-${{ github.event_name == 'pull_request' && github.ref || 'beta' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    # Forks without a Cloudflare account skip this.
-    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    # Outside pull requests, forks without a Cloudflare account skip this.
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != '')
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
@@ -36,6 +45,10 @@ jobs:
       - name: Build the site
         shell: pwsh
         run: ./build-web.ps1
+      - name: Check the deploy config and file sizes
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes wrangler@4.175.0 deploy --dry-run --config deploy/web/wrangler.beta.jsonc
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web
@@ -46,6 +59,7 @@ jobs:
   # A separate job, so that the build and its packages never see the token.
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     environment:

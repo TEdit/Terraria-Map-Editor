@@ -27,7 +27,7 @@
 - anti: let a failed web build or deploy block the desktop release
 - anti: give GitHub a token that can create Workers, or change DNS or any other Worker
 
-`deploy/web` holds the Worker and one Wrangler config per address. On each push to `main`, `deploy-web.yml` builds the site and sends it to the `tedit-web-beta` Worker. Release tags do not affect it. It can also be started by hand on `main`. It needs two repository settings:
+`deploy/web` holds the Worker and one Wrangler config per address. On each push to `main`, `deploy-web.yml` builds the site and sends it to the `tedit-web-beta` Worker. Pull requests build the site the same way but do not deploy it. Release tags do not affect it. It can also be started by hand on `main`. It needs two repository settings:
 
 | Setting | Kind | Value |
 | --- | --- | --- |
