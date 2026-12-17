@@ -76,7 +76,8 @@ public partial class WorldViewModel
     {
         CurrentFile = filename;
         SaveContentVersion();
-        _lastSavedUndoIndex = _lastUserSavedUndoIndex = UndoManager.CurrentEditIndex;
+        TEdit.Terraria.IO.WorldFileState.Read(filename).Track(CurrentWorld);
+        _lastSavedEdit = _lastUserSavedEdit = UndoManager.CurrentEdit;
         _hasUnsavedPropertyChanges = _hasUnsavedUserPropertyChanges = false;
         this.RaisePropertyChanged(nameof(HasUnsavedChanges));
         this.RaisePropertyChanged(nameof(HasUnsavedUserChanges));

@@ -271,6 +271,38 @@ public class DocumentServiceTests : IDisposable
         await Assert.That(Directory.GetDirectories(_folder.FullName, ".tedit-*")).IsEmpty();
     }
 
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments("test.wld")]
+    [Arguments("test.twld")]
+    public async Task AChangeWhileSavingIsKept(string changed)
+    {
+        var service = Service();
+        using var doc = await Document(true);
+        string path = PathTo("test.wld");
+        await Save(service, doc, path, "original");
+        using var model = new MainWindowViewModel(service, doc.ToolSelection);
+        model.ReplaceDocument(doc);
+        var editor = new TEdit.Mcp.McpEditor(model);
+        await Assert.That(editor.WorldOperations.Document).IsSameReferenceAs(doc);
+        string other = PathTo(changed == "test.wld" ? "test.twld" : "test.wld");
+        var untouched = File.ReadAllBytes(other);
+        byte[] external = [1, 2, 3];
+        bool wrote = false;
+        // The writer raises the revision after the first checks, while it fills the staged file.
+        doc.World.PropertyChanged += (_, args) =>
+        {
+            if (wrote || args.PropertyName != nameof(World.FileRevision)) return;
+            wrote = true;
+            File.WriteAllBytes(PathTo(changed), external);
+        };
+        await Assert.That(await editor.SaveUnattendedAsync()).IsEqualTo("file_changed");
+        await Assert.That(wrote).IsTrue();
+        await Assert.That(File.ReadAllBytes(PathTo(changed)).AsSpan().SequenceEqual(external)).IsTrue();
+        await Assert.That(File.ReadAllBytes(other).AsSpan().SequenceEqual(untouched)).IsTrue();
+        await Assert.That(Directory.GetDirectories(_folder.FullName, ".tedit-*")).IsEmpty();
+        editor.Detach();
+    }
+
     [Test]
     public async Task FailedWorldPublishRestoresPreviousSidecar()
     {

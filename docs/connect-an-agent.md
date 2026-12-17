@@ -63,7 +63,7 @@ An agent with edit access can also use these commands:
 
 | Tool | What it does |
 | --- | --- |
-| `save_world` | Saves the open world to its own file and keeps the previous file as a `.TEdit` backup, like **Save**. It can't choose another file. It stops with `save_path_required` if the world has no `.wld` file of its own (a new world or an opened backup), and with `file_changed` if another program changed the file. Save from the editor in those cases. |
+| `save_world` | Saves the open world to its own file and keeps the previous file as a `.TEdit` backup, like **Save**. It can't choose another file. It stops with `save_path_required` if the world has no `.wld` file of its own (a new world, an opened backup or a Windows Phone world), and with `file_changed` if another program changed the file. Save from the editor in those cases. |
 | `undo` and `redo` | Move one step through the same history you see in TEdit, including steps you made yourself. The saved file stays as it is until the next save. |
 
 ## Troubleshoot a connection or edit

@@ -9,6 +9,7 @@ using TEdit.Editor.Undo;
 using TEdit.Properties;
 using TEdit.Scripting.Execution;
 using TEdit.Terraria;
+using TEdit.Terraria.IO;
 using TEdit5.Services;
 using TEdit5.ViewModels;
 using TEdit.Terraria.Objects;
@@ -48,7 +49,8 @@ internal sealed class McpEditor(MainWindowViewModel model)
         if (document.OriginalBackupPath != null || document.FilePath is not { } path ||
             !Path.GetExtension(path).Equals(".wld", StringComparison.OrdinalIgnoreCase)) return "save_path_required";
         if (DocumentService.ExternalChange(document, path) != null) return "file_changed";
-        await model.RunAsync(progress => model.DocumentService.SaveAsync(document, path, progress));
+        try { await model.RunAsync(progress => model.DocumentService.SaveAsync(document, path, progress)); }
+        catch (WorldFileChangedException) { return "file_changed"; }
         // The new timestamp and file revision are already saved.
         WorldOperations.AcceptPropertyChanges();
         return null;

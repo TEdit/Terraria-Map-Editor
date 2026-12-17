@@ -63,7 +63,8 @@ public partial class World
         CharacterNames.Clear();
     }
 
-    public static async Task SaveAsync(World world, string filename, bool resetTime = false, int versionOverride = 0, bool incrementRevision = true, bool preserveAll = true, IProgress<ProgressChangedEventArgs>? progress = null)
+    /// <param name="beforePublish">Runs after everything is written to temporary files. Nothing is replaced when it throws.</param>
+    public static async Task SaveAsync(World world, string filename, bool resetTime = false, int versionOverride = 0, bool incrementRevision = true, bool preserveAll = true, IProgress<ProgressChangedEventArgs>? progress = null, Action? beforePublish = null)
     {
         await Task.Run(() =>
         {
@@ -129,27 +130,37 @@ public partial class World
                             {
                                 ConsoleCompressor.CompressStream(fs);
                             }
-
-                            bw.Close();
-                            fs.Close();
-                            // Replace the actual file with temp save file
-                            File.Copy(temp, filename, true);
-                            // Delete temp save file
-                            File.Delete(temp);
                         }
                     }
 
-                    // Save the .twld sidecar. The overlay is restored in finally so a
-                    // failed vanilla or sidecar write cannot erase mod tiles in memory.
-                    if (world.IsTModLoader && world.TwldData != null)
+                    // Stage the .twld sidecar before replacing either file. The overlay is restored in
+                    // finally so a failed vanilla or sidecar write cannot erase mod tiles in memory.
+                    string? sidecar = null;
+                    try
                     {
-                        progress?.Report(new ProgressChangedEventArgs(0, ProgressKeys.SavingTModLoaderData));
-                        // Rebuild mod chest/entity items from current World state so that
-                        // edits (paste, delete, move) are reflected in the .twld sidecar.
-                        TwldFile.RebuildModChestItems(world, world.TwldData);
-                        TwldFile.RebuildModTileEntityItems(world, world.TwldData);
-                        TwldFile.Save(filename, world.TwldData);
+                        if (world.IsTModLoader && world.TwldData != null)
+                        {
+                            progress?.Report(new ProgressChangedEventArgs(0, ProgressKeys.SavingTModLoaderData));
+                            // Rebuild mod chest/entity items from current World state so that
+                            // edits (paste, delete, move) are reflected in the .twld sidecar.
+                            TwldFile.RebuildModChestItems(world, world.TwldData);
+                            TwldFile.RebuildModTileEntityItems(world, world.TwldData);
+                            sidecar = TwldFile.Stage(filename, world.TwldData);
+                        }
+                        beforePublish?.Invoke();
                     }
+                    catch
+                    {
+                        File.Delete(temp);
+                        if (sidecar != null) File.Delete(sidecar);
+                        throw;
+                    }
+
+                    // Replace the actual file with temp save file
+                    File.Copy(temp, filename, true);
+                    // Delete temp save file
+                    File.Delete(temp);
+                    if (sidecar != null) TwldFile.Publish(sidecar);
 
                     world.LastSave = File.GetLastWriteTimeUtc(filename);
                     progress?.Report(new ProgressChangedEventArgs(100, ProgressKeys.WorldSaveComplete));

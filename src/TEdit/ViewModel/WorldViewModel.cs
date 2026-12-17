@@ -26,6 +26,7 @@ using TEdit.Framework.Threading;
 using TEdit.Geometry;
 using TEdit.Configuration;
 using TEdit.Render;
+using TEdit.Terraria.IO;
 using TEdit.Terraria.Objects;
 using TEdit.Terraria.TModLoader;
 using TEdit.UI;
@@ -128,9 +129,9 @@ public partial class WorldViewModel : ReactiveObject
     private string _windowTitle;
     private int? _selectedBiomeVariantIndex; // null = Auto (follows cursor), 0+ = manual selection
     private int _currentAutoBiomeIndex; // Tracks biome at cursor position
-    private int _lastSavedUndoIndex = 0;
+    private UndoHistoryEntry? _lastSavedEdit;
     private bool _hasUnsavedPropertyChanges = false;
-    private int _lastUserSavedUndoIndex = 0;
+    private UndoHistoryEntry? _lastUserSavedEdit;
     private bool _hasUnsavedUserPropertyChanges = false;
 
     // Style preview collections for world properties comboboxes
@@ -1965,8 +1966,8 @@ public partial class WorldViewModel : ReactiveObject
     {
         get
         {
-            // Check if undo index has changed since last autosave (tile edits)
-            if (_undoManager != null && _undoManager.CurrentEditIndex != _lastSavedUndoIndex)
+            // Check if the current edit has changed since last autosave (tile edits)
+            if (_undoManager != null && _undoManager.CurrentEdit != _lastSavedEdit)
                 return true;
 
             // Check if World properties have changed since last autosave
@@ -1978,8 +1979,8 @@ public partial class WorldViewModel : ReactiveObject
     {
         get
         {
-            // Check if undo index has changed since last manual save (tile edits)
-            if (_undoManager != null && _undoManager.CurrentEditIndex != _lastUserSavedUndoIndex)
+            // Check if the current edit has changed since last manual save (tile edits)
+            if (_undoManager != null && _undoManager.CurrentEdit != _lastUserSavedEdit)
                 return true;
 
             // Check if World properties have changed since last manual save
@@ -2000,8 +2001,8 @@ public partial class WorldViewModel : ReactiveObject
             result += _undoManager.ClearHistory();
             result += FileMaintenance.ClearStaleUndoCaches(_undoManager.CacheDirectory);
 
-            _lastSavedUndoIndex = _undoManager.CurrentEditIndex;
-            _lastUserSavedUndoIndex = _undoManager.CurrentEditIndex;
+            _lastSavedEdit = _undoManager.CurrentEdit;
+            _lastUserSavedEdit = _undoManager.CurrentEdit;
             _hasUnsavedPropertyChanges = hadUnsavedChanges;
             _hasUnsavedUserPropertyChanges = hadUnsavedUserChanges;
             this.RaisePropertyChanged(nameof(HasUnsavedChanges));
@@ -2334,9 +2335,9 @@ public partial class WorldViewModel : ReactiveObject
                     () => WorldOperations.OwnedMutationElapsed);
 
                 // Reset both autosave and user save tracking
-                _lastSavedUndoIndex = 0;
+                _lastSavedEdit = null;
                 _hasUnsavedPropertyChanges = false;
-                _lastUserSavedUndoIndex = 0;
+                _lastUserSavedEdit = null;
                 _hasUnsavedUserPropertyChanges = false;
 
                 // Preserve clipboard between world loads.
@@ -3099,10 +3100,12 @@ public partial class WorldViewModel : ReactiveObject
         Application.Current?.Dispatcher.BeginInvoke((Action)(() =>
         {
             if (WorldOperations.IsBusy || !IsAutoSaveEnabled || !HasUnsavedChanges) return;
-            string baseName = GetWorldBaseName();
-            ObserveWorldTask(SaveWorldThreadedAsync(Path.Combine(AutoSavePath, baseName + ".autosave"), GetSaveVersion_MaxConfig(), isAutosave: true));
+            ObserveWorldTask(AutosaveAsync());
         }));
     }
+
+    internal Task<bool> AutosaveAsync() => SaveWorldThreadedAsync(
+        Path.Combine(AutoSavePath, GetWorldBaseName() + ".autosave"), GetSaveVersion_MaxConfig(), isAutosave: true);
 
     private string GetWorldBaseName()
     {
@@ -3555,13 +3558,15 @@ public partial class WorldViewModel : ReactiveObject
     internal async Task<string?> SaveUnattendedAsync()
     {
         if (CurrentWorld == null) return "no_world";
-        if (string.IsNullOrWhiteSpace(CurrentFile) || _loadedFromBackup) return "save_path_required";
-        if (IsCurrentFileNewer()) return "file_changed";
-        return await SaveWorldFileAsync(unattended: true) ? null : "save_failed";
-    }
+        // This save writes the desktop format, which must not replace a Windows Phone world.
+        if (string.IsNullOrWhiteSpace(CurrentFile) || _loadedFromBackup || CurrentWorld.IsWinPhone ||
+            !Path.GetExtension(CurrentFile).Equals(".wld", StringComparison.OrdinalIgnoreCase)) return "save_path_required";
+        if (IsChangedOnDisk()) return "file_changed";
+        if (await SaveWorldFileAsync(unattended: true)) return null;
+        return IsChangedOnDisk() ? "file_changed" : "save_failed";
 
-    private bool IsCurrentFileNewer() =>
-        File.Exists(CurrentFile) && CurrentWorld.LastSave < File.GetLastWriteTimeUtc(CurrentFile);
+        bool IsChangedOnDisk() => WorldFileState.Read(CurrentFile).ExternalChange(CurrentWorld) != null;
+    }
 
     private async Task<bool> SaveWorldFileAsync(
         uint version = 0,
@@ -3583,8 +3588,10 @@ public partial class WorldViewModel : ReactiveObject
             return false;
         }
 
-        if (!unattended && IsCurrentFileNewer())
+        var files = WorldFileState.Read(CurrentFile);
+        if (files.ExternalChange(CurrentWorld) != null)
         {
+            if (unattended) return false;
             var overwriteResult = await App.DialogService.ShowMessageAsync(
                 string.Format(Properties.Language.dialog_world_modified_prompt, _currentWorld.Title),
                 Properties.Language.dialog_world_modified_title,
@@ -3600,27 +3607,7 @@ public partial class WorldViewModel : ReactiveObject
         {
             if (File.Exists(CurrentFile))
             {
-                int maxBackups = UserSettingsService.Current.MaxBackups;
-
-                // Rotate existing .TEdit backups (N → N+1, then delete oldest beyond max)
-                for (int i = maxBackups; i >= 1; i--)
-                {
-                    string src = i == 1
-                        ? CurrentFile + ".TEdit"
-                        : CurrentFile + $".TEdit.{i}";
-                    string dst = CurrentFile + $".TEdit.{i + 1}";
-
-                    if (File.Exists(src))
-                    {
-                        if (i >= maxBackups)
-                            File.Delete(src);
-                        else
-                            File.Move(src, dst, true);
-                    }
-                }
-
-                // Copy current world to .TEdit (newest backup)
-                File.Copy(CurrentFile, CurrentFile + ".TEdit", true);
+                FileMaintenance.BackupBeforeSave(CurrentFile, UserSettingsService.Current.MaxBackups);
             }
         }
         catch (Exception ex)
@@ -3635,7 +3622,8 @@ public partial class WorldViewModel : ReactiveObject
             GetSaveVersion_MaxConfig(version),
             preserveAll,
             saveAsWinPhone,
-            unattended: unattended);
+            unattended: unattended,
+            accepted: files);
     }
 
     private async Task<bool> SaveWorldThreadedAsync(
@@ -3644,7 +3632,8 @@ public partial class WorldViewModel : ReactiveObject
         bool preserveAll = true,
         bool saveAsWinPhone = false,
         bool isAutosave = false,
-        bool unattended = false)
+        bool unattended = false,
+        WorldFileState? accepted = null)
     {
         using var operation = BeginWorldOperation("SaveWorldThreadedAsync");
         if (operation == null) return false;
@@ -3664,10 +3653,15 @@ public partial class WorldViewModel : ReactiveObject
                     DispatcherHelper.CheckBeginInvokeOnUI(() => OnProgressChanged(CurrentWorld, e));
                 }
             });
+            var lastSave = CurrentWorld.LastSave;
             if (saveAsWinPhone)
                 await World.SaveWinPhoneAsync(CurrentWorld, filename, progress);
             else
-                await World.SaveAsync(CurrentWorld, filename, versionOverride: (int)version, preserveAll: preserveAll, progress: progress);
+                await World.SaveAsync(CurrentWorld, filename, versionOverride: (int)version, preserveAll: preserveAll, progress: progress,
+                    beforePublish: accepted == null ? null : accepted.ThrowIfChanged);
+            // An autosave writes a separate file and says nothing about the world's own file.
+            if (isAutosave) CurrentWorld.LastSave = lastSave;
+            else WorldFileState.Read(filename).Track(CurrentWorld);
             saveCompleted = true;
             OnProgressChanged(CurrentWorld, new ProgressChangedEventArgs(100, Properties.Language.progress_world_save_complete));
         }
@@ -3685,7 +3679,7 @@ public partial class WorldViewModel : ReactiveObject
             {
                 // World.SaveAsync handles .tmp → final copy internally, no rename needed here.
                 // Only reset autosave tracking, keep user save tracking
-                _lastSavedUndoIndex = _undoManager.CurrentEditIndex;
+                _lastSavedEdit = _undoManager.CurrentEdit;
                 _hasUnsavedPropertyChanges = false;
                 this.RaisePropertyChanged(nameof(HasUnsavedChanges));
             }
@@ -3694,9 +3688,9 @@ public partial class WorldViewModel : ReactiveObject
                 // First save and Save As give the open world a new preference key.
                 SaveContentVersion();
                 // Manual save: reset both autosave and user save tracking
-                _lastSavedUndoIndex = _undoManager.CurrentEditIndex;
+                _lastSavedEdit = _undoManager.CurrentEdit;
                 _hasUnsavedPropertyChanges = false;
-                _lastUserSavedUndoIndex = _undoManager.CurrentEditIndex;
+                _lastUserSavedEdit = _undoManager.CurrentEdit;
                 _hasUnsavedUserPropertyChanges = false;
                 this.RaisePropertyChanged(nameof(HasUnsavedChanges));
                 this.RaisePropertyChanged(nameof(HasUnsavedUserChanges));
@@ -3863,7 +3857,9 @@ public partial class WorldViewModel : ReactiveObject
                 ErrorLogging.LogException(ex);
             }
 
+            var source = WorldFileState.Read(filename);
             var (world, error) = World.LoadWorld(filename);
+            if (world != null) source.Track(world);
             if (error != null)
             {
                 ErrorLogging.LogException(error);
@@ -3932,9 +3928,9 @@ public partial class WorldViewModel : ReactiveObject
                     _loadTimer.Stop();
 
                     // Reset both autosave and user save tracking after world load
-                    _lastSavedUndoIndex = _undoManager?.CurrentEditIndex ?? 0;
+                    _lastSavedEdit = _undoManager?.CurrentEdit;
                     _hasUnsavedPropertyChanges = false;
-                    _lastUserSavedUndoIndex = _undoManager?.CurrentEditIndex ?? 0;
+                    _lastUserSavedEdit = _undoManager?.CurrentEdit;
                     _hasUnsavedUserPropertyChanges = false;
                     this.RaisePropertyChanged(nameof(HasUnsavedChanges));
                     this.RaisePropertyChanged(nameof(HasUnsavedUserChanges));

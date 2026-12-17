@@ -26,11 +26,20 @@ public class WorldSaveBytesTests
     [Test]
     public void EveryVersion_IsWrittenWithTheSameBytes()
     {
-        var versions = Expected.Value.Keys.Where(name => name.StartsWith("version "))
-            .Select(name => int.Parse(name["version ".Length..])).ToArray();
-        versions.ShouldContain(-38);
-        versions.Length.ShouldBeGreaterThan(80);
+        // Every version that TEdit offers, and both sides of each point where the writers change.
+        int[] boundaries = [-38, 25, 26, 28, 33, 41, 42, 43, 48, 49, 51, 87, 222, 223, 268];
+        var versions = WorldConfiguration.SaveConfiguration.SaveVersions.Select(data => data.SaveVersion)
+            .Concat(boundaries).Distinct().Order().ToArray();
         Check(folder => WorldSaveFingerprint.ForVersions(versions, folder));
+    }
+
+    [Test]
+    public void EverySavedHashIsChecked()
+    {
+        var worlds = Worlds().Select(path => Path.GetFileName(path)).ToArray();
+        Expected.Value.Keys
+            .Where(name => !name.StartsWith("version ") && !name.StartsWith("schematic ") && name != "undo")
+            .ShouldBe(worlds.Concat(worlds.Select(name => name + " edited")), ignoreOrder: true);
     }
 
     [Test]
@@ -43,7 +52,7 @@ public class WorldSaveBytesTests
         {
             foreach (var (name, hash) in save(folder))
             {
-                Expected.Value.ShouldContainKey(name);
+                Expected.Value.ShouldContainKey(name, $"WorldSaveFingerprints.txt has no hash for it. It is now {hash}.");
                 hash.ShouldBe(Expected.Value[name], name);
             }
         }
