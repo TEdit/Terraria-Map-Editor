@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using TEdit.Common;
+using TEdit.Terraria.IO;
 using TEdit.Terraria.TModLoader;
 using TEdit.ViewModel;
 
@@ -165,41 +167,40 @@ public static class FileMaintenance
     }
 
     /// <summary>
-    /// Copies a world and its .twld sidecar to .TEdit files beside them, after moving older copies to .TEdit.2 and up.
+    /// Copies a world, with its .twld sidecar, to the backup directory as WorldBaseName.YYYYMMDDHHMMSS.wld.
+    /// Two different backups never share a time: the later one uses the next free second.
     /// </summary>
-    public static void BackupBeforeSave(string worldPath, int maxBackups)
+    public static string StoreBackup(string source, string worldBaseName, DateTime time, string backupPath)
     {
-        // A Windows Phone .world may share its name with a desktop world that owns the sidecar.
-        bool paired = Path.GetExtension(worldPath).Equals(".wld", StringComparison.OrdinalIgnoreCase);
-
-        for (int i = maxBackups; i >= 1; i--)
+        Directory.CreateDirectory(backupPath);
+        bool paired = HasOwnSidecar(source);
+        for (; ; time = time.AddSeconds(1))
         {
-            string source = i == 1 ? worldPath + ".TEdit" : worldPath + $".TEdit.{i}";
-            if (!File.Exists(source)) continue;
-            if (i >= maxBackups)
+            string destination = Path.Combine(backupPath, $"{worldBaseName}.{time:yyyyMMddHHmmss}.wld");
+            if (!File.Exists(destination) && !File.Exists(TwldFile.PairedSidecarPath(destination)))
             {
-                File.Delete(source);
-                if (paired) File.Delete(TwldFile.PairedSidecarPath(source));
+                if (paired) WorldFiles.Copy(source, destination);
+                else File.Copy(source, destination);
+                return destination;
             }
-            else
-            {
-                Transfer(source, worldPath + $".TEdit.{i + 1}", move: true);
-            }
+            if (SameContent(source, destination) && SameContent(
+                paired ? TwldFile.PairedSidecarPath(source) : null, TwldFile.PairedSidecarPath(destination)))
+                return destination;
         }
+    }
 
-        Transfer(worldPath, worldPath + ".TEdit", move: false);
+    // Only these names pair with a sidecar. For any other, such as A.TEdit or A.world.TEdit, the sidecar
+    // path names a file of the desktop world A.wld.
+    private static bool HasOwnSidecar(string path) =>
+        path.EndsWith(".wld", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".wld.TEdit", StringComparison.OrdinalIgnoreCase);
 
-        void Transfer(string source, string destination, bool move)
-        {
-            if (move) File.Move(source, destination, true);
-            else File.Copy(source, destination, true);
-            if (!paired) return;
-
-            string from = TwldFile.PairedSidecarPath(source), to = TwldFile.PairedSidecarPath(destination);
-            if (!File.Exists(from)) File.Delete(to);
-            else if (move) File.Move(from, to, true);
-            else File.Copy(from, to, true);
-        }
+    private static bool SameContent(string? left, string right)
+    {
+        if (!File.Exists(left) || !File.Exists(right)) return !File.Exists(left) && !File.Exists(right);
+        if (new FileInfo(left).Length != new FileInfo(right).Length) return false;
+        using var a = File.OpenRead(left);
+        using var b = File.OpenRead(right);
+        return SHA256.HashData(a).AsSpan().SequenceEqual(SHA256.HashData(b));
     }
 
     /// <summary>
@@ -236,24 +237,10 @@ public static class FileMaintenance
 
                     // Use file modification time for the timestamp
                     var modTime = File.GetLastWriteTimeUtc(legacyFile);
-                    string timestamp = modTime.ToString("yyyyMMddHHmmss");
-
-                    string destPath = Path.Combine(backupPath, $"{worldBaseName}.{timestamp}.wld");
-                    string sidecar = TwldFile.PairedSidecarPath(legacyFile);
-
-                    if (File.Exists(destPath))
-                    {
-                        // Duplicate timestamp — delete legacy file
-                        File.Delete(legacyFile);
-                        File.Delete(sidecar);
-                        ErrorLogging.LogDebug($"Deleted duplicate legacy backup: {fileName}");
-                    }
-                    else
-                    {
-                        if (File.Exists(sidecar)) File.Move(sidecar, TwldFile.PairedSidecarPath(destPath), true);
-                        File.Move(legacyFile, destPath);
-                        ErrorLogging.LogDebug($"Migrated legacy backup: {fileName} -> {Path.GetFileName(destPath)}");
-                    }
+                    string destPath = StoreBackup(legacyFile, worldBaseName, modTime, backupPath);
+                    File.Delete(legacyFile);
+                    if (HasOwnSidecar(legacyFile)) File.Delete(TwldFile.PairedSidecarPath(legacyFile));
+                    ErrorLogging.LogDebug($"Migrated legacy backup: {fileName} -> {Path.GetFileName(destPath)}");
                     migratedCount++;
                 }
                 catch (Exception ex)

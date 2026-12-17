@@ -35,34 +35,22 @@ public static class TwldFile
     {
         if (data == null) return;
 
-        Publish(Stage(wldPath, data));
-    }
-
-    /// <summary>
-    /// Writes the sidecar to a temporary file and returns that file's path.
-    /// Writing directly to the .twld path can leave a truncated file when serialization or disk I/O
-    /// fails, which makes the world appear corrupt on the next load.
-    /// </summary>
-    internal static string Stage(string wldPath, TwldData data)
-    {
-        string tempPath = GetTwldPath(wldPath) + ".tmp";
+        string twldPath = GetTwldPath(wldPath);
+        string tempPath = twldPath + ".tmp";
+        var rootTag = BuildRootTag(data);
         try
         {
-            TagIO.ToFile(BuildRootTag(data), tempPath);
-            return tempPath;
+            // Serialize completely before replacing the sidecar. Writing directly to
+            // the .twld path can leave a truncated file when serialization or disk I/O
+            // fails, which makes the world appear corrupt on the next load.
+            TagIO.ToFile(rootTag, tempPath);
+            File.Copy(tempPath, twldPath, true);
         }
-        catch
+        finally
         {
-            File.Delete(tempPath);
-            throw;
+            if (File.Exists(tempPath))
+                File.Delete(tempPath);
         }
-    }
-
-    /// <summary>Replaces the sidecar with the file from <see cref="Stage"/>.</summary>
-    internal static void Publish(string stagedPath)
-    {
-        try { File.Copy(stagedPath, stagedPath[..^".tmp".Length], true); }
-        finally { File.Delete(stagedPath); }
     }
 
     /// <summary>

@@ -1,3 +1,4 @@
+using TEdit.Terraria.IO;
 using TUnit.Assertions.Enums;
 using TEdit.Editor.Clipboard;
 using TEdit.Terraria;
@@ -310,6 +311,7 @@ public class DocumentServiceTests : IDisposable
         using var doc = await Document();
         string phone = PathTo("phone.world");
         await service.SaveAsync(doc, phone, null!, new SaveTarget(0, true, WinPhone: true));
+        await Assert.That(DocumentService.CanSaveInPlace(doc)).IsTrue();
         await Save(service, doc, phone, "regular");
         await Assert.That(World.LoadWorld(phone).World.IsWinPhone).IsTrue();
 
@@ -326,6 +328,9 @@ public class DocumentServiceTests : IDisposable
         var saved = World.LoadWorld(path).World;
         await Assert.That(saved.IsWinPhone).IsFalse();
         await Assert.That(saved.Title).IsEqualTo("later");
+        await Assert.That(DocumentService.CanSaveInPlace(doc)).IsTrue();
+        doc.FilePath = phone;
+        await Assert.That(DocumentService.CanSaveInPlace(doc)).IsFalse();
         await Assert.That(World.LoadWorld(phone).World.Title).IsEqualTo("regular");
     }
 

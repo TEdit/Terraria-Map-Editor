@@ -75,8 +75,9 @@ public partial class WorldViewModel
     internal void MarkScriptSaveCompleted(string filename)
     {
         CurrentFile = filename;
+        _loadedFromBackup = false;
+        _originalBackupPath = null;
         SaveContentVersion();
-        TEdit.Terraria.IO.WorldFileState.Read(filename).Track(CurrentWorld);
         _lastSavedEdit = _lastUserSavedEdit = UndoManager.CurrentEdit;
         _hasUnsavedPropertyChanges = _hasUnsavedUserPropertyChanges = false;
         this.RaisePropertyChanged(nameof(HasUnsavedChanges));

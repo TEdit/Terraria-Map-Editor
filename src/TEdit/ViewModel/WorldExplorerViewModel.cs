@@ -15,6 +15,7 @@ using TEdit.Configuration;
 using TEdit.Render;
 using TEdit.Terraria;
 using TEdit.Terraria.TModLoader;
+using TEdit.Utility;
 
 namespace TEdit.ViewModel;
 
@@ -477,17 +478,8 @@ public partial class WorldExplorerViewModel
 
             // Create TEdit timestamped backup
             string worldBaseName = Path.GetFileNameWithoutExtension(world.FilePath);
-            string timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            string backupDest = Path.Combine(WorldViewModel.BackupPath, $"{worldBaseName}.{timestamp}.wld");
-
-            if (!Directory.Exists(WorldViewModel.BackupPath))
-                Directory.CreateDirectory(WorldViewModel.BackupPath);
-
-            if (!File.Exists(backupDest))
-            {
-                File.Copy(world.FilePath, backupDest, false);
-                world.Backups.Insert(0, new BackupEntryViewModel(backupDest));
-            }
+            string backupDest = FileMaintenance.StoreBackup(world.FilePath, worldBaseName, DateTime.UtcNow, WorldViewModel.BackupPath);
+            world.Backups.Insert(0, new BackupEntryViewModel(backupDest));
 
             world.RefreshBackupState();
         }

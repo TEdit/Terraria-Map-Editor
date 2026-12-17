@@ -3474,8 +3474,7 @@ public partial class WorldViewModel : ReactiveObject
 
         if (pickVersion && (bool)sfd.ShowDialog())
         {
-            CurrentFile = sfd.FileName;
-            await SaveWorldFileAsync(GetSaveVersion_MaxConfig(version), preserveAll);
+            await SaveWorldFileAsync(GetSaveVersion_MaxConfig(version), preserveAll, saveAs: sfd.FileName);
         }
     }
 
@@ -3514,11 +3513,9 @@ public partial class WorldViewModel : ReactiveObject
 
         if ((bool)sfd.ShowDialog())
         {
-            CurrentFile = sfd.FileName;
-
             if (sfd.FilterIndex == 2)
             {
-                await SaveWorldFileAsync(saveAsWinPhone: true);
+                await SaveWorldFileAsync(saveAsWinPhone: true, saveAs: sfd.FileName);
                 return;
             }
 
@@ -3535,7 +3532,7 @@ public partial class WorldViewModel : ReactiveObject
 
                         if (WorldConfiguration.SaveConfiguration.GameVersionToSaveVersion.TryGetValue(selectedGameVersion, out uint versionOverride))
                         {
-                            await SaveWorldFileAsync(versionOverride);
+                            await SaveWorldFileAsync(versionOverride, saveAs: sfd.FileName);
                             return;
                         }
                     }
@@ -3548,7 +3545,7 @@ public partial class WorldViewModel : ReactiveObject
 
             // Maintain the existing world version.
             // This is also the fallback for parsing failures.
-            await SaveWorldFileAsync(GetSaveVersion_MaxConfig());
+            await SaveWorldFileAsync(GetSaveVersion_MaxConfig(), saveAs: sfd.FileName);
         }
     }
 
@@ -3560,7 +3557,8 @@ public partial class WorldViewModel : ReactiveObject
         if (CurrentWorld == null) return "no_world";
         // Windows Phone worlds are saved only by the user, as in the Avalonia app.
         if (string.IsNullOrWhiteSpace(CurrentFile) || _loadedFromBackup || CurrentWorld.IsWinPhone ||
-            !Path.GetExtension(CurrentFile).Equals(".wld", StringComparison.OrdinalIgnoreCase)) return "save_path_required";
+            !Path.GetExtension(CurrentFile).Equals(".wld", StringComparison.OrdinalIgnoreCase) ||
+            !WorldFileState.IsTracked(CurrentWorld, CurrentFile)) return "save_path_required";
         if (IsChangedOnDisk()) return "file_changed";
         if (await SaveWorldFileAsync(unattended: true)) return null;
         return IsChangedOnDisk() ? "file_changed" : "save_failed";
@@ -3568,11 +3566,13 @@ public partial class WorldViewModel : ReactiveObject
         bool IsChangedOnDisk() => WorldFileState.Read(CurrentFile).ExternalChange(CurrentWorld) != null;
     }
 
+    /// <param name="saveAs">Another file to save to. It becomes the current file only after a successful save.</param>
     internal async Task<bool> SaveWorldFileAsync(
         uint version = 0,
         bool preserveAll = true,
         bool saveAsWinPhone = false,
-        bool unattended = false)
+        bool unattended = false,
+        string? saveAs = null)
     {
         using var operation = BeginWorldOperation("SaveWorldFileAsync");
         if (operation == null) return false;
@@ -3580,15 +3580,14 @@ public partial class WorldViewModel : ReactiveObject
             return false;
 
         // If loaded from backup and canonical .wld doesn't exist, prompt Save As
-        if (_loadedFromBackup && !File.Exists(CurrentFile))
+        if (saveAs == null && _loadedFromBackup && !File.Exists(CurrentFile))
         {
-            _loadedFromBackup = false;
-            _originalBackupPath = null;
             await SaveWorldAsAsync();
             return false;
         }
 
-        var files = WorldFileState.Read(CurrentFile);
+        string path = saveAs ?? CurrentFile;
+        var files = WorldFileState.Read(path);
         if (files.ExternalChange(CurrentWorld) != null)
         {
             if (unattended) return false;
@@ -3602,23 +3601,8 @@ public partial class WorldViewModel : ReactiveObject
                 return false;
         }
 
-        // Create a TEdit backup of the current file before overwriting
-        try
-        {
-            if (File.Exists(CurrentFile))
-            {
-                FileMaintenance.BackupBeforeSave(CurrentFile, UserSettingsService.Current.MaxBackups);
-            }
-        }
-        catch (Exception ex)
-        {
-            ErrorLogging.LogException(ex);
-        }
-
-        _loadedFromBackup = false;
-        _originalBackupPath = null;
         return await SaveWorldThreadedAsync(
-            CurrentFile,
+            path,
             version > 0 ? version : GetRegularSaveVersion(),
             preserveAll,
             saveAsWinPhone,
@@ -3653,15 +3637,22 @@ public partial class WorldViewModel : ReactiveObject
                     DispatcherHelper.CheckBeginInvokeOnUI(() => OnProgressChanged(CurrentWorld, e));
                 }
             });
-            var lastSave = CurrentWorld.LastSave;
-            if (saveAsWinPhone)
-                await World.SaveWinPhoneAsync(CurrentWorld, filename, progress);
+            if (isAutosave)
+            {
+                // An autosave writes a separate file and says nothing about the world's own file.
+                var lastSave = CurrentWorld.LastSave;
+                await World.SaveAsync(CurrentWorld, filename, versionOverride: (int)version, preserveAll: preserveAll, progress: progress);
+                CurrentWorld.LastSave = lastSave;
+            }
             else
-                await World.SaveAsync(CurrentWorld, filename, versionOverride: (int)version, preserveAll: preserveAll, progress: progress,
-                    beforePublish: accepted == null ? null : accepted.ThrowIfChanged);
-            // An autosave writes a separate file and says nothing about the world's own file.
-            if (isAutosave) CurrentWorld.LastSave = lastSave;
-            else WorldFileState.Read(filename).Track(CurrentWorld);
+            {
+                // Keeps the previous files as .TEdit backups.
+                await WorldFiles.SaveAsync(CurrentWorld, filename, UserSettingsService.Current.MaxBackups, progress, (int)version,
+                    preserveAll, saveAsWinPhone, _originalBackupPath, accepted, keepSidecar: true);
+                CurrentFile = filename;
+                _loadedFromBackup = false;
+                _originalBackupPath = null;
+            }
             saveCompleted = true;
             OnProgressChanged(CurrentWorld, new ProgressChangedEventArgs(100, Properties.Language.progress_world_save_complete));
         }
@@ -3846,13 +3837,7 @@ public partial class WorldViewModel : ReactiveObject
                 if (!isBackup && File.Exists(filename))
                 {
                     string worldBaseName = Path.GetFileNameWithoutExtension(canonicalPath);
-                    string timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-                    string backupDest = Path.Combine(BackupPath, $"{worldBaseName}.{timestamp}.wld");
-
-                    if (!File.Exists(backupDest))
-                    {
-                        File.Copy(filename, backupDest, false);
-                    }
+                    FileMaintenance.StoreBackup(filename, worldBaseName, DateTime.UtcNow, BackupPath);
 
                     int maxBackups = UserSettingsService.Current.MaxBackups;
                     FileMaintenance.CleanupOldWorldBackups(worldBaseName, BackupPath, maxBackups);

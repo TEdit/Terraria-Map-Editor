@@ -63,37 +63,6 @@ public sealed class FileMaintenanceTests : IDisposable
     }
 
     [Test]
-    public void BackupBeforeSave_RotatesWorldAndSidecarTogether()
-    {
-        string world = Write("a.wld", "world 1");
-        string sidecar = Write("a.twld", "mods 1");
-        FileMaintenance.BackupBeforeSave(world, 2);
-        File.WriteAllText(world, "world 2");
-        File.Delete(sidecar);
-        FileMaintenance.BackupBeforeSave(world, 2);
-        Text("a.wld.TEdit").ShouldBe("world 2");
-        Text("a.twld.TEdit").ShouldBeNull();
-        Text("a.wld.TEdit.2").ShouldBe("world 1");
-        Text("a.twld.TEdit.2").ShouldBe("mods 1");
-
-        File.WriteAllText(sidecar, "mods 3");
-        FileMaintenance.BackupBeforeSave(world, 2);
-        Text("a.twld.TEdit").ShouldBe("mods 3");
-        Text("a.twld.TEdit.2").ShouldBeNull();
-        Text("a.wld.TEdit.3").ShouldBeNull();
-    }
-
-    [Test]
-    public void BackupBeforeSave_LeavesTheDesktopSidecarOutOfAPhoneBackup()
-    {
-        string world = Write("a.world", "phone");
-        Write("a.twld", "mods");
-        FileMaintenance.BackupBeforeSave(world, 2);
-        Text("a.world.TEdit").ShouldBe("phone");
-        Text("a.twld.TEdit").ShouldBeNull();
-    }
-
-    [Test]
     public void MigrateLegacyTEditBackups_NeverTurnsASidecarIntoAWorld()
     {
         // Both files usually have the same time, and the sidecar sorts first.
@@ -108,5 +77,44 @@ public sealed class FileMaintenanceTests : IDisposable
 
         FileMaintenance.CleanupOldWorldBackups("a", Path.Combine(_tempDirectory, "backups"), 0);
         Directory.GetFiles(Path.Combine(_tempDirectory, "backups")).ShouldBeEmpty();
+    }
+
+    [Test]
+    [Arguments("a.TEdit")]
+    [Arguments("a.world.TEdit")]
+    public void MigrateLegacyTEditBackups_LeavesTheDesktopSidecarAlone(string backup)
+    {
+        Write("a.wld", "live world");
+        Write("a.twld", "live mods");
+        File.SetLastWriteTimeUtc(Write(backup, "other"), new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc));
+        FileMaintenance.MigrateLegacyTEditBackups(_tempDirectory, Path.Combine(_tempDirectory, "backups"));
+        Text("a.twld").ShouldBe("live mods");
+        Text(backup).ShouldBeNull();
+        Text("backups/a.20260102030405.wld").ShouldBe("other");
+        Text("backups/a.20260102030405.twld").ShouldBeNull();
+    }
+
+    [Test]
+    public void MigrateLegacyTEditBackups_KeepsDifferentBackupsOfTheSameSecond()
+    {
+        var time = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        string backups = Path.Combine(_tempDirectory, "backups");
+        Directory.CreateDirectory(backups);
+        // The same world without its mod data, as an older version stored it when opening a world.
+        Write("backups/a.20260102030405.wld", "world");
+        File.SetLastWriteTimeUtc(Write("a.wld.TEdit", "world"), time);
+        Write("a.twld.TEdit", "mods");
+        FileMaintenance.MigrateLegacyTEditBackups(_tempDirectory, backups);
+        Text("backups/a.20260102030405.twld").ShouldBeNull();
+        Text("backups/a.20260102030406.wld").ShouldBe("world");
+        Text("backups/a.20260102030406.twld").ShouldBe("mods");
+
+        // An exact duplicate is stored once.
+        File.SetLastWriteTimeUtc(Write("a.wld.TEdit", "world"), time);
+        Write("a.twld.TEdit", "mods");
+        FileMaintenance.MigrateLegacyTEditBackups(_tempDirectory, backups);
+        Directory.GetFiles(backups).Length.ShouldBe(3);
+        Text("a.wld.TEdit").ShouldBeNull();
+        Text("a.twld.TEdit").ShouldBeNull();
     }
 }

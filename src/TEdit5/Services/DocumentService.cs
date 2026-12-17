@@ -46,6 +46,11 @@ public sealed class DocumentService : IDocumentService
 
     public static string SidecarPath(string path) => TwldFile.PairedSidecarPath(path);
 
+    /// <summary>Whether Save can write to the document's own file without asking for another one.</summary>
+    public static bool CanSaveInPlace(DocumentViewModel document) => document.OriginalBackupPath == null &&
+        Path.GetExtension(document.FilePath)?.ToLowerInvariant() is { } extension &&
+        (extension == ".wld" || extension == ".world" && document.World.IsWinPhone);
+
     public static string? ExternalChange(DocumentViewModel document, string path) =>
         WorldFileState.Read(path).ExternalChange(document.World);
 
@@ -101,8 +106,8 @@ public sealed class DocumentService : IDocumentService
                 code = "world.save";
             if (path != CanonicalPath(path) || WorldFiles.SamePath(document.OriginalBackupPath, path))
                 throw new IOException(path);
-            await WriteAsync(document, path, progress, target, autosave: false);
-            WorldFileState.Read(path).Track(document.World);
+            await WorldFiles.SaveAsync(document.World, path, _preferences.MaxBackups, progress, target?.Version ?? 0,
+                target?.PreserveAll ?? true, target?.WinPhone == true, document.OriginalBackupPath);
             document.MarkSaved(path);
             DesktopDiagnostics.Info(code, "status=ok");
         }
@@ -122,69 +127,13 @@ public sealed class DocumentService : IDocumentService
             string path = Path.Combine(_autosaves, name + ".autosave");
             if (WorldFiles.SamePath(document.OriginalBackupPath, path))
                 path = Path.Combine(_autosaves, name + ".recovered.autosave");
-            await WriteAsync(document, path, progress, null, autosave: true);
+            await WorldFiles.AutosaveAsync(document.World, path, progress);
             DesktopDiagnostics.Info("world.autosave", "status=ok");
         }
         catch (Exception error)
         {
             DesktopDiagnostics.Warn("world.autosave.failed", error);
             throw;
-        }
-    }
-
-    private async Task WriteAsync(DocumentViewModel document, string path, IProgress<ProgressChangedEventArgs> progress,
-        SaveTarget? target, bool autosave)
-    {
-        var world = document.World;
-        var saved = world.LastSave;
-        var revision = world.FileRevision;
-        var version = world.Version;
-        bool phone = world.IsWinPhone;
-        bool success = false;
-        // The caller has already accepted the files as they are now. Writing a large world takes a while.
-        var accepted = WorldFileState.Read(path);
-        using var files = new WorldFiles(path);
-        void Publish()
-        {
-            if (!autosave)
-            {
-                accepted.ThrowIfChanged();
-                files.Backup(_preferences.MaxBackups, document.OriginalBackupPath);
-                accepted.ThrowIfChanged();
-            }
-            files.Publish();
-        }
-
-        try
-        {
-            if (target?.WinPhone == true)
-            {
-                await World.SaveWinPhoneAsync(world, path, progress, bytes =>
-                {
-                    File.WriteAllBytes(files.StagedWorld, bytes);
-                    Publish();
-                });
-            }
-            else
-            {
-                int outputVersion = target?.Version ?? 0;
-                if (outputVersion == 0 && !world.IsWinPhone && (world.IsV0 || version == 38))
-                    outputVersion = (int)version;
-                await World.SaveAsync(world, files.StagedWorld, versionOverride: outputVersion,
-                    incrementRevision: !autosave, preserveAll: target?.PreserveAll ?? true, progress: progress);
-                await Task.Run(Publish);
-            }
-            success = true;
-        }
-        finally
-        {
-            if (!success || autosave)
-            {
-                world.LastSave = saved;
-                world.Version = version;
-                world.IsWinPhone = phone;
-                if (world.FileRevision != revision) world.FileRevision = revision;
-            }
         }
     }
 }

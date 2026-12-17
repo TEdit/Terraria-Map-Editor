@@ -34,6 +34,8 @@ public partial class ReplayPluginPlayerView
         _player = new ReplayPlayer(file);
         _playbackWorld = file.BaselineWorld;
 
+        // The replay must never be saved over the world that was open before it.
+        ViewModelLocator.WorldViewModel.CurrentFile = null;
         ViewModelLocator.WorldViewModel.CurrentWorld = file.BaselineWorld;
 
         ModeCombo.SelectedIndex = 0;
