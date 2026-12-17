@@ -208,7 +208,9 @@ public class WorldTests
         try
         {
             World.Save(w, saveTest, incrementRevision: false);
-            var w2 = World.LoadWorld(saveTest);
+            var (w2, reloadError) = World.LoadWorld(saveTest);
+            reloadError.ShouldBeNull();
+            WorldAssert.SameTiles(w, w2);
         }
         finally
         {
@@ -228,7 +230,9 @@ public class WorldTests
         try
         {
             World.Save(w, saveTest, versionOverride: -38, incrementRevision: false);
-            var w2 = World.LoadWorld(saveTest);
+            var (w2, reloadError) = World.LoadWorld(saveTest);
+            reloadError.ShouldBeNull();
+            WorldAssert.SameTiles(w, w2);
         }
         finally
         {
@@ -256,7 +260,9 @@ public class WorldTests
         try
         {
             World.Save(w, saveTest, incrementRevision: false);
-            var w2 = World.LoadWorld(saveTest);
+            var (w2, reloadError) = World.LoadWorld(saveTest);
+            reloadError.ShouldBeNull();
+            WorldAssert.SameTiles(w, w2);
         }
         finally
         {
@@ -278,7 +284,9 @@ public class WorldTests
         try
         {
             World.Save(w, saveTest, incrementRevision: false);
-            var w2 = World.LoadWorld(saveTest);
+            var (w2, reloadError) = World.LoadWorld(saveTest);
+            reloadError.ShouldBeNull();
+            WorldAssert.SameTiles(w, w2);
         }
         finally
         {
@@ -304,7 +312,9 @@ public class WorldTests
         try
         {
             World.Save(w, saveTest, incrementRevision: false);
-            var w2 = World.LoadWorld(saveTest);
+            var (w2, reloadError) = World.LoadWorld(saveTest);
+            reloadError.ShouldBeNull();
+            WorldAssert.SameTiles(w, w2);
         }
         finally
         {
@@ -324,7 +334,9 @@ public class WorldTests
         try
         {
             World.Save(w, saveTest, incrementRevision: false);
-            var w2 = World.LoadWorld(saveTest);
+            var (w2, reloadError) = World.LoadWorld(saveTest);
+            reloadError.ShouldBeNull();
+            WorldAssert.SameTiles(w, w2);
         }
         finally
         {
@@ -391,7 +403,9 @@ public class WorldTests
         try
         {
             World.Save(w, saveTest, incrementRevision: false);
-            var w2 = World.LoadWorld(saveTest);
+            var (w2, reloadError) = World.LoadWorld(saveTest);
+            reloadError.ShouldBeNull();
+            WorldAssert.SameTiles(w, w2);
         }
         finally
         {
@@ -414,7 +428,9 @@ public class WorldTests
         try
         {
             World.Save(w, saveTest, incrementRevision: false);
-            var w2 = World.LoadWorld(saveTest);
+            var (w2, reloadError) = World.LoadWorld(saveTest);
+            reloadError.ShouldBeNull();
+            WorldAssert.SameTiles(w, w2);
         }
         finally
         {
@@ -435,7 +451,9 @@ public class WorldTests
         try
         {
             World.Save(w, saveTest, incrementRevision: false);
-            var w2 = World.LoadWorld(saveTest);
+            var (w2, reloadError) = World.LoadWorld(saveTest);
+            reloadError.ShouldBeNull();
+            WorldAssert.SameTiles(w, w2);
         }
         finally
         {

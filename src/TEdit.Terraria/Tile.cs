@@ -6,51 +6,97 @@ namespace TEdit.Terraria;
 
 public struct Tile : IEquatable<Tile>
 {
-    public bool IsEmpty { get => !IsActive && Wall == 0 && !HasLiquid && !HasWire && !Actuator; }
-    public bool HasWire { get => WireBlue || WireRed || WireGreen || WireYellow; }
-    public bool HasLiquid { get => LiquidAmount > 0 && LiquidType != LiquidType.None; }
-    public bool HasMultipleWires
-    {
-        get
-        {
-            if (WireRed && (WireGreen || WireBlue || WireYellow)) return true;
-            if (WireGreen && (WireBlue || WireYellow)) return true;
-            if (WireBlue && WireYellow) return true;
+    private const ushort ActuatorFlag = 1 << 0;
+    private const ushort InActiveFlag = 1 << 1;
+    private const ushort IsActiveFlag = 1 << 2;
+    private const ushort WireBlueFlag = 1 << 3;
+    private const ushort WireGreenFlag = 1 << 4;
+    private const ushort WireRedFlag = 1 << 5;
+    private const ushort WireYellowFlag = 1 << 6;
+    private const ushort InvisibleBlockFlag = 1 << 7;
+    private const ushort InvisibleWallFlag = 1 << 8;
+    private const ushort FullBrightBlockFlag = 1 << 9;
+    private const ushort FullBrightWallFlag = 1 << 10;
+    private const ushort v0_LitFlag = 1 << 11;
+    private const ushort WireFlags = WireBlueFlag | WireGreenFlag | WireRedFlag | WireYellowFlag;
 
-            return false;
-        }
-    }
+    private const byte LazyMergeIdMask = 0x7F;
+    private const byte LazyCheckedFlag = 0x80;
 
-    public bool Actuator;
-    public BrickStyle BrickStyle;
-    public bool InActive;
-    public bool IsActive;
-    public bool v0_Lit;
-    public byte LiquidAmount;
-    public LiquidType LiquidType;
-    public byte TileColor;
+    // Worlds hold up to 20 million tiles, so each byte here costs up to 20 MB.
     public ushort Type;
     public Int16 U;
     public Int16 V;
     public ushort Wall;
-    public byte WallColor;
-    public bool WireBlue;
-    public bool WireGreen;
-    public bool WireRed;
-    public bool WireYellow;
-    public bool InvisibleBlock;
-    public bool InvisibleWall;
-    public bool FullBrightBlock;
-    public bool FullBrightWall;
 
     /* Heathtech */
     public ushort uvTileCache; //Caches the UV position of a tile, since it is costly to generate each frame
     /* Heathtech */
     public ushort uvWallCache; //Caches the UV position of a wall tile
+
+    // Saved state only. The renderer must not write here: setting one flag rewrites them all,
+    // which could undo an edit made at the same time on another thread.
+    private ushort _flags;
+
+    public byte LiquidAmount;
+    public LiquidType LiquidType;
+    public byte TileColor;
+    public byte WallColor;
+    public BrickStyle BrickStyle;
+
+    // Render state: lazyMergeId in the low seven bits, hasLazyChecked in the top bit.
+    private byte _lazyMerge;
+
+    public bool Actuator { readonly get => (_flags & ActuatorFlag) != 0; set => SetFlag(ActuatorFlag, value); }
+    public bool InActive { readonly get => (_flags & InActiveFlag) != 0; set => SetFlag(InActiveFlag, value); }
+    public bool IsActive { readonly get => (_flags & IsActiveFlag) != 0; set => SetFlag(IsActiveFlag, value); }
+    public bool WireBlue { readonly get => (_flags & WireBlueFlag) != 0; set => SetFlag(WireBlueFlag, value); }
+    public bool WireGreen { readonly get => (_flags & WireGreenFlag) != 0; set => SetFlag(WireGreenFlag, value); }
+    public bool WireRed { readonly get => (_flags & WireRedFlag) != 0; set => SetFlag(WireRedFlag, value); }
+    public bool WireYellow { readonly get => (_flags & WireYellowFlag) != 0; set => SetFlag(WireYellowFlag, value); }
+    public bool InvisibleBlock { readonly get => (_flags & InvisibleBlockFlag) != 0; set => SetFlag(InvisibleBlockFlag, value); }
+    public bool InvisibleWall { readonly get => (_flags & InvisibleWallFlag) != 0; set => SetFlag(InvisibleWallFlag, value); }
+    public bool FullBrightBlock { readonly get => (_flags & FullBrightBlockFlag) != 0; set => SetFlag(FullBrightBlockFlag, value); }
+    public bool FullBrightWall { readonly get => (_flags & FullBrightWallFlag) != 0; set => SetFlag(FullBrightWallFlag, value); }
+    public bool v0_Lit { readonly get => (_flags & v0_LitFlag) != 0; set => SetFlag(v0_LitFlag, value); }
+
     /* Heathtech */
-    public byte lazyMergeId; //The ID here refers to a number that helps blocks know whether they are actually merged with a nearby tile
+    /// <summary>
+    /// Helps blocks know whether they are actually merged with a nearby tile.
+    /// Holds 0 to 126, or 0xFF when not computed.
+    /// </summary>
+    public byte lazyMergeId
+    {
+        readonly get
+        {
+            int id = _lazyMerge & LazyMergeIdMask;
+            return id == LazyMergeIdMask ? (byte)0xFF : (byte)id;
+        }
+        set => _lazyMerge = (byte)((_lazyMerge & LazyCheckedFlag) | (value & LazyMergeIdMask));
+    }
+
     /* Heathtech */
-    public bool hasLazyChecked; //Whether the above check has taken place
+    /// <summary>Whether the merge check has taken place.</summary>
+    public bool hasLazyChecked
+    {
+        readonly get => (_lazyMerge & LazyCheckedFlag) != 0;
+        set => _lazyMerge = (byte)(value ? _lazyMerge | LazyCheckedFlag : _lazyMerge & LazyMergeIdMask);
+    }
+
+    public readonly bool IsEmpty => (_flags & (IsActiveFlag | ActuatorFlag | WireFlags)) == 0 && Wall == 0 && !HasLiquid;
+    public readonly bool HasWire => (_flags & WireFlags) != 0;
+    public readonly bool HasLiquid => LiquidAmount > 0 && LiquidType != LiquidType.None;
+    public readonly bool HasMultipleWires
+    {
+        get
+        {
+            int wires = _flags & WireFlags;
+            return (wires & (wires - 1)) != 0;
+        }
+    }
+
+    private void SetFlag(ushort flag, bool value) =>
+        _flags = (ushort)(value ? _flags | flag : _flags & ~flag);
 
     /// <summary>
     /// Initializes cache fields to sentinel values.
@@ -93,62 +139,35 @@ public struct Tile : IEquatable<Tile>
             BrickStyle = BrickStyle.Full;
     }
 
-    public override bool Equals(object obj)
+    public override readonly bool Equals(object obj)
     {
         return obj is Tile other && Equals(other);
     }
 
     /// <summary>
-    /// Compares serialized tile properties. Ignores cache fields.
+    /// Compares serialized tile properties. Ignores cache fields and <see cref="v0_Lit"/>.
     /// </summary>
-    public bool Equals(Tile other)
+    public readonly bool Equals(Tile other)
     {
-        return IsActive == other.IsActive &&
+        return ((_flags ^ other._flags) & ~v0_LitFlag) == 0 &&
                Type == other.Type &&
                U == other.U &&
                V == other.V &&
-               TileColor == other.TileColor &&
                Wall == other.Wall &&
+               TileColor == other.TileColor &&
                WallColor == other.WallColor &&
                LiquidAmount == other.LiquidAmount &&
                LiquidType == other.LiquidType &&
-               WireRed == other.WireRed &&
-               WireGreen == other.WireGreen &&
-               WireBlue == other.WireBlue &&
-               WireYellow == other.WireYellow &&
-               BrickStyle == other.BrickStyle &&
-               Actuator == other.Actuator &&
-               InActive == other.InActive &&
-               InvisibleBlock == other.InvisibleBlock &&
-               InvisibleWall == other.InvisibleWall &&
-               FullBrightBlock == other.FullBrightBlock &&
-               FullBrightWall == other.FullBrightWall;
+               BrickStyle == other.BrickStyle;
     }
 
-    public override int GetHashCode()
+    public override readonly int GetHashCode()
     {
-        int hashCode = -1661845228;
-        hashCode = hashCode * -1521134295 + IsActive.GetHashCode();
-        hashCode = hashCode * -1521134295 + Type.GetHashCode();
-        hashCode = hashCode * -1521134295 + U.GetHashCode();
-        hashCode = hashCode * -1521134295 + V.GetHashCode();
-        hashCode = hashCode * -1521134295 + TileColor.GetHashCode();
-        hashCode = hashCode * -1521134295 + Wall.GetHashCode();
-        hashCode = hashCode * -1521134295 + WallColor.GetHashCode();
-        hashCode = hashCode * -1521134295 + LiquidAmount.GetHashCode();
-        hashCode = hashCode * -1521134295 + LiquidType.GetHashCode();
-        hashCode = hashCode * -1521134295 + WireRed.GetHashCode();
-        hashCode = hashCode * -1521134295 + WireGreen.GetHashCode();
-        hashCode = hashCode * -1521134295 + WireBlue.GetHashCode();
-        hashCode = hashCode * -1521134295 + WireYellow.GetHashCode();
-        hashCode = hashCode * -1521134295 + BrickStyle.GetHashCode();
-        hashCode = hashCode * -1521134295 + Actuator.GetHashCode();
-        hashCode = hashCode * -1521134295 + InActive.GetHashCode();
-        hashCode = hashCode * -1521134295 + InvisibleBlock.GetHashCode();
-        hashCode = hashCode * -1521134295 + InvisibleWall.GetHashCode();
-        hashCode = hashCode * -1521134295 + FullBrightBlock.GetHashCode();
-        hashCode = hashCode * -1521134295 + FullBrightWall.GetHashCode();
-        return hashCode;
+        uint hash = Type | ((uint)Wall << 16);
+        hash = hash * 2773766641 + ((ushort)U | ((uint)(ushort)V << 16));
+        hash = hash * 2773766641 + ((uint)(_flags & ~v0_LitFlag) | ((uint)TileColor << 16) | ((uint)WallColor << 24));
+        hash = hash * 2773766641 + (LiquidAmount | ((uint)LiquidType << 8) | ((uint)BrickStyle << 16));
+        return (int)(hash ^ (hash >> 15));
     }
 
     public static bool operator ==(Tile left, Tile right)
