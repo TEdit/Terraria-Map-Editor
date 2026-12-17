@@ -3105,7 +3105,7 @@ public partial class WorldViewModel : ReactiveObject
     }
 
     internal Task<bool> AutosaveAsync() => SaveWorldThreadedAsync(
-        Path.Combine(AutoSavePath, GetWorldBaseName() + ".autosave"), GetSaveVersion_MaxConfig(), isAutosave: true);
+        Path.Combine(AutoSavePath, GetWorldBaseName() + ".autosave"), GetRegularSaveVersion(), isAutosave: true);
 
     private string GetWorldBaseName()
     {
@@ -3558,7 +3558,7 @@ public partial class WorldViewModel : ReactiveObject
     internal async Task<string?> SaveUnattendedAsync()
     {
         if (CurrentWorld == null) return "no_world";
-        // This save writes the desktop format, which must not replace a Windows Phone world.
+        // Windows Phone worlds are saved only by the user, as in the Avalonia app.
         if (string.IsNullOrWhiteSpace(CurrentFile) || _loadedFromBackup || CurrentWorld.IsWinPhone ||
             !Path.GetExtension(CurrentFile).Equals(".wld", StringComparison.OrdinalIgnoreCase)) return "save_path_required";
         if (IsChangedOnDisk()) return "file_changed";
@@ -3568,7 +3568,7 @@ public partial class WorldViewModel : ReactiveObject
         bool IsChangedOnDisk() => WorldFileState.Read(CurrentFile).ExternalChange(CurrentWorld) != null;
     }
 
-    private async Task<bool> SaveWorldFileAsync(
+    internal async Task<bool> SaveWorldFileAsync(
         uint version = 0,
         bool preserveAll = true,
         bool saveAsWinPhone = false,
@@ -3619,7 +3619,7 @@ public partial class WorldViewModel : ReactiveObject
         _originalBackupPath = null;
         return await SaveWorldThreadedAsync(
             CurrentFile,
-            GetSaveVersion_MaxConfig(version),
+            version > 0 ? version : GetRegularSaveVersion(),
             preserveAll,
             saveAsWinPhone,
             unattended: unattended,
@@ -3708,6 +3708,12 @@ public partial class WorldViewModel : ReactiveObject
         // Version numbers are never clamped — config lookup finds the best match.
         return requested > 0 ? requested : CurrentWorld?.Version ?? 0;
     }
+
+    /// <summary>
+    /// The version for a save that does not choose one. A Windows Phone world returns 0, which keeps its own
+    /// format. Passing its version number would write the desktop format, as Save As does on purpose.
+    /// </summary>
+    internal uint GetRegularSaveVersion() => CurrentWorld?.IsWinPhone == true ? 0 : GetSaveVersion_MaxConfig();
 
     public async Task ReloadWorldAsync()
     {

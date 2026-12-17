@@ -64,7 +64,8 @@ internal sealed class DocumentScriptHost(DocumentViewModel document, string? fol
         _propertiesChanged = false;
     }
 
-    internal async Task<bool> SaveAsync(string path, int version)
+    // Without a version, the world keeps its own format.
+    internal async Task<bool> SaveAsync(string path, int? version = null)
     {
         if (shell == null || shell.SelectedDocument != Document) return false;
         try
@@ -79,7 +80,8 @@ internal sealed class DocumentScriptHost(DocumentViewModel document, string? fol
             await CommitEditsAsync();
             _context.CancellationToken.ThrowIfCancellationRequested();
             if (shell.SelectedDocument != Document) return false;
-            var target = new SaveTarget(version > 0 ? version : (int)Document.World.Version, PreserveAll: true);
+            var target = version is { } chosen
+                ? new SaveTarget(chosen > 0 ? chosen : (int)Document.World.Version, PreserveAll: true) : null;
             await shell.RunAsync(progress => shell.DocumentService.SaveAsync(Document, path, progress, target));
             // Saving updates revision and timestamps. Subsequent script edits start a new dirty interval.
             _propertiesChanged = false;

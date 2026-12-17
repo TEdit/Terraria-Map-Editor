@@ -303,6 +303,32 @@ public class DocumentServiceTests : IDisposable
         editor.Detach();
     }
 
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task OnlySavingAsAVersionConvertsAPhoneWorld()
+    {
+        var service = Service();
+        using var doc = await Document();
+        string phone = PathTo("phone.world");
+        await service.SaveAsync(doc, phone, null!, new SaveTarget(0, true, WinPhone: true));
+        await Save(service, doc, phone, "regular");
+        await Assert.That(World.LoadWorld(phone).World.IsWinPhone).IsTrue();
+
+        // A failed conversion leaves the open world as it was.
+        var desktop = new SaveTarget(279, true);
+        Directory.CreateDirectory(PathTo("blocked.wld"));
+        await Assert.That(() => service.SaveAsync(doc, PathTo("blocked.wld"), null!, desktop)).Throws<Exception>();
+        await Assert.That(doc.World.IsWinPhone).IsTrue();
+
+        string path = PathTo("desktop.wld");
+        await service.SaveAsync(doc, path, null!, desktop);
+        await Assert.That(World.LoadWorld(path).World.IsWinPhone).IsFalse();
+        await Save(service, doc, path, "later");
+        var saved = World.LoadWorld(path).World;
+        await Assert.That(saved.IsWinPhone).IsFalse();
+        await Assert.That(saved.Title).IsEqualTo("later");
+        await Assert.That(World.LoadWorld(phone).World.Title).IsEqualTo("regular");
+    }
+
     [Test]
     public async Task FailedWorldPublishRestoresPreviousSidecar()
     {

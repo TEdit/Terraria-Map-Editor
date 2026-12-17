@@ -161,6 +161,8 @@ public partial class World
                     // Delete temp save file
                     File.Delete(temp);
                     if (sidecar != null) TwldFile.Publish(sidecar);
+                    // The open world now belongs to a desktop file, so later saves must not write phone data to it.
+                    if (versionOverride != 0) world.IsWinPhone = false;
 
                     world.LastSave = File.GetLastWriteTimeUtc(filename);
                     progress?.Report(new ProgressChangedEventArgs(100, ProgressKeys.WorldSaveComplete));

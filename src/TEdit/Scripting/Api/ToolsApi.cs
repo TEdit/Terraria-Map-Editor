@@ -71,7 +71,7 @@ public class ToolsApi
         if (_wvm.CurrentWorld == null || string.IsNullOrWhiteSpace(_wvm.CurrentFile))
             return false;
 
-        return SaveToFile(_wvm.CurrentFile, 0);
+        return SaveToFile(_wvm.CurrentFile, _wvm.GetRegularSaveVersion());
     }
 
     /// <summary>
@@ -93,7 +93,9 @@ public class ToolsApi
             return false;
 
         filename = ResolveWorldPath(filename);
-        return SaveToFile(filename, version);
+        // Preserve the world's version unless an explicit override is given.
+        // Version numbers are never clamped — config lookup finds the best match.
+        return SaveToFile(filename, version > 0 ? (uint)version : _wvm.CurrentWorld.Version);
     }
 
     // ── Load ──────────────────────────────────────────────────────
@@ -178,7 +180,7 @@ public class ToolsApi
         return filename;
     }
 
-    private bool SaveToFile(string filename, int version)
+    private bool SaveToFile(string filename, uint version)
     {
         if (System.Windows.Application.Current?.Dispatcher.CheckAccess() != false) return false;
         using var operation = _wvm.BeginWorldOperation("Script save");
@@ -188,15 +190,11 @@ public class ToolsApi
             _cancellation.ThrowIfCancellationRequested();
             System.Windows.Application.Current.Dispatcher.InvokeAsync(() => _wvm.UndoManager.SaveUndoAsync(Properties.Language.history_script))
                 .Task.Unwrap().GetAwaiter().GetResult();
-            // Preserve the world's version unless an explicit override is given.
-            // Version numbers are never clamped — config lookup finds the best match.
-            uint worldVer = _wvm.CurrentWorld?.Version ?? 0;
-            uint v = version > 0 ? (uint)version : worldVer;
 
             World.SaveAsync(
                 _wvm.CurrentWorld,
                 filename,
-                versionOverride: (int)v,
+                versionOverride: (int)version,
                 progress: new Progress<ProgressChangedEventArgs>(_ => { })
             ).GetAwaiter().GetResult();
 
