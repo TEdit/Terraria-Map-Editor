@@ -142,7 +142,7 @@ public partial class App : Application
     private void StorePreferences(MainWindowViewModel model)
     {
         model.ToolSelection.CapturePreferences(model.Preferences);
-        string current = JsonSerializer.Serialize(model.Preferences);
+        string current = JsonSerializer.Serialize(model.Preferences, EditorJsonContext.Default.EditorPreferences);
         if (current == _storedPreferences) return;
         model.Preferences.Save();
         _storedPreferences = current;

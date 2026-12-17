@@ -9,7 +9,7 @@ public class FrameProperty : ITile
 {
     public string? Variety { get; set; }
 
-    [JsonConverter(typeof(JsonStringEnumConverter))]
+    [JsonConverter(typeof(JsonStringEnumConverter<FrameAnchor>))]
     public FrameAnchor Anchor { get; set; } = FrameAnchor.None;
     public TEditColor Color { get; set; } = TEditColor.Transparent;
     public int Id { get; set; }

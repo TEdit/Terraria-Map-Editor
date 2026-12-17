@@ -20,7 +20,7 @@
     <NoWarn>$(NoWarn);CS0436;CA1416</NoWarn>
     <!-- A large world needs about 1 GB. 4 GB is the WebAssembly limit. -->
     <EmccMaximumHeapSize>4294967296</EmccMaximumHeapSize>
-    <!-- Reflection-based JSON preferences, view models and markup are not trim-safe. -->
+    <!-- Reflection-based view models and markup are not trim-safe. -->
     <TrimMode>partial</TrimMode>
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     <RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>

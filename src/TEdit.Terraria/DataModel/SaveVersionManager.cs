@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using TEdit.Common.Serialization;
+using TEdit.Terraria.Loaders;
 
 namespace TEdit.Terraria.DataModel;
 
@@ -121,7 +121,7 @@ public class SaveVersionManager
 
     public static SaveVersionManager Load(Stream stream)
     {
-        var mgr = JsonSerializer.Deserialize<SaveVersionManager>(stream, TEditJsonSerializer.DefaultOptions)
+        var mgr = JsonSerializer.Deserialize(stream, TerrariaJsonContext.Shared.SaveVersionManager)
             ?? throw new InvalidOperationException("Failed to deserialize save version configuration.");
         mgr.BuildIndexes();
         return mgr;

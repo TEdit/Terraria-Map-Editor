@@ -258,7 +258,7 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
         {
             try
             {
-                var stored = JsonSerializer.Deserialize<Dictionary<string, bool>>(File.ReadAllText(_favoritesPath));
+                var stored = JsonSerializer.Deserialize(File.ReadAllText(_favoritesPath), EditorJsonContext.Default.DictionaryStringBoolean);
                 _favorites = new(stored ?? [], Paths);
             }
             catch (JsonException) { _favorites = new(Paths); }
@@ -494,7 +494,7 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
             var updated = new Dictionary<string, bool>(_favorites, Paths) { [world.FilePath] = !world.IsFavorite };
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_favoritesPath))!);
             var temp = _favoritesPath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(updated));
+            File.WriteAllText(temp, JsonSerializer.Serialize(updated, EditorJsonContext.Default.DictionaryStringBoolean));
             File.Move(temp, _favoritesPath, true);
             _favorites = updated;
             world.IsFavorite = !world.IsFavorite;

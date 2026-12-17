@@ -36,8 +36,8 @@ internal sealed record HouseTemplate(string Name, ClipboardBuffer Source, HouseL
 
     public static HouseTemplate Load(string path)
     {
-        var layout = JsonSerializer.Deserialize<HouseLayout>(File.ReadAllText(Path.ChangeExtension(path, ".json")),
-            new JsonSerializerOptions(JsonSerializerDefaults.Web) { AllowTrailingCommas = true, ReadCommentHandling = JsonCommentHandling.Skip });
+        var layout = JsonSerializer.Deserialize(File.ReadAllText(Path.ChangeExtension(path, ".json")),
+            HouseLayoutJsonContext.Default.HouseLayout);
         if (layout?.Rooms == null || layout.Roofs == null) throw new InvalidDataException();
         return new(Path.GetFileNameWithoutExtension(path), ClipboardBuffer.Load(path) ?? throw new InvalidDataException(), layout);
     }

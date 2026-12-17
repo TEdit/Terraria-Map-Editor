@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using TEdit.Common.Serialization;
+using TEdit.Terraria.Loaders;
 
 namespace TEdit.Terraria.DataModel;
 
@@ -193,7 +193,7 @@ public class MorphConfiguration
 
     public static MorphConfiguration Load(Stream stream)
     {
-        var config = JsonSerializer.Deserialize<MorphConfiguration>(stream, TEditJsonSerializer.DefaultOptions)
+        var config = JsonSerializer.Deserialize(stream, TerrariaJsonContext.Shared.MorphConfiguration)
             ?? throw new InvalidOperationException("Failed to deserialize morph configuration.");
         config.ExpandGroups();
         config.InitCache();
@@ -209,6 +209,6 @@ public class MorphConfiguration
     public void Save(string fileName)
     {
         using var stream = File.Create(fileName);
-        JsonSerializer.Serialize(stream, this, TEditJsonSerializer.DefaultOptions);
+        JsonSerializer.Serialize(stream, this, TerrariaJsonContext.Shared.MorphConfiguration);
     }
 }
