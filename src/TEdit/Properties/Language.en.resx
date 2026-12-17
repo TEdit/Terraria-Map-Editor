@@ -6201,4 +6201,7 @@ Would you be interested in anonymous error reporting?</value>
   <data name="browser_storage_failed" xml:space="preserve">
     <value>TEdit could not keep your files in this browser. Download your world before you close this page. {0}</value>
   </data>
+  <data name="browser_storage_location" xml:space="preserve">
+    <value>Worlds stored in this browser</value>
+  </data>
 </root>

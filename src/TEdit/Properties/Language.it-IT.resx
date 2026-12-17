@@ -6204,4 +6204,7 @@ Ti interesserebbe inviare segnalazioni di errori anonime?</value>
   <data name="browser_storage_failed" xml:space="preserve">
     <value>TEdit non è riuscito a conservare i file in questo browser. Scarica il tuo mondo prima di chiudere questa pagina. {0}</value>
   </data>
+  <data name="browser_storage_location" xml:space="preserve">
+    <value>Mondi salvati in questo browser</value>
+  </data>
 </root>

@@ -6204,4 +6204,7 @@ Você teria interesse em enviar relatórios de erros anônimos?</value>
   <data name="browser_storage_failed" xml:space="preserve">
     <value>O TEdit não conseguiu manter seus arquivos neste navegador. Baixe seu mundo antes de fechar esta página. {0}</value>
   </data>
+  <data name="browser_storage_location" xml:space="preserve">
+    <value>Mundos salvos neste navegador</value>
+  </data>
 </root>

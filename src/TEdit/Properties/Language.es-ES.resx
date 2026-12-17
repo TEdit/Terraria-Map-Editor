@@ -6205,4 +6205,7 @@ Qué envía TEdit
   <data name="browser_storage_failed" xml:space="preserve">
     <value>TEdit no pudo guardar tus archivos en este navegador. Descarga tu mundo antes de cerrar esta página. {0}</value>
   </data>
+  <data name="browser_storage_location" xml:space="preserve">
+    <value>Mundos guardados en este navegador</value>
+  </data>
 </root>

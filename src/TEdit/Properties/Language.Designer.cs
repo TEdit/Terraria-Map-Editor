@@ -1168,6 +1168,15 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Worlds stored in this browser.
+        /// </summary>
+        public static string browser_storage_location {
+            get {
+                return ResourceManager.GetString("browser_storage_location", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Crescent.
         /// </summary>
         public static string BrushShape_Crescent {

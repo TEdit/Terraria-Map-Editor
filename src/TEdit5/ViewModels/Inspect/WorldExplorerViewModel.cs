@@ -93,11 +93,14 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
             if (_modded == value) return;
             this.RaiseAndSetIfChanged(ref _modded, value);
             this.RaisePropertyChanged(nameof(CurrentFolder));
+            this.RaisePropertyChanged(nameof(LocationText));
             UpdateVisible();
         }
     }
 
     public string CurrentFolder => Modded ? ModFolder : WorldFolder;
+    /// <summary>In the browser, the folder is a path inside the page's own storage and means nothing to the user.</summary>
+    public string LocationText => OperatingSystem.IsBrowser() ? TEdit.Properties.Language.browser_storage_location : CurrentFolder;
     public string Search
     {
         get => _search;

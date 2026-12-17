@@ -6204,4 +6204,7 @@ TEdit 傳送的內容
   <data name="browser_storage_failed" xml:space="preserve">
     <value>TEdit 無法在此瀏覽器中保留您的檔案。請在關閉此頁面之前下載您的世界。{0}</value>
   </data>
+  <data name="browser_storage_location" xml:space="preserve">
+    <value>儲存在此瀏覽器中的世界</value>
+  </data>
 </root>

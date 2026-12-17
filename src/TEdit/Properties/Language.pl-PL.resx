@@ -6204,4 +6204,7 @@ Czy interesuje Cię anonimowe raportowanie błędów?</value>
   <data name="browser_storage_failed" xml:space="preserve">
     <value>TEdit nie mógł zachować plików w tej przeglądarce. Pobierz swój świat przed zamknięciem tej strony. {0}</value>
   </data>
+  <data name="browser_storage_location" xml:space="preserve">
+    <value>Światy zapisane w tej przeglądarce</value>
+  </data>
 </root>

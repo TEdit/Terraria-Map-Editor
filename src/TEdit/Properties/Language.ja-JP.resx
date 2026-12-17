@@ -6204,4 +6204,7 @@ TEdit が送信する内容
   <data name="browser_storage_failed" xml:space="preserve">
     <value>TEditはこのブラウザーにファイルを保存できませんでした。このページを閉じる前にワールドをダウンロードしてください。{0}</value>
   </data>
+  <data name="browser_storage_location" xml:space="preserve">
+    <value>このブラウザーに保存されているワールド</value>
+  </data>
 </root>
