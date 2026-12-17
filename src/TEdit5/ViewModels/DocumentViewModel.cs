@@ -118,9 +118,7 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
         return Disposable.Create(() => Operation = null);
     }
 
-    // Compare entry identity so editing after undo cannot accidentally land on a saved index.
-    private UndoHistoryEntry? CurrentEdit => UndoManager.History.Take(UndoManager.CurrentIndex)
-        .LastOrDefault(entry => entry.Selection == null);
+    private UndoHistoryEntry? CurrentEdit => UndoManager.CurrentEdit;
 
     private void RefreshModified() => IsModified = _propertiesChanged || CurrentEdit != _savedEdit;
 

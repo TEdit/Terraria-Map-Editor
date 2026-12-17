@@ -1,6 +1,7 @@
 using System.IO;
 using System.IO.Compression;
 using System.Security.Cryptography;
+using Shouldly;
 using TEdit.Editor.Clipboard;
 using TEdit.Editor.Undo;
 using TEdit.Geometry;
@@ -97,7 +98,21 @@ internal static class WorldSaveFingerprint
         // Compare what was compressed: another runtime may compress the same data differently.
         using var content = new MemoryStream();
         using (var file = File.OpenRead(path))
-            (ConsoleCompressor.IsCompressed(file) ? ConsoleCompressor.DecompressStream(file) : (Stream)file).CopyTo(content);
+        {
+            ConsoleCompressor.IsCompressed(file).ShouldBe(world.IsConsole, path);
+            if (world.IsConsole)
+            {
+                using var data = ConsoleCompressor.DecompressStream(file);
+                file.Position = sizeof(int);
+                using var header = new BinaryReader(file);
+                ((long)header.ReadInt32()).ShouldBe(data.Length, "The header must hold the uncompressed length.");
+                data.CopyTo(content);
+            }
+            else
+            {
+                file.CopyTo(content);
+            }
+        }
         if (File.Exists(sidecar))
         {
             using var zip = new GZipStream(File.OpenRead(sidecar), CompressionMode.Decompress);

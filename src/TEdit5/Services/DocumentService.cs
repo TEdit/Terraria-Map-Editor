@@ -2,7 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
-using System.Runtime.CompilerServices;
+using TEdit.Terraria.IO;
 using TEdit.Terraria.TModLoader;
 using System.Threading.Tasks;
 using TEdit.Terraria;
@@ -46,32 +46,8 @@ public sealed class DocumentService : IDocumentService
 
     public static string SidecarPath(string path) => TwldFile.PairedSidecarPath(path);
 
-    private readonly record struct Stamp(long Length, DateTime Modified)
-    {
-        public static Stamp? Read(string path)
-        {
-            var file = new FileInfo(path);
-            return file.Exists ? new Stamp(file.Length, file.LastWriteTimeUtc) : null;
-        }
-    }
-
-    private sealed record FileState(string Path, Stamp? World, Stamp? Sidecar)
-    {
-        public static FileState Read(string path) =>
-            new(System.IO.Path.GetFullPath(path), Stamp.Read(path), Stamp.Read(SidecarPath(path)));
-    }
-
-    private static readonly ConditionalWeakTable<World, FileState> SavedFiles = new();
-
-    public static string? ExternalChange(DocumentViewModel document, string path)
-    {
-        var world = document.World;
-        if (!SavedFiles.TryGetValue(world, out var previous) || !WorldFiles.SamePath(previous.Path, path))
-            return File.Exists(path) && File.GetLastWriteTimeUtc(path) > world.LastSave ? path : null;
-        var current = FileState.Read(path);
-        if (current.World != previous.World) return path;
-        return current.Sidecar != previous.Sidecar ? SidecarPath(path) : null;
-    }
+    public static string? ExternalChange(DocumentViewModel document, string path) =>
+        WorldFileState.Read(path).ExternalChange(document.World);
 
     public ObservableCollection<DocumentViewModel> Documents { get; } = [];
 
@@ -101,9 +77,9 @@ public sealed class DocumentService : IDocumentService
                 DesktopDiagnostics.Warn("world.snapshot.failed", ex);
             }
         }
-        var source = FileState.Read(path);
+        var source = WorldFileState.Read(path);
         var (world, error) = await World.LoadWorldAsync(path, progress: progress);
-        if (world != null) SavedFiles.AddOrUpdate(world, source);
+        if (world != null) source.Track(world);
         if (error != null)
         {
             if (world?.Tiles is { Length: > 0 } tiles && tiles.GetLength(0) == world.TilesWide &&
@@ -126,7 +102,7 @@ public sealed class DocumentService : IDocumentService
             if (path != CanonicalPath(path) || WorldFiles.SamePath(document.OriginalBackupPath, path))
                 throw new IOException(path);
             await WriteAsync(document, path, progress, target, autosave: false);
-            SavedFiles.AddOrUpdate(document.World, FileState.Read(path));
+            WorldFileState.Read(path).Track(document.World);
             document.MarkSaved(path);
             DesktopDiagnostics.Info(code, "status=ok");
         }
@@ -164,10 +140,17 @@ public sealed class DocumentService : IDocumentService
         var revision = world.FileRevision;
         var version = world.Version;
         bool success = false;
+        // The caller has already accepted the files as they are now. Writing a large world takes a while.
+        var accepted = WorldFileState.Read(path);
         using var files = new WorldFiles(path);
         void Publish()
         {
-            if (!autosave) files.Backup(_preferences.MaxBackups, document.OriginalBackupPath);
+            if (!autosave)
+            {
+                accepted.ThrowIfChanged();
+                files.Backup(_preferences.MaxBackups, document.OriginalBackupPath);
+                accepted.ThrowIfChanged();
+            }
             files.Publish();
         }
 

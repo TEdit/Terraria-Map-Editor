@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TEdit.Common;
+using TEdit.Terraria.TModLoader;
 using TEdit.ViewModel;
 
 namespace TEdit.Utility;
@@ -141,6 +142,7 @@ public static class FileMaintenance
                 {
                     long fileSize = new FileInfo(file).Length;
                     File.Delete(file);
+                    File.Delete(TwldFile.PairedSidecarPath(file));
                     deletedCount++;
                     deletedSize += fileSize;
                     ErrorLogging.LogDebug($"Deleted old backup: {Path.GetFileName(file)} ({FormatFileSize(fileSize)})");
@@ -163,6 +165,44 @@ public static class FileMaintenance
     }
 
     /// <summary>
+    /// Copies a world and its .twld sidecar to .TEdit files beside them, after moving older copies to .TEdit.2 and up.
+    /// </summary>
+    public static void BackupBeforeSave(string worldPath, int maxBackups)
+    {
+        // A Windows Phone .world may share its name with a desktop world that owns the sidecar.
+        bool paired = Path.GetExtension(worldPath).Equals(".wld", StringComparison.OrdinalIgnoreCase);
+
+        for (int i = maxBackups; i >= 1; i--)
+        {
+            string source = i == 1 ? worldPath + ".TEdit" : worldPath + $".TEdit.{i}";
+            if (!File.Exists(source)) continue;
+            if (i >= maxBackups)
+            {
+                File.Delete(source);
+                if (paired) File.Delete(TwldFile.PairedSidecarPath(source));
+            }
+            else
+            {
+                Transfer(source, worldPath + $".TEdit.{i + 1}", move: true);
+            }
+        }
+
+        Transfer(worldPath, worldPath + ".TEdit", move: false);
+
+        void Transfer(string source, string destination, bool move)
+        {
+            if (move) File.Move(source, destination, true);
+            else File.Copy(source, destination, true);
+            if (!paired) return;
+
+            string from = TwldFile.PairedSidecarPath(source), to = TwldFile.PairedSidecarPath(destination);
+            if (!File.Exists(from)) File.Delete(to);
+            else if (move) File.Move(from, to, true);
+            else File.Copy(from, to, true);
+        }
+    }
+
+    /// <summary>
     /// Migrates legacy .TEdit backup files from next to world files into the centralized backup directory.
     /// </summary>
     public static void MigrateLegacyTEditBackups(string worldsPath, string backupPath)
@@ -175,7 +215,10 @@ public static class FileMaintenance
             if (!Directory.Exists(backupPath))
                 Directory.CreateDirectory(backupPath);
 
-            var legacyFiles = Directory.GetFiles(worldsPath, "*.TEdit", SearchOption.TopDirectoryOnly).ToList();
+            // A sidecar backup moves with its world. On its own it must never become a .wld file.
+            var legacyFiles = Directory.GetFiles(worldsPath, "*.TEdit", SearchOption.TopDirectoryOnly)
+                .Where(file => !NormalizeWorldFilePath(file).EndsWith(".twld", StringComparison.OrdinalIgnoreCase))
+                .ToList();
 
             if (legacyFiles.Count == 0)
                 return;
@@ -196,15 +239,18 @@ public static class FileMaintenance
                     string timestamp = modTime.ToString("yyyyMMddHHmmss");
 
                     string destPath = Path.Combine(backupPath, $"{worldBaseName}.{timestamp}.wld");
+                    string sidecar = TwldFile.PairedSidecarPath(legacyFile);
 
                     if (File.Exists(destPath))
                     {
                         // Duplicate timestamp — delete legacy file
                         File.Delete(legacyFile);
+                        File.Delete(sidecar);
                         ErrorLogging.LogDebug($"Deleted duplicate legacy backup: {fileName}");
                     }
                     else
                     {
+                        if (File.Exists(sidecar)) File.Move(sidecar, TwldFile.PairedSidecarPath(destPath), true);
                         File.Move(legacyFile, destPath);
                         ErrorLogging.LogDebug($"Migrated legacy backup: {fileName} -> {Path.GetFileName(destPath)}");
                     }

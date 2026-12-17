@@ -123,9 +123,11 @@ public class ToolsApi
         try
         {
             _cancellation.ThrowIfCancellationRequested();
+            var source = TEdit.Terraria.IO.WorldFileState.Read(filename);
             var (world, error) = World.LoadWorld(filename);
             if (world == null)
                 return false;
+            source.Track(world);
             _cancellation.ThrowIfCancellationRequested();
 
             // Must set CurrentWorld on UI thread since it triggers rendering

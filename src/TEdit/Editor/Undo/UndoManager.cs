@@ -33,6 +33,16 @@ public partial class UndoManager : ReactiveObject, IUndoManager
     public ReadOnlyObservableCollection<UndoHistoryEntry> History { get; }
     public int CurrentIndex => _currentIndex;
     public int CurrentEditIndex => _currentEditIndex;
+    // Compare this entry, not its index: an edit after undo reuses the index of the step it replaces.
+    public UndoHistoryEntry? CurrentEdit
+    {
+        get
+        {
+            for (int i = _currentIndex - 1; i >= 0; i--)
+                if (_history[i].Selection == null) return _history[i];
+            return null;
+        }
+    }
     public int RedoCount => _history.Count - _currentIndex;
     public bool HasHistory => _history.Count != 0;
     public string CacheDirectory => Dir;

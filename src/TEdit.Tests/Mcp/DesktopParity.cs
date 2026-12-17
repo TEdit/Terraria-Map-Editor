@@ -243,6 +243,18 @@ internal sealed class DesktopParity(McpClient client, CancellationToken token, A
         await Command("load_world", args: new() { ["path"] = path }, operation: false);
         Content(await Region(10, 10)).ShouldBe(Content(after));
         await Command("undo", error: "nothing_to_undo");
+
+        // A different edit after undo takes the position of the saved one, but it is not saved.
+        Dictionary<string, object?> Fill(int material) => new()
+        {
+            ["x"] = 30, ["y"] = 30, ["endX"] = 31, ["endY"] = 30, ["layer"] = "tile", ["material"] = material,
+            ["selectionOnly"] = false, ["matchId"] = -1
+        };
+        await Command("fill_region", changed: 2, args: Fill(1));
+        await Command("save_world");
+        await Command("undo", changed: 2);
+        await Command("fill_region", changed: 2, args: Fill(2));
+        await Command("load_world", error: "unsaved_changes", args: new() { ["path"] = path }, operation: false);
     }
 
     // History restores the unused frame of an unframed tile as 0 instead of -1.
