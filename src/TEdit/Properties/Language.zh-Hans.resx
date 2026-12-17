@@ -5526,7 +5526,7 @@ TEdit 最大世界尺寸：{1}
     <value>启用本地 MCP 服务器</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>允许绘图工具</value>
+    <value>允许编辑、撤销和保存</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>端口（1024–65535）</value>
@@ -5598,7 +5598,7 @@ TEdit 最大世界尺寸：{1}
     <value>同时允许 JavaScript 和 Lua 脚本</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>正在监听 · 已启用绘制和脚本</value>
+    <value>正在监听 · 已启用编辑和脚本</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>允许所有本地客户端无需令牌即可访问</value>
@@ -5607,7 +5607,7 @@ TEdit 最大世界尺寸：{1}
     <value>通过 Streamable HTTP 连接到 {0} 上的 TEdit，无需身份验证。调用 get_status 检查连接。</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>正在监听 · 允许绘图</value>
+    <value>正在监听 · 允许编辑</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>连接智能体</value>

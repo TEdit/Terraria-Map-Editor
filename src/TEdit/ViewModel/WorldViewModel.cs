@@ -3549,15 +3549,30 @@ public partial class WorldViewModel : ReactiveObject
         }
     }
 
-    private async Task SaveWorldFileAsync(
+    /// <summary>
+    /// Save to the current file without showing a dialog. Returns an error code, or null after a successful save.
+    /// </summary>
+    internal async Task<string?> SaveUnattendedAsync()
+    {
+        if (CurrentWorld == null) return "no_world";
+        if (string.IsNullOrWhiteSpace(CurrentFile) || _loadedFromBackup) return "save_path_required";
+        if (IsCurrentFileNewer()) return "file_changed";
+        return await SaveWorldFileAsync(unattended: true) ? null : "save_failed";
+    }
+
+    private bool IsCurrentFileNewer() =>
+        File.Exists(CurrentFile) && CurrentWorld.LastSave < File.GetLastWriteTimeUtc(CurrentFile);
+
+    private async Task<bool> SaveWorldFileAsync(
         uint version = 0,
         bool preserveAll = true,
-        bool saveAsWinPhone = false)
+        bool saveAsWinPhone = false,
+        bool unattended = false)
     {
         using var operation = BeginWorldOperation("SaveWorldFileAsync");
-        if (operation == null) return;
+        if (operation == null) return false;
         if (CurrentWorld == null)
-            return;
+            return false;
 
         // If loaded from backup and canonical .wld doesn't exist, prompt Save As
         if (_loadedFromBackup && !File.Exists(CurrentFile))
@@ -3565,10 +3580,10 @@ public partial class WorldViewModel : ReactiveObject
             _loadedFromBackup = false;
             _originalBackupPath = null;
             await SaveWorldAsAsync();
-            return;
+            return false;
         }
 
-        if (File.Exists(CurrentFile) && CurrentWorld.LastSave < File.GetLastWriteTimeUtc(CurrentFile))
+        if (!unattended && IsCurrentFileNewer())
         {
             var overwriteResult = await App.DialogService.ShowMessageAsync(
                 string.Format(Properties.Language.dialog_world_modified_prompt, _currentWorld.Title),
@@ -3577,7 +3592,7 @@ public partial class WorldViewModel : ReactiveObject
                 DialogImage.Warning);
 
             if (overwriteResult == DialogResponse.Cancel)
-                return;
+                return false;
         }
 
         // Create a TEdit backup of the current file before overwriting
@@ -3615,22 +3630,24 @@ public partial class WorldViewModel : ReactiveObject
 
         _loadedFromBackup = false;
         _originalBackupPath = null;
-        await SaveWorldThreadedAsync(
+        return await SaveWorldThreadedAsync(
             CurrentFile,
             GetSaveVersion_MaxConfig(version),
             preserveAll,
-            saveAsWinPhone);
+            saveAsWinPhone,
+            unattended: unattended);
     }
 
-    private async Task SaveWorldThreadedAsync(
+    private async Task<bool> SaveWorldThreadedAsync(
         string filename,
         uint version = 0,
         bool preserveAll = true,
         bool saveAsWinPhone = false,
-        bool isAutosave = false)
+        bool isAutosave = false,
+        bool unattended = false)
     {
         using var operation = BeginWorldOperation("SaveWorldThreadedAsync");
-        if (operation == null) return;
+        if (operation == null) return false;
         bool saveCompleted = false;
         try
         {
@@ -3657,8 +3674,9 @@ public partial class WorldViewModel : ReactiveObject
         catch (Exception ex)
         {
             ErrorLogging.LogException(ex);
-            await App.DialogService.ShowExceptionAsync(
-                string.Format(Properties.Language.dialog_world_save_failed, ex.Message));
+            if (!unattended)
+                await App.DialogService.ShowExceptionAsync(
+                    string.Format(Properties.Language.dialog_world_save_failed, ex.Message));
         }
 
         if (saveCompleted && _undoManager != null)
@@ -3687,6 +3705,7 @@ public partial class WorldViewModel : ReactiveObject
         }
 
         CommandManager.InvalidateRequerySuggested();
+        return saveCompleted;
     }
 
     private uint GetSaveVersion_MaxConfig(uint requested = 0)

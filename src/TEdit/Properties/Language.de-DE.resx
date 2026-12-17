@@ -5526,7 +5526,7 @@ Der Fehler lautet:
     <value>Lokalen MCP-Server aktivieren</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>Zeichenwerkzeuge zulassen</value>
+    <value>Bearbeiten, Rückgängig und Speichern zulassen</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>Port (1024–65535)</value>
@@ -5598,7 +5598,7 @@ Der Fehler lautet:
     <value>Auch JavaScript- und Lua-Skripts zulassen</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>Aktiv · Zeichnen und Skripts zugelassen</value>
+    <value>Aktiv · Bearbeiten und Skripts zugelassen</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>Zugriff für alle lokalen Clients ohne Token</value>
@@ -5607,7 +5607,7 @@ Der Fehler lautet:
     <value>Verbinde dich über Streamable HTTP ohne Anmeldung mit TEdit unter {0}. Prüfe die Verbindung mit get_status.</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>Aktiv · Zeichnen erlaubt</value>
+    <value>Aktiv · Bearbeiten erlaubt</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>Agent verbinden</value>

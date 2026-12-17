@@ -5526,7 +5526,7 @@ TEdit v{0}
     <value>Включить локальный сервер MCP</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>Разрешить инструменты рисования</value>
+    <value>Разрешить правку, отмену и сохранение</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>Порт (1024–65535)</value>
@@ -5598,7 +5598,7 @@ TEdit v{0}
     <value>Также разрешить скрипты JavaScript и Lua</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>Ожидание подключений · рисование и скрипты включены</value>
+    <value>Ожидание подключений · правка и скрипты включены</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>Разрешить всем локальным клиентам доступ без токена</value>
@@ -5607,7 +5607,7 @@ TEdit v{0}
     <value>Подключись к TEdit по адресу {0} через Streamable HTTP без аутентификации. Проверь подключение с помощью get_status.</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>Активен · рисование разрешено</value>
+    <value>Активен · правка разрешена</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>Подключить агента</value>

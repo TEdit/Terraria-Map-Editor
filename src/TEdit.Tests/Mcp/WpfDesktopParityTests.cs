@@ -20,6 +20,16 @@ public sealed class WpfDesktopParityTests
     }
 
     [Test]
+    public async Task SavingNeverPicksAFileForTheUser()
+    {
+        await using var session = new McpEditorSession();
+        await session.Open();
+        await session.Expect("save_world", [], 0, "save_path_required");
+        await session.Expect("undo", [], 0, "nothing_to_undo");
+        await session.Expect("redo", [], 0, "nothing_to_redo");
+    }
+
+    [Test]
     public async Task DesktopParityOverLoopback()
     {
         AppDataPaths.IsPortable.ShouldBeTrue();

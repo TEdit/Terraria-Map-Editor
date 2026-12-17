@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
@@ -8,6 +9,7 @@ using TEdit.Editor.Undo;
 using TEdit.Properties;
 using TEdit.Scripting.Execution;
 using TEdit.Terraria;
+using TEdit5.Services;
 using TEdit5.ViewModels;
 using TEdit.Terraria.Objects;
 
@@ -38,6 +40,26 @@ internal sealed class McpEditor(MainWindowViewModel model)
         var document = WorldOperations.Document!;
         await document.UndoManager.SaveUndoAsync(label);
         document.NotifyRegion(0, 0, document.World.TilesHigh, document.World.TilesWide);
+    }
+
+    internal async Task<string?> SaveUnattendedAsync()
+    {
+        var document = WorldOperations.Document!;
+        if (document.OriginalBackupPath != null || document.FilePath is not { } path ||
+            !Path.GetExtension(path).Equals(".wld", StringComparison.OrdinalIgnoreCase)) return "save_path_required";
+        if (DocumentService.ExternalChange(document, path) != null) return "file_changed";
+        await model.RunAsync(progress => model.DocumentService.SaveAsync(document, path, progress));
+        // The new timestamp and file revision are already saved.
+        WorldOperations.AcceptPropertyChanges();
+        return null;
+    }
+
+    internal Task<int> ReplayHistoryAsync(int position)
+    {
+        int changed = WorldOperations.Document!.ReplayHistory(position);
+        // History tracks these changes, so undoing to the saved step must leave the world unmodified.
+        WorldOperations.AcceptPropertyChanges();
+        return Task.FromResult(changed);
     }
 
     internal void Detach() => WorldOperations.Detach();
@@ -73,6 +95,8 @@ internal sealed class DocumentOperations(MainWindowViewModel model)
             return _document;
         }
     }
+
+    internal void AcceptPropertyChanges() => _propertyChanged = false;
 
     internal WorldRevision? Revision => _gate.GetRevision(Document?.World);
     // A floating paste is a preview. Inspection reads the committed world until

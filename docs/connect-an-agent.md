@@ -3,7 +3,7 @@
 Open the world you want your agent to inspect. Before each editing session, **save a separate backup copy of the world**. TEdit also asks connected agents to remind you before their first edit.
 
 1. In TEdit settings, expand **MCP** and enable the server. Every client needs a token.
-2. For inspection only, leave **Allow drawing tools** unchecked. A fresh Avalonia setup starts with drawing disabled. The WPF editor enables drawing by default. To run JavaScript or Lua, enable both drawing and scripts. Save your settings.
+2. For inspection only, leave **Allow edits, undo and saving** unchecked. A fresh Avalonia setup starts with edits disabled. The WPF editor allows them by default once you turn the server on. To run JavaScript or Lua, enable both edits and scripts. Save your settings.
 3. Reopen **MCP** in settings. Enter a client profile name and select **Create token**. Create a separate profile for each client you want to manage independently.
 4. Expand **Connect an agent**, choose your client, and select **Check connection**. Copy or export the preview. For an existing client config, merge the single `tedit` entry into its server list. If the preview shows a PowerShell command, run it in PowerShell. TEdit's local bridge reads the selected token from your profile store.
 5. Reload the client’s MCP servers or start a new agent session. Ask **“What are the dimensions of the world open in TEdit?”** The answer should match your world. Your agent may ask you to approve individual tool calls.
@@ -34,7 +34,7 @@ Each agent script runs in a separate worker process. Windows enforces a 256 MiB 
 
 ## Try an edit
 
-On a backed-up test world, ask your agent to draw a filled 2 × 2 rectangle of stone wall starting at tile (10, 10). Ask it to read those four tiles back. Check the change in TEdit, then choose **Undo** to restore them.
+On a backed-up test world, ask your agent to draw a filled 2 × 2 rectangle of stone wall starting at tile (10, 10). Ask it to read those four tiles back. Check the change in TEdit, then choose **Undo** or ask your agent to undo it.
 
 For a script, ask the agent to call `get_script_reference` for the language you want. These examples print wall IDs for three tiles without changing them.
 
@@ -59,11 +59,20 @@ world.set('hardMode', true);
 
 Each drawing or script request returns an operation ID. The agent can use `get_operation` to follow it or `cancel_operation` to stop it. Wait for the final result before asking for another edit. If a script fails or you cancel it, completed changes stay in the open world as one undo step. Use **Undo** to reverse those changes. Review the world and choose **Save** when you want to write it to your world file.
 
+An agent with edit access can also use these commands:
+
+| Tool | What it does |
+| --- | --- |
+| `save_world` | Saves the open world to its own file and keeps the previous file as a `.TEdit` backup, like **Save**. It can't choose another file. It stops with `save_path_required` if the world has no `.wld` file of its own (a new world or an opened backup), and with `file_changed` if another program changed the file. Save from the editor in those cases. |
+| `undo` and `redo` | Move one step through the same history you see in TEdit, including steps you made yourself. The saved file stays as it is until the next save. |
+
 ## Troubleshoot a connection or edit
 
-**If the client shows only inspection tools**, check the drawing and script permissions in TEdit settings. Save, copy the current setup, and reconnect the client to refresh its tool list.
+**If the client shows only inspection tools**, check the edit and script permissions in TEdit settings. Save, copy the current setup, and reconnect the client to refresh its tool list.
 
 **If an edit reports a busy or changed world**, let the current operation finish, then ask the agent to inspect the world again. If the client lost a reply, it can retry the identical request with its original IDs to find the operation it already started.
+
+**If a request returns `profile_ledger_full`**, wait a few minutes. Each client profile can start 32 edits, saves, or undo and redo steps in about ten minutes.
 
 **If TEdit restarts or you change its MCP settings**, copy the updated setup from the intended editor window. The address identifies a particular running editor. A client can reconnect to that editor with the same setup.
 

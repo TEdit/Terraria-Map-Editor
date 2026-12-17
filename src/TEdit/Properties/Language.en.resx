@@ -2043,10 +2043,10 @@ Please check that this folder exists and TEdit has read access.
     <value>Copy new token</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>Listening · drawing enabled</value>
+    <value>Listening · edits enabled</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>Allow drawing tools</value>
+    <value>Allow edits, undo and saving</value>
   </data>
   <data name="mcp_enable" xml:space="preserve">
     <value>Enable local MCP server</value>
@@ -2097,7 +2097,7 @@ Please check that this folder exists and TEdit has read access.
     <value>Also allow JavaScript and Lua scripts</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>Listening · drawing and scripts enabled</value>
+    <value>Listening · edits and scripts enabled</value>
   </data>
   <data name="mcp_setup_prompt" xml:space="preserve">
     <value>Connect to TEdit using Streamable HTTP at {0}. Guide me through entering the full Authorization value from TEdit Options in the client's private credential settings. Keep it out of chat and shared files. Call get_status to check the connection.</value>

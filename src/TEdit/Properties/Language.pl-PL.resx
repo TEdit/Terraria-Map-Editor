@@ -5526,7 +5526,7 @@ Błąd:
     <value>Włącz lokalny serwer MCP</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>Zezwalaj na narzędzia rysowania</value>
+    <value>Zezwalaj na edycję, cofanie i zapisywanie</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>Port (1024–65535)</value>
@@ -5598,7 +5598,7 @@ Błąd:
     <value>Zezwalaj również na skrypty JavaScript i Lua</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>Nasłuchiwanie · rysowanie i skrypty włączone</value>
+    <value>Nasłuchiwanie · edycja i skrypty włączone</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>Udostępnij dostęp bez tokenu wszystkim lokalnym klientom</value>
@@ -5607,7 +5607,7 @@ Błąd:
     <value>Połącz się z TEdit pod adresem {0} przez Streamable HTTP bez uwierzytelniania. Sprawdź połączenie za pomocą get_status.</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>Aktywny · rysowanie dozwolone</value>
+    <value>Aktywny · edycja dozwolona</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>Połącz agenta</value>

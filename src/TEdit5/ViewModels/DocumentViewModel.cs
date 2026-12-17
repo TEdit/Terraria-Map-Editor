@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -156,15 +157,24 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
 
     public void NavigateHistory(int target)
     {
-        if (Operation != null || target < 0 || target > UndoManager.History.Count) return;
+        if (Operation == null) ReplayHistory(target);
+    }
+
+    // The caller owns the document operation. Returns the number of distinct tiles restored.
+    internal int ReplayHistory(int target)
+    {
+        if (target < 0 || target > UndoManager.History.Count) return 0;
+        var tiles = new HashSet<Vector2Int32>();
         while (UndoManager.CurrentIndex != target)
         {
             int before = UndoManager.CurrentIndex;
             var changed = before > target ? UndoManager.Undo() : UndoManager.Redo();
             if (before == UndoManager.CurrentIndex) break;
             foreach (var p in changed) NotifyRegion(p.X, p.Y, 1, 1);
+            tiles.UnionWith(changed);
         }
         RefreshModified();
+        return tiles.Count;
     }
 
     public void Dispose()
