@@ -1,0 +1,67 @@
+name: Deploy web beta
+
+# Every merge to main updates beta.tedit.dev. Changes that cannot affect the site are skipped.
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+      - deploy/web/**
+      - build-web.ps1
+      - global.json
+      - .github/workflows/deploy-web.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Finish the current deploy, then build only the newest commit that is waiting.
+concurrency: web-beta
+
+jobs:
+  build:
+    # Forks without a Cloudflare account skip this.
+    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
+      - name: Install WebAssembly tools
+        run: dotnet workload install wasm-tools
+      - name: Build the site
+        shell: pwsh
+        run: ./build-web.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: release/web
+          if-no-files-found: error
+          retention-days: 7
+
+  # A separate job, so that the build and its packages never see the token.
+  deploy:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    environment:
+      name: web-beta
+      url: https://beta.tedit.dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: release/web
+      - name: Deploy to beta.tedit.dev
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes wrangler@4.175.0 deploy --config deploy/web/wrangler.beta.jsonc

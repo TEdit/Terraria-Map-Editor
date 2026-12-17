@@ -4,7 +4,8 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "../../release/web", "binding": "ASSETS" },
-  "routes": [{ "pattern": "beta.tedit.dev", "custom_domain": true }],
+  // beta.tedit.dev is attached in the Cloudflare dashboard. Listing it here would make every deploy need
+  // a token that can change all Workers in the account, not only this one.
   // Browsers store worlds per address, so publish only one.
   "workers_dev": false,
   "preview_urls": false

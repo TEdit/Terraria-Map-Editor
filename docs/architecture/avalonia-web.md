@@ -18,19 +18,29 @@
 
 ## Hosting
 
-- goal: serve beta releases at `beta.tedit.dev`, built from beta and rc tags such as `5.3-beta6`
-- goal: serve release builds at `tedit.dev` once the cutover from the TypeScript editor is decided
+- goal: serve the newest `main` at `beta.tedit.dev`, updated by every merge that can change the site
+- goal: serve `tedit.dev` from release tags only, once the cutover from the TypeScript editor is decided
 - goal: give each address its own Cloudflare Worker, so one can change without the other
 - anti: replace or redirect the current `tedit.dev` page before that cutover
+- anti: update `tedit.dev` from merges to `main`
 - anti: put a host name in the build. The same output must work at either address
 - anti: let a failed web build or deploy block the desktop release
+- anti: give GitHub a token that can create Workers, or change DNS or any other Worker
 
-`deploy/web` holds the Worker and one Wrangler config per address. After `cut-release.yml` publishes a beta, its `deploy-web` job sends the site to the `tedit-web-beta` Worker. The job needs two repository settings:
+`deploy/web` holds the Worker and one Wrangler config per address. On each push to `main`, `deploy-web.yml` builds the site and sends it to the `tedit-web-beta` Worker. Release tags do not affect it. It can also be started by hand on `main`. It needs two repository settings:
 
 | Setting | Kind | Value |
 | --- | --- | --- |
-| `CLOUDFLARE_ACCOUNT_ID` | Variable | The account that holds `tedit.dev`. Without it, the web jobs are skipped |
-| `CLOUDFLARE_API_TOKEN` | Secret, in the repository or its `web-beta` environment | A token from Cloudflare's "Edit Cloudflare Workers" template, limited to that account and the `tedit.dev` zone |
+| `CLOUDFLARE_ACCOUNT_ID` | Variable | The account that holds `tedit.dev`. Without it, the workflow is skipped |
+| `CLOUDFLARE_API_TOKEN` | Secret in the `web-beta` environment | An account API token with the Workers Editor role on `tedit-web-beta` only |
+
+Set up each address once in the Cloudflare dashboard, because that token cannot do it:
+
+1. Create a Worker with the name in the Wrangler config. Any starter code will do, since the first deploy replaces it.
+2. Attach the address under the Worker's Settings → Domains & Routes as a custom domain.
+3. Create the token. The Worker must exist before a token can be limited to it.
+
+In GitHub, limit the `web-beta` environment to protected branches, so that only reviewed code on `main` can read the token. `tedit.dev` will need its own Worker, token and an environment that allows release tags.
 
 Workers reject static files over 25 MiB, and the runtime is larger than that. `build-web.ps1` ships only its Brotli copy, which the Worker serves. Cloudflare serves all other files without running the Worker.
 
