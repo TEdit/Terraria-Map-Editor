@@ -139,6 +139,7 @@ public sealed class DocumentService : IDocumentService
         var saved = world.LastSave;
         var revision = world.FileRevision;
         var version = world.Version;
+        bool phone = world.IsWinPhone;
         bool success = false;
         // The caller has already accepted the files as they are now. Writing a large world takes a while.
         var accepted = WorldFileState.Read(path);
@@ -181,6 +182,7 @@ public sealed class DocumentService : IDocumentService
             {
                 world.LastSave = saved;
                 world.Version = version;
+                world.IsWinPhone = phone;
                 if (world.FileRevision != revision) world.FileRevision = revision;
             }
         }

@@ -54,15 +54,17 @@ public sealed class ToolsApi
     public List<Dictionary<string, string>> GetCloudWorldsFolders() => DependencyChecker.GetAllSteamCloudWorldPaths()
         .Select(p => new Dictionary<string, string> { ["userId"] = p.UserId, ["path"] = p.WorldsPath }).ToList();
 
-    public bool Save() => SaveAs(GetFilePath());
+    public bool Save() => _host.Document.World.IsWinPhone
+        ? RunFileOperation(GetFilePath(), path => _host.SaveAsync(path), keepName: true)
+        : SaveAs(GetFilePath());
     public bool SaveAs(string filename, int version = 0) => RunFileOperation(filename, path => _host.SaveAsync(path, version));
     public bool Load(string filename) => RunFileOperation(filename, _host.LoadAsync);
 
-    private bool RunFileOperation(string filename, Func<string, Task<bool>> operation)
+    private bool RunFileOperation(string filename, Func<string, Task<bool>> operation, bool keepName = false)
     {
         if (Dispatcher.UIThread.CheckAccess() || string.IsNullOrWhiteSpace(filename)) return false;
         _cancellation.ThrowIfCancellationRequested();
-        if (!filename.EndsWith(".wld", StringComparison.OrdinalIgnoreCase)) filename += ".wld";
+        if (!keepName && !filename.EndsWith(".wld", StringComparison.OrdinalIgnoreCase)) filename += ".wld";
         if (string.IsNullOrEmpty(Path.GetDirectoryName(filename))) filename = Path.Combine(_folder, filename);
         return Dispatcher.UIThread.InvokeAsync(() => operation(filename)).GetAwaiter().GetResult();
     }

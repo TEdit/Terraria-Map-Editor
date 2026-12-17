@@ -189,6 +189,23 @@ public sealed class LocalScriptFileTests : IDisposable
     }
 
     [Test, TestExecutor<HeadlessExecutor>]
+    public async Task ScriptSaveKeepsAPhoneWorldInItsOwnFile()
+    {
+        var vm = await Start(".js");
+        string phone = Path.Combine(_folder.FullName, "phone.world");
+        await _shell.SaveAsync(phone, new SaveTarget(0, true, WinPhone: true));
+        _shell.ConfirmScript = (_, _) => Task.FromResult(true);
+        vm.Code = "world.title = 'Saved'; if (tools.save()) print('published');";
+        await vm.RunAsync();
+        await Assert.That(vm.Output.Contains("published")).IsTrue().Because(vm.Output);
+        var saved = World.LoadWorld(phone).World;
+        await Assert.That(saved.IsWinPhone).IsTrue();
+        await Assert.That(saved.Title).IsEqualTo("Saved");
+        await Assert.That(vm.Document!.FilePath).IsEqualTo(phone);
+        await Assert.That(File.Exists(phone + ".wld")).IsFalse();
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task SpriteCatalogIgnoresBrowserFiltersAndRebindsAfterLoad()
     {
         var vm = await Start(".js");

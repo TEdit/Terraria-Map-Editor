@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using Shouldly;
 using TEdit.Render;
+using TEdit.Scripting.Api;
 using TEdit.Terraria;
 using TEdit.Terraria.IO;
 using TEdit.Terraria.TModLoader;
@@ -10,9 +11,9 @@ using TEdit.ViewModel;
 
 namespace TEdit.Tests.ViewModel;
 
-/// <summary>A save without a person to ask must never replace files that another program changed.</summary>
+/// <summary>Saves must not replace files that another program changed, or change the format unasked.</summary>
 [NotInParallel]
-public sealed class UnattendedSaveTests : IDisposable
+public sealed class WorldSaveSafetyTests : IDisposable
 {
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("tedit-unattended-");
     private string WorldPath => Path.Combine(_folder.FullName, "world.wld");
@@ -99,6 +100,51 @@ public sealed class UnattendedSaveTests : IDisposable
             vm.CurrentWorld = world;
             (await vm.SaveUnattendedAsync()).ShouldBe("save_path_required");
             File.ReadAllBytes(path).ShouldBe(bytes);
+        }
+    });
+
+    [Test]
+    public Task OnlySavingAsAVersionConvertsAWindowsPhoneWorld() => Run(async vm =>
+    {
+        string phone = Path.Combine(_folder.FullName, "phone.world");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "WorldFiles", "win-phone.world"), phone);
+        var state = WorldFileState.Read(phone);
+        var (world, error) = World.LoadWorld(phone);
+        error.ShouldBeNull();
+        state.Track(world);
+        vm.CurrentFile = phone;
+        vm.CurrentWorld = world;
+
+        world.Title = "Saved";
+        await vm.SaveBeforeCloseAsync();
+        Load(phone).ShouldBe((true, "Saved"));
+
+        world.Title = "Script";
+        using (vm.BeginWorldOperation("Script"))
+            (await Task.Run(() => new ToolsApi(vm).Save())).ShouldBeTrue();
+        Load(phone).ShouldBe((true, "Script"));
+
+        world.Title = "Autosaved";
+        (await vm.AutosaveAsync()).ShouldBeTrue();
+        Load(Path.Combine(WorldViewModel.AutoSavePath, "phone.autosave")).ShouldBe((true, "Autosaved"));
+        world.IsWinPhone.ShouldBeTrue();
+
+        // Saving as a version converts. After that the open world is a desktop world.
+        var bytes = File.ReadAllBytes(phone);
+        string desktop = Path.Combine(_folder.FullName, "desktop.wld");
+        vm.CurrentFile = desktop;
+        (await vm.SaveWorldFileAsync(279)).ShouldBeTrue();
+        Load(desktop).ShouldBe((false, "Autosaved"));
+        world.Title = "Desktop";
+        await vm.SaveBeforeCloseAsync();
+        Load(desktop).ShouldBe((false, "Desktop"));
+        File.ReadAllBytes(phone).ShouldBe(bytes);
+
+        static (bool Phone, string Title) Load(string path)
+        {
+            var (saved, failure) = World.LoadWorld(path);
+            failure.ShouldBeNull();
+            return (saved.IsWinPhone, saved.Title);
         }
     });
 

@@ -486,6 +486,8 @@ public partial class MainWindow : Window
                 target = selected;
             if (target == null && path.EndsWith(".world", StringComparison.OrdinalIgnoreCase))
                 target = new(0, true, WinPhone: true);
+            // A .wld file holds the desktop format, so this converts a Windows Phone world.
+            if (target == null && doc.World.IsWinPhone) target = new((int)doc.World.Version, true);
         }
         try
         {
