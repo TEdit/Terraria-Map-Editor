@@ -1,8 +1,10 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Browser;
+using Avalonia.Media;
 using ReactiveUI.Avalonia;
 using TEdit5.Platform;
 using TEdit5.Services;
@@ -24,8 +26,34 @@ internal static class Program
             try { await BrowserFiles.RestoreAsync(); }
             catch (Exception error) { storage = error; }
             DesktopDiagnostics.Start();
-            await AppBuilder.Configure(() => new App { StorageError = storage })
+            var preferences = EditorPreferences.Load();
+            var culture = BrowserFonts.ResolveLanguage(preferences);
+            var fonts = await BrowserFonts.LoadAsync(culture.Name);
+            if (fonts.Failed)
+            {
+                Console.Error.WriteLine($"Falling back to 'en' for this session because the web font for '{culture.Name}' failed to load.");
+                BrowserFonts.UseEnglish();
+            }
+            else
+            {
+                if (!string.IsNullOrWhiteSpace(preferences.Language)) Page.SetLanguage(culture.Name);
+                CultureInfo.CurrentUICulture = culture;
+                CultureInfo.DefaultThreadCurrentUICulture = culture;
+            }
+
+            await AppBuilder.Configure(() => new App
+                {
+                    StorageError = storage,
+                    StartupPreferences = preferences,
+                    StartupFonts = fonts
+                })
                 .WithInterFont()
+                .With(new FontManagerOptions
+                {
+                    DefaultFamilyName = "fonts:Inter#Inter",
+                    FontFallbacks = fonts.BuildFallbacks()
+                })
+                .ConfigureFonts(fonts.Register)
                 .LogToTrace()
                 .UseReactiveUI(_ => { })
                 .StartBrowserAppAsync("app");

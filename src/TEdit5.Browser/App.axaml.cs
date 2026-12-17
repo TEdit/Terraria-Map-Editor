@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -24,30 +23,15 @@ public partial class App : Application
 {
     public IServiceProvider Services { get; private set; } = null!;
     internal Exception? StorageError { get; init; }
+    internal EditorPreferences? StartupPreferences { get; init; }
+    internal BrowserFonts? StartupFonts { get; init; }
     private string? _storedPreferences;
 
     public override void Initialize()
     {
-        var preferences = EditorPreferences.Load();
+        var preferences = StartupPreferences ?? EditorPreferences.Load();
         // Each backup is a full copy of a world, and browsers limit how much a site may store.
         preferences.MaxBackups = Math.Min(preferences.MaxBackups, 3);
-        // Covers both a stored choice and the browser's own language.
-        if (!MainWindow.CanDisplay(preferences.Language ?? CultureInfo.CurrentUICulture.Name)) preferences.Language = "en";
-        if (preferences.Language is { } locale)
-        {
-            try
-            {
-                var culture = CultureInfo.GetCultureInfo(locale);
-                CultureInfo.CurrentUICulture = culture;
-                CultureInfo.DefaultThreadCurrentUICulture = culture;
-                Page.SetLanguage(locale);
-            }
-            catch (CultureNotFoundException error)
-            {
-                DesktopDiagnostics.Warn("preferences.language.failed", error);
-                preferences.Language = null;
-            }
-        }
         TEdit.Terraria.LocalizationUiLabels.Resolver = TEdit.UiLabelResolver.Resolve;
         AvaloniaXamlLoader.Load(this);
 
@@ -75,6 +59,8 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        // Avalonia registers fonts after Initialize, so only here is it known that a downloaded font is unusable.
+        if (StartupFonts?.Failed == true) BrowserFonts.UseEnglish();
         if (ApplicationLifetime is ISingleViewApplicationLifetime page)
         {
             // No installed game folder and no mod folders: textures come only from the bundled Vanilla.tpack.

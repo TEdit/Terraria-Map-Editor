@@ -98,6 +98,7 @@
     <EmbeddedResource Include="Graphics\*.sksl" LogicalName="%(Filename).mgfxo" />
 
     <AvaloniaResource Include="..\TEdit5\Assets\**" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaResource Include="Assets\Fonts\*.otf" Link="Assets\Fonts\%(Filename)%(Extension)" />
     <AvaloniaResource Include="..\TEdit\Images\te.ico" Link="Assets\te.ico" />
     <AvaloniaResource Include="..\TEdit\Images\te5-logo.png" Link="Assets\te5-logo.png" />
     <AvaloniaResource Include="..\TEdit\Images\Pixelart\globeTest.png" Link="Assets\globeTest.png" />
@@ -106,6 +107,23 @@
     <SharedData Include="..\TEdit.TexturePacks\Content\Vanilla.tpack;..\TEdit\MapColors.xml" />
     <Content Remove="wwwroot\data\**" />
     <Content Include="@(SharedData->'wwwroot\data\%(Filename)%(Extension)')" />
+
+    <WebFont Include="NotoSansCJKsc-Regular.otf"
+             Url="https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf"
+             Sha256="2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b" />
+    <WebFont Include="NotoSansCJKtc-Regular.otf"
+             Url="https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/OTF/TraditionalChinese/NotoSansCJKtc-Regular.otf"
+             Sha256="dce08bd4fd91aa8aa76ed8fea4b694c2dfb8550f67871e326843212ddbeb88b4" />
+    <WebFont Include="NotoSansCJKjp-Regular.otf"
+             Url="https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf"
+             Sha256="68a3fc98800b2a27b371f2fb79991daf3633bd89309d4ffaa6946fd587f375b5" />
+    <WebFont Include="NotoSansCJKkr-Regular.otf"
+             Url="https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/OTF/Korean/NotoSansCJKkr-Regular.otf"
+             Sha256="6bcb2a0703aa137e874fc2dffa85f6c21ba9a67fa329e81b8c801663af7e992a" />
+    <Content Remove="wwwroot\fonts\**" />
+    <Content Include="@(WebFont->'wwwroot\fonts\%(Identity)')" Condition="'$(SkipWebFontDownload)' != 'true'" />
+    <Content Include="wwwroot\fonts\*.otf" Condition="'$(SkipWebFontDownload)' == 'true'" />
+    <Content Include="wwwroot\fonts\OFL-Noto.txt" />
   </ItemGroup>
   <Import Project="..\TEdit5\Scripting\Scripting.props" />
 
@@ -129,6 +147,43 @@
   <!-- The development server only serves linked content that also exists under wwwroot. Git ignores the copies. -->
   <Target Name="CopySharedData" BeforeTargets="BeforeBuild;AssignTargetPaths;ResolveProjectStaticWebAssets">
     <Copy SourceFiles="@(SharedData)" DestinationFolder="wwwroot\data" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="Assets\Fonts\OFL-Noto.txt" DestinationFolder="wwwroot\fonts" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- On-demand web fonts are gitignored and downloaded from immutable Noto commits with SHA-256 verification.
+       Local Debug builds may pass -p:SkipWebFontDownload=true; Release builds always require verified fonts. -->
+  <Target Name="DownloadWebFonts" BeforeTargets="BeforeBuild;AssignTargetPaths;ResolveProjectStaticWebAssets"
+          Outputs="%(WebFont.Identity)">
+    <PropertyGroup>
+      <_FontFile>wwwroot\fonts\%(WebFont.Identity)</_FontFile>
+      <_FontTemp>wwwroot\fonts\.tmp\%(WebFont.Identity)</_FontTemp>
+      <_ExpectedHash>%(WebFont.Sha256)</_ExpectedHash>
+      <_ExistingHash></_ExistingHash>
+      <_DownloadedHash></_DownloadedHash>
+    </PropertyGroup>
+    <MakeDir Directories="wwwroot\fonts" Condition="'$(SkipWebFontDownload)' != 'true'" />
+    <GetFileHash Files="$(_FontFile)" Algorithm="SHA256" Condition="Exists('$(_FontFile)')">
+      <Output TaskParameter="Hash" PropertyName="_ExistingHash" />
+    </GetFileHash>
+    <Delete Files="$(_FontFile)"
+            Condition="'$(SkipWebFontDownload)' != 'true' and Exists('$(_FontFile)') and !$([System.String]::Equals('$(_ExistingHash)', '$(_ExpectedHash)', System.StringComparison.OrdinalIgnoreCase))" />
+    <MakeDir Directories="wwwroot\fonts\.tmp"
+             Condition="'$(SkipWebFontDownload)' != 'true' and !Exists('$(_FontFile)')" />
+    <DownloadFile SourceUrl="%(WebFont.Url)" DestinationFolder="wwwroot\fonts\.tmp" DestinationFileName="%(WebFont.Identity)"
+                  Retries="2"
+                  Condition="'$(SkipWebFontDownload)' != 'true' and !Exists('$(_FontFile)')" />
+    <GetFileHash Files="$(_FontTemp)" Algorithm="SHA256" Condition="Exists('$(_FontTemp)')">
+      <Output TaskParameter="Hash" PropertyName="_DownloadedHash" />
+    </GetFileHash>
+    <Delete Files="$(_FontTemp)"
+            Condition="Exists('$(_FontTemp)') and !$([System.String]::Equals('$(_DownloadedHash)', '$(_ExpectedHash)', System.StringComparison.OrdinalIgnoreCase))" />
+    <Error Text="Downloaded web font '%(WebFont.Identity)' failed SHA-256 verification (expected $(_ExpectedHash), got $(_DownloadedHash))."
+           Condition="'$(SkipWebFontDownload)' != 'true' and !Exists('$(_FontFile)') and !Exists('$(_FontTemp)')" />
+    <Move SourceFiles="$(_FontTemp)" DestinationFiles="$(_FontFile)" OverwriteReadOnlyFiles="true"
+          Condition="Exists('$(_FontTemp)')" />
+    <RemoveDir Directories="wwwroot\fonts\.tmp" Condition="Exists('wwwroot\fonts\.tmp')" />
+    <Error Text="Web font '$(_FontFile)' is missing or failed verification (required for Release). Check network access or remove -p:SkipWebFontDownload=true."
+           Condition="'$(Configuration)' == 'Release' and (!Exists('$(_FontFile)') or ('$(SkipWebFontDownload)' == 'true' and !$([System.String]::Equals('$(_ExistingHash)', '$(_ExpectedHash)', System.StringComparison.OrdinalIgnoreCase))))" />
   </Target>
 
   <Target Name="RewriteWindowMarkup" BeforeTargets="BeforeBuild;GenerateAvaloniaResources;GenerateMSBuildEditorConfigFileCore;CoreCompile"

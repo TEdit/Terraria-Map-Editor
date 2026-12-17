@@ -47,7 +47,10 @@ try {
     dotnet publish $project -c Release -o $work @options
     if ($LASTEXITCODE -ne 0) { throw 'The web build failed.' }
     $site = Join-Path $work 'wwwroot'
-    foreach ($name in 'index.html', 'main.js', 'data/Vanilla.tpack', 'data/MapColors.xml', '_framework') {
+    foreach ($name in 'index.html', 'main.js', 'data/Vanilla.tpack', 'data/MapColors.xml', '_framework',
+        'fonts/NotoSansCJKsc-Regular.otf', 'fonts/NotoSansCJKtc-Regular.otf',
+        'fonts/NotoSansCJKjp-Regular.otf', 'fonts/NotoSansCJKkr-Regular.otf',
+        'fonts/OFL-Noto.txt') {
         if (!(Test-Path -LiteralPath (Join-Path $site $name))) { throw "Missing $name in the web build." }
     }
 
@@ -66,9 +69,10 @@ try {
         Where-Object { $_.Extension -in '.br', '.gz', '.map' -and $_.FullName -notin $keep } |
         Remove-Item
 
-    # Names in _framework contain a content hash. Other files are checked again on each visit.
+    # Names in _framework contain a content hash. Font files are unhashed, so cache them for a week.
     Set-Content -LiteralPath (Join-Path $site '_headers') -Encoding utf8 -Value @(
-        '/_framework/*', '  Cache-Control: public, max-age=31536000, immutable')
+        '/_framework/*', '  Cache-Control: public, max-age=31536000, immutable',
+        '/fonts/*', '  Cache-Control: public, max-age=604800')
 
     if (Test-Path -LiteralPath $destination) { Remove-Item -LiteralPath $destination -Recurse -Force }
     [void][IO.Directory]::CreateDirectory((Split-Path $destination))
