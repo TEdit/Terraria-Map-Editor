@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationId>com.tedit.mobile</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>5.3.0-android.1</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <RuntimeIdentifiers>android-x64;android-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Overrides\**" />
+    <EmbeddedResource Include="..\TEdit.TexturePacks\Content\Vanilla.tpack" LogicalName="TEdit5.Android.Vanilla.tpack" />
+    <EmbeddedResource Include="..\TEdit\MapColors.xml" LogicalName="TEdit5.Android.MapColors.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" Version="12.2.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Android" Version="4.159.0" />
+    <PackageReference Include="Xamarin.AndroidX.Annotation" Version="1.9.1.7" />
+    <AndroidMavenLibrary Include="dev.rikka.shizuku:aidl" Version="13.1.5" />
+    <AndroidMavenLibrary Include="dev.rikka.shizuku:shared" Version="13.1.5" />
+    <AndroidMavenLibrary Include="dev.rikka.shizuku:api" Version="13.1.5" />
+    <AndroidMavenLibrary Include="dev.rikka.shizuku:provider" Version="13.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TEdit5.AndroidCore\TEdit5.AndroidCore.csproj" />
+  </ItemGroup>
+</Project>

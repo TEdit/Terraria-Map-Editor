@@ -37,10 +37,14 @@ public partial class WorldExplorerDialog : Window
         Closed += (_, _) => { _closed.Cancel(); _closed.Dispose(); model.ClearPreview(); };
     }
 
-    public static Task<string?> ShowAsync(Window owner, EditorPreferences preferences) =>
-        new WorldExplorerDialog(new WorldExplorerViewModel(preferences.WorldFolder, null,
+    public static Task<string?> ShowAsync(Window owner, EditorPreferences preferences,
+        string? folderOverride = null, Func<CancellationToken, Task>? beforeScanAsync = null,
+        Func<string, (string DisplayPath, string? SourceLabel)?>? displayPathResolver = null,
+        Func<string?>? displayFolderResolver = null) =>
+        new WorldExplorerDialog(new WorldExplorerViewModel(folderOverride ?? preferences.WorldFolder, null,
             new WorldCache(DocumentService.BackupDirectory, DocumentService.AutosaveDirectory),
-            preferences, TEdit.DependencyChecker.GetAllSteamCloudWorldPaths)).ShowDialog<string?>(owner);
+            preferences, TEdit.DependencyChecker.GetAllSteamCloudWorldPaths, beforeScanAsync,
+            displayPathResolver, displayFolderResolver)).ShowDialog<string?>(owner);
 
     private async void Refresh(object? sender, RoutedEventArgs e) => await Model.RefreshAsync(_closed.Token);
 
@@ -85,6 +89,12 @@ public partial class WorldExplorerDialog : Window
     {
         try
         {
+            var (handled, pickedPath) = await PlatformHost.Current.TryBrowseWorldFileAsync(this);
+            if (handled)
+            {
+                if (pickedPath != null) Choose(pickedPath);
+                return;
+            }
             var folder = Directory.Exists(Model.CurrentFolder)
                 ? await StorageProvider.TryGetFolderFromPathAsync(new Uri(Model.CurrentFolder)) : null;
             var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -187,7 +197,7 @@ public partial class WorldExplorerDialog : Window
         var world = WorldList.SelectedItem as WorldEntryViewModel;
         var backup = BackupList.SelectedItem as BackupEntryViewModel;
         OpenButton.IsEnabled = world is { IsMissing: false } || backup != null;
-        Message.Text = backup?.FilePath ?? world?.FilePath;
+        Message.Text = Model.ResolveDisplayPath(backup?.FilePath ?? world?.FilePath);
     }
 
     private void NewWorld(object? sender, RoutedEventArgs e) => Close(string.Empty);

@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:TEdit5.Controls"
              xmlns:vm="using:TEdit5.ViewModels"
              x:Class="TEdit5.Views.DocumentView" x:DataType="vm:DocumentViewModel">
-  <c:DesktopGlWorldRenderBox x:Name="Viewport"/>
+  <ContentControl x:Name="ViewportHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
 </UserControl>

@@ -88,6 +88,9 @@ public partial class MainWindow
 
     private async Task RenderPlayerMapAsync(DocumentViewModel doc)
     {
+        if (await PlatformHost.Current.TryRenderPlayerMapAsync(this, doc))
+            return;
+
         var players = Path.Combine(Path.GetDirectoryName(WorldExplorerViewModel.DefaultWorldFolder())!, "Players");
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
@@ -126,7 +129,7 @@ public partial class MainWindow
     }
 #endif
 
-    private async Task<bool> RunPluginWorkAsync(string title, Func<CancellationToken, Task> work)
+    internal async Task<bool> RunPluginWorkAsync(string title, Func<CancellationToken, Task> work)
     {
         using var cancellation = new CancellationTokenSource();
         var cancel = new Button { Content = Language.common_cancel, HorizontalAlignment = HorizontalAlignment.Center };

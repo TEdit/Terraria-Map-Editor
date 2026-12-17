@@ -23,6 +23,9 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
     private readonly string? _steamWorlds;
     private readonly string[] _recent;
     private readonly Func<IEnumerable<(string UserId, string WorldsPath)>>? _discoverCloud;
+    private readonly Func<CancellationToken, Task>? _beforeScanAsync;
+    private readonly Func<string, (string DisplayPath, string? SourceLabel)?>? _displayPathResolver;
+    private readonly Func<string?>? _displayFolderResolver;
     private Dictionary<BackupEntryViewModel, WorldCache.Entry> _cachedBackups = [];
     private Dictionary<BackupEntryViewModel, WorldCache.Snapshot> _sidecars = [];
     private int _previewRequest;
@@ -48,10 +51,16 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
 
     internal WorldExplorerViewModel(string? folder, string? favoritesPath, WorldCache cache,
         EditorPreferences? preferences = null,
-        Func<IEnumerable<(string UserId, string WorldsPath)>>? discoverCloud = null)
+        Func<IEnumerable<(string UserId, string WorldsPath)>>? discoverCloud = null,
+        Func<CancellationToken, Task>? beforeScanAsync = null,
+        Func<string, (string DisplayPath, string? SourceLabel)?>? displayPathResolver = null,
+        Func<string?>? displayFolderResolver = null)
     {
         _cache = cache;
         _selectedFolder = !string.IsNullOrWhiteSpace(folder);
+        _beforeScanAsync = beforeScanAsync;
+        _displayPathResolver = displayPathResolver;
+        _displayFolderResolver = displayFolderResolver;
         _steamWorlds = preferences?.SteamWorldsPath;
         _recent = preferences?.RecentWorlds?.Take(20).ToArray() ?? [];
         _discoverCloud = discoverCloud;
@@ -101,8 +110,9 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
     }
 
     public string CurrentFolder => Modded ? ModFolder : WorldFolder;
+    public string DisplayFolder => _displayFolderResolver?.Invoke() is { Length: > 0 } resolved ? resolved : CurrentFolder;
     /// <summary>In the browser, the folder is a path inside the page's own storage and means nothing to the user.</summary>
-    public string LocationText => OperatingSystem.IsBrowser() ? TEdit.Properties.Language.browser_storage_location : CurrentFolder;
+    public string LocationText => OperatingSystem.IsBrowser() ? TEdit.Properties.Language.browser_storage_location : DisplayFolder;
 
     /// <summary>The desktop system a page runs on: "windows", "mac" or "linux". Only the web version sets it.</summary>
     public static string? HostSystem { get; set; }
@@ -125,6 +135,11 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
         return game + (modded ? slash + "tModLoader" : "") + slash + "Worlds";
     }
 
+    internal string? ResolveDisplayPath(string? path)
+    {
+        if (string.IsNullOrEmpty(path)) return path;
+        return _displayPathResolver?.Invoke(path)?.DisplayPath ?? path;
+    }
     public string Search
     {
         get => _search;
@@ -205,6 +220,11 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
         {
             Error = e.Message;
         }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning(e.ToString());
+            Error = e.Message;
+        }
         finally
         {
             IsLoading = false;
@@ -215,6 +235,10 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
     private async Task LoadAsync(CancellationToken token)
     {
         ClearPreview();
+        if (_beforeScanAsync != null)
+            await _beforeScanAsync(token);
+        this.RaisePropertyChanged(nameof(DisplayFolder));
+        this.RaisePropertyChanged(nameof(LocationText));
         var cached = new Dictionary<BackupEntryViewModel, WorldCache.Entry>();
         var sidecars = new Dictionary<BackupEntryViewModel, WorldCache.Snapshot>();
         var scan = new ScanSummary();
@@ -265,6 +289,11 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {
+            Error = e.Message;
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning(e.ToString());
             Error = e.Message;
         }
         finally
@@ -321,6 +350,11 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
                 world.IsTModLoader |= Paths.Equals(directory, ModFolder) ||
                     WorldCache.IsPlainFile(new FileInfo(DocumentService.SidecarPath(path)));
                 if (_favorites.TryGetValue(path, out bool favorite)) world.IsFavorite = favorite;
+                if (_displayPathResolver?.Invoke(path) is { } resolved)
+                {
+                    world.CustomDisplayPath = resolved.DisplayPath;
+                    world.CustomSourceLabel = resolved.SourceLabel ?? resolved.DisplayPath;
+                }
                 foreach (var backup in backups.OrderByDescending(b => b.Timestamp))
                     world.Backups.Add(backup);
                 worlds.Add(world);

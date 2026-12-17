@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          android:installLocation="auto">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <queries>
+    <package android:name="moe.shizuku.privileged.api" />
+  </queries>
+  <application android:allowBackup="false"
+               android:supportsRtl="true"
+               android:hardwareAccelerated="true">
+    <provider android:name="rikka.shizuku.ShizukuProvider"
+              android:authorities="com.tedit.mobile.shizuku"
+              android:multiprocess="false"
+              android:enabled="true"
+              android:exported="true"
+              android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+  </application>
+</manifest>

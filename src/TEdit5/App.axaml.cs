@@ -36,6 +36,7 @@ public partial class App : Application
         }
         TEdit.Terraria.LocalizationUiLabels.Resolver = TEdit.UiLabelResolver.Resolve;
         AvaloniaXamlLoader.Load(this);
+        PlatformHost.Current.ConfigureApplication(this);
 
         var services = new ServiceCollection();
 
@@ -69,6 +70,7 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         var vm = Services.GetRequiredService<MainWindowViewModel>();
+#if !TEDIT_ANDROID
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             bool standalone = System.Reflection.Assembly.GetEntryAssembly() == typeof(App).Assembly;
@@ -129,14 +131,29 @@ public partial class App : Application
                 };
             }
         }
+        else
+#endif
+        if (ApplicationLifetime is IActivityApplicationLifetime activityLifetime)
+        {
+            activityLifetime.MainViewFactory = () => CreateSingleViewRoot(vm);
+        }
         else if (ApplicationLifetime is ISingleViewApplicationLifetime singleViewPlatform)
         {
-            singleViewPlatform.MainView = new MainWindow
-            {
-                DataContext = vm
-            };
+            singleViewPlatform.MainView = CreateSingleViewRoot(vm);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static Avalonia.Controls.Control CreateSingleViewRoot(MainWindowViewModel vm)
+    {
+        var shell = new MainWindow
+        {
+            DataContext = vm
+        };
+        if (PlatformHost.Current.IsMobile)
+            shell.Classes.Add("mobile");
+        PlatformHost.Current.CustomizeMainWindow(shell);
+        return PlatformHost.Current.WrapMainWindow(shell);
     }
 }

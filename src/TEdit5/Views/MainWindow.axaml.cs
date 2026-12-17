@@ -390,11 +390,7 @@ public partial class MainWindow : Window
         else await RunAsync(CheckForUpdatesAsync);
     }
     private Task CheckForUpdatesAsync() => DesktopStartup.CheckForUpdatesAsync(this, Model);
-    private Task LaunchAsync(string url) => RunAsync(() =>
-    {
-        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-        return Task.CompletedTask;
-    });
+    private Task LaunchAsync(string url) => RunAsync(() => PlatformHost.Current.TryLaunchUrlAsync(url));
 
     private async void DropWorld(object? sender, DragEventArgs e)
     {
@@ -431,6 +427,13 @@ public partial class MainWindow : Window
 
     internal async Task OpenDialogAsync()
     {
+        var (handled, pickedPath) = await PlatformHost.Current.TryPickOpenWorldAsync(this);
+        if (handled)
+        {
+            if (pickedPath == string.Empty) await NewWorldAsync();
+            else if (pickedPath != null) await OpenPathAsync(pickedPath);
+            return;
+        }
         var path = await Inspect.WorldExplorerDialog.ShowAsync(this, Model.Preferences);
         if (path == string.Empty) await NewWorldAsync();
         else if (path != null) await OpenPathAsync(path);
@@ -450,6 +453,8 @@ public partial class MainWindow : Window
     private async Task<bool> SaveAsync(bool choose, SaveTarget? target = null)
     {
         if (_current is not { } doc || !Model.CanEdit) return false;
+        var (handled, saved) = await PlatformHost.Current.TrySaveWorldAsync(this, doc, choose, target);
+        if (handled) return saved;
         string? path = doc.FilePath;
         bool saveAs = choose || !DocumentService.CanSaveInPlace(doc);
         if (saveAs)

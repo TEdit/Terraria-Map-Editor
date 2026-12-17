@@ -29,7 +29,7 @@ namespace TEdit.Properties {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Language() {
+        public Language() {
         }
         
         /// <summary>
@@ -115,11 +115,29 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to OS.
+        /// </summary>
+        public static string about_os {
+            get {
+                return ResourceManager.GetString("about_os", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Support on Patreon.
         /// </summary>
         public static string about_patreon {
             get {
                 return ResourceManager.GetString("about_patreon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to .NET.
+        /// </summary>
+        public static string about_runtime {
+            get {
+                return ResourceManager.GetString("about_runtime", resourceCulture);
             }
         }
         
@@ -300,6 +318,222 @@ namespace TEdit.Properties {
         public static string agent_workspace {
             get {
                 return ResourceManager.GetString("agent_workspace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Account {0}.
+        /// </summary>
+        public static string android_account_tag {
+            get {
+                return ResourceManager.GetString("android_account_tag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Android/data.
+        /// </summary>
+        public static string android_badge_android_data {
+            get {
+                return ResourceManager.GetString("android_badge_android_data", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CN (Legacy).
+        /// </summary>
+        public static string android_badge_cn_legacy {
+            get {
+                return ResourceManager.GetString("android_badge_cn_legacy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CN (XD).
+        /// </summary>
+        public static string android_badge_cn_xd {
+            get {
+                return ResourceManager.GetString("android_badge_cn_xd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Global.
+        /// </summary>
+        public static string android_badge_global {
+            get {
+                return ResourceManager.GetString("android_badge_global", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Global Paid.
+        /// </summary>
+        public static string android_badge_global_paid {
+            get {
+                return ResourceManager.GetString("android_badge_global_paid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Local Docs.
+        /// </summary>
+        public static string android_badge_local_docs {
+            get {
+                return ResourceManager.GetString("android_badge_local_docs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimap.
+        /// </summary>
+        public static string android_minimap {
+            get {
+                return ResourceManager.GetString("android_minimap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Press Back again to exit TEdit.
+        /// </summary>
+        public static string android_press_back_to_exit {
+            get {
+                return ResourceManager.GetString("android_press_back_to_exit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No Terraria player (.plr) files found via Shizuku..
+        /// </summary>
+        public static string android_playermap_no_players {
+            get {
+                return ResourceManager.GetString("android_playermap_no_players", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select a player to generate the minimap (.map) for:.
+        /// </summary>
+        public static string android_playermap_select_prompt {
+            get {
+                return ResourceManager.GetString("android_playermap_select_prompt", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Shizuku service or permission is required to read/write Terraria Players folders on Android..
+        /// </summary>
+        public static string android_playermap_shizuku_required {
+            get {
+                return ResourceManager.GetString("android_playermap_shizuku_required", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This file provider returned a non-seekable stream that cannot safely overwrite an existing world. Choose Save As to write a new file instead..
+        /// </summary>
+        public static string android_saf_nonseekable_stream {
+            get {
+                return ResourceManager.GetString("android_saf_nonseekable_stream", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cannot overwrite a tModLoader (.wld + .twld) world via the system file picker (SAF) because the .twld file cannot be updated together. Please open and save via Shizuku instead..
+        /// </summary>
+        public static string android_saf_tmodloader_unsupported {
+            get {
+                return ResourceManager.GetString("android_saf_tmodloader_unsupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shizuku permission denied. Grant TEdit access in Shizuku and try again..
+        /// </summary>
+        public static string android_shizuku_denied {
+            get {
+                return ResourceManager.GetString("android_shizuku_denied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}  Open a world with the system file picker (SAF) instead?.
+        /// </summary>
+        public static string android_shizuku_fallback_prompt {
+            get {
+                return ResourceManager.GetString("android_shizuku_fallback_prompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shizuku file operation failed (exit {0}). Check Shizuku status and try again..
+        /// </summary>
+        public static string android_shizuku_io_error {
+            get {
+                return ResourceManager.GetString("android_shizuku_io_error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shizuku ({0} folders) · {1}.
+        /// </summary>
+        public static string android_shizuku_multi_folders {
+            get {
+                return ResourceManager.GetString("android_shizuku_multi_folders", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shizuku · No Terraria Worlds folder found (Android/data).
+        /// </summary>
+        public static string android_shizuku_no_worlds {
+            get {
+                return ResourceManager.GetString("android_shizuku_no_worlds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shizuku service is not running. Start Shizuku first, or open a world using the system file picker (SAF)..
+        /// </summary>
+        public static string android_shizuku_not_running {
+            get {
+                return ResourceManager.GetString("android_shizuku_not_running", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shizuku · {0}.
+        /// </summary>
+        public static string android_shizuku_single_folder {
+            get {
+                return ResourceManager.GetString("android_shizuku_single_folder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shizuku version is too old (&lt; v11). Please update Shizuku and retry..
+        /// </summary>
+        public static string android_shizuku_too_old {
+            get {
+                return ResourceManager.GetString("android_shizuku_too_old", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to System File Picker (SAF).
+        /// </summary>
+        public static string android_system_file_picker {
+            get {
+                return ResourceManager.GetString("android_system_file_picker", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show / Hide modifiers (Shift/Ctrl).
+        /// </summary>
+        public static string android_touch_toggle_bar {
+            get {
+                return ResourceManager.GetString("android_touch_toggle_bar", resourceCulture);
             }
         }
         
@@ -1627,9 +1861,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to TEdit couldn&apos;t open Discord. Open this address in your browser to share the ZIP.
-        ///
-        ///{0}.
+        ///   Looks up a localized string similar to TEdit couldn&apos;t open Discord. Open this address in your browser to share the ZIP.  {0}.
         /// </summary>
         public static string diagnostics_forum_failed {
             get {
@@ -1665,9 +1897,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to TEdit couldn&apos;t save the diagnostic ZIP.
-        ///
-        ///{0}.
+        ///   Looks up a localized string similar to TEdit couldn&apos;t save the diagnostic ZIP.  {0}.
         /// </summary>
         public static string diagnostics_save_failed {
             get {
@@ -1676,9 +1906,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Saved the diagnostic ZIP to {0}.
-        ///
-        ///Review the logs for file paths or other personal information before sharing. Open the TEdit Discord forum to create a post and attach the ZIP?.
+        ///   Looks up a localized string similar to Saved the diagnostic ZIP to {0}.  Review the logs for file paths or other personal information before sharing. Open the TEdit Discord forum to create a post and attach the ZIP?.
         /// </summary>
         public static string diagnostics_share_prompt {
             get {
@@ -1741,9 +1969,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Delete {0:N0} cached files ({1})?
-        ///
-        ///This removes TEdit backups, autosaves, and all undo/redo history. Terraria world files and .bak files are not affected..
+        ///   Looks up a localized string similar to Delete {0:N0} cached files ({1})?  This removes TEdit backups, autosaves, and all undo/redo history. Terraria world files and .bak files are not affected..
         /// </summary>
         public static string dialog_clear_cache_prompt {
             get {
@@ -1761,8 +1987,16 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error completing Bestiary data. Your current bestiary has been restored.
-        ///{0}.
+        ///   Looks up a localized string similar to Delete {0:N0} cached files ({1})? This removes TEdit backups and autosaves. Terraria world files and .bak files are not affected..
+        /// </summary>
+        public static string dialog_clear_desktop_cache_prompt {
+            get {
+                return ResourceManager.GetString("dialog_clear_desktop_cache_prompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error completing Bestiary data. Your current bestiary has been restored. {0}.
         /// </summary>
         public static string dialog_complete_bestiary_error {
             get {
@@ -1816,8 +2050,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This will generate a new world within the selected region.
-        ///All progress outside of the cropped zone will be lost. Continue?.
+        ///   Looks up a localized string similar to This will generate a new world within the selected region. All progress outside of the cropped zone will be lost. Continue?.
         /// </summary>
         public static string dialog_crop_world_prompt {
             get {
@@ -1853,8 +2086,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Delete backup?
-        ///{0}.
+        ///   Looks up a localized string similar to Delete backup? {0}.
         /// </summary>
         public static string dialog_delete_backup_prompt {
             get {
@@ -1881,8 +2113,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Directory does not appear to contain Terraria Content.
-        ///Press retry to pick a new folder or cancel to use {0} as your terraria path..
+        ///   Looks up a localized string similar to Directory does not appear to contain Terraria Content. Press retry to pick a new folder or cancel to use {0} as your terraria path..
         /// </summary>
         public static string dialog_error_terriaria_folder_message {
             get {
@@ -1905,6 +2136,15 @@ namespace TEdit.Properties {
         public static string dialog_export_schematic {
             get {
                 return ResourceManager.GetString("dialog_export_schematic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Exported {0} textures to {1}.
+        /// </summary>
+        public static string dialog_export_textures_completed {
+            get {
+                return ResourceManager.GetString("dialog_export_textures_completed", resourceCulture);
             }
         }
         
@@ -1936,8 +2176,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error importing banner data from {0}. Your current banners have been restored.
-        ///{1}.
+        ///   Looks up a localized string similar to Error importing banner data from {0}. Your current banners have been restored. {1}.
         /// </summary>
         public static string dialog_import_banners_error {
             get {
@@ -1973,8 +2212,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error importing Bestiary data from {0}. Your current bestiary has been restored.
-        ///{1}.
+        ///   Looks up a localized string similar to Error importing Bestiary data from {0}. Your current bestiary has been restored. {1}.
         /// </summary>
         public static string dialog_import_bestiary_error {
             get {
@@ -2010,19 +2248,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to There was an error reading the world file.
-        ///This is usually caused by a corrupt save file or a world version newer than supported.
-        ///
-        ///TEdit v{0}
-        ///TEdit Max World: {1}
-        ///Current World: {2}
-        ///
-        ///Do you wish to force it to load anyway?
-        ///
-        ///WARNING: This may have unexpected results including corrupt world files and program crashes.
-        ///
-        ///The error is :
-        ///{3}.
+        ///   Looks up a localized string similar to There was an error reading the world file. This is usually caused by a corrupt save file or a world version newer than supported.  TEdit v{0} TEdit Max World: {1} Current World: {2}  Do you wish to force it to load anyway?  WARNING: This may have unexpected results including corrupt world files and program crashes.  The error is : {3}.
         /// </summary>
         public static string dialog_invalid_world_prompt {
             get {
@@ -2058,11 +2284,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You are loading a legacy TModLoader world version: {0}.
-        ///1. Editing legacy files is a BETA feature.
-        ///2. Editing modded worlds is unsupported.
-        ///Please make a backup as you may experience world file corruption.
-        ///Do you wish to continue?.
+        ///   Looks up a localized string similar to You are loading a legacy TModLoader world version: {0}. 1. Editing legacy files is a BETA feature. 2. Editing modded worlds is unsupported. Please make a backup as you may experience world file corruption. Do you wish to continue?.
         /// </summary>
         public static string dialog_legacy_tmodloader_prompt {
             get {
@@ -2080,10 +2302,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You are loading a legacy world version: {0}.
-        ///Editing legacy files could cause unexpected results.
-        ///Please make a backup as you may experience world file corruption.
-        ///Do you wish to continue?.
+        ///   Looks up a localized string similar to You are loading a legacy world version: {0}. Editing legacy files could cause unexpected results. Please make a backup as you may experience world file corruption. Do you wish to continue?.
         /// </summary>
         public static string dialog_legacy_world_prompt {
             get {
@@ -2164,9 +2383,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You are loading a TModLoader world. Editing modded worlds is unsupported.
-        ///Please make a backup as you may experience world file corruption.
-        ///Do you wish to continue?.
+        ///   Looks up a localized string similar to You are loading a TModLoader world. Editing modded worlds is unsupported. Please make a backup as you may experience world file corruption. Do you wish to continue?.
         /// </summary>
         public static string dialog_mod_world_prompt {
             get {
@@ -2184,14 +2401,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This world version is NEWER than supported by TEdit&apos;s config.
-        ///
-        ///World version: {0}
-        ///Max supported: {1}
-        ///
-        ///TEdit will fall back to config version {1} (missing newer tiles/walls/etc may cause issues).
-        ///
-        ///Do you want to attempt to load anyway?.
+        ///   Looks up a localized string similar to This world version is NEWER than supported by TEdit&apos;s config.  World version: {0} Max supported: {1}  TEdit will fall back to config version {1} (missing newer tiles/walls/etc may cause issues).  Do you want to attempt to load anyway?.
         /// </summary>
         public static string dialog_newer_version_prompt {
             get {
@@ -2218,8 +2428,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} was externally modified since it was loaded or last saved.
-        ///Do you wish to overwrite it?.
+        ///   Looks up a localized string similar to {0} was externally modified since it was loaded or last saved. Do you wish to overwrite it?.
         /// </summary>
         public static string dialog_player_modified_prompt {
             get {
@@ -2318,8 +2527,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error resetting Bestiary data. Your current bestiary has been restored.
-        ///{0}.
+        ///   Looks up a localized string similar to Error resetting Bestiary data. Your current bestiary has been restored. {0}.
         /// </summary>
         public static string dialog_reset_bestiary_error {
             get {
@@ -2346,8 +2554,16 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error saving banner data. Changes have been restored.
-        ///{0}.
+        ///   Looks up a localized string similar to World resizing is unavailable for modded and Windows Phone worlds..
+        /// </summary>
+        public static string dialog_resize_format_unsupported {
+            get {
+                return ResourceManager.GetString("dialog_resize_format_unsupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error saving banner data. Changes have been restored. {0}.
         /// </summary>
         public static string dialog_save_banners_error {
             get {
@@ -2374,8 +2590,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error saving Bestiary data. Your current bestiary has been restored.
-        ///{0}.
+        ///   Looks up a localized string similar to Error saving Bestiary data. Your current bestiary has been restored. {0}.
         /// </summary>
         public static string dialog_save_bestiary_error {
             get {
@@ -2465,14 +2680,25 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The world file appears to be empty or corrupt (all bytes are zero).
-        ///This file cannot be recovered as no data exists.
-        ///
-        ///What can I do?
-        ///1. Restore a previously made backup (.bak, .bak2).
-        ///2. Restore a previously made manual backup.
-        ///3. Restore a previously created TEdit checkpoint (.TEdit).
-        ///4. Restore a backup via windows file history (if previously enabled)..
+        ///   Looks up a localized string similar to Terraria v{0}.
+        /// </summary>
+        public static string dialog_versioned_world {
+            get {
+                return ResourceManager.GetString("dialog_versioned_world", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows Phone v1.2.4.3 world.
+        /// </summary>
+        public static string dialog_windows_phone_world {
+            get {
+                return ResourceManager.GetString("dialog_windows_phone_world", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The world file appears to be empty or corrupt (all bytes are zero). This file cannot be recovered as no data exists.  What can I do? 1. Restore a previously made backup (.bak, .bak2). 2. Restore a previously made manual backup. 3. Restore a previously created TEdit checkpoint (.TEdit). 4. Restore a backup via windows file history (if previously enabled)..
         /// </summary>
         public static string dialog_world_corrupt_empty {
             get {
@@ -2481,8 +2707,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} was externally modified since your last save.
-        ///Do you wish to overwrite?.
+        ///   Looks up a localized string similar to {0} was externally modified since your last save. Do you wish to overwrite?.
         /// </summary>
         public static string dialog_world_modified_prompt {
             get {
@@ -2500,15 +2725,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to There was an error reading the world file.
-        ///This is usually caused by a corrupt save file or a world version newer than supported.
-        ///
-        ///TEdit v{0}
-        ///TEdit Max World: {1}
-        ///Current World: {2}
-        ///
-        ///The error is :
-        ///{3}.
+        ///   Looks up a localized string similar to There was an error reading the world file. This is usually caused by a corrupt save file or a world version newer than supported.  TEdit v{0} TEdit Max World: {1} Current World: {2}  The error is : {3}.
         /// </summary>
         public static string dialog_world_read_error {
             get {
@@ -2517,8 +2734,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to save the world. The open world was restored and your edits remain unsaved.
-        ///{0}.
+        ///   Looks up a localized string similar to Failed to save the world. The open world was restored and your edits remain unsaved. {0}.
         /// </summary>
         public static string dialog_world_save_failed {
             get {
@@ -3013,9 +3229,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to create log folder. Application will exit.
-        ///{0}
-        ///{1}.
+        ///   Looks up a localized string similar to Unable to create log folder. Application will exit. {0} {1}.
         /// </summary>
         public static string error_log_folder_exit {
             get {
@@ -3042,10 +3256,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error loading textures from {0}.
-        ///Please check that this folder exists and TEdit has read access.
-        ///
-        ///{1}.
+        ///   Looks up a localized string similar to Error loading textures from {0}. Please check that this folder exists and TEdit has read access.  {1}.
         /// </summary>
         public static string error_texture_load {
             get {
@@ -3063,9 +3274,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to create undo temp folder. Application will exit.
-        ///{0}
-        ///{1}.
+        ///   Looks up a localized string similar to Unable to create undo temp folder. Application will exit. {0} {1}.
         /// </summary>
         public static string error_undo_folder_exit {
             get {
@@ -3142,6 +3351,15 @@ namespace TEdit.Properties {
         public static string export_complete {
             get {
                 return ResourceManager.GetString("export_complete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PNG image.
+        /// </summary>
+        public static string export_png_filter {
+            get {
+                return ResourceManager.GetString("export_png_filter", resourceCulture);
             }
         }
         
@@ -3484,6 +3702,24 @@ namespace TEdit.Properties {
         public static string frame_anchor_top {
             get {
                 return ResourceManager.GetString("frame_anchor_top", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to U.
+        /// </summary>
+        public static string frame_coordinate_u {
+            get {
+                return ResourceManager.GetString("frame_coordinate_u", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to V.
+        /// </summary>
+        public static string frame_coordinate_v {
+            get {
+                return ResourceManager.GetString("frame_coordinate_v", resourceCulture);
             }
         }
         
@@ -4082,6 +4318,24 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering..
+        /// </summary>
+        public static string graphics_failure_message {
+            get {
+                return ResourceManager.GetString("graphics_failure_message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map rendering paused.
+        /// </summary>
+        public static string graphics_failure_title {
+            get {
+                return ResourceManager.GetString("graphics_failure_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Half Block.
         /// </summary>
         public static string HalfBlockMode_HalfBLock {
@@ -4141,6 +4395,15 @@ namespace TEdit.Properties {
         public static string history_cut {
             get {
                 return ResourceManager.GetString("history_cut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deselect.
+        /// </summary>
+        public static string history_deselect {
+            get {
+                return ResourceManager.GetString("history_deselect", resourceCulture);
             }
         }
         
@@ -4240,6 +4503,15 @@ namespace TEdit.Properties {
         public static string history_script {
             get {
                 return ResourceManager.GetString("history_script", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select.
+        /// </summary>
+        public static string history_select {
+            get {
+                return ResourceManager.GetString("history_select", resourceCulture);
             }
         }
         
@@ -5252,6 +5524,15 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Press a key....
+        /// </summary>
+        public static string keybind_capture_keyboard {
+            get {
+                return ResourceManager.GetString("keybind_capture_keyboard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to (with optional Ctrl, Shift, or Alt modifiers).
         /// </summary>
         public static string keybind_capture_modifiers {
@@ -5266,6 +5547,15 @@ namespace TEdit.Properties {
         public static string keybind_capture_title {
             get {
                 return ResourceManager.GetString("keybind_capture_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is already assigned to {1}. Remove that binding first..
+        /// </summary>
+        public static string keybind_conflict {
+            get {
+                return ResourceManager.GetString("keybind_conflict", resourceCulture);
             }
         }
         
@@ -6881,7 +7171,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Paste to all slots.
+        ///   Looks up a localized string similar to Paste to selected slots.
         /// </summary>
         public static string menu_pasteall {
             get {
@@ -7709,6 +7999,33 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Changes {0}.
+        /// </summary>
+        public static string palette_changes {
+            get {
+                return ResourceManager.GetString("palette_changes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Eyedropper.
+        /// </summary>
+        public static string palette_eyedropper {
+            get {
+                return ResourceManager.GetString("palette_eyedropper", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Off keeps current masks. Right-clicking with the eyedropper switches Off to Match Custom. Use Clear All to remove masks..
+        /// </summary>
+        public static string palette_eyedropper_hint {
+            get {
+                return ResourceManager.GetString("palette_eyedropper_hint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Mask Options.
         /// </summary>
         public static string palette_mask_section {
@@ -7781,47 +8098,20 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Changes {0}.
-        /// </summary>
-        public static string palette_changes {
-            get {
-                return ResourceManager.GetString("palette_changes", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Eyedropper.
-        /// </summary>
-        public static string palette_eyedropper {
-            get {
-                return ResourceManager.GetString("palette_eyedropper", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Off keeps current masks. Right-clicking with the eyedropper switches Off to Match Custom. Use Clear All to remove masks.
-        /// </summary>
-        public static string palette_eyedropper_hint {
-            get {
-                return ResourceManager.GetString("palette_eyedropper_hint", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Disable Mask ignores wall type when matching. To preserve walls, turn off Wall in Tile Picker. Wall paint and coatings have separate switches.
-        /// </summary>
-        public static string palette_wall_hint {
-            get {
-                return ResourceManager.GetString("palette_wall_hint", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Palette.
         /// </summary>
         public static string palette_title {
             get {
                 return ResourceManager.GetString("palette_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Disable Mask ignores wall type when matching. To preserve walls, turn off Wall in Tile Picker. Wall paint and coatings have separate switches..
+        /// </summary>
+        public static string palette_wall_hint {
+            get {
+                return ResourceManager.GetString("palette_wall_hint", resourceCulture);
             }
         }
         
@@ -7988,6 +8278,15 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Buff #{0}.
+        /// </summary>
+        public static string player_buff_format {
+            get {
+                return ResourceManager.GetString("player_buff_format", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Time:.
         /// </summary>
         public static string player_buff_label_time {
@@ -8002,6 +8301,33 @@ namespace TEdit.Properties {
         public static string player_buff_label_type {
             get {
                 return ResourceManager.GetString("player_buff_label_type", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to H.
+        /// </summary>
+        public static string player_color_hue {
+            get {
+                return ResourceManager.GetString("player_color_hue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to L.
+        /// </summary>
+        public static string player_color_lightness {
+            get {
+                return ResourceManager.GetString("player_color_lightness", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to S.
+        /// </summary>
+        public static string player_color_saturation {
+            get {
+                return ResourceManager.GetString("player_color_saturation", resourceCulture);
             }
         }
         
@@ -8114,11 +8440,29 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Overwrite {0}? A backup will be kept beside the player file..
+        /// </summary>
+        public static string player_editor_confirm_save {
+            get {
+                return ResourceManager.GetString("player_editor_confirm_save", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Difficulty.
         /// </summary>
         public static string player_editor_difficulty {
             get {
                 return ResourceManager.GetString("player_editor_difficulty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discard unsaved changes to this player?.
+        /// </summary>
+        public static string player_editor_discard_changes {
+            get {
+                return ResourceManager.GetString("player_editor_discard_changes", resourceCulture);
             }
         }
         
@@ -8132,8 +8476,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to load player file:
-        ///{0}.
+        ///   Looks up a localized string similar to Failed to load player file: {0}.
         /// </summary>
         public static string player_editor_error_load {
             get {
@@ -8142,8 +8485,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to save player file:
-        ///{0}.
+        ///   Looks up a localized string similar to Failed to save player file: {0}.
         /// </summary>
         public static string player_editor_error_save {
             get {
@@ -8157,6 +8499,15 @@ namespace TEdit.Properties {
         public static string player_editor_eye_color {
             get {
                 return ResourceManager.GetString("player_editor_eye_color", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a new file name to save a copy of the player..
+        /// </summary>
+        public static string player_editor_file_exists {
+            get {
+                return ResourceManager.GetString("player_editor_file_exists", resourceCulture);
             }
         }
         
@@ -8400,6 +8751,150 @@ namespace TEdit.Properties {
         public static string player_journey_total_researched {
             get {
                 return ResourceManager.GetString("player_journey_total_researched", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Male (Default).
+        /// </summary>
+        public static string player_skin_0 {
+            get {
+                return ResourceManager.GetString("player_skin_0", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Male (Sticker).
+        /// </summary>
+        public static string player_skin_1 {
+            get {
+                return ResourceManager.GetString("player_skin_1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Male (Gangster).
+        /// </summary>
+        public static string player_skin_2 {
+            get {
+                return ResourceManager.GetString("player_skin_2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Male (Coat).
+        /// </summary>
+        public static string player_skin_3 {
+            get {
+                return ResourceManager.GetString("player_skin_3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Female (Default).
+        /// </summary>
+        public static string player_skin_4 {
+            get {
+                return ResourceManager.GetString("player_skin_4", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Female (Sticker).
+        /// </summary>
+        public static string player_skin_5 {
+            get {
+                return ResourceManager.GetString("player_skin_5", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Female (Gangster).
+        /// </summary>
+        public static string player_skin_6 {
+            get {
+                return ResourceManager.GetString("player_skin_6", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Female (Coat).
+        /// </summary>
+        public static string player_skin_7 {
+            get {
+                return ResourceManager.GetString("player_skin_7", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dress.
+        /// </summary>
+        public static string player_skin_8 {
+            get {
+                return ResourceManager.GetString("player_skin_8", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Female (Dress).
+        /// </summary>
+        public static string player_skin_9 {
+            get {
+                return ResourceManager.GetString("player_skin_9", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Acc {0}.
+        /// </summary>
+        public static string player_slot_accessory {
+            get {
+                return ResourceManager.GetString("player_slot_accessory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hook.
+        /// </summary>
+        public static string player_slot_hook {
+            get {
+                return ResourceManager.GetString("player_slot_hook", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Light Pet.
+        /// </summary>
+        public static string player_slot_light_pet {
+            get {
+                return ResourceManager.GetString("player_slot_light_pet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minecart.
+        /// </summary>
+        public static string player_slot_minecart {
+            get {
+                return ResourceManager.GetString("player_slot_minecart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pet.
+        /// </summary>
+        public static string player_slot_pet {
+            get {
+                return ResourceManager.GetString("player_slot_pet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to V.{0}.
+        /// </summary>
+        public static string player_slot_vanity {
+            get {
+                return ResourceManager.GetString("player_slot_vanity", resourceCulture);
             }
         }
         
@@ -10339,11 +10834,29 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Step backward.
+        /// </summary>
+        public static string plugin_replay_back {
+            get {
+                return ResourceManager.GetString("plugin_replay_back", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Delay.
         /// </summary>
         public static string plugin_replay_delay {
             get {
                 return ResourceManager.GetString("plugin_replay_delay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Step forward.
+        /// </summary>
+        public static string plugin_replay_forward {
+            get {
+                return ResourceManager.GetString("plugin_replay_forward", resourceCulture);
             }
         }
         
@@ -10357,13 +10870,29 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to open replay file.
-        ///
-        ///{0}.
+        ///   Looks up a localized string similar to Failed to open replay file.  {0}.
         /// </summary>
         public static string plugin_replay_open_failed {
             get {
                 return ResourceManager.GetString("plugin_replay_open_failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pause.
+        /// </summary>
+        public static string plugin_replay_pause {
+            get {
+                return ResourceManager.GetString("plugin_replay_pause", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Play.
+        /// </summary>
+        public static string plugin_replay_play {
+            get {
+                return ResourceManager.GetString("plugin_replay_play", resourceCulture);
             }
         }
         
@@ -10377,11 +10906,29 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Record.
+        /// </summary>
+        public static string plugin_replay_record {
+            get {
+                return ResourceManager.GetString("plugin_replay_record", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Replay Recorder.
         /// </summary>
         public static string plugin_replay_recorder_title {
             get {
                 return ResourceManager.GetString("plugin_replay_recorder_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Replay saved to {0}.
+        /// </summary>
+        public static string plugin_replay_saved {
+            get {
+                return ResourceManager.GetString("plugin_replay_saved", resourceCulture);
             }
         }
         
@@ -10400,6 +10947,15 @@ namespace TEdit.Properties {
         public static string plugin_replay_title {
             get {
                 return ResourceManager.GetString("plugin_replay_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save the current replay recording before closing?.
+        /// </summary>
+        public static string plugin_replay_unsaved {
+            get {
+                return ResourceManager.GetString("plugin_replay_unsaved", resourceCulture);
             }
         }
         
@@ -10998,6 +11554,51 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to TEdit • Avalonia benchmark.
+        /// </summary>
+        public static string renderer_benchmark_title {
+            get {
+                return ResourceManager.GetString("renderer_benchmark_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to TEdit • Read-only sprite preview • Drag to pan, scroll to zoom.
+        /// </summary>
+        public static string renderer_preview_title {
+            get {
+                return ResourceManager.GetString("renderer_preview_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to TEdit • MonoGame {0} reference.
+        /// </summary>
+        public static string renderer_reference_title {
+            get {
+                return ResourceManager.GetString("renderer_reference_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The current renderer does not support Skia..
+        /// </summary>
+        public static string renderer_skia_unavailable {
+            get {
+                return ResourceManager.GetString("renderer_skia_unavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wayland could not start. If X11 or XWayland is available, launch again without --wayland. Otherwise, check the compositor requirements below..
+        /// </summary>
+        public static string renderer_wayland_start_failed {
+            get {
+                return ResourceManager.GetString("renderer_wayland_start_failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Select a version to save as:.
         /// </summary>
         public static string saveas_instruction {
@@ -11178,11 +11779,29 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to JavaScript.
+        /// </summary>
+        public static string scripting_javascript {
+            get {
+                return ResourceManager.GetString("scripting_javascript", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to JavaScript error: {0} (line {1}).
         /// </summary>
         public static string scripting_js_error {
             get {
                 return ResourceManager.GetString("scripting_js_error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lua.
+        /// </summary>
+        public static string scripting_lua {
+            get {
+                return ResourceManager.GetString("scripting_lua", resourceCulture);
             }
         }
         
@@ -11228,6 +11847,15 @@ namespace TEdit.Properties {
         public static string scripting_output {
             get {
                 return ResourceManager.GetString("scripting_output", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Overwrite {0}? A backup will be kept beside the world file..
+        /// </summary>
+        public static string scripting_overwrite_world {
+            get {
+                return ResourceManager.GetString("scripting_overwrite_world", resourceCulture);
             }
         }
         
@@ -11520,6 +12148,15 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Specific version.
+        /// </summary>
+        public static string settings_content_version_specific {
+            get {
+                return ResourceManager.GetString("settings_content_version_specific", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Lock to world version.
         /// </summary>
         public static string settings_content_version_world {
@@ -11528,42 +12165,6 @@ namespace TEdit.Properties {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Specific version.
-        /// </summary>
-        public static string settings_content_version_specific {
-            get {
-                return ResourceManager.GetString("settings_content_version_specific", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Filter tiles to world version for vanilla worlds.
-        /// </summary>
-        public static string settings_filter_vanilla_world {
-            get {
-                return ResourceManager.GetString("settings_filter_vanilla_world", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Filter tiles to world version for tModLoader worlds.
-        /// </summary>
-        public static string settings_filter_tmodloader_world {
-            get {
-                return ResourceManager.GetString("settings_filter_tmodloader_world", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Automatically lock pickers and searches to the loaded version unless this world has its own selection.
-        /// </summary>
-        public static string settings_filter_world_desc {
-            get {
-                return ResourceManager.GetString("settings_filter_world_desc", resourceCulture);
-            }
-        }
-
         /// <summary>
         ///   Looks up a localized string similar to Darken Amount.
         /// </summary>
@@ -11651,6 +12252,33 @@ namespace TEdit.Properties {
         public static string settings_filter_mode_desc {
             get {
                 return ResourceManager.GetString("settings_filter_mode_desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Filter tiles to world version for tModLoader worlds.
+        /// </summary>
+        public static string settings_filter_tmodloader_world {
+            get {
+                return ResourceManager.GetString("settings_filter_tmodloader_world", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Filter tiles to world version for vanilla worlds.
+        /// </summary>
+        public static string settings_filter_vanilla_world {
+            get {
+                return ResourceManager.GetString("settings_filter_vanilla_world", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Automatically lock pickers and searches to the loaded version unless this world has its own selection..
+        /// </summary>
+        public static string settings_filter_world_desc {
+            get {
+                return ResourceManager.GetString("settings_filter_world_desc", resourceCulture);
             }
         }
         
@@ -11790,6 +12418,15 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to MCP.
+        /// </summary>
+        public static string settings_mcp {
+            get {
+                return ResourceManager.GetString("settings_mcp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Minimap Background.
         /// </summary>
         public static string settings_minimap_background {
@@ -11804,6 +12441,24 @@ namespace TEdit.Properties {
         public static string settings_minimap_background_desc {
             get {
                 return ResourceManager.GetString("settings_minimap_background_desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Local Mods Folder.
+        /// </summary>
+        public static string settings_mod_folder {
+            get {
+                return ResourceManager.GetString("settings_mod_folder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Folder containing local tModLoader mods..
+        /// </summary>
+        public static string settings_mod_folder_desc {
+            get {
+                return ResourceManager.GetString("settings_mod_folder_desc", resourceCulture);
             }
         }
         
@@ -11840,6 +12495,15 @@ namespace TEdit.Properties {
         public static string settings_realistic_colors_desc {
             get {
                 return ResourceManager.GetString("settings_realistic_colors_desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rescan Terraria and mod textures when saving settings.
+        /// </summary>
+        public static string settings_rescan_textures {
+            get {
+                return ResourceManager.GetString("settings_rescan_textures", resourceCulture);
             }
         }
         
@@ -12357,6 +13021,15 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Portable ZIP builds only notify you about updates. Choose Disabled to turn off startup checks..
+        /// </summary>
+        public static string settings_update_zip_desc {
+            get {
+                return ResourceManager.GetString("settings_update_zip_desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Window Launch Mode.
         /// </summary>
         public static string settings_window_launch_mode {
@@ -12429,6 +13102,15 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to BID.
+        /// </summary>
+        public static string sidebar_bestiary_id {
+            get {
+                return ResourceManager.GetString("sidebar_bestiary_id", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Filter.
         /// </summary>
         public static string sidebar_filter_tooltip {
@@ -12456,11 +13138,92 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Characters.
+        /// </summary>
+        public static string sidebar_group_characters {
+            get {
+                return ResourceManager.GetString("sidebar_group_characters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Creative.
+        /// </summary>
+        public static string sidebar_group_creative {
+            get {
+                return ResourceManager.GetString("sidebar_group_creative", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit.
+        /// </summary>
+        public static string sidebar_group_edit {
+            get {
+                return ResourceManager.GetString("sidebar_group_edit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inspect.
+        /// </summary>
+        public static string sidebar_group_inspect {
+            get {
+                return ResourceManager.GetString("sidebar_group_inspect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scripts.
+        /// </summary>
+        public static string sidebar_group_scripts {
+            get {
+                return ResourceManager.GetString("sidebar_group_scripts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to World.
+        /// </summary>
+        public static string sidebar_group_world {
+            get {
+                return ResourceManager.GetString("sidebar_group_world", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Masks.
         /// </summary>
         public static string sidebar_mask_tooltip {
             get {
                 return ResourceManager.GetString("sidebar_mask_tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move panel down.
+        /// </summary>
+        public static string sidebar_move_panel_down {
+            get {
+                return ResourceManager.GetString("sidebar_move_panel_down", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move panel up.
+        /// </summary>
+        public static string sidebar_move_panel_up {
+            get {
+                return ResourceManager.GetString("sidebar_move_panel_up", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID.
+        /// </summary>
+        public static string sidebar_npc_id {
+            get {
+                return ResourceManager.GetString("sidebar_npc_id", resourceCulture);
             }
         }
         
@@ -12474,11 +13237,101 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Panels.
+        /// </summary>
+        public static string sidebar_panels_title {
+            get {
+                return ResourceManager.GetString("sidebar_panels_title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset order.
+        /// </summary>
+        public static string sidebar_reset_panel_order {
+            get {
+                return ResourceManager.GetString("sidebar_reset_panel_order", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Scripting.
         /// </summary>
         public static string sidebar_scripting_tooltip {
             get {
                 return ResourceManager.GetString("sidebar_scripting_tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Entities.
+        /// </summary>
+        public static string sidebar_short_entities {
+            get {
+                return ResourceManager.GetString("sidebar_short_entities", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to History.
+        /// </summary>
+        public static string sidebar_short_history {
+            get {
+                return ResourceManager.GetString("sidebar_short_history", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NBT.
+        /// </summary>
+        public static string sidebar_short_nbt {
+            get {
+                return ResourceManager.GetString("sidebar_short_nbt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NPCs.
+        /// </summary>
+        public static string sidebar_short_npcs {
+            get {
+                return ResourceManager.GetString("sidebar_short_npcs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Player.
+        /// </summary>
+        public static string sidebar_short_player {
+            get {
+                return ResourceManager.GetString("sidebar_short_player", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Powers.
+        /// </summary>
+        public static string sidebar_short_powers {
+            get {
+                return ResourceManager.GetString("sidebar_short_powers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tiles.
+        /// </summary>
+        public static string sidebar_short_tiles {
+            get {
+                return ResourceManager.GetString("sidebar_short_tiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show on rail.
+        /// </summary>
+        public static string sidebar_show_on_rail {
+            get {
+                return ResourceManager.GetString("sidebar_show_on_rail", resourceCulture);
             }
         }
         
@@ -12821,6 +13674,33 @@ namespace TEdit.Properties {
         public static string specialtile_tooltip {
             get {
                 return ResourceManager.GetString("specialtile_tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discord.
+        /// </summary>
+        public static string sponsor_discord {
+            get {
+                return ResourceManager.GetString("sponsor_discord", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GitHub.
+        /// </summary>
+        public static string sponsor_github {
+            get {
+                return ResourceManager.GetString("sponsor_github", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Patreon.
+        /// </summary>
+        public static string sponsor_patreon {
+            get {
+                return ResourceManager.GetString("sponsor_patreon", resourceCulture);
             }
         }
         
@@ -13518,6 +14398,60 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to For unhandled errors, Microsoft Application Insights receives the error category, TEdit version, operating system family and time. Microsoft receives your IP address when connecting. Reports exclude error messages, stack traces, files and account details. Reporting is optional. You can change your choice in Settings under Privacy..
+        /// </summary>
+        public static string telemetry_avalonia_details {
+            get {
+                return ResourceManager.GetString("telemetry_avalonia_details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error reports help improve TEdit’s stability..
+        /// </summary>
+        public static string telemetry_avalonia_intro {
+            get {
+                return ResourceManager.GetString("telemetry_avalonia_intro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What a report includes   • Category of the unhandled error, TEdit version, operating system family and UTC time  What a report leaves out   • Error messages, stack traces, files, paths and account details  Microsoft Application Insights receives the report. Microsoft sees your IP address when TEdit connects. You can change your choice in Settings under Privacy.  Would you like to enable error reporting?.
+        /// </summary>
+        public static string telemetry_avalonia_question {
+            get {
+                return ResourceManager.GetString("telemetry_avalonia_question", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Interested in anonymous error reporting.
+        /// </summary>
+        public static string telemetry_local_interest {
+            get {
+                return ResourceManager.GetString("telemetry_local_interest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This build only saves your preference. It does not send any reports..
+        /// </summary>
+        public static string telemetry_local_only {
+            get {
+                return ResourceManager.GetString("telemetry_local_only", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What TEdit saves on this device   • Yes or No records whether you’re interested.   • Closing this window leaves the question unanswered.  What TEdit sends   • This version sends no error reports.   • Neither answer gives permission to send reports now or later.  Would you be interested in anonymous error reporting?.
+        /// </summary>
+        public static string telemetry_local_question {
+            get {
+                return ResourceManager.GetString("telemetry_local_question", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Read the full privacy policy.
         /// </summary>
         public static string telemetry_prompt_link {
@@ -13527,18 +14461,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to TEdit can send anonymous error reports to help improve stability.
-        ///
-        ///What is collected:
-        ///  • Error details (exception type and stack trace)
-        ///  • App version and OS version
-        ///
-        ///What is NOT collected:
-        ///  • No personal information or file paths
-        ///  • No usage tracking or fingerprinting
-        ///  • All paths are obfuscated before sending
-        ///
-        ///Would you like to enable error reporting?.
+        ///   Looks up a localized string similar to TEdit can send anonymous error reports to help improve stability.  What is collected:   • Error details (exception type and stack trace)   • App version and OS version  What is NOT collected:   • No personal information or file paths   • No usage tracking or fingerprinting   • All paths are obfuscated before sending  Would you like to enable error reporting?.
         /// </summary>
         public static string telemetry_prompt_message {
             get {
@@ -13583,6 +14506,15 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to ID.
+        /// </summary>
+        public static string tileentity_id {
+            get {
+                return ResourceManager.GetString("tileentity_id", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Items.
         /// </summary>
         public static string tileentity_items {
@@ -13597,6 +14529,15 @@ namespace TEdit.Properties {
         public static string tileentity_logic {
             get {
                 return ResourceManager.GetString("tileentity_logic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Net ID.
+        /// </summary>
+        public static string tileentity_net_id {
+            get {
+                return ResourceManager.GetString("tileentity_net_id", resourceCulture);
             }
         }
         
@@ -13624,6 +14565,24 @@ namespace TEdit.Properties {
         public static string tileentity_stack {
             get {
                 return ResourceManager.GetString("tileentity_stack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to X.
+        /// </summary>
+        public static string tileentity_x {
+            get {
+                return ResourceManager.GetString("tileentity_x", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Y.
+        /// </summary>
+        public static string tileentity_y {
+            get {
+                return ResourceManager.GetString("tileentity_y", resourceCulture);
             }
         }
         
@@ -16659,16 +17618,7 @@ namespace TEdit.Properties {
                 return ResourceManager.GetString("update_download_version", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up the update mode description for portable ZIP builds.
-        /// </summary>
-        public static string settings_update_zip_desc {
-            get {
-                return ResourceManager.GetString("settings_update_zip_desc", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Update downloaded. Use File &gt; Check for Updates to install..
         /// </summary>
@@ -16738,6 +17688,15 @@ namespace TEdit.Properties {
         public static string wall_unused_format {
             get {
                 return ResourceManager.GetString("wall_unused_format", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} mph.
+        /// </summary>
+        public static string wind_speed_mph_format {
+            get {
+                return ResourceManager.GetString("wind_speed_mph_format", resourceCulture);
             }
         }
         
@@ -16819,6 +17778,24 @@ namespace TEdit.Properties {
         public static string world_explorer_clear_cache_tooltip {
             get {
                 return ResourceManager.GetString("world_explorer_clear_cache_tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Steam Cloud.
+        /// </summary>
+        public static string world_explorer_cloud {
+            get {
+                return ResourceManager.GetString("world_explorer_cloud", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Steam Cloud · {0}.
+        /// </summary>
+        public static string world_explorer_cloud_user {
+            get {
+                return ResourceManager.GetString("world_explorer_cloud_user", resourceCulture);
             }
         }
         
@@ -17008,6 +17985,15 @@ namespace TEdit.Properties {
         public static string world_explorer_preview_tooltip {
             get {
                 return ResourceManager.GetString("world_explorer_preview_tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Recently opened.
+        /// </summary>
+        public static string world_explorer_recent {
+            get {
+                return ResourceManager.GetString("world_explorer_recent", resourceCulture);
             }
         }
         

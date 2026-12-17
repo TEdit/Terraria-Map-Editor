@@ -82,6 +82,10 @@ src/TEdit.Tests/WorldFiles/**/*.wld
 *.flatpak
 *.tcache
 .wrangler/
+*.apk
+*.aab
+*.keystore
+*.jks
 
 # Optional texture pack comparisons generated from a local installation
 /src/TEdit.TexturePacks/Content/Vanilla.full.tpack
