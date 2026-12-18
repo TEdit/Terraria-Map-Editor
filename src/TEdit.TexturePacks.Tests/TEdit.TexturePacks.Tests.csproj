@@ -7,7 +7,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="TUnit" Version="1.95.3" />
+    <PackageReference Include="TUnit" Version="1.95.4" />
     <ProjectReference Include="../TEdit.TexturePacks/TEdit.TexturePacks.csproj" />
   </ItemGroup>
 </Project>
