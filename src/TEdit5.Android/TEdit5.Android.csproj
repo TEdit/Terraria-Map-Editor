@@ -22,7 +22,7 @@
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" Version="12.2.2" />
     <PackageReference Include="SkiaSharp.NativeAssets.Android" Version="4.159.0" />
-    <PackageReference Include="Xamarin.AndroidX.Annotation" Version="1.9.1.7" />
+    <PackageReference Include="Xamarin.AndroidX.Annotation" Version="1.11.0" />
     <AndroidMavenLibrary Include="dev.rikka.shizuku:aidl" Version="13.1.5" />
     <AndroidMavenLibrary Include="dev.rikka.shizuku:shared" Version="13.1.5" />
     <AndroidMavenLibrary Include="dev.rikka.shizuku:api" Version="13.1.5" />
