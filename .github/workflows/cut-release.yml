@@ -95,6 +95,10 @@ jobs:
   avalonia:
     needs: wpf
     if: needs.wpf.outputs.avalonia == 'true'
+    # The workflow's scope job reads open pull requests to skip duplicate branch runs.
+    permissions:
+      contents: read
+      pull-requests: read
     uses: ./.github/workflows/avalonia.yml
     with:
       version: ${{ github.ref_name }}

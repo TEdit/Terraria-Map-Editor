@@ -10,6 +10,7 @@ public sealed class WorldEdgeBrickStyleTests
     [Test]
     [Arguments(".\\WorldFiles\\v1.4.4.4.wld")]
     [Arguments(".\\WorldFiles\\v1.4.5.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.6.2.wld")]
     [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     [Arguments(".\\WorldFiles\\Challenge.wld")]
     public void Report_NonFullTileDistanceFromWorldEdges(string fileName)

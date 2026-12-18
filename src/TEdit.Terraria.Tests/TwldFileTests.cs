@@ -1180,6 +1180,7 @@ public class TwldFileTests
     {
         var origTwld = ResolvePath(Calamity1OrigTwldPath);
         var origWld = ResolvePath(Calamity1OrigWldPath);
+        TestWorlds.Require(origWld);
         Skip.Unless(File.Exists(origTwld), "Calamity1-orig.twld not found");
         Skip.Unless(File.Exists(origWld), "Calamity1-orig.wld not found");
 

@@ -176,9 +176,9 @@ Outputs go to `release/` by default. Use `-ReleasePath` to choose another direct
 
 ### GitHub Actions
 
-[Avalonia desktop CI](../../.github/workflows/avalonia.yml) runs on pushes to `main` and `avalonia_v5`, pull requests and manual dispatch. The default version stays at `5.3-beta6` across reruns. A manual run accepts `X.Y-betaN`, `X.Y.Z-beta.N` or `X.Y.Z-beta.N.M` and preserves that spelling in filenames. Choose a higher version than the installed beta to exercise an update.
+[Avalonia desktop CI](../../.github/workflows/avalonia.yml) runs on pushes to every branch, pull requests and manual dispatch. A branch push is skipped while the branch has an open pull request, whose run also tests the merge with its base branch. The default version stays at `5.3-beta6` across reruns. A manual run accepts `X.Y-betaN`, `X.Y.Z-beta.N` or `X.Y.Z-beta.N.M` and preserves that spelling in filenames. Choose a higher version than the installed beta to exercise an update.
 
-The Linux job tests the bundled pack, cache and headless editor in Release. Git LFS supplies the `CalamitySmall.wld.zip` and `CalamitySmall.twld` fixtures. Fork pull requests stop after these tests. Other runs repeat the tests on Windows and both Mac architectures, then build ZIPs on their native runners. Headless tests do not exercise the desktop compositor or GPU.
+The Linux job tests the bundled pack, cache and headless editor in Release. With `TEDIT_TEST_WORLDS=ci`, jobs download only the newest version world and the `CalamitySmall.wld.zip` and `CalamitySmall.twld` fixtures from Git LFS, and cache them between runs. Fork pull requests stop after these tests. Other branches add one Apple silicon job that repeats the tests and builds the ZIP and unsigned installer. `main`, `avalonia_v5`, releases and manual runs repeat the tests on Windows and both Mac architectures, build ZIPs on their native runners and package the installers and Flatpak. Headless tests do not exercise the desktop compositor or GPU.
 
 Before packaging, the Windows job also runs `WpfDesktopParityTests` and `WpfToolbarMcpTests` against temporary loopback servers. These checks compare inspect-only and editing clients across desktop hosts and exercise all eleven WPF toolbar tools. They require no external MCP endpoint or credentials.
 

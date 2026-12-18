@@ -33,6 +33,7 @@ public class ClipboardEntityTests
     [Test]
     public void CopyPaste_ChestWithItems_PreservesContents()
     {
+        TEdit.Terraria.Tests.TestWorlds.Require(TestWorldFile);
         if (!IsValidWorldFile(TestWorldFile)) return;
 
         // Arrange - Load world
@@ -79,6 +80,7 @@ public class ClipboardEntityTests
     [Test]
     public void CopyPaste_Sign_PreservesText()
     {
+        TEdit.Terraria.Tests.TestWorlds.Require(TestWorldFile);
         if (!IsValidWorldFile(TestWorldFile)) return;
 
         // Arrange
@@ -118,6 +120,7 @@ public class ClipboardEntityTests
     [Test]
     public void CopyPaste_TileEntity_PreservesData()
     {
+        TEdit.Terraria.Tests.TestWorlds.Require(TestWorldFile);
         if (!IsValidWorldFile(TestWorldFile)) return;
 
         // Arrange
