@@ -72,6 +72,8 @@ public partial class WorldViewModel : ReactiveObject
     private string _currentFile;
     private bool _loadedFromBackup;
     private string _originalBackupPath;
+    /// <summary>The backup file the open world was loaded from, until it is saved.</summary>
+    internal string OriginalBackupPath => _originalBackupPath;
     public static World _currentWorld;
     private ClipboardManager _clipboard;
     private bool _isAutoSaveEnabled = true;

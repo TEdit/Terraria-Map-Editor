@@ -446,6 +446,11 @@ public partial class WorldExplorerViewModel
         try
         {
             File.Delete(backup.FilePath);
+            // A backup's sidecar goes with it. Left behind, it would pair with the next backup of that name.
+            if (!TEdit.Terraria.IO.WorldFiles.SidecarIsForeign(backup.FilePath) &&
+                System.Text.RegularExpressions.Regex.IsMatch(backup.FilePath, @"\.wld(\.TEdit(\.\d+)?)?$",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                File.Delete(TwldFile.PairedSidecarPath(backup.FilePath));
 
             // Remove from the world's backup list
             foreach (var world in Worlds)

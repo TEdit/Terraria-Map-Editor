@@ -28,26 +28,30 @@ public sealed class WorldFiles : IDisposable
         if (SamePath(destination, TwldFile.PairedSidecarPath(destination))) throw new IOException(destination);
         // A Windows Phone export or an autosave may share its basename with a
         // desktop world. Its save must never replace that world's companion.
-        if (!destination.EndsWith(".wld", StringComparison.OrdinalIgnoreCase) &&
-            File.Exists(Path.ChangeExtension(destination, ".wld")) && File.Exists(TwldFile.PairedSidecarPath(destination)))
+        if (SidecarIsForeign(destination))
             throw new IOException($"{TwldFile.PairedSidecarPath(destination)} belongs to another world with the same name.");
         _stage = Directory.CreateDirectory(Path.Combine(folder, $".tedit-{Guid.NewGuid():N}")).FullName;
     }
 
     /// <summary>
     /// Saves the open world to <paramref name="path"/> and keeps the previous files as .TEdit backups. When this
-    /// throws, the world file, its sidecar and the state of the open world are as they were before.
+    /// throws, the world file and its sidecar are as they were before, and so are the world's save time, version,
+    /// format and revision. Repairs that saving makes to invalid tiles, chests and signs stay.
     /// </summary>
     /// <param name="version">The desktop version to write, or 0 to keep the world's own format.</param>
     /// <param name="protectedBackup">The backup that the world was opened from. It is never rotated away.</param>
     /// <param name="accepted">The state of the files that may be replaced. By default, their state now.</param>
-    /// <param name="keepSidecar">Keep an existing sidecar when the world has no mod data of its own.</param>
+    /// <param name="keepSidecar">
+    /// Keep an existing sidecar when the world has no mod data of its own. This applies only to the file the world
+    /// was loaded from or last saved to: a sidecar at any other path describes another world.
+    /// </param>
     public static Task SaveAsync(World world, string path, int maxBackups, IProgress<ProgressChangedEventArgs>? progress = null,
         int version = 0, bool preserveAll = true, bool winPhone = false, string? protectedBackup = null,
         WorldFileState? accepted = null, bool keepSidecar = false)
     {
         // Writing a large world takes a while, so check again before anything is replaced.
         accepted ??= WorldFileState.Read(path);
+        keepSidecar = keepSidecar && WorldFileState.IsTracked(world, path);
         return WriteAsync(world, path, progress, version, preserveAll, winPhone, autosave: false, files =>
         {
             string sidecar = TwldFile.PairedSidecarPath(path), staged = TwldFile.PairedSidecarPath(files.StagedWorld);
@@ -110,6 +114,20 @@ public sealed class WorldFiles : IDisposable
     public static bool SamePath(string? left, string right) => left != null &&
         string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), Comparison);
 
+    /// <summary>
+    /// Whether the sidecar path of <paramref name="path"/> names a file of another world. A.world and A.wld, and
+    /// their backups, share one sidecar name. While the desktop world is there, the sidecar is its own.
+    /// </summary>
+    public static bool SidecarIsForeign(string path)
+    {
+        string sidecar = TwldFile.PairedSidecarPath(path);
+        string name = Path.GetFileName(sidecar);
+        int at = name.LastIndexOf(".twld", StringComparison.OrdinalIgnoreCase);
+        if (at < 0) return false;
+        string desktop = Path.Combine(Path.GetDirectoryName(sidecar) ?? "", name[..at] + ".wld" + name[(at + 5)..]);
+        return !SamePath(desktop, path) && File.Exists(desktop) && File.Exists(sidecar);
+    }
+
     public static bool SameDirectory(string path, string folder) =>
         SamePath(Path.GetDirectoryName(Path.GetFullPath(path)), folder);
 
@@ -151,27 +169,33 @@ public sealed class WorldFiles : IDisposable
         if (slots.Length == 0) slots = [Slot(2)];
         for (int i = slots.Length - 1; i > 0; --i)
         {
-            if (File.Exists(slots[i - 1])) MovePair(slots[i - 1], slots[i], overwrite: true);
+            if (File.Exists(slots[i - 1])) MovePair(slots[i - 1], slots[i], overwrite: true, backup: true);
         }
         string backup = Path.Combine(_stage, "backup.wld");
         File.Copy(_destination, backup);
         if (File.Exists(TwldFile.PairedSidecarPath(_destination)))
             File.Copy(TwldFile.PairedSidecarPath(_destination), TwldFile.PairedSidecarPath(backup));
-        MovePair(backup, slots[0], overwrite: true);
+        MovePair(backup, slots[0], overwrite: true, backup: true);
     }
 
-    public void Publish(bool overwrite = true) => MovePair(StagedWorld, _destination, overwrite);
+    public void Publish(bool overwrite = true) => MovePair(StagedWorld, _destination, overwrite, backup: false);
 
-    private void MovePair(string source, string destination, bool overwrite)
+    // A backup slot may hold a sidecar whose world was deleted. The next backup replaces it. Beside a live world
+    // name, such a sidecar is someone's data and the save is refused.
+    private void MovePair(string source, string destination, bool overwrite, bool backup)
     {
         string sidecar = TwldFile.PairedSidecarPath(destination);
         string next = TwldFile.PairedSidecarPath(source);
         string previous = Path.Combine(_stage, Path.GetRandomFileName());
         if (Directory.Exists(sidecar) || (!overwrite && File.Exists(sidecar)))
             throw new IOException(sidecar);
-        bool hadOld = File.Exists(sidecar);
-        bool hasNew = File.Exists(next);
-        if (hadOld && !File.Exists(destination) && !Directory.Exists(destination))
+        // The sidecar of a desktop world never moves with a phone world of the same name.
+        bool foreign = SidecarIsForeign(destination);
+        bool hadOld = !foreign && File.Exists(sidecar);
+        bool hasNew = !SidecarIsForeign(source) && File.Exists(next);
+        if (foreign && hasNew)
+            throw new IOException($"{sidecar} belongs to another world with the same name.");
+        if (hadOld && !backup && !File.Exists(destination) && !Directory.Exists(destination))
             throw new IOException($"{sidecar} has no world file beside it. Move it or save to another name.");
         if (hadOld) File.Move(sidecar, previous);
         bool replaced = false;
