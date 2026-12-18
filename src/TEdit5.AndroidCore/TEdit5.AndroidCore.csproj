@@ -1,0 +1,126 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TEdit5</AssemblyName>
+    <RootNamespace>TEdit5</RootNamespace>
+    <Product>TEdit</Product>
+    <VersionSuffix Condition="'$(Version)' == '' and '$(VersionPrefix)' == '' and '$(VersionSuffix)' == ''">beta.6</VersionSuffix>
+    <VersionPrefix Condition="'$(VersionPrefix)' == ''">5.3.0</VersionPrefix>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <DefineConstants>$(DefineConstants);TEDIT_AVALONIA;TEDIT_ANDROID</DefineConstants>
+    <Nullable>enable</Nullable>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="ReactiveUI" Version="28.1.0" />
+    <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.9" />
+    <PackageReference Include="ReactiveUI.Binding.Avalonia" Version="12.2.0" />
+    <PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="Jint" Version="4.18.2" />
+    <PackageReference Include="LuaCSharp" Version="0.5.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TEdit.Editor\TEdit.Editor.csproj" />
+    <ProjectReference Include="..\TEdit.Png\TEdit.Png.csproj" />
+    <ProjectReference Include="..\TEdit.Terraria\TEdit.Terraria.csproj" />
+    <ProjectReference Include="..\TEdit.TexturePacks\TEdit.TexturePacks.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TEdit5.Android" />
+  </ItemGroup>
+
+  <!-- Share all TEdit5 Views, ViewModels, Services, Editor tools, and Resources verbatim -->
+  <ItemGroup>
+    <AvaloniaResource Include="..\TEdit5\Assets\**" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" />
+    <WindowMarkup Include="..\TEdit5\Views\AboutWindow.axaml" Folder="Views\" />
+    <WindowMarkup Include="..\TEdit5\Views\DiagnosticConsentDialog.axaml" Folder="Views\" />
+    <WindowMarkup Include="..\TEdit5\Views\MainWindow.axaml" Folder="Views\" />
+    <WindowMarkup Include="..\TEdit5\Views\Inspect\SpriteSheetEditorWindow.axaml" Folder="Views\Inspect\" />
+    <WindowMarkup Include="..\TEdit5\Views\Inspect\WorldExplorerDialog.axaml" Folder="Views\Inspect\" />
+    <WindowMarkup Include="..\TEdit5\Views\Tools\InputCaptureWindow.axaml" Folder="Views\Tools\" />
+    <WindowMarkup Include="..\TEdit5\Views\Tools\SettingsDialog.axaml" Folder="Views\Tools\" />
+    <WindowMarkup Include="..\TEdit5\Views\WorldPanels\ExpandWorldDialog.axaml" Folder="Views\WorldPanels\" />
+    <WindowMarkup Include="..\TEdit5\Views\WorldPanels\NewWorldDialog.axaml" Folder="Views\WorldPanels\" />
+    <AvaloniaXaml Include="..\TEdit5\**\*.axaml"
+                  Exclude="..\TEdit5\obj\**;..\TEdit5\bin\**;@(WindowMarkup)"
+                  Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaXaml Include="@(WindowMarkup->'$(BaseIntermediateOutputPath)markup\%(Folder)%(Filename)%(Extension)')"
+                  Link="%(Folder)%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\TEdit\Images\te.ico" Link="Assets\te.ico" />
+    <AvaloniaResource Include="..\TEdit\Images\te5-logo.png" Link="Assets\te5-logo.png" />
+    <AvaloniaResource Include="..\TEdit\Images\Pixelart\globeTest.png" Link="Assets\globeTest.png" />
+
+    <Compile Include="..\TEdit5\**\*.cs"
+             Exclude="..\TEdit5\obj\**;..\TEdit5\bin\**;..\TEdit5\Program.cs;..\TEdit5\Controls\DesktopGl*.cs;..\TEdit5\Controls\WorldRenderEngine\DesktopGl*.cs;..\TEdit5\Controls\WorldRenderEngine\WorldRenderXna.DesktopGL.cs;..\TEdit5\Controls\WorldRenderEngine\WorldTextures.cs;..\TEdit5\Controls\WorldRenderEngine\WorldOverlays.cs;..\TEdit5\Controls\WorldRenderEngine\PastePreview.cs;..\TEdit5\Controls\WorldRenderEngine\TextureReader.cs;..\TEdit5\Controls\WorldRenderEngine\WorldPixelChunks.cs;..\TEdit5\Mcp\**;..\TEdit5\Services\DesktopStartup.cs;..\TEdit5\Services\PortableUpdates.cs;..\TEdit5\ViewModels\MainWindowViewModel.Mcp.cs;..\TEdit5\Views\Tools\SettingsDialog.Mcp.cs;..\TEdit5\Views\MainWindow.Placement.cs;..\TEdit5\Views\MainWindow.Language.cs;..\TEdit5\Views\MainWindow.Update.cs"
+             Link="%(RecursiveDir)%(Filename)%(Extension)" />
+
+    <!-- Shared WPF/portable links identical to TEdit5.csproj -->
+    <Compile Include="..\TEdit\Properties\Language.Designer.cs" Link="Properties\Language.Designer.cs" />
+    <EmbeddedResource Include="..\TEdit\Properties\Language*.resx" Link="Properties\%(Filename)%(Extension)"
+                      ManifestResourceName="TEdit.Properties.%(Filename)" />
+    <Compile Include="..\TEdit\UiLabelResolver.cs;..\TEdit\ProgressLocalization.cs" Link="Localization\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\ViewModel\NpcListItem.cs;..\TEdit\ViewModel\NbtNodeViewModel.cs" Link="ViewModels\Shared\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\Editor\Undo\UndoManager.cs;..\TEdit\Editor\Undo\UndoHistoryEntry.cs" Link="Editor\Undo\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\DependencyChecker.Content.cs" Link="Services\DependencyChecker.Content.cs" />
+    <Compile Include="..\TEdit\Services\CrashReportSession.cs" Link="Services\CrashReportSession.cs" />
+    <EmbeddedResource Include="..\..\PRIVACY.md" LogicalName="TEdit5.PRIVACY.md" />
+    <EmbeddedResource Include="..\TEdit\Resources\JavaScript.xshd;..\TEdit\Resources\Lua.xshd" LogicalName="TEdit.Resources.%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\ViewModel\UpdateOptions.cs" Link="ViewModels\Shared\UpdateOptions.cs" />
+    <Compile Include="..\TEdit\Configuration\WindowBounds.cs" Link="Services\WindowBounds.cs" />
+    <Compile Include="..\TEdit\Configuration\PaintToolPreferences.cs" Link="Services\PaintToolPreferences.cs" />
+    <Compile Include="..\TEdit\Configuration\ContentVersionFilter.cs" Link="Services\ContentVersionFilter.cs" />
+    <Compile Include="..\TEdit\Render\WorldGrid.cs" Link="Controls\WorldRenderEngine\Shared\WorldGrid.cs" />
+    <Compile Include="..\TEdit\Editor\Plugins\PerlinNoise.cs" Link="Services\Plugins\PerlinNoise.cs" />
+    <EmbeddedResource Include="..\TEdit\MapColors.xml" LogicalName="TEdit5.MapColors.xml" />
+    <Compile Include="..\TEdit\Editor\Plugins\ReplayPluginFile.cs;..\TEdit\Editor\Plugins\ReplayPluginPlayer.cs" Link="Services\Plugins\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\Export\PngExporter.cs;..\TEdit\Export\LeafletTileExporter.cs" Link="Export\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\TEdit\Images\favicon-96x96.png" LogicalName="TEdit.Images.favicon-96x96.png" />
+    <EmbeddedResource Include="..\TEdit\Images\Overlays\spawn_marker.png;..\TEdit\Images\Overlays\dungeon_marker.png;..\TEdit\Images\Overlays\grid.png"
+                      LogicalName="TEdit.Images.Overlays.%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\Render\GeometryUtils.cs" Link="Controls\WorldRenderEngine\Shared\GeometryUtils.cs" />
+    <Compile Include="..\TEdit\Render\PixelMap.cs;..\TEdit\Render\BuffTileCache.cs"
+             Link="Controls\WorldRenderEngine\Shared\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\Render\BlendRules.cs;..\TEdit\Render\GlowMaskData.cs;..\TEdit\ViewModel\FilterManager.cs"
+             Link="Controls\WorldRenderEngine\Shared\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\Scripting\ScriptApiMetadata.cs;..\TEdit\Scripting\ScriptApiDocGenerator.cs"
+             Link="Scripting\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\TEdit\Scripting\Examples\*.js;..\TEdit\Scripting\Examples\*.lua"
+                      Link="Scripting\Examples\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\Scripting\Engine\*.cs" Link="Scripting\Engine\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\Scripting\Api\*.cs" Exclude="..\TEdit\Scripting\Api\ToolsApi.cs"
+             Link="Scripting\Api\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\Scripting\Execution\*.cs" Exclude="..\TEdit\Scripting\Execution\WorldViewModelScriptHost.cs"
+             Link="Scripting\Execution\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\ViewModel\WorldEntryViewModel.cs;..\TEdit\ViewModel\BackupEntryViewModel.cs" Link="ViewModels\Shared\%(Filename)%(Extension)" />
+    <Compile Include="..\TEdit\UI\MouseTile.cs" Link="ViewModels\Shared\MouseTile.cs" />
+    <Compile Include="..\TEdit\ViewModel\PointItem.cs" Link="ViewModels\Shared\PointItem.cs" />
+    <Compile Include="..\TEdit\ViewModel\PaletteTargets.cs" Link="ViewModels\Shared\PaletteTargets.cs" />
+    <Compile Include="..\TEdit\Helper\BackgroundNameLocalizer.cs" Link="Localization\BackgroundNameLocalizer.cs" />
+  </ItemGroup>
+
+  <Target Name="RewriteWindowMarkup" BeforeTargets="BeforeBuild;GenerateAvaloniaResources;GenerateMSBuildEditorConfigFileCore;CoreCompile"
+          Inputs="%(WindowMarkup.FullPath);$(MSBuildProjectFullPath)"
+          Outputs="$(BaseIntermediateOutputPath)markup\%(WindowMarkup.Folder)%(WindowMarkup.Filename)%(WindowMarkup.Extension)">
+    <PropertyGroup>
+      <_Markup>$([System.IO.File]::ReadAllText('%(WindowMarkup.FullPath)'))</_Markup>
+      <_Markup>$(_Markup.Replace('&lt;Window xmlns=', '&lt;platform:AndroidWindow xmlns:platform="using:TEdit5.Platform" xmlns='))</_Markup>
+      <_Markup>$(_Markup.Replace('&lt;/Window&gt;', '&lt;/platform:AndroidWindow&gt;'))</_Markup>
+      <_Markup>$(_Markup.Replace('&lt;Window.', '&lt;platform:AndroidWindow.').Replace('&lt;/Window.', '&lt;/platform:AndroidWindow.'))</_Markup>
+      <!-- Mobile cannot launch a desktop file manager cleanly inside Android/data mirror. -->
+      <_Markup>$(_Markup.Replace('Click="OpenFolder"', 'Click="OpenFolder" IsVisible="False"'))</_Markup>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(BaseIntermediateOutputPath)markup\%(WindowMarkup.Folder)%(WindowMarkup.Filename)%(WindowMarkup.Extension)"
+                      Lines="$([MSBuild]::Escape($(_Markup)))" Overwrite="true" Encoding="UTF-8" />
+  </Target>
+</Project>

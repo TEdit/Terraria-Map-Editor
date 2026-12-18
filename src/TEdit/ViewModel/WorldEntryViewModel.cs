@@ -223,11 +223,17 @@ public partial class WorldEntryViewModel : IComparable<WorldEntryViewModel>
         this.RaisePropertyChanged(nameof(HasAnyBackup));
     }
 
+    public string? CustomSourceLabel { get; set; }
+    public string? CustomDisplayPath { get; set; }
+    public string DisplayPath => string.IsNullOrEmpty(CustomDisplayPath) ? FilePath : CustomDisplayPath;
+
     public string CloudLabel => !IsCloudSave ? "" : string.IsNullOrEmpty(CloudUserId)
         ? Properties.Language.ResourceManager.GetString("world_explorer_cloud", Properties.Language.Culture)
         : string.Format(Properties.Language.ResourceManager.GetString("world_explorer_cloud_user", Properties.Language.Culture), CloudUserId);
-    public string SourceLabel => IsCloudSave ? CloudLabel : IsRecent && !IsMissing
-        ? Properties.Language.ResourceManager.GetString("world_explorer_recent", Properties.Language.Culture) : "";
+    public string SourceLabel => !string.IsNullOrEmpty(CustomSourceLabel) ? CustomSourceLabel
+        : IsCloudSave ? CloudLabel
+        : IsRecent && !IsMissing
+            ? Properties.Language.ResourceManager.GetString("world_explorer_recent", Properties.Language.Culture) : "";
 
     public string LocalizedSizeCategory => SizeCategory switch
     {

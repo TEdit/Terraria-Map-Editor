@@ -61,7 +61,7 @@
                                     </Button>
                                     <Grid Grid.Column="1" ColumnDefinitions="1.4*,*,1.1*,70,66,98" RowDefinitions="Auto,Auto" ColumnSpacing="6"
                                           Background="Transparent" DoubleTapped="OpenWorld" VerticalAlignment="Center"
-                                          ToolTip.Tip="{Binding FilePath}">
+                                          ToolTip.Tip="{Binding DisplayPath}">
                                         <DockPanel>
                                             <PathIcon DockPanel.Dock="Left" Width="14" Height="14" Foreground="#FF9D86" Margin="0,0,4,0"
                                                       IsVisible="{Binding IsCorrupt}" ToolTip.Tip="{x:Static p:Language.dialog_invalid_world_title}"

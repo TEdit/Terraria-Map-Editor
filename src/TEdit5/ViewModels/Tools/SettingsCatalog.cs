@@ -132,7 +132,7 @@ public sealed partial class SettingsViewModel
         }
         category = string.Format(Language.settings_category_keybindings_format, Language.input_category_tools);
         Add("picker_hold_threshold", SettingKind.Slider, nameof(PickerHoldThresholdMs));
-        if (OperatingSystem.IsBrowser()) RemoveDesktopRows();
+        if (OperatingSystem.IsBrowser() || OperatingSystem.IsAndroid()) RemoveDesktopRows();
     }
 
     // These settings control the installed app, its native window or folders outside the page.

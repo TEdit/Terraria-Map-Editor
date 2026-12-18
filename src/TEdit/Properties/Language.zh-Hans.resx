@@ -6216,4 +6216,126 @@ TEdit 发送的内容
   <data name="browser_world_folder_copied" xml:space="preserve">
     <value>已复制 {0}。请将其粘贴到文件对话框的文件名栏中。</value>
   </data>
+  <data name="android_account_tag" xml:space="preserve">
+    <value>账号 {0}</value>
+  </data>
+  <data name="android_badge_cn_legacy" xml:space="preserve">
+    <value>国服(旧版)</value>
+  </data>
+  <data name="android_badge_cn_xd" xml:space="preserve">
+    <value>国服(心动)</value>
+  </data>
+  <data name="android_badge_global" xml:space="preserve">
+    <value>国际版</value>
+  </data>
+  <data name="android_badge_global_paid" xml:space="preserve">
+    <value>国际正式版</value>
+  </data>
+  <data name="android_badge_local_docs" xml:space="preserve">
+    <value>本地文档</value>
+  </data>
+  <data name="android_minimap" xml:space="preserve">
+    <value>小地图</value>
+  </data>
+  <data name="android_press_back_to_exit" xml:space="preserve">
+    <value>再按一次返回键退出 TEdit</value>
+  </data>
+  <data name="android_shizuku_denied" xml:space="preserve">
+    <value>未获得 Shizuku 授权。可在 Shizuku 应用管理中允许 TEdit 访问后重试。</value>
+  </data>
+  <data name="android_shizuku_fallback_prompt" xml:space="preserve">
+    <value>{0}
+
+是否改用系统文件选择器 (SAF) 打开世界？</value>
+  </data>
+  <data name="android_shizuku_multi_folders" xml:space="preserve">
+    <value>Shizuku ({0} 个目录) · {1}</value>
+  </data>
+  <data name="android_shizuku_no_worlds" xml:space="preserve">
+    <value>Shizuku · 未扫描到 Terraria 世界目录 (Android/data)</value>
+  </data>
+  <data name="android_shizuku_not_running" xml:space="preserve">
+    <value>未检测到运行中的 Shizuku 服务。请先在 Shizuku 中启动服务，或改用系统文件选择器打开。</value>
+  </data>
+  <data name="android_shizuku_too_old" xml:space="preserve">
+    <value>当前 Shizuku 版本过旧（&lt; v11），请更新 Shizuku 后重试。</value>
+  </data>
+  <data name="android_system_file_picker" xml:space="preserve">
+    <value>系统文件选择器 (SAF)</value>
+  </data>
+  <data name="android_badge_android_data" xml:space="preserve">
+    <value>Android/data</value>
+  </data>
+  <data name="android_shizuku_single_folder" xml:space="preserve">
+    <value>Shizuku · {0}</value>
+  </data>
+  <data name="android_shizuku_io_error" xml:space="preserve">
+    <value>Shizuku 文件操作失败（退出码 {0}）。请检查 Shizuku 状态后重试。</value>
+  </data>
+  <data name="android_touch_toggle_bar" xml:space="preserve">
+    <value>显示 / 隐藏修饰键 (Shift/Ctrl)</value>
+  </data>
+  <data name="android_saf_tmodloader_unsupported" xml:space="preserve">
+    <value>无法通过系统文件选择器 (SAF) 覆盖保存 tModLoader（.wld + .twld）世界，因为无法同步更新对应的 .twld 文件。请改用 Shizuku 打开并保存。</value>
+  </data>
+  <data name="android_saf_nonseekable_stream" xml:space="preserve">
+    <value>当前文件提供方返回了不支持定位（非 Seek）的写入流，直接覆盖存在尾部残留损坏风险。请改用“另存为”创建新文件。</value>
+  </data>
+  <data name="android_playermap_no_players" xml:space="preserve">
+    <value>未通过 Shizuku 扫描到 Terraria 玩家 (.plr) 文件。</value>
+  </data>
+  <data name="android_playermap_select_prompt" xml:space="preserve">
+    <value>请选择要生成小地图 (.map) 的玩家：</value>
+  </data>
+  <data name="android_playermap_shizuku_required" xml:space="preserve">
+    <value>在 Android 上读写 Terraria 玩家目录需要运行中的 Shizuku 服务与授权。</value>
+  </data>
+  <data name="frame_text_forest" xml:space="preserve">
+    <value>森林</value>
+  </data>
+  <data name="frame_text_corrupt" xml:space="preserve">
+    <value>腐化</value>
+  </data>
+  <data name="frame_text_jungle" xml:space="preserve">
+    <value>丛林</value>
+  </data>
+  <data name="frame_text_hallow" xml:space="preserve">
+    <value>神圣</value>
+  </data>
+  <data name="frame_text_boreal" xml:space="preserve">
+    <value>雪原</value>
+  </data>
+  <data name="frame_text_crimson" xml:space="preserve">
+    <value>猩红</value>
+  </data>
+  <data name="frame_text_underground_jungle" xml:space="preserve">
+    <value>地下丛林</value>
+  </data>
+  <data name="frame_text_giant_glowing_mushroom" xml:space="preserve">
+    <value>巨型发光蘑菇</value>
+  </data>
+  <data name="frame_text_beach_palm" xml:space="preserve">
+    <value>海滩棕榈</value>
+  </data>
+  <data name="frame_text_beach_crimson_palm" xml:space="preserve">
+    <value>海滩猩红棕榈</value>
+  </data>
+  <data name="frame_text_beach_hallowed_palm" xml:space="preserve">
+    <value>海滩神圣棕榈</value>
+  </data>
+  <data name="frame_text_beach_corrupt_palm" xml:space="preserve">
+    <value>海滩腐化棕榈</value>
+  </data>
+  <data name="frame_text_oasis_palm" xml:space="preserve">
+    <value>绿洲棕榈</value>
+  </data>
+  <data name="frame_text_oasis_crimson_palm" xml:space="preserve">
+    <value>绿洲猩红棕榈</value>
+  </data>
+  <data name="frame_text_oasis_hallowed_palm" xml:space="preserve">
+    <value>绿洲神圣棕榈</value>
+  </data>
+  <data name="frame_text_oasis_corrupt_palm" xml:space="preserve">
+    <value>绿洲腐化棕榈</value>
+  </data>
 </root>

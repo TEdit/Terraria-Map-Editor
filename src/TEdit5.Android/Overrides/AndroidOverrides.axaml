@@ -1,0 +1,96 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:TEdit5.Views;assembly=TEdit5"
+        xmlns:inspect="clr-namespace:TEdit5.Views.Inspect;assembly=TEdit5"
+        xmlns:tools="clr-namespace:TEdit5.Views.Tools;assembly=TEdit5"
+        xmlns:wp="clr-namespace:TEdit5.Views.WorldPanels;assembly=TEdit5"
+        xmlns:platform="clr-namespace:TEdit5.Platform;assembly=TEdit5">
+  <!-- Mobile-only UI overrides. Modify here to customize Android UX without touching desktop XAML. -->
+
+  <!-- Hide desktop-only sponsor links in top strip to give more space to tools -->
+  <Style Selector="v|MainWindow.mobile v|SponsorLinks">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- Compact, touch-friendly top menu items on mobile -->
+  <Style Selector="v|MainWindow.mobile Menu > MenuItem">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <!-- Give Sliders extra vertical/horizontal breathing room inside ScrollViewers -->
+  <Style Selector="Slider">
+    <Setter Property="Margin" Value="8,6" />
+  </Style>
+
+  <!-- Put SelectionTools (Deselect X and Export |->) on one horizontal row in top-right ContextStrip -->
+  <Style Selector="v|MainWindow.mobile tools|ContextStripView StackPanel#SelectionTools">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="4" />
+    <Setter Property="Margin" Value="2,0" />
+  </Style>
+
+  <!-- Touch-friendly highlight for checked ToggleButtons in the floating touch action bar -->
+  <Style Selector="Border.touch-bar ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#2D6CDF" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <!-- Responsive narrow-screen modal dialogs (< 640dp, e.g. portrait phones) -->
+  <Style Selector="platform|AndroidWindow.narrow Button">
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+
+  <Style Selector="platform|AndroidWindow.narrow TextBox">
+    <Setter Property="MinHeight" Value="34" />
+  </Style>
+
+  <Style Selector="platform|AndroidWindow.narrow ComboBox">
+    <Setter Property="MinHeight" Value="34" />
+  </Style>
+
+  <!-- WorldExplorerDialog narrow-screen adjustments -->
+  <Style Selector="inspect|WorldExplorerDialog.narrow > Grid">
+    <Setter Property="Margin" Value="6" />
+    <Setter Property="RowSpacing" Value="6" />
+  </Style>
+
+  <Style Selector="inspect|WorldExplorerDialog.narrow Button">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="6,4" />
+  </Style>
+
+  <Style Selector="inspect|WorldExplorerDialog.narrow ListBox#WorldList ListBoxItem">
+    <Setter Property="Padding" Value="4,4" />
+  </Style>
+
+  <Style Selector="inspect|WorldExplorerDialog.narrow TextBlock">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <!-- SettingsDialog narrow-screen adjustments -->
+  <Style Selector="tools|SettingsDialog.narrow > Grid">
+    <Setter Property="Margin" Value="8" />
+    <Setter Property="RowSpacing" Value="8" />
+  </Style>
+
+  <Style Selector="tools|SettingsDialog.narrow Expander">
+    <Setter Property="Padding" Value="6,4" />
+  </Style>
+
+  <!-- NewWorldDialog & ExpandWorldDialog narrow-screen adjustments -->
+  <Style Selector="wp|NewWorldDialog.narrow > DockPanel">
+    <Setter Property="Margin" Value="6" />
+  </Style>
+
+  <Style Selector="wp|NewWorldDialog.narrow TextBlock">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <Style Selector="wp|ExpandWorldDialog.narrow > Grid">
+    <Setter Property="Margin" Value="6" />
+  </Style>
+</Styles>

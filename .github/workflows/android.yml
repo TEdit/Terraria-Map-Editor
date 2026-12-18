@@ -1,0 +1,128 @@
+name: Android version
+
+# Builds the experimental net11.0-android port.
+# Signing and GitHub Pre-release publishing run only when repository secrets are configured.
+on:
+  push:
+    branches: [feat/android-support]
+    tags: ['*-android*']
+    paths: &paths
+      - src/TEdit5.Android/**
+      - src/TEdit5.AndroidCore/**
+      - src/TEdit5/**
+      - src/TEdit/**
+      - src/TEdit.Common/**
+      - src/TEdit.Editor/**
+      - src/TEdit.Png/**
+      - src/TEdit.Terraria/**
+      - src/TEdit.TexturePacks/**
+      - global.json
+      - .github/workflows/android.yml
+  pull_request:
+    branches: [main, feat/android-support]
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional tag to publish a GitHub Pre-release (e.g. v5.3.0-android.1)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install Android workload & SDK dependencies
+        run: |
+          dotnet workload install android
+          dotnet build src/TEdit5.Android/TEdit5.Android.csproj -t:InstallAndroidDependencies -f net11.0-android -r android-arm64 -p:AcceptAndroidSDKLicenses=True --verbosity minimal
+
+      - name: Restore Android project
+        run: dotnet restore src/TEdit5.Android/TEdit5.Android.csproj
+
+      - name: Publish Release APK (signed when secrets exist)
+        id: build
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -e
+          SIGN_ARGS=()
+          SIGNED=false
+          if [ "${{ github.event_name }}" != "pull_request" ] && [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            KEYSTORE_FILE="${{ runner.temp }}/release.keystore"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+            SIGN_ARGS=(
+              "-p:AndroidKeyStore=true"
+              "-p:AndroidSigningKeyStore=$KEYSTORE_FILE"
+              "-p:AndroidSigningStorePass=$ANDROID_KEYSTORE_PASSWORD"
+              "-p:AndroidSigningKeyAlias=$ANDROID_KEY_ALIAS"
+              "-p:AndroidSigningKeyPass=$ANDROID_KEY_PASSWORD"
+            )
+            SIGNED=true
+          fi
+          echo "signed=$SIGNED" >> "$GITHUB_OUTPUT"
+
+          dotnet publish src/TEdit5.Android/TEdit5.Android.csproj \
+            -c Release -f net11.0-android -r android-arm64 \
+            -p:PublishTrimmed=false \
+            "${SIGN_ARGS[@]}" \
+            --no-restore --verbosity minimal
+
+          mkdir -p release/android
+          APK_PATH=$(find src/TEdit5.Android/bin/Release/net11.0-android/android-arm64 -name '*-Signed.apk' | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            APK_PATH=$(find src/TEdit5.Android/bin/Release/net11.0-android/android-arm64 -name '*.apk' | head -n 1)
+          fi
+          cp "$APK_PATH" release/android/TEdit5-Android-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEdit5-Android-arm64
+          path: release/android/TEdit5-Android-arm64.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub Pre-release
+        if: >-
+          github.event_name != 'pull_request' &&
+          steps.build.outputs.signed == 'true' &&
+          (startsWith(github.ref, 'refs/tags/') || inputs.release_tag != '')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/android/TEdit5-Android-arm64.apk --clobber
+          else
+            gh release create "$TAG" release/android/TEdit5-Android-arm64.apk \
+              --prerelease \
+              --title "TEdit5 Android Experimental ($TAG)" \
+              --notes "Unofficial experimental Android build from \`${GITHUB_REF_NAME}\`."
+          fi

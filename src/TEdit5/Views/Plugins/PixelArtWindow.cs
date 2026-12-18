@@ -224,7 +224,17 @@ internal sealed class PixelArtWindow : Window
     {
         var files = await StorageProvider.OpenFilePickerAsync(new() { Title = Language.plugin_pixelart_open_new_image,
             FileTypeFilter = [FilePickerFileTypes.ImageAll, FilePickerFileTypes.All] });
-        if (files.FirstOrDefault()?.TryGetLocalPath() is { } path) await LoadAsync(path);
+        if (files.FirstOrDefault() is not { } file) return;
+        if (file.TryGetLocalPath() is { } path)
+            await LoadAsync(path);
+        else
+        {
+            await using var stream = await file.OpenReadAsync();
+            using var buffered = new MemoryStream();
+            await stream.CopyToAsync(buffered);
+            buffered.Position = 0;
+            LoadFromStream(buffered, file.Name);
+        }
     }
 
     private void ResetOutput()
@@ -240,6 +250,13 @@ internal sealed class PixelArtWindow : Window
     {
         if (_closed || _work != null || _resizing) return Task.CompletedTask;
         using var stream = path == null ? AssetLoader.Open(new Uri("avares://TEdit5/Assets/globeTest.png")) : File.OpenRead(path);
+        LoadFromStream(stream, path ?? Language.plugin_pixelart_default);
+        return Task.CompletedTask;
+    }
+
+    private void LoadFromStream(Stream stream, string displayPath)
+    {
+        if (_closed || _work != null || _resizing) return;
         using var codec = SKCodec.Create(stream) ?? throw new InvalidDataException();
         var image = SKBitmap.Decode(codec, new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Bgra8888,
             SKAlphaType.Premul)) ?? throw new InvalidDataException();
@@ -250,11 +267,10 @@ internal sealed class PixelArtWindow : Window
         ResetOutput();
         _target = null;
         _saved.Text = "";
-        _path.Text = $"{Language.plugin_pixelart_current_image} {path ?? Language.plugin_pixelart_default}";
+        _path.Text = $"{Language.plugin_pixelart_current_image} {displayPath}";
         _ratio.Value = 0;
         _appliedRatio.Text = "0";
         UpdateActions();
-        return Task.CompletedTask;
     }
 
     internal async Task ResizeAsync()
@@ -336,9 +352,17 @@ internal sealed class PixelArtWindow : Window
     {
         var result = _result;
         if (result == null) return;
+        var choices = new FilePickerFileType[]
+            { FilePickerFileTypes.ImagePng, FilePickerFileTypes.ImageJpg, new("BMP") { Patterns = ["*.bmp"] } };
+        if (await PlatformHost.Current.TrySaveGeneratedFileAsync(
+                this, Language.dialog_save_pixelart, "png", "ImageOut", choices,
+                path => { result.SaveImage(path); return Task.CompletedTask; }) is (true, var saved, _))
+        {
+            if (saved) await MessageAsync(Language.plugin_pixelart_image_completed);
+            return;
+        }
         var file = await StorageProvider.SaveFilePickerAsync(new() { Title = Language.dialog_save_pixelart,
-            SuggestedFileName = "ImageOut", DefaultExtension = "png", FileTypeChoices =
-            [FilePickerFileTypes.ImagePng, FilePickerFileTypes.ImageJpg, new("BMP") { Patterns = ["*.bmp"] }] });
+            SuggestedFileName = "ImageOut", DefaultExtension = "png", FileTypeChoices = choices });
         if (_closed || !ReferenceEquals(result, _result) || file?.TryGetLocalPath() is not { } path) return;
         result.SaveImage(path);
         await MessageAsync(Language.plugin_pixelart_image_completed);
@@ -351,10 +375,23 @@ internal sealed class PixelArtWindow : Window
         string? path = _target;
         if (!overwrite)
         {
+            var choices = new FilePickerFileType[] { new(Language.dialog_export_schematic) { Patterns = ["*.TEditSch"] } };
+            if (await PlatformHost.Current.TrySaveGeneratedFileAsync(
+                    this, Language.dialog_export_schematic, "TEditSch", "PixelArt", choices,
+                    p => { schematic.Save(p, _model.SelectedDocument?.World.Version ?? WorldConfiguration.CompatibleVersion); return Task.CompletedTask; })
+                is (true, var saved, var name))
+            {
+                if (saved)
+                {
+                    _saved.Text = $"{Language.plugin_pixelart_save_directory} {name}";
+                    await MessageAsync(Language.plugin_pixelart_schematic_saved);
+                }
+                return;
+            }
             var folder = Path.Combine(Path.GetDirectoryName(WorldExplorerViewModel.DefaultWorldFolder())!, "Schematics");
             var file = await StorageProvider.SaveFilePickerAsync(new() { Title = Language.dialog_export_schematic,
                 SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(Directory.CreateDirectory(folder).FullName),
-                DefaultExtension = "TEditSch", FileTypeChoices = [new(Language.dialog_export_schematic) { Patterns = ["*.TEditSch"] }] });
+                DefaultExtension = "TEditSch", FileTypeChoices = choices });
             path = file?.TryGetLocalPath();
         }
         if (_closed || path == null || !ReferenceEquals(schematic, _result?.Schematic)) return;

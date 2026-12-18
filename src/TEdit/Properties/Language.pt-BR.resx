@@ -6216,4 +6216,126 @@ Você teria interesse em enviar relatórios de erros anônimos?</value>
   <data name="browser_world_folder_copied" xml:space="preserve">
     <value>{0} copiado. Cole no campo de nome do arquivo da caixa de diálogo.</value>
   </data>
+  <data name="android_account_tag" xml:space="preserve">
+    <value>Account {0}</value>
+  </data>
+  <data name="android_badge_cn_legacy" xml:space="preserve">
+    <value>CN (Legacy)</value>
+  </data>
+  <data name="android_badge_cn_xd" xml:space="preserve">
+    <value>CN (XD)</value>
+  </data>
+  <data name="android_badge_global" xml:space="preserve">
+    <value>Global</value>
+  </data>
+  <data name="android_badge_global_paid" xml:space="preserve">
+    <value>Global Paid</value>
+  </data>
+  <data name="android_badge_local_docs" xml:space="preserve">
+    <value>Local Docs</value>
+  </data>
+  <data name="android_minimap" xml:space="preserve">
+    <value>Minimap</value>
+  </data>
+  <data name="android_press_back_to_exit" xml:space="preserve">
+    <value>Press Back again to exit TEdit</value>
+  </data>
+  <data name="android_shizuku_denied" xml:space="preserve">
+    <value>Shizuku permission denied. Grant TEdit access in Shizuku and try again.</value>
+  </data>
+  <data name="android_shizuku_fallback_prompt" xml:space="preserve">
+    <value>{0}
+
+Open a world with the system file picker (SAF) instead?</value>
+  </data>
+  <data name="android_shizuku_multi_folders" xml:space="preserve">
+    <value>Shizuku ({0} folders) · {1}</value>
+  </data>
+  <data name="android_shizuku_no_worlds" xml:space="preserve">
+    <value>Shizuku · No Terraria Worlds folder found (Android/data)</value>
+  </data>
+  <data name="android_shizuku_not_running" xml:space="preserve">
+    <value>Shizuku service is not running. Start Shizuku first, or open a world using the system file picker (SAF).</value>
+  </data>
+  <data name="android_shizuku_too_old" xml:space="preserve">
+    <value>Shizuku version is too old (&lt; v11). Please update Shizuku and retry.</value>
+  </data>
+  <data name="android_system_file_picker" xml:space="preserve">
+    <value>System File Picker (SAF)</value>
+  </data>
+  <data name="android_badge_android_data" xml:space="preserve">
+    <value>Android/data</value>
+  </data>
+  <data name="android_shizuku_single_folder" xml:space="preserve">
+    <value>Shizuku · {0}</value>
+  </data>
+  <data name="android_shizuku_io_error" xml:space="preserve">
+    <value>Shizuku file operation failed (exit {0}). Check Shizuku status and try again.</value>
+  </data>
+  <data name="android_touch_toggle_bar" xml:space="preserve">
+    <value>Show / Hide modifiers (Shift/Ctrl)</value>
+  </data>
+  <data name="android_saf_tmodloader_unsupported" xml:space="preserve">
+    <value>Cannot overwrite a tModLoader (.wld + .twld) world via the system file picker (SAF) because the .twld file cannot be updated together. Please open and save via Shizuku instead.</value>
+  </data>
+  <data name="android_saf_nonseekable_stream" xml:space="preserve">
+    <value>This file provider returned a non-seekable stream that cannot safely overwrite an existing world. Choose Save As to write a new file instead.</value>
+  </data>
+  <data name="android_playermap_no_players" xml:space="preserve">
+    <value>No Terraria player (.plr) files found via Shizuku.</value>
+  </data>
+  <data name="android_playermap_select_prompt" xml:space="preserve">
+    <value>Select a player to generate the minimap (.map) for:</value>
+  </data>
+  <data name="android_playermap_shizuku_required" xml:space="preserve">
+    <value>Shizuku service or permission is required to read/write Terraria Players folders on Android.</value>
+  </data>
+  <data name="frame_text_forest" xml:space="preserve">
+    <value>Forest</value>
+  </data>
+  <data name="frame_text_corrupt" xml:space="preserve">
+    <value>Corrupt</value>
+  </data>
+  <data name="frame_text_jungle" xml:space="preserve">
+    <value>Jungle</value>
+  </data>
+  <data name="frame_text_hallow" xml:space="preserve">
+    <value>Hallow</value>
+  </data>
+  <data name="frame_text_boreal" xml:space="preserve">
+    <value>Boreal</value>
+  </data>
+  <data name="frame_text_crimson" xml:space="preserve">
+    <value>Crimson</value>
+  </data>
+  <data name="frame_text_underground_jungle" xml:space="preserve">
+    <value>Underground Jungle</value>
+  </data>
+  <data name="frame_text_giant_glowing_mushroom" xml:space="preserve">
+    <value>Giant Glowing Mushroom</value>
+  </data>
+  <data name="frame_text_beach_palm" xml:space="preserve">
+    <value>Beach Palm</value>
+  </data>
+  <data name="frame_text_beach_crimson_palm" xml:space="preserve">
+    <value>Beach Crimson Palm</value>
+  </data>
+  <data name="frame_text_beach_hallowed_palm" xml:space="preserve">
+    <value>Beach Hallowed Palm</value>
+  </data>
+  <data name="frame_text_beach_corrupt_palm" xml:space="preserve">
+    <value>Beach Corrupt Palm</value>
+  </data>
+  <data name="frame_text_oasis_palm" xml:space="preserve">
+    <value>Oasis Palm</value>
+  </data>
+  <data name="frame_text_oasis_crimson_palm" xml:space="preserve">
+    <value>Oasis Crimson Palm</value>
+  </data>
+  <data name="frame_text_oasis_hallowed_palm" xml:space="preserve">
+    <value>Oasis Hallowed Palm</value>
+  </data>
+  <data name="frame_text_oasis_corrupt_palm" xml:space="preserve">
+    <value>Oasis Corrupt Palm</value>
+  </data>
 </root>

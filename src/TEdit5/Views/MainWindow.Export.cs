@@ -58,12 +58,43 @@ public partial class MainWindow
                     string.Format(Language.export_size_warning, w, h, mp, estimate))) return;
             }
             var name = string.Join("-", doc.World.Title.Split(Path.GetInvalidFileNameChars()));
+            var suggested = $"{name}_{area.Width}x{area.Height}_{scale}x.png";
+            FilePickerFileType[] choices =
+            [
+                new FilePickerFileType(Language.ResourceManager.GetString("export_png_filter", Language.Culture)!)
+                    { Patterns = ["*.png"] }
+            ];
+
+            var (handled, saved, displayName) = await PlatformHost.Current.TrySaveGeneratedFileAsync(
+                this, title, "png", suggested, choices, async localPath =>
+                {
+                    using var cancel = new CancellationTokenSource();
+                    _exportCancel = cancel;
+                    doc.ExportCancellation = cancel.Token;
+                    CancelExport.IsVisible = true;
+                    try
+                    {
+                        await Model.RunAsync(progress => exportImage!(localPath, scale, progress));
+                    }
+                    finally
+                    {
+                        CancelExport.IsVisible = false;
+                        doc.ExportCancellation = default;
+                        _exportCancel = null;
+                    }
+                });
+            if (handled)
+            {
+                if (saved)
+                    await DialogService.MessageAsync(this, title, string.Format(Language.export_complete, displayName ?? suggested));
+                return;
+            }
+
             var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
                 Title = title, DefaultExtension = "png",
-                SuggestedFileName = $"{name}_{area.Width}x{area.Height}_{scale}x.png",
-                FileTypeChoices = [new FilePickerFileType(Language.ResourceManager.GetString("export_png_filter", Language.Culture)!)
-                    { Patterns = ["*.png"] }]
+                SuggestedFileName = suggested,
+                FileTypeChoices = choices
             });
             path = file?.TryGetLocalPath();
         }

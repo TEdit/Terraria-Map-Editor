@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<resources>
+  <style name="TEditMobileTheme" parent="Theme.AppCompat.NoActionBar">
+    <item name="android:windowBackground">#16181E</item>
+    <item name="android:statusBarColor">#1D202A</item>
+    <item name="android:navigationBarColor">#16181E</item>
+  </style>
+</resources>
