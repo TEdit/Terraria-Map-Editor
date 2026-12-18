@@ -169,6 +169,57 @@ public sealed class WorldSaveSafetyTests : IDisposable
     });
 
     [Test]
+    public Task ABackupSidecarWithoutItsWorldDoesNotBlockSaving() => Run(async vm =>
+    {
+        (await vm.SaveUnattendedAsync()).ShouldBeNull();
+        File.Delete(WorldPath + ".TEdit");
+        File.Exists(SidecarPath + ".TEdit").ShouldBeTrue();
+        var world = File.ReadAllBytes(WorldPath);
+        var sidecar = File.ReadAllBytes(SidecarPath);
+        vm.CurrentWorld.Title = "Changed";
+        (await vm.SaveUnattendedAsync()).ShouldBeNull();
+        File.ReadAllBytes(WorldPath + ".TEdit").ShouldBe(world);
+        File.ReadAllBytes(SidecarPath + ".TEdit").ShouldBe(sidecar);
+    }, modded: true);
+
+    [Test]
+    public Task APhoneBackupLeavesTheDesktopBackupSidecarAlone() => Run(async vm =>
+    {
+        // phone.world.TEdit and phone.wld.TEdit share the sidecar name phone.twld.TEdit.
+        string phone = Path.Combine(_folder.FullName, "phone.world");
+        string sidecar = Path.Combine(_folder.FullName, "phone.twld.TEdit");
+        byte[] desktop = [1, 2, 3];
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "WorldFiles", "win-phone.world"), phone);
+        File.Copy(phone, phone + ".TEdit");
+        File.Copy(WorldPath, Path.Combine(_folder.FullName, "phone.wld.TEdit"));
+        File.WriteAllBytes(sidecar, desktop);
+        var state = WorldFileState.Read(phone);
+        var (world, error) = World.LoadWorld(phone);
+        error.ShouldBeNull();
+        state.Track(world);
+        foreach (int backups in new[] { 1, 3 })
+        {
+            await WorldFiles.SaveAsync(world, phone, backups);
+            File.ReadAllBytes(sidecar).ShouldBe(desktop);
+            Directory.GetFiles(_folder.FullName, "phone.twld*").ShouldBe([sidecar]);
+        }
+        File.Exists(phone + ".TEdit.2").ShouldBeTrue();
+    });
+
+    [Test]
+    public Task SavingOverAnotherWorldDoesNotKeepItsSidecar() => Run(async vm =>
+    {
+        string other = Path.Combine(_folder.FullName, "other.wld");
+        string sidecar = Path.Combine(_folder.FullName, "other.twld");
+        byte[] mods = [1, 2, 3];
+        File.Copy(WorldPath, other);
+        File.WriteAllBytes(sidecar, mods);
+        (await vm.SaveWorldFileAsync(saveAs: other)).ShouldBeTrue();
+        File.Exists(sidecar).ShouldBeFalse();
+        File.ReadAllBytes(sidecar + ".TEdit").ShouldBe(mods);
+    });
+
+    [Test]
     public Task AWindowsPhoneWorldIsNotReplaced() => Run(async vm =>
     {
         string phone = Path.Combine(_folder.FullName, "phone.world");

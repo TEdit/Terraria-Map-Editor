@@ -196,6 +196,7 @@ public class ToolsApi
                 filename,
                 TEdit.Configuration.UserSettingsService.Current.MaxBackups,
                 version: (int)version,
+                protectedBackup: _wvm.OriginalBackupPath,
                 keepSidecar: true
             ).GetAwaiter().GetResult();
 
