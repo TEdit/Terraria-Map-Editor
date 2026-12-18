@@ -1,7 +1,7 @@
 <Project>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
     <Compile Include="..\TEdit\Mcp\*.cs" Exclude="..\TEdit\Mcp\MapViewTools.cs"
              Link="Mcp\%(Filename)%(Extension)" />
