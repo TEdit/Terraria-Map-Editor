@@ -1223,11 +1223,8 @@ public partial class World
             world.TreeTopVariations[2] = world.TreeStyle2;
             world.TreeTopVariations[3] = world.TreeStyle3;
             world.TreeTopVariations[4] = world.BgCorruption;
-            // Preserve independent console tree-top state; retain regular-world behavior.
-            if (!world.IsConsole)
-            {
-                world.TreeTopVariations[5] = world.JungleBackStyle;
-            }
+            // The jungle tree top has no legacy field. JungleBackStyle is the underground jungle background,
+            // which the game stores separately (Main.jungleBackStyle), so neither may overwrite the other.
             world.TreeTopVariations[6] = world.BgSnow;
             world.TreeTopVariations[7] = world.BgHallow;
             world.TreeTopVariations[8] = world.BgCrimson;
@@ -2322,11 +2319,7 @@ public partial class World
             w.TreeStyle2 = w.TreeTopVariations[2];
             w.TreeStyle3 = w.TreeTopVariations[3];
             w.BgCorruption = (byte)w.TreeTopVariations[4];
-            // Preserve the separately serialized console underground background.
-            if (!w.IsConsole)
-            {
-                w.JungleBackStyle = (byte)w.TreeTopVariations[5];
-            }
+            // Not the jungle: JungleBackStyle is the underground background, read from the header above.
             w.BgSnow = (byte)w.TreeTopVariations[6];
             w.BgHallow = (byte)w.TreeTopVariations[7];
             w.BgCrimson = (byte)w.TreeTopVariations[8];
@@ -2342,7 +2335,8 @@ public partial class World
             w.TreeTopVariations[2] = w.TreeStyle2;
             w.TreeTopVariations[3] = w.TreeStyle3;
             w.TreeTopVariations[4] = w.BgCorruption;
-            w.TreeTopVariations[5] = w.JungleBackStyle;
+            // As TreeTopsInfo.CopyExistingWorldInfo does: the surface background, not the underground one.
+            w.TreeTopVariations[5] = w.BgJungle;
             w.TreeTopVariations[6] = w.BgSnow;
             w.TreeTopVariations[7] = w.BgHallow;
             w.TreeTopVariations[8] = w.BgCrimson;
