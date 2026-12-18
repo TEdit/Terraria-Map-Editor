@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Android.Util;
 using Avalonia.Threading;
 using TEdit.Properties;
+using TEdit.Terraria.IO;
 using TEdit5.Services;
 using TEdit5.ViewModels;
 using TEdit5.Views;
