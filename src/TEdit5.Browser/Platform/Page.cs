@@ -32,6 +32,7 @@ internal static partial class Page
     [JSImport("setLanguage", Module)] public static partial void SetLanguage(string code);
     [JSImport("setUnsaved", Module)] public static partial void SetUnsaved(bool value);
     [JSImport("keepStorage", Module)] public static partial Task<bool> KeepStorageAsync();
+    [JSImport("system", Module)] public static partial string System();
     [JSImport("reload", Module)] public static partial void Reload();
     [JSImport("ready", Module)] public static partial void Ready();
     [JSImport("fail", Module)] public static partial void Fail(string message);

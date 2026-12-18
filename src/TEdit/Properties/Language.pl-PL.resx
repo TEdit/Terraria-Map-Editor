@@ -6205,6 +6205,15 @@ Czy interesuje Cię anonimowe raportowanie błędów?</value>
     <value>TEdit nie mógł zachować plików w tej przeglądarce. Pobierz swój świat przed zamknięciem tej strony. {0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>Światy zapisane w tej przeglądarce</value>
+    <value>Światy zapisane w tej przeglądarce. W przypadku świata tModLoader wybierz razem pliki .wld i .twld.</value>
+  </data>
+  <data name="browser_twld_needs_world" xml:space="preserve">
+    <value>{0} zawiera dane modów świata tModLoader. Wybierz go razem z jego plikiem .wld.</value>
+  </data>
+  <data name="browser_copy_world_folder" xml:space="preserve">
+    <value>Kopiuj ścieżkę folderu</value>
+  </data>
+  <data name="browser_world_folder_copied" xml:space="preserve">
+    <value>Skopiowano {0}. Wklej ją w polu nazwy pliku w oknie wyboru plików.</value>
   </data>
 </root>

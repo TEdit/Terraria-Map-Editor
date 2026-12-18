@@ -6205,6 +6205,15 @@ TEdit에서 보내는 내용
     <value>TEdit이 이 브라우저에 파일을 보관하지 못했습니다. 이 페이지를 닫기 전에 월드를 다운로드하세요. {0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>이 브라우저에 저장된 월드</value>
+    <value>이 브라우저에 저장된 월드. tModLoader 월드는 .wld 파일과 .twld 파일을 함께 선택하세요.</value>
+  </data>
+  <data name="browser_twld_needs_world" xml:space="preserve">
+    <value>{0}은(는) tModLoader 월드의 모드 데이터입니다. 해당 .wld 파일과 함께 선택하세요.</value>
+  </data>
+  <data name="browser_copy_world_folder" xml:space="preserve">
+    <value>폴더 경로 복사</value>
+  </data>
+  <data name="browser_world_folder_copied" xml:space="preserve">
+    <value>{0}을(를) 복사했습니다. 파일 대화 상자의 파일 이름 입력란에 붙여 넣으세요.</value>
   </data>
 </root>

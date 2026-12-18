@@ -121,6 +121,12 @@ internal static class BrowserFiles
         static bool IsSidecar(string name) => name.EndsWith(".twld", StringComparison.OrdinalIgnoreCase);
         static bool IsWorld(string name) => name.EndsWith(".wld", StringComparison.OrdinalIgnoreCase) ||
             name.EndsWith(".world", StringComparison.OrdinalIgnoreCase);
+        // A page cannot read the .wld beside a chosen .twld, and a name alone does not say which stored world
+        // the mod data belongs to. Refuse before anything is stored, so a failed import changes nothing.
+        if (files.FirstOrDefault(f => IsSidecar(f.Name) && !files.Any(w => IsWorld(w.Name) &&
+                Path.GetFileNameWithoutExtension(w.Name).Equals(Path.GetFileNameWithoutExtension(f.Name),
+                    StringComparison.OrdinalIgnoreCase))) is { Name: { } alone })
+            throw new IOException(string.Format(TEdit.Properties.Language.browser_twld_needs_world, alone));
         var result = new List<string>();
         var used = new HashSet<string>();
         foreach (var (name, bytes) in files.Where(f => IsWorld(f.Name)))

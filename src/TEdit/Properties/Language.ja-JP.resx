@@ -6205,6 +6205,15 @@ TEdit が送信する内容
     <value>TEditはこのブラウザーにファイルを保存できませんでした。このページを閉じる前にワールドをダウンロードしてください。{0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>このブラウザーに保存されているワールド</value>
+    <value>このブラウザーに保存されているワールド。tModLoader のワールドは、.wld と .twld のファイルを一緒に選択してください。</value>
+  </data>
+  <data name="browser_twld_needs_world" xml:space="preserve">
+    <value>{0} は tModLoader ワールドの Mod データです。対応する .wld ファイルと一緒に選択してください。</value>
+  </data>
+  <data name="browser_copy_world_folder" xml:space="preserve">
+    <value>フォルダーのパスをコピー</value>
+  </data>
+  <data name="browser_world_folder_copied" xml:space="preserve">
+    <value>{0} をコピーしました。ファイル ダイアログのファイル名欄に貼り付けてください。</value>
   </data>
 </root>

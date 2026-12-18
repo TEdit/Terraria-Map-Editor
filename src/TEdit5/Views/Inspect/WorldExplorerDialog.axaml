@@ -9,15 +9,17 @@
         WindowStartupLocation="CenterOwner" Width="970" Height="630" MinWidth="680" MinHeight="370"
         Title="{x:Static p:Language.world_explorer_title}" Icon="/Assets/te.ico">
     <Grid Margin="12" RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="8">
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
             <TextBox Text="{Binding Search, Mode=TwoWay}" PlaceholderText="{x:Static p:Language.world_explorer_search_placeholder}"/>
             <RadioButton Grid.Column="1" Content="{x:Static p:Language.world_explorer_tab_vanilla}"
                           IsChecked="{Binding !Modded, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.world_explorer_toggle_tmodloader_tooltip}"/>
             <RadioButton Grid.Column="2" Content="{x:Static p:Language.world_explorer_tab_tmodloader}"
                           IsChecked="{Binding Modded, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.world_explorer_toggle_tmodloader_tooltip}"/>
             <Button Grid.Column="3" Click="Browse" Content="{x:Static p:Language.world_explorer_browse}"/>
+            <Button Grid.Column="4" Click="CopyGameFolder" Content="{x:Static p:Language.browser_copy_world_folder}"
+                    IsVisible="{Binding GameFolder, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding GameFolder}"/>
         </Grid>
-        <TextBlock Grid.Row="1" Text="{Binding LocationText}" Opacity="0.7" TextTrimming="CharacterEllipsis"
+        <TextBlock x:Name="Location" Grid.Row="1" Text="{Binding LocationText}" Opacity="0.7" TextTrimming="CharacterEllipsis"
                    ToolTip.Tip="{Binding LocationText}"/>
         <Grid Grid.Row="2" RowDefinitions="*,Auto" RowSpacing="6">
             <Grid x:Name="Results" RowDefinitions="Auto,*,Auto" RowSpacing="6">

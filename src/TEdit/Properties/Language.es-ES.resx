@@ -6206,6 +6206,15 @@ Qué envía TEdit
     <value>TEdit no pudo guardar tus archivos en este navegador. Descarga tu mundo antes de cerrar esta página. {0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>Mundos guardados en este navegador</value>
+    <value>Mundos guardados en este navegador. Para un mundo de tModLoader, selecciona juntos los archivos .wld y .twld.</value>
+  </data>
+  <data name="browser_twld_needs_world" xml:space="preserve">
+    <value>{0} contiene los datos de mods de un mundo de tModLoader. Selecciónalo junto con su archivo .wld.</value>
+  </data>
+  <data name="browser_copy_world_folder" xml:space="preserve">
+    <value>Copiar ruta de la carpeta</value>
+  </data>
+  <data name="browser_world_folder_copied" xml:space="preserve">
+    <value>Se copió {0}. Pégala en el campo de nombre de archivo del cuadro de diálogo.</value>
   </data>
 </root>
