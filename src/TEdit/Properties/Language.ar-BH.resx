@@ -6205,6 +6205,15 @@ TEdit الإصدار {0}
     <value>تعذّر على TEdit الاحتفاظ بملفاتك في هذا المتصفح. نزّل عالمك قبل إغلاق هذه الصفحة. {0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>العوالم المخزنة في هذا المتصفح</value>
+    <value>العوالم المخزنة في هذا المتصفح. لعالم tModLoader، حدّد ملفي ‎.wld و‎.twld معًا.</value>
+  </data>
+  <data name="browser_twld_needs_world" xml:space="preserve">
+    <value>{0} هو بيانات المودات لعالم tModLoader. حدّده مع ملف ‎.wld الخاص به.</value>
+  </data>
+  <data name="browser_copy_world_folder" xml:space="preserve">
+    <value>نسخ مسار المجلد</value>
+  </data>
+  <data name="browser_world_folder_copied" xml:space="preserve">
+    <value>تم نسخ {0}. الصقه في حقل اسم الملف في مربع حوار الملفات.</value>
   </data>
 </root>

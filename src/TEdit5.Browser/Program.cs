@@ -21,6 +21,7 @@ internal static class Program
             await Task.WhenAll(InstallAsync("data/Vanilla.tpack", "Content/Vanilla.tpack"),
                 InstallAsync("data/MapColors.xml", "MapColors.xml"));
             BrowserFiles.CreateUserFolders();
+            ViewModels.Inspect.WorldExplorerViewModel.HostSystem = Page.System();
             Exception? storage = null;
             // Restore before the first preference read. Private windows can refuse storage; editing still works.
             try { await BrowserFiles.RestoreAsync(); }

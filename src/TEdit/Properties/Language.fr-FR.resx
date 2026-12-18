@@ -6205,6 +6205,15 @@ Souhaitez-vous pouvoir envoyer des rapports d’erreurs anonymes ?</value>
     <value>TEdit n’a pas pu conserver vos fichiers dans ce navigateur. Téléchargez votre monde avant de fermer cette page. {0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>Mondes enregistrés dans ce navigateur</value>
+    <value>Mondes enregistrés dans ce navigateur. Pour un monde tModLoader, sélectionnez ensemble les fichiers .wld et .twld.</value>
+  </data>
+  <data name="browser_twld_needs_world" xml:space="preserve">
+    <value>{0} contient les données de mods d’un monde tModLoader. Sélectionnez-le avec son fichier .wld.</value>
+  </data>
+  <data name="browser_copy_world_folder" xml:space="preserve">
+    <value>Copier le chemin du dossier</value>
+  </data>
+  <data name="browser_world_folder_copied" xml:space="preserve">
+    <value>{0} copié. Collez-le dans le champ du nom de fichier de la boîte de dialogue.</value>
   </data>
 </root>

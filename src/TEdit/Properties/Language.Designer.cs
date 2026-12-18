@@ -1168,11 +1168,38 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Worlds stored in this browser.
+        ///   Looks up a localized string similar to Worlds stored in this browser. For a tModLoader world, select the .wld and .twld files together..
         /// </summary>
         public static string browser_storage_location {
             get {
                 return ResourceManager.GetString("browser_storage_location", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is the mod data of a tModLoader world. Select it together with its .wld file..
+        /// </summary>
+        public static string browser_twld_needs_world {
+            get {
+                return ResourceManager.GetString("browser_twld_needs_world", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy folder path.
+        /// </summary>
+        public static string browser_copy_world_folder {
+            get {
+                return ResourceManager.GetString("browser_copy_world_folder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copied {0}. Paste it into the file name field of the file dialog..
+        /// </summary>
+        public static string browser_world_folder_copied {
+            get {
+                return ResourceManager.GetString("browser_world_folder_copied", resourceCulture);
             }
         }
         

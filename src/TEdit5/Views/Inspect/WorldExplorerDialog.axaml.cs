@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using TEdit.Properties;
@@ -25,6 +26,8 @@ public partial class WorldExplorerDialog : Window
     {
         InitializeComponent();
         DataContext = model;
+        // A folder path is cut short. The browser shows an instruction there, which must stay readable.
+        if (OperatingSystem.IsBrowser()) Location.TextWrapping = Avalonia.Media.TextWrapping.Wrap;
         SizeChanged += (_, _) => FitPreview();
         PreviewPanel.PropertyChanged += (_, args) =>
         {
@@ -97,6 +100,21 @@ public partial class WorldExplorerDialog : Window
             if (files.FirstOrDefault()?.TryGetLocalPath() is { } path) Choose(path);
         }
         catch (Exception ex) { Message.Text = ex.Message; }
+    }
+
+    private async void CopyGameFolder(object? sender, RoutedEventArgs e)
+    {
+        if (Model.GameFolder is not { } folder) return;
+        try
+        {
+            if (Clipboard is not { } clipboard) throw new InvalidOperationException(folder);
+            await clipboard.SetTextAsync(folder);
+            // The dialogs of macOS and of most Linux desktops take a typed path only after this shortcut.
+            string keys = folder.StartsWith('%') ? "" : folder.Contains("/Library/") ? " (\u2318\u21E7G)" : " (Ctrl+L)";
+            Message.Text = string.Format(Language.browser_world_folder_copied, folder) + keys;
+        }
+        // A page may be refused the clipboard. The path is then shown, to be typed.
+        catch (Exception) { Message.Text = folder; }
     }
 
     private void Favorite(object? sender, RoutedEventArgs e)

@@ -6205,6 +6205,15 @@ TEdit 傳送的內容
     <value>TEdit 無法在此瀏覽器中保留您的檔案。請在關閉此頁面之前下載您的世界。{0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>儲存在此瀏覽器中的世界</value>
+    <value>儲存在此瀏覽器中的世界。開啟 tModLoader 世界時，請同時選取 .wld 和 .twld 檔案。</value>
+  </data>
+  <data name="browser_twld_needs_world" xml:space="preserve">
+    <value>{0} 是 tModLoader 世界的模組資料。請將它與對應的 .wld 檔案一起選取。</value>
+  </data>
+  <data name="browser_copy_world_folder" xml:space="preserve">
+    <value>複製資料夾路徑</value>
+  </data>
+  <data name="browser_world_folder_copied" xml:space="preserve">
+    <value>已複製 {0}。請將其貼到檔案對話方塊的檔案名稱欄位中。</value>
   </data>
 </root>

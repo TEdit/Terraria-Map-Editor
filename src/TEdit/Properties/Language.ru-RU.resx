@@ -6205,6 +6205,15 @@ TEdit v{0}
     <value>TEdit не удалось сохранить ваши файлы в этом браузере. Скачайте свой мир, прежде чем закрыть эту страницу. {0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>Миры, сохранённые в этом браузере</value>
+    <value>Миры, сохранённые в этом браузере. Для мира tModLoader выберите файлы .wld и .twld вместе.</value>
+  </data>
+  <data name="browser_twld_needs_world" xml:space="preserve">
+    <value>{0} содержит данные модов мира tModLoader. Выберите его вместе с файлом .wld.</value>
+  </data>
+  <data name="browser_copy_world_folder" xml:space="preserve">
+    <value>Копировать путь к папке</value>
+  </data>
+  <data name="browser_world_folder_copied" xml:space="preserve">
+    <value>Скопировано: {0}. Вставьте путь в поле имени файла в окне выбора файлов.</value>
   </data>
 </root>

@@ -25,21 +25,24 @@ public partial class BannersPanel : UserControl
     {
         ImportError.IsVisible = false;
         if (TopLevel.GetTopLevel(this) is not { } owner) return;
-        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = Language.dialog_import_banners,
-            FileTypeFilter = [new FilePickerFileType(Language.world_explorer_col_file) { Patterns = ["*.wld"] }]
-        });
-        if (files.Count == 0 || files[0].TryGetLocalPath() is not { } path) return;
-        if (!await DialogService.ConfirmAsync(this, Language.dialog_import_banners_title, Language.dialog_import_banners_prompt))
-            return;
+        string path = "";
         try
         {
+            // In the browser, choosing the files copies them in, which can fail.
+            var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = Language.dialog_import_banners,
+                FileTypeFilter = [new FilePickerFileType(Language.world_explorer_col_file) { Patterns = ["*.wld"] }]
+            });
+            if (files.Count == 0 || files[0].TryGetLocalPath() is not { } chosen) return;
+            path = chosen;
+            if (!await DialogService.ConfirmAsync(this, Language.dialog_import_banners_title, Language.dialog_import_banners_prompt))
+                return;
             Model.Import(path);
         }
         catch (Exception ex)
         {
-            ImportError.Text = string.Format(Language.dialog_import_banners_error, path, ex.Message);
+            ImportError.Text = path.Length == 0 ? ex.Message : string.Format(Language.dialog_import_banners_error, path, ex.Message);
             ImportError.IsVisible = true;
         }
     }

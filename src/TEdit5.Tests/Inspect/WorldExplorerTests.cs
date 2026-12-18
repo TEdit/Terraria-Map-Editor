@@ -556,4 +556,16 @@ public class WorldExplorerTests : IDisposable
             owner.Close();
         }
     }
+
+    [Test]
+    [Arguments("windows", false, @"%USERPROFILE%\Documents\My Games\Terraria\Worlds")]
+    [Arguments("windows", true, @"%USERPROFILE%\Documents\My Games\Terraria\tModLoader\Worlds")]
+    [Arguments("mac", false, "~/Library/Application Support/Terraria/Worlds")]
+    [Arguments("mac", true, "~/Library/Application Support/Terraria/tModLoader/Worlds")]
+    [Arguments("linux", false, "~/.local/share/Terraria/Worlds")]
+    [Arguments("linux", true, "~/.local/share/Terraria/tModLoader/Worlds")]
+    [Arguments("", false, null)]
+    [Arguments(null, true, null)]
+    public async Task APageNamesTheGameFolderOfItsDesktopSystemOnly(string? system, bool modded, string? expected) =>
+        await Assert.That(WorldExplorerViewModel.GameFolderFor(system, modded)).IsEqualTo(expected);
 }

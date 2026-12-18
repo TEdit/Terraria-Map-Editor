@@ -95,6 +95,7 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
             this.RaiseAndSetIfChanged(ref _modded, value);
             this.RaisePropertyChanged(nameof(CurrentFolder));
             this.RaisePropertyChanged(nameof(LocationText));
+            this.RaisePropertyChanged(nameof(GameFolder));
             UpdateVisible();
         }
     }
@@ -102,6 +103,28 @@ public sealed partial class WorldExplorerViewModel : ReactiveObject
     public string CurrentFolder => Modded ? ModFolder : WorldFolder;
     /// <summary>In the browser, the folder is a path inside the page's own storage and means nothing to the user.</summary>
     public string LocationText => OperatingSystem.IsBrowser() ? TEdit.Properties.Language.browser_storage_location : CurrentFolder;
+
+    /// <summary>The desktop system a page runs on: "windows", "mac" or "linux". Only the web version sets it.</summary>
+    public static string? HostSystem { get; set; }
+
+    /// <summary>Where the desktop game keeps the shown kind of world, for a page that cannot read that folder.</summary>
+    public string? GameFolder => GameFolderFor(HostSystem, Modded);
+
+    /// <summary>The same folders as <see cref="DefaultWorldFolder"/>, written so that a file dialog accepts them as typed.</summary>
+    internal static string? GameFolderFor(string? system, bool modded)
+    {
+        string? game = system switch
+        {
+            "windows" => @"%USERPROFILE%\Documents\My Games\Terraria",
+            "mac" => "~/Library/Application Support/Terraria",
+            "linux" => "~/.local/share/Terraria",
+            _ => null
+        };
+        if (game == null) return null;
+        char slash = system == "windows" ? '\\' : '/';
+        return game + (modded ? slash + "tModLoader" : "") + slash + "Worlds";
+    }
+
     public string Search
     {
         get => _search;

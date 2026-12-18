@@ -6205,6 +6205,15 @@ Haben Sie Interesse an anonymen Fehlerberichten?</value>
     <value>TEdit konnte Ihre Dateien nicht in diesem Browser speichern. Laden Sie Ihre Welt herunter, bevor Sie diese Seite schließen. {0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>In diesem Browser gespeicherte Welten</value>
+    <value>In diesem Browser gespeicherte Welten. Wählen Sie für eine tModLoader-Welt die .wld- und die .twld-Datei zusammen aus.</value>
+  </data>
+  <data name="browser_twld_needs_world" xml:space="preserve">
+    <value>{0} enthält die Mod-Daten einer tModLoader-Welt. Wählen Sie die Datei zusammen mit ihrer .wld-Datei aus.</value>
+  </data>
+  <data name="browser_copy_world_folder" xml:space="preserve">
+    <value>Ordnerpfad kopieren</value>
+  </data>
+  <data name="browser_world_folder_copied" xml:space="preserve">
+    <value>{0} wurde kopiert. Fügen Sie den Pfad im Dateidialog in das Feld für den Dateinamen ein.</value>
   </data>
 </root>
