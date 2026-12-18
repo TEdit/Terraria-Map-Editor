@@ -118,14 +118,18 @@ public sealed class WorldFiles : IDisposable
     /// Whether the sidecar path of <paramref name="path"/> names a file of another world. A.world and A.wld, and
     /// their backups, share one sidecar name. While the desktop world is there, the sidecar is its own.
     /// </summary>
-    public static bool SidecarIsForeign(string path)
+    public static bool SidecarIsForeign(string path) =>
+        HasDesktopSibling(path) && File.Exists(TwldFile.PairedSidecarPath(path));
+
+    // Whether a desktop world other than path uses the same sidecar name.
+    private static bool HasDesktopSibling(string path)
     {
         string sidecar = TwldFile.PairedSidecarPath(path);
         string name = Path.GetFileName(sidecar);
         int at = name.LastIndexOf(".twld", StringComparison.OrdinalIgnoreCase);
         if (at < 0) return false;
         string desktop = Path.Combine(Path.GetDirectoryName(sidecar) ?? "", name[..at] + ".wld" + name[(at + 5)..]);
-        return !SamePath(desktop, path) && File.Exists(desktop) && File.Exists(sidecar);
+        return !SamePath(desktop, path) && File.Exists(desktop);
     }
 
     public static bool SameDirectory(string path, string folder) =>
@@ -193,7 +197,8 @@ public sealed class WorldFiles : IDisposable
         bool foreign = SidecarIsForeign(destination);
         bool hadOld = !foreign && File.Exists(sidecar);
         bool hasNew = !SidecarIsForeign(source) && File.Exists(next);
-        if (foreign && hasNew)
+        // Nor is a sidecar ever put beside a desktop world that has none.
+        if (hasNew && HasDesktopSibling(destination))
             throw new IOException($"{sidecar} belongs to another world with the same name.");
         if (hadOld && !backup && !File.Exists(destination) && !Directory.Exists(destination))
             throw new IOException($"{sidecar} has no world file beside it. Move it or save to another name.");

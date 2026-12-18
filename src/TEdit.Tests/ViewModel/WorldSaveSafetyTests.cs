@@ -207,6 +207,23 @@ public sealed class WorldSaveSafetyTests : IDisposable
     });
 
     [Test]
+    [Arguments("phone.wld")]
+    [Arguments("phone.wld.TEdit")]
+    public Task ASidecarIsNeverPutBesideAnotherWorld(string desktop) => Run(async vm =>
+    {
+        // The modded world phone.world would give the vanilla desktop world, or its backup, mod data.
+        string phone = Path.Combine(_folder.FullName, "phone.world");
+        File.Copy(WorldPath, phone);
+        File.Copy(SidecarPath, Path.Combine(_folder.FullName, "phone.twld"));
+        File.Copy(WorldPath, Path.Combine(_folder.FullName, desktop));
+        var bytes = File.ReadAllBytes(phone);
+        using (vm.BeginWorldOperation("Save"))
+            await Should.ThrowAsync<IOException>(() => WorldFiles.SaveAsync(vm.CurrentWorld, phone, 1));
+        File.ReadAllBytes(phone).ShouldBe(bytes);
+        Directory.GetFiles(_folder.FullName, "phone.twld*").ShouldBe([Path.Combine(_folder.FullName, "phone.twld")]);
+    }, modded: true);
+
+    [Test]
     public Task SavingOverAnotherWorldDoesNotKeepItsSidecar() => Run(async vm =>
     {
         string other = Path.Combine(_folder.FullName, "other.wld");
