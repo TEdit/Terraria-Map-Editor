@@ -214,13 +214,15 @@ public sealed class WorldSaveSafetyTests : IDisposable
         // The modded world phone.world would give the vanilla desktop world, or its backup, mod data.
         string phone = Path.Combine(_folder.FullName, "phone.world");
         File.Copy(WorldPath, phone);
-        File.Copy(SidecarPath, Path.Combine(_folder.FullName, "phone.twld"));
+        // Beside phone.wld the save itself would add the sidecar. For a backup, the backup would.
+        if (desktop.EndsWith(".TEdit")) File.Copy(SidecarPath, Path.Combine(_folder.FullName, "phone.twld"));
         File.Copy(WorldPath, Path.Combine(_folder.FullName, desktop));
         var bytes = File.ReadAllBytes(phone);
+        var sidecars = Directory.GetFiles(_folder.FullName, "phone.twld*");
         using (vm.BeginWorldOperation("Save"))
             await Should.ThrowAsync<IOException>(() => WorldFiles.SaveAsync(vm.CurrentWorld, phone, 1));
         File.ReadAllBytes(phone).ShouldBe(bytes);
-        Directory.GetFiles(_folder.FullName, "phone.twld*").ShouldBe([Path.Combine(_folder.FullName, "phone.twld")]);
+        Directory.GetFiles(_folder.FullName, "phone.twld*").ShouldBe(sidecars);
     }, modded: true);
 
     [Test]
