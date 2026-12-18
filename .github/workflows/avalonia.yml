@@ -2,7 +2,7 @@ name: Avalonia desktop CI
 
 on:
   push:
-    branches: [main, avalonia_v5]
+    branches: ['**']
   pull_request:
   workflow_call:
     inputs:
@@ -23,18 +23,82 @@ on:
 permissions:
   contents: read
 
+# A newer push to a branch or pull request cancels its older run. Main, releases and manual runs
+# each get their own group, so nothing cancels or displaces them.
+concurrency:
+  group: avalonia-${{ github.workflow }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') && format('{0}-{1}', github.event_name, github.event.pull_request.number || github.ref) || github.run_id }}
+  cancel-in-progress: true
+
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
+  # Test only the newest version world and CalamitySmall, so CI downloads ~2 MB from Git LFS
+  # instead of every fixture. Unset it locally to run every world (see src/TEdit.Tests/TestWorlds.cs).
+  TEDIT_TEST_WORLDS: ci
 
 jobs:
+  scope:
+    name: Choose what to build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.scope.outputs.run }}
+      full: ${{ steps.scope.outputs.full }}
+      platforms: ${{ steps.scope.outputs.platforms }}
+    steps:
+      - id: scope
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          BRANCH: ${{ github.ref_name }}
+          # Every platform and installer for main, releases and manual runs; other branches and
+          # pull requests build and test macOS (Apple silicon) only, after the Linux tests.
+          FULL: ${{ github.event_name == 'workflow_dispatch' || inputs.version != '' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/avalonia_v5' }}
+        run: |
+          run=true
+          # A branch with an open pull request is tested by that pull request's run, which also
+          # checks the merge with its base branch, so its push run stops here.
+          if [[ "$EVENT" == push && "$REF_TYPE" == branch && "$FULL" != true ]]; then
+            # GitHub starts no pull request run while a PR has conflicts, so only a mergeable PR
+            # covers this push. Mergeability is often UNKNOWN just after a push: wait up to 30s.
+            for attempt in 1 2 3 4 5 6 7; do
+              states=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open \
+                --json isCrossRepository,mergeable \
+                --jq '[.[] | select(.isCrossRepository | not) | .mergeable] | join(" ")')
+              [[ " $states " == *" UNKNOWN "* && $attempt -lt 7 ]] || break
+              sleep 5
+            done
+            if [[ " $states " == *" MERGEABLE "* ]]; then
+              run=false
+              echo "Pull request run covers $BRANCH; skipping the push run."
+            fi
+          fi
+          mac='{"rid":"osx-arm64","runner":"macos-15"}'
+          if [[ "$FULL" == true ]]; then
+            platforms="[{\"rid\":\"linux-x64\",\"runner\":\"ubuntu-24.04\"},{\"rid\":\"win-x64\",\"runner\":\"windows-2025\"},{\"rid\":\"osx-x64\",\"runner\":\"macos-15-intel\"},$mac]"
+          else
+            platforms="[$mac]"
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "full=$FULL" >> "$GITHUB_OUTPUT"
+          echo "platforms=$platforms" >> "$GITHUB_OUTPUT"
+
   verify:
     name: Linux headless tests
+    needs: scope
+    if: needs.scope.outputs.run == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
+
       - name: Validate beta version
         id: version
         shell: bash
@@ -59,8 +123,38 @@ jobs:
       - &checkout-tests
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          lfs: true
           persist-credentials: false
+      - &lfs-select
+        name: Choose the Git LFS test worlds
+        id: lfs
+        shell: pwsh
+        run: |
+          # The same worlds that TEDIT_TEST_WORLDS=ci tests: the newest version world and CalamitySmall.
+          $newest = git lfs ls-files -n |
+            Where-Object { $_ -match '^src/TEdit\.Tests/WorldFiles/v\d+(\.\d+){1,3}\.wld\.zip$' } |
+            Sort-Object { [version]($_ -replace '^.*/v(.+)\.wld\.zip$', '$1') } |
+            Select-Object -Last 1
+          if (!$newest) { throw 'No version test world found.' }
+          $include = "src/TEdit.Tests/WorldFiles/CalamitySmall.*,$newest"
+          $ids = (git lfs ls-files -l -I $include | ForEach-Object { $_.Split(' ')[0] } | Sort-Object) -join "`n"
+          $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($ids)))
+          "include=$include" >> $env:GITHUB_OUTPUT
+          "key=lfs-test-worlds-$hash" >> $env:GITHUB_OUTPUT
+      - &lfs-cache
+        name: Restore the Git LFS test worlds
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/lfs/objects
+          key: ${{ steps.lfs.outputs.key }}
+          enableCrossOsArchive: true
+      - &lfs-pull
+        name: Download the Git LFS test worlds (cache misses only)
+        shell: pwsh
+        env:
+          INCLUDE: ${{ steps.lfs.outputs.include }}
+        run: |
+          git lfs pull --include=$env:INCLUDE
+          if ($LASTEXITCODE) { throw 'git lfs pull failed.' }
       - &setup-dotnet
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -72,23 +166,19 @@ jobs:
           if ((dotnet --version) -notlike '11.0.*') { throw 'Expected the .NET 11 SDK.' }
 
       - name: Test bundled textures and cache
-        run: dotnet test --project src/TEdit.TexturePacks.Tests -c Release --minimum-expected-tests 1
+        run: dotnet test --project src/TEdit.TexturePacks.Tests -c Release --minimum-expected-tests 1 --show-test-results failed
       - name: Test editor with bundled textures and Git LFS world fixtures
-        run: dotnet test --project src/TEdit5.Tests -c Release --minimum-expected-tests 1
+        run: dotnet test --project src/TEdit5.Tests -c Release --minimum-expected-tests 1 --show-test-results failed
 
   portable:
     name: Portable ${{ matrix.rid }}
-    needs: verify
+    needs: [scope, verify]
     # Fork PRs run only the read-only Linux checks above.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { rid: linux-x64, runner: ubuntu-24.04 }
-          - { rid: win-x64, runner: windows-2025 }
-          - { rid: osx-x64, runner: macos-15-intel }
-          - { rid: osx-arm64, runner: macos-15 }
+        include: ${{ fromJSON(needs.scope.outputs.platforms) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     env:
@@ -96,20 +186,23 @@ jobs:
       RID: ${{ matrix.rid }}
     steps:
       - *checkout-tests
+      - *lfs-select
+      - *lfs-cache
+      - *lfs-pull
       - *setup-dotnet
       - *select-sdk
       - name: Test native texture and cache dependencies
         if: matrix.rid != 'linux-x64'
-        run: dotnet test --project src/TEdit.TexturePacks.Tests -c Release --minimum-expected-tests 1
+        run: dotnet test --project src/TEdit.TexturePacks.Tests -c Release --minimum-expected-tests 1 --show-test-results failed
       - name: Test editor on native runner
         if: matrix.rid != 'linux-x64'
-        run: dotnet test --project src/TEdit5.Tests -c Release --minimum-expected-tests 1
+        run: dotnet test --project src/TEdit5.Tests -c Release --minimum-expected-tests 1 --show-test-results failed
       - name: Check WPF MCP parity and toolbar behavior over loopback
         if: matrix.rid == 'win-x64'
         shell: pwsh
         run: |
           $filter = '/*/*/(WpfDesktopParityTests)|(WpfToolbarMcpTests)/*'
-          dotnet test --project src/TEdit.Tests -c Release --treenode-filter $filter --minimum-expected-tests 3 --timeout 120s
+          dotnet test --project src/TEdit.Tests -c Release --treenode-filter $filter --minimum-expected-tests 3 --timeout 120s --show-test-results failed
       - name: Build and validate Release ZIP
         shell: pwsh
         run: |
@@ -141,7 +234,8 @@ jobs:
 
   installer:
     name: ${{ matrix.platform }} beta installer and update feed
-    needs: [verify, portable]
+    needs: [scope, verify, portable]
+    if: needs.scope.outputs.full == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -190,7 +284,8 @@ jobs:
 
   flatpak:
     name: Linux Flatpak
-    needs: [verify, portable]
+    needs: [scope, verify, portable]
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     env:

@@ -17,10 +17,8 @@ internal static class TestWorldArchives
 
         lock (PrepareLock)
         {
-            foreach (var archivePath in Directory.EnumerateFiles(
-                worldFilesDirectory,
-                "*.wld.zip",
-                SearchOption.AllDirectories))
+            // With TEDIT_TEST_WORLDS=ci the other archives may be Git LFS pointers: leave them alone.
+            foreach (var archivePath in TestWorlds.Archives().Where(TestWorlds.IsIncluded))
             {
                 ExtractWorld(archivePath);
             }
@@ -79,7 +77,8 @@ internal static class TestWorldArchives
         {
             throw new InvalidDataException(
                 $"Test world archive '{archivePath}' is a Git LFS pointer. " +
-                "Run 'git lfs pull --include=\"src/TEdit.Tests/WorldFiles/**/*.wld.zip\"' first.");
+                "Run 'git lfs pull --include=\"src/TEdit.Tests/WorldFiles/**\"' first, or set " +
+                $"{TestWorlds.Variable}=ci to test only the worlds that CI downloads.");
         }
     }
 }

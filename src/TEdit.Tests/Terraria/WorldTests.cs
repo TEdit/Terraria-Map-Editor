@@ -150,6 +150,7 @@ public class WorldTests
     [Test]
     [Arguments(".\\WorldFiles\\v1.4.5.0.wld")]
     [Arguments(".\\WorldFiles\\v1.4.5.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.6.2.wld")]
     [Arguments(".\\WorldFiles\\Challenge.wld")]
     [Arguments(".\\WorldFiles\\MAINWORLD.wld")]
     [Arguments(".\\WorldFiles\\test-chest-145.wld")]
@@ -441,6 +442,7 @@ public class WorldTests
     [Test]
     [Arguments(".\\WorldFiles\\v1.4.5.0.wld")]
     [Arguments(".\\WorldFiles\\v1.4.5.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.6.2.wld")]
     public void SaveWorldV2_145x_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;
@@ -523,6 +525,7 @@ public class WorldTests
     [Arguments(".\\WorldFiles\\v1.4.4.4.wld")]
     [Arguments(".\\WorldFiles\\v1.4.5.0.wld")]
     [Arguments(".\\WorldFiles\\v1.4.5.5.wld")]
+    [Arguments(".\\WorldFiles\\v1.4.6.2.wld")]
     public void ShimmeredNPC_RoundTrip_Test(string fileName)
     {
         if (!IsValidWorldFile(fileName)) return;

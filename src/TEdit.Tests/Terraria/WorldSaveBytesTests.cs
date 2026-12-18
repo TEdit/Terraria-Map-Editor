@@ -36,6 +36,7 @@ public class WorldSaveBytesTests
     [Test]
     public void EverySavedHashIsChecked()
     {
+        Skip.When(TestWorlds.CiOnly, TestWorlds.SkipReason);
         var worlds = Worlds().Select(path => Path.GetFileName(path)).ToArray();
         Expected.Value.Keys
             .Where(name => !name.StartsWith("version ") && !name.StartsWith("schematic ") && name != "undo")

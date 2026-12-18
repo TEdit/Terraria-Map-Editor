@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <Compile Include="..\TEdit.Tests\TestWorldArchives.cs" Link="TestWorldArchives.cs" />
+    <Compile Include="..\TEdit.Tests\TestWorlds.cs" Link="TestWorlds.cs" />
     <Content Include="..\TEdit.Tests\WorldFiles\**\*.wld.zip">
       <Link>WorldFiles\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
