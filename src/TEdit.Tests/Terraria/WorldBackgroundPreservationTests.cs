@@ -8,60 +8,45 @@ namespace TEdit.Tests.Terraria;
 public class WorldBackgroundPreservationTests
 {
     [Test]
-    [Arguments(211)]
-    [Arguments(279)]
-    [Arguments(326)]
-    public void ConsoleJungleBackgroundsAndTreeTopVariation_RemainIndependent(int version)
+    [Arguments(211, true)]
+    [Arguments(279, true)]
+    [Arguments(326, true)]
+    [Arguments(211, false)]
+    [Arguments(279, false)]
+    [Arguments(329, false)]
+    public void JungleBackgroundsAndTreeTopVariation_RemainIndependent(int version, bool console)
     {
         var source = NewWorld(version);
+        source.IsConsole = console;
         source.JungleBackStyle = 1;
         source.BgJungle = 2;
         source.TreeTopVariations[5] = 4;
 
         byte[] bytes = SaveHeader(source);
         source.TreeTopVariations[5].ShouldBe(4); // Saving must not overwrite tree-top edits.
-        var loaded = LoadHeader(bytes, version);
+        var loaded = LoadHeader(bytes, version, console);
         loaded.JungleBackStyle.ShouldBe(1);
         loaded.BgJungle.ShouldBe((byte)2);
         loaded.TreeTopVariations[5].ShouldBe(4);
         SaveHeader(loaded).ShouldBe(bytes);
 
         loaded.JungleBackStyle = 0;
-        var edited = LoadHeader(SaveHeader(loaded), version);
+        var edited = LoadHeader(SaveHeader(loaded), version, console);
         edited.JungleBackStyle.ShouldBe(0);
         edited.BgJungle.ShouldBe((byte)2);
         edited.TreeTopVariations[5].ShouldBe(4);
     }
 
     [Test]
-    public void Pre211TreeTops_RetainExistingInitialization()
+    public void Pre211TreeTops_StartFromTheSurfaceBackgrounds()
     {
         var source = NewWorld(210);
         source.JungleBackStyle = 1;
         source.BgJungle = 4;
         var loaded = LoadHeader(SaveHeader(source), 210);
-        // Pre-211 migration is deliberately outside the console preservation fix.
-        loaded.TreeTopVariations[5].ShouldBe(1);
-        loaded.JungleBackStyle.ShouldBe(1);
-    }
-
-    [Test]
-    public void NonConsoleJungleBackground_RetainsExistingSynchronization()
-    {
-        var source = NewWorld(279);
-        source.JungleBackStyle = 1;
-        source.BgJungle = 2;
-        source.TreeTopVariations[5] = 4;
-        byte[] independentFields = SaveHeader(source);
-
-        source.IsConsole = false;
-        SaveHeader(source);
-        source.TreeTopVariations[5].ShouldBe(1);
-
-        var loaded = LoadHeader(independentFields, 279, isConsole: false);
-        loaded.JungleBackStyle.ShouldBe(4);
-        loaded.BgJungle.ShouldBe((byte)2);
+        // The game fills tree tops of older worlds from the surface backgrounds (TreeTopsInfo.CopyExistingWorldInfo).
         loaded.TreeTopVariations[5].ShouldBe(4);
+        loaded.JungleBackStyle.ShouldBe(1);
     }
 
     [Test]
