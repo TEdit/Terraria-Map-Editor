@@ -8,11 +8,6 @@ using TEdit5.ViewModels;
 using TEdit5.ViewModels.Tools;
 using TEdit5.Views;
 
-namespace TEdit.Mcp
-{
-    public sealed record McpPreferences(bool Enabled = false, int Port = 8765, bool AllowEdits = false, bool AllowScripts = false);
-}
-
 namespace TEdit5.Services
 {
     internal sealed record PortableRelease(string Version, Uri Download);
@@ -33,7 +28,7 @@ namespace TEdit5.ViewModels
 {
     public partial class MainWindowViewModel
     {
-        internal object? McpServer => null;
+        internal TEdit.Mcp.IMcpService? McpServer => null;
         internal Task InitializeMcpAsync() => Task.CompletedTask;
         internal Task ShutdownMcpAsync() => Task.CompletedTask;
     }

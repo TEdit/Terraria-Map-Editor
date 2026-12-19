@@ -1,3 +1,4 @@
+using TEdit.Editor.Edits;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -103,7 +104,7 @@ internal sealed class TerrainDialogs : Window
         var all = form.Check(Language.plugin_blockshuffle_apply_chance_all);
         all.IsCheckedChanged += (_, _) => walls.IsEnabled = liquids.IsEnabled = all.IsChecked != true;
         if (!await form.ShowDialog<bool>(owner)) return;
-        await TerrainTools.ShuffleAsync(doc, new(Seed(seed), selection.IsChecked == true, undo.IsChecked == true,
+        await TerrainTools.ShuffleAsync(doc.Session, new(Seed(seed), selection.IsChecked == true, undo.IsChecked == true,
             terrain.IsChecked == true, framed.IsChecked == true, supports.IsChecked == true, (int)chance.Value,
             walls.IsChecked == true, liquids.IsChecked == true, all.IsChecked == true));
     }
@@ -120,7 +121,7 @@ internal sealed class TerrainDialogs : Window
         var dependent = form.Check(Language.plugin_randomizer_satisfy_conditions);
         var gravity = form.Check(Language.plugin_randomizer_gravity_blocks);
         if (!await form.ShowDialog<bool>(owner)) return;
-        await TerrainTools.RandomizeAsync(doc, new(Seed(seed), selected.IsChecked == true, undo.IsChecked == true,
+        await TerrainTools.RandomizeAsync(doc.Session, new(Seed(seed), selected.IsChecked == true, undo.IsChecked == true,
             walls.IsChecked == true, keep.IsChecked == true, dependent.IsChecked == true, gravity.IsChecked == true));
     }
 
@@ -136,7 +137,7 @@ internal sealed class TerrainDialogs : Window
         Update();
         if (!await form.ShowDialog<bool>(owner) ||
             !await DialogService.ConfirmAsync(owner, title, Language.dialog_removetile_prompt)) return;
-        int removed = await TerrainTools.RemoveAsync(doc, blocks.Text ?? "", walls.Text ?? "");
+        int removed = await TerrainTools.RemoveAsync(doc.Session, blocks.Text ?? "", walls.Text ?? "");
         await DialogService.MessageAsync(owner, title, string.Format(Language.dialog_removetile_result, removed));
     }
 
@@ -197,6 +198,6 @@ internal sealed class TerrainDialogs : Window
         List<ushort> ores = [];
         foreach (var choice in choices)
             if (choice.Selected()) ores.Add(choice.Id);
-        await TerrainTools.OreAsync(doc, ores, selected.IsChecked == true, undo.IsChecked == true, ash.IsChecked == true, (int)DateTime.Now.Ticks);
+        await TerrainTools.OreAsync(doc.Session, ores, selected.IsChecked == true, undo.IsChecked == true, ash.IsChecked == true, (int)DateTime.Now.Ticks);
     }
 }

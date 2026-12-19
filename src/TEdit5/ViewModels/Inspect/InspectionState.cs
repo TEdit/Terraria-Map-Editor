@@ -1,3 +1,5 @@
+using TEdit.Editor.Edits;
+using TEdit.Editor.Search;
 using System;
 using System.Linq;
 using TEdit.Configuration;

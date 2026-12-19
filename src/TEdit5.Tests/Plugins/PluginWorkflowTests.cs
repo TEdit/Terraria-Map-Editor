@@ -1,3 +1,4 @@
+using TEdit.Editor.Edits;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using SkiaSharp;
@@ -152,7 +153,7 @@ public sealed class PluginWorkflowTests
         {
             wall.LocalizedName = "Mur de pierre";
             world.Tiles[1, 1] = new Tile { Wall = 1, WallColor = 2 };
-            await Assert.That(await TerrainTools.RemoveAsync(doc, "", "mur de pierre")).IsEqualTo(1);
+            await Assert.That(await TerrainTools.RemoveAsync(doc.Session, "", "mur de pierre")).IsEqualTo(1);
             await Assert.That(world.Tiles[1, 1].Wall).IsEqualTo(0);
             doc.NavigateHistory(0);
             await Assert.That(world.Tiles[1, 1].Wall).IsEqualTo(1);

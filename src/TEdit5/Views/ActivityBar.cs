@@ -17,7 +17,7 @@ using TEdit5.Views.WorldPanels;
 
 namespace TEdit5.Views;
 
-public sealed class ActivityBar : DockPanel
+public sealed partial class ActivityBar : DockPanel
 {
     private readonly StackPanel _rail = new() { Width = 48, Background = Brush.Parse("#2D2D2D") };
     private readonly ContentControl _panel = new()
@@ -36,7 +36,8 @@ public sealed class ActivityBar : DockPanel
     private readonly Dictionary<SidebarTab, Control> _panels = [];
     private DocumentViewModel? _document;
     private Player.PlayerEditorPanel? _player;
-    private Scripting.ScriptingPanel? _scripts;
+    private IScriptPanel? _scripts;
+    partial void CreateScriptPanel(ref IScriptPanel? panel);
     internal bool HasUnsavedChanges => _player?.IsModified == true || _scripts?.IsModified == true;
 
     internal async Task<bool> ConfirmDiscardAsync(Window owner) =>
@@ -51,7 +52,7 @@ public sealed class ActivityBar : DockPanel
     {
         _rail.IsEnabled = idle;
         _overflow.IsEnabled = idle ||
-            (_panel.Content is Scripting.ScriptingPanel && _document?.Operation == Language.history_script);
+            (_panel.Content is IScriptPanel && _document?.Operation == Language.history_script);
     }
 
     public ActivityBar()
@@ -238,7 +239,11 @@ public sealed class ActivityBar : DockPanel
         var previous = _panel.Content;
         _overflow.IsVisible = !model.IsCollapsed;
         if (model.Picking) _panel.Content = Picker(model);
-        else if (model.Selected == SidebarTab.Scripting) _panel.Content = _scripts ??= new();
+        else if (model.Selected == SidebarTab.Scripting)
+        {
+            if (_scripts == null) CreateScriptPanel(ref _scripts);
+            _panel.Content = _scripts;
+        }
         else if (model.Selected == SidebarTab.PlayerEditor) _panel.Content = _player ??= new();
         else if (_document == null) _panel.Content = new TextBlock
         {
@@ -274,4 +279,14 @@ public sealed class ActivityBar : DockPanel
         SidebarTab.History => new HistoryPanel(doc),
         _ => InspectPanelFactory.Create(id, doc)
     };
+}
+
+internal interface IScriptPanel
+{
+    bool IsModified { get; }
+    MainWindowViewModel? Shell { set; }
+    DocumentViewModel? Document { set; }
+    string? WorldFolder { set; }
+    int TimeoutSeconds { set; }
+    Task<bool> ConfirmDiscardAsync(Window owner);
 }

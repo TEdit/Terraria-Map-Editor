@@ -1,3 +1,4 @@
+using TEdit.Editor.Edits;
 using TEdit.Terraria;
 using TEdit5.Editor;
 using TEdit5.Services;
@@ -32,7 +33,7 @@ public sealed class PluginVersionTests
         for (int y = 0; y < 2; y++)
             tiles[x + 1, y + 1] = new Tile { IsActive = true, Type = 376, U = (short)(18 * x), V = (short)(18 * y) };
 
-        await Assert.That(await TerrainTools.RemoveAsync(doc, "Wooden Crate", "")).IsEqualTo(1);
+        await Assert.That(await TerrainTools.RemoveAsync(doc.Session, "Wooden Crate", "")).IsEqualTo(1);
         await Assert.That(tiles.Cast<Tile>()).DoesNotContain(tile => tile.IsActive);
         doc.NavigateHistory(0);
         await Assert.That(tiles.Cast<Tile>().Count(t => t.IsActive && t.Type == 376)).IsEqualTo(4);

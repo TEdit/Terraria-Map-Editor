@@ -1,5 +1,3 @@
-using TEdit.Terraria.IO;
-using TUnit.Assertions.Enums;
 using TEdit.Editor.Clipboard;
 using TEdit.Terraria;
 using TEdit.Terraria.TModLoader;
@@ -82,7 +80,10 @@ public class DocumentServiceTests : IDisposable
         var extra = world.GetTileEntityAtTile(50, 10);
         extra.FromItem(new Item(1, 29) { ModPrefixMod = "TestMod", ModPrefixName = "TestPrefix" });
         var path = PathTo("entities.wld");
+        int notifications = 0;
+        doc.Saved += () => notifications++;
         await Save(service, doc, path, "frames");
+        notifications.ShouldBe(1);
         var loaded = await service.OpenAsync(path, null!);
         var vanilla = loaded.GetTileEntityAtTile(50, 10);
         await Assert.That(vanilla.Id).IsEqualTo(100);
@@ -96,180 +97,6 @@ public class DocumentServiceTests : IDisposable
             await Assert.That(entity.ToItem().StackSize).IsEqualTo(2);
             await Assert.That(entity.ModItemData.GetInt("marker")).IsEqualTo(2);
         }
-    }
-
-    [Test, TestExecutor<HeadlessExecutor>]
-    public async Task ExternalChangesTrackBothFilesAcrossOpenAutosaveAndSaveAs()
-    {
-        var service = Service();
-        using var doc = await Document(true);
-        string path = PathTo("test.wld");
-        string sidecar = DocumentService.SidecarPath(path);
-        await Save(service, doc, path, "original");
-        var loaded = await service.OpenAsync(path, null!);
-        using var opened = new DocumentViewModel(loaded, doc.ToolSelection, doc.TilePicker);
-        await Assert.That(DocumentService.ExternalChange(opened, path)).IsNull();
-        var stamp = File.GetLastWriteTimeUtc(sidecar);
-        File.SetLastWriteTimeUtc(sidecar, stamp.AddMinutes(-1));
-        await service.AutosaveAsync(opened, null!);
-        await Assert.That(DocumentService.ExternalChange(opened, path)).IsEqualTo(sidecar);
-        File.SetLastWriteTimeUtc(sidecar, stamp);
-        await Assert.That(DocumentService.ExternalChange(opened, path)).IsNull();
-        File.Delete(sidecar);
-        await Assert.That(DocumentService.ExternalChange(opened, path)).IsEqualTo(sidecar);
-        var copy = PathTo("copy.wld");
-        await Save(service, opened, copy, "copy");
-        await Assert.That(DocumentService.ExternalChange(opened, copy)).IsNull();
-        File.SetLastWriteTimeUtc(copy, File.GetLastWriteTimeUtc(copy).AddDays(-1));
-        await Assert.That(DocumentService.ExternalChange(opened, copy)).IsEqualTo(copy);
-    }
-
-    [Test, TestExecutor<HeadlessExecutor>]
-    public async Task ExternalSidecarAddedToVanillaWorldIsDetectedEvenWithOldTimestamp()
-    {
-        var service = Service();
-        using var doc = await Document();
-        var path = PathTo("test.wld");
-        await Save(service, doc, path, "original");
-        var sidecar = DocumentService.SidecarPath(path);
-        File.WriteAllBytes(sidecar, [1]);
-        File.SetLastWriteTimeUtc(sidecar, DateTime.UtcNow.AddDays(-1));
-        await Assert.That(DocumentService.ExternalChange(doc, path)).IsEqualTo(sidecar);
-        await Save(service, doc, path, "overwrite");
-        await Assert.That(DocumentService.ExternalChange(doc, path)).IsNull();
-        await Assert.That(File.Exists(sidecar)).IsFalse();
-        await Assert.That(File.ReadAllBytes(sidecar + ".TEdit")).IsEquivalentTo(new byte[] { 1 }, CollectionOrdering.Matching);
-    }
-
-    [Test, TestExecutor<HeadlessExecutor>]
-    public async Task AutosaveDoesNotTouchDocumentIdentityRevisionOrDirtyState()
-    {
-        var service = Service();
-        using var doc = await Document(true);
-        var path = PathTo("test.wld");
-        await Save(service, doc, path, "manual");
-        var stamp = doc.World.LastSave;
-        var revision = doc.World.FileRevision;
-        doc.World.Title = "autosaved";
-        doc.World.TwldData.RawTag.Set("generation", "autosaved");
-        await service.AutosaveAsync(doc, null!);
-        await Assert.That(doc.IsModified).IsTrue();
-        await Assert.That(doc.FilePath).IsEqualTo(path);
-        await Assert.That(doc.World.LastSave).IsEqualTo(stamp);
-        await Assert.That(doc.World.FileRevision).IsEqualTo(revision);
-        var autosave = await service.OpenAsync(PathTo("autosave/test.autosave"), null!);
-        await Assert.That(autosave.Title).IsEqualTo("autosaved");
-        await Assert.That(autosave.TwldData.RawTag.GetString("generation")).IsEqualTo("autosaved");
-        await Assert.That((await service.OpenAsync(path, null!)).Title).IsEqualTo("manual");
-    }
-
-    [Test, TestExecutor<HeadlessExecutor>]
-    public async Task RotatedBackupOpensItsMatchingModDataAndSurvivesRecoverySave()
-    {
-        var service = Service();
-        using var doc = await Document(true);
-        var path = PathTo("test.wld");
-        foreach (var name in new[] { "discarded", "old", "recent", "current" })
-            await Save(service, doc, path, name);
-        await Assert.That(File.Exists(path + ".TEdit.3")).IsFalse();
-        await Assert.That(File.Exists(PathTo("test.twld.TEdit.3"))).IsFalse();
-        string backup = path + ".TEdit.2";
-        await Assert.That(DocumentService.CanonicalPath(backup)).IsEqualTo(path);
-        await Assert.That((await World.ValidateWorldFileAsync(backup)).IsTModLoader).IsTrue();
-        var old = await service.OpenAsync(backup, null!);
-        await Assert.That(old.Title).IsEqualTo("old");
-        await Assert.That(old.TwldData.RawTag.GetString("generation")).IsEqualTo("old");
-        await Assert.That((await service.OpenAsync(path + ".TEdit", null!)).TwldData.RawTag.GetString("generation")).IsEqualTo("recent");
-        using var restored = new DocumentViewModel(old, doc.ToolSelection, doc.TilePicker) { OriginalBackupPath = backup };
-        await Assert.That(() => service.SaveAsync(restored, backup, null!)).ThrowsExactly<IOException>();
-        await Save(service, restored, path, "restored");
-        await Assert.That((await service.OpenAsync(backup, null!)).TwldData.RawTag.GetString("generation")).IsEqualTo("old");
-        await Assert.That((await service.OpenAsync(path, null!)).Title).IsEqualTo("restored");
-    }
-
-    [Test, TestExecutor<HeadlessExecutor>]
-    public async Task NumberedBakPrefersMatchingSidecarAndSupportsLegacyFallback()
-    {
-        var service = Service();
-        using var doc = await Document(true);
-        var path = PathTo("test.wld");
-        await Save(service, doc, path, "old");
-        WorldFiles.Copy(path, path + ".bak2");
-        File.Copy(path, path + ".bak");
-        await Save(service, doc, path, "now");
-        await Assert.That((await service.OpenAsync(path + ".bak2", null!)).TwldData.RawTag.GetString("generation")).IsEqualTo("old");
-        await Assert.That((await service.OpenAsync(path + ".bak", null!)).TwldData.RawTag.GetString("generation")).IsEqualTo("now");
-        await Assert.That((await service.OpenAsync(path, null!)).TwldData.RawTag.GetString("generation")).IsEqualTo("now");
-        await Assert.That(DocumentService.CanonicalPath(path + ".bak2")).IsEqualTo(path);
-    }
-
-    [Test, TestExecutor<HeadlessExecutor>]
-    public async Task OpeningCanonicalWorldKeepsOnlyConfiguredSnapshotPairs()
-    {
-        var service = Service(1);
-        using var doc = await Document(true);
-        var path = PathTo("test.wld");
-        await Save(service, doc, path, "first");
-        await service.OpenAsync(path, null!);
-        await Save(service, doc, path, "second");
-        await service.OpenAsync(path, null!);
-        var snapshot = Directory.GetFiles(PathTo("backups"), "*.wld").ShouldHaveSingleItem();
-        await Assert.That(Directory.GetFiles(PathTo("backups"), "*.twld")).HasSingleItem();
-        await Assert.That((await service.OpenAsync(snapshot, null!)).TwldData.RawTag.GetString("generation")).IsEqualTo("second");
-        await Assert.That(File.Exists(snapshot)).IsTrue();
-    }
-
-    [Test, TestExecutor<HeadlessExecutor>]
-    public async Task TruncatedWorldOffersRecoveryOnlyIfTileGridLoaded()
-    {
-        var service = Service();
-        using var doc = await Document();
-        string path = PathTo("test.wld");
-        await Save(service, doc, path, "recoverable");
-        using (var file = File.OpenWrite(path)) file.SetLength(file.Length - 6);
-        var error = await Assert.That(() => service.OpenAsync(path, null!)).ThrowsExactly<RecoverableWorldException>();
-        await Assert.That(error!.InnerException).IsNotNull();
-        await Assert.That(error.World.Title).IsEqualTo(doc.World.Title);
-        await Assert.That(error.World.Tiles.Length).IsEqualTo(doc.World.Tiles.Length);
-        File.WriteAllBytes(path, []);
-        var invalid = await Assert.That(() => service.OpenAsync(path, null!)).Throws<Exception>();
-        await Assert.That(invalid).IsNotNull();
-        invalid.ShouldNotBeOfType<RecoverableWorldException>();
-    }
-
-    [Test, TestExecutor<HeadlessExecutor>]
-    public async Task PhoneExportCannotReplaceDesktopWorldSidecar()
-    {
-        var service = Service();
-        using var doc = await Document(true);
-        await Save(service, doc, PathTo("same.wld"), "desktop");
-        var data = File.ReadAllBytes(PathTo("same.twld"));
-        var phone = new SaveTarget(0, true, WinPhone: true);
-        await Assert.That(() => service.SaveAsync(doc, PathTo("same.world"), null!, phone)).ThrowsExactly<IOException>();
-        await Assert.That(File.ReadAllBytes(PathTo("same.twld")).AsSpan().SequenceEqual(data)).IsTrue();
-        await Assert.That(doc.World.IsWinPhone).IsFalse();
-        await Assert.That(doc.FilePath).IsEqualTo(PathTo("same.wld"));
-    }
-
-    [Test, TestExecutor<HeadlessExecutor>]
-    public async Task ModSerializationFailureDoesNotChangeEitherFileOrRevision()
-    {
-        var service = Service();
-        using var doc = await Document(true);
-        string path = PathTo("test.wld");
-        await Save(service, doc, path, "before");
-        var revision = doc.World.FileRevision;
-        var stamp = doc.World.LastSave;
-        var world = File.ReadAllBytes(path);
-        var sidecar = File.ReadAllBytes(PathTo("test.twld"));
-        doc.World.TwldData.RawTag.Set("unsupported", new object());
-        await Assert.That(() => Save(service, doc, path, "after")).Throws<IOException>();
-        await Assert.That(File.ReadAllBytes(path).AsSpan().SequenceEqual(world)).IsTrue();
-        await Assert.That(File.ReadAllBytes(PathTo("test.twld")).AsSpan().SequenceEqual(sidecar)).IsTrue();
-        await Assert.That(doc.IsModified).IsTrue();
-        await Assert.That(doc.World.FileRevision).IsEqualTo(revision);
-        await Assert.That(doc.World.LastSave).IsEqualTo(stamp);
-        await Assert.That(Directory.GetDirectories(_folder.FullName, ".tedit-*")).IsEmpty();
     }
 
     [Test, TestExecutor<HeadlessExecutor>]
@@ -302,71 +129,5 @@ public class DocumentServiceTests : IDisposable
         await Assert.That(File.ReadAllBytes(other).AsSpan().SequenceEqual(untouched)).IsTrue();
         await Assert.That(Directory.GetDirectories(_folder.FullName, ".tedit-*")).IsEmpty();
         editor.Detach();
-    }
-
-    [Test, TestExecutor<HeadlessExecutor>]
-    public async Task OnlySavingAsAVersionConvertsAPhoneWorld()
-    {
-        var service = Service();
-        using var doc = await Document();
-        string phone = PathTo("phone.world");
-        await service.SaveAsync(doc, phone, null!, new SaveTarget(0, true, WinPhone: true));
-        await Assert.That(DocumentService.CanSaveInPlace(doc)).IsTrue();
-        await Save(service, doc, phone, "regular");
-        await Assert.That(World.LoadWorld(phone).World.IsWinPhone).IsTrue();
-
-        // A failed conversion leaves the open world as it was.
-        var desktop = new SaveTarget(279, true);
-        Directory.CreateDirectory(PathTo("blocked.wld"));
-        await Assert.That(() => service.SaveAsync(doc, PathTo("blocked.wld"), null!, desktop)).Throws<Exception>();
-        await Assert.That(doc.World.IsWinPhone).IsTrue();
-
-        string path = PathTo("desktop.wld");
-        await service.SaveAsync(doc, path, null!, desktop);
-        await Assert.That(World.LoadWorld(path).World.IsWinPhone).IsFalse();
-        await Save(service, doc, path, "later");
-        var saved = World.LoadWorld(path).World;
-        await Assert.That(saved.IsWinPhone).IsFalse();
-        await Assert.That(saved.Title).IsEqualTo("later");
-        await Assert.That(DocumentService.CanSaveInPlace(doc)).IsTrue();
-        doc.FilePath = phone;
-        await Assert.That(DocumentService.CanSaveInPlace(doc)).IsFalse();
-        await Assert.That(World.LoadWorld(phone).World.Title).IsEqualTo("regular");
-    }
-
-    [Test]
-    public async Task FailedWorldPublishRestoresPreviousSidecar()
-    {
-        string path = PathTo("locked.wld");
-        Directory.CreateDirectory(path);
-        File.WriteAllText(PathTo("locked.twld"), "before");
-        using var staged = new WorldFiles(path);
-        File.WriteAllText(staged.StagedWorld, "new world");
-        File.WriteAllText(DocumentService.SidecarPath(staged.StagedWorld), "new sidecar");
-        var failure = await Assert.That(() => staged.Publish()).Throws<Exception>();
-        await Assert.That(failure is IOException or UnauthorizedAccessException).IsTrue();
-        await Assert.That(File.ReadAllText(PathTo("locked.twld"))).IsEqualTo("before");
-    }
-
-    [Test, TestExecutor<HeadlessExecutor>]
-    public async Task PhoneConversionAdoptsFormatOnlyAfterSuccessfulPublication()
-    {
-        var service = Service();
-        using var doc = await Document();
-        var version = doc.World.Version;
-        var stamp = doc.World.LastSave;
-        var phone = new SaveTarget(0, true, WinPhone: true);
-        Directory.CreateDirectory(PathTo("blocked.world"));
-        doc.MarkModified();
-        var failure = await Assert.That(() => service.SaveAsync(doc, PathTo("blocked.world"), null!, phone)).Throws<Exception>();
-        await Assert.That(failure is IOException or UnauthorizedAccessException).IsTrue();
-        await Assert.That(doc.World.IsWinPhone).IsFalse();
-        await Assert.That(doc.World.Version).IsEqualTo(version);
-        await Assert.That(doc.World.LastSave).IsEqualTo(stamp);
-        await Assert.That(doc.IsModified).IsTrue();
-        await service.SaveAsync(doc, PathTo("converted.world"), null!, phone);
-        await Assert.That(doc.World.IsWinPhone).IsTrue();
-        await Assert.That(doc.IsModified).IsFalse();
-        await Assert.That((await service.OpenAsync(PathTo("converted.world"), null!)).IsWinPhone).IsTrue();
     }
 }

@@ -1,3 +1,7 @@
+using TEdit.Editor.Undo;
+using TEdit.Editor.Session;
+using TEdit.Editor.Edits;
+using TEdit.Editor.Search;
 using TUnit.Assertions.Enums;
 using Avalonia;
 using Avalonia.Controls;
@@ -169,17 +173,18 @@ public class InspectionTests
         world.Chests.Add(chest);
         var modded = new Item { ModName = "Example", ModItemName = "Item", StackSize = 1 };
         chest.Items[1] = modded;
+        using var session = new EditorSession(world, new(), new TemporaryUndoStorage());
         var draft = new ObjectDraft(world, ObjectTarget.From(chest)) { Text = "b" };
         draft.Slots[0].Change(item => item.NetId = 1);
         await Assert.That(chest.Name).IsEqualTo("a");
         await Assert.That(chest.Items[0].NetId).IsEqualTo(0);
-        await Assert.That(draft.Save(world)).IsTrue();
+        await Assert.That(draft.Commit(session)).IsTrue();
         await Assert.That(chest.Name).IsEqualTo("b");
         await Assert.That(chest.Items[0].NetId).IsEqualTo(1);
         await Assert.That(chest.Items[1]).IsSameReferenceAs(modded);
         world.Chests.Clear();
         draft.Text = "c";
-        await Assert.That(draft.Save(world)).IsFalse();
+        await Assert.That(draft.Commit(session)).IsFalse();
         await Assert.That(chest.Name).IsEqualTo("b");
     }
 

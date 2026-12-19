@@ -6,12 +6,6 @@ using TEdit.ViewModel;
 using TEdit5.ViewModels;
 using TEdit5.Views;
 
-namespace TEdit.Mcp
-{
-    /// <summary>Matches the stored schema, so preferences stay interchangeable with the desktop app.</summary>
-    public sealed record McpPreferences(bool Enabled = false, int Port = 48190, bool AllowEdits = false, bool AllowScripts = false);
-}
-
 namespace TEdit5.Services
 {
     internal static class DesktopStartup
@@ -37,7 +31,7 @@ namespace TEdit5.ViewModels
 {
     public partial class MainWindowViewModel
     {
-        internal object? McpServer => null;
+        internal TEdit.Mcp.IMcpService? McpServer => null;
         internal Task ShutdownMcpAsync() => Task.CompletedTask;
     }
 }

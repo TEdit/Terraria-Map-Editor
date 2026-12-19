@@ -1,3 +1,4 @@
+using TEdit.Editor.Search;
 using TEdit.Terraria;
 using TEdit5.ViewModels;
 using TEdit5.ViewModels.Inspect;

@@ -238,7 +238,6 @@ BLOCKED | TileEntities | Void SetTrainingDummyNpc(Int32, Int32, Int32)
 BLOCKED | TileEntities | Void SetWeapon(Int32, Int32, Int32, Int32)
 BLOCKED | Tools | Boolean Load(System.String)
 BLOCKED | Tools | Boolean Save()
-BLOCKED | Tools | Boolean SaveAs(System.String)
 BLOCKED | Tools | Boolean SaveAs(System.String, Int32)
 BLOCKED | Tools | Int32 GetTilePickerTile()
 BLOCKED | Tools | Int32 GetTilePickerWall()
@@ -249,6 +248,8 @@ BLOCKED | Tools | System.String GetSteamWorldsFolder()
 BLOCKED | Tools | System.String GetWorldsFolder()
 BLOCKED | Tools | Void CopySelection()
 BLOCKED | Tools | Void SetFilePath(System.String)
+BLOCKED | Tools | Void SetTilePickerTile(Int32)
+BLOCKED | Tools | Void SetTilePickerWall(Int32)
 BLOCKED | World | Boolean Apocalypse
 BLOCKED | World | Boolean BloodMoon
 BLOCKED | World | Boolean BoughtBunny

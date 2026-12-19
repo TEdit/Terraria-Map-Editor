@@ -7,6 +7,9 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="TEdit.Tests" />
+    <InternalsVisibleTo Include="TEdit5" />
+    <InternalsVisibleTo Include="TEdit5.Tests" />
+    <EmbeddedResource Include="..\TEdit\Properties\Language.resx" LogicalName="TEdit.Editor.English.resources" />
   </ItemGroup>
 
   <ItemGroup>

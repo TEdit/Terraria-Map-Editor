@@ -1,3 +1,4 @@
+using TEdit.Editor.Search;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,6 +8,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using TEdit.Editor;
 using TEdit.Editor.Undo;
+using TEdit.Editor.Session;
 using TEdit.Properties;
 using TEdit.Scripting.Api;
 using TEdit.Scripting.Engine;
@@ -16,12 +18,11 @@ using TEdit5.ViewModels.Inspect;
 
 namespace TEdit5.Services.Scripting;
 
-/// <summary>Owns the current document operation until finalization or an explicit tools.load handoff.</summary>
+/// <summary>Keeps one editor lease across script loads and finalization.</summary>
 internal sealed class DocumentScriptHost(DocumentViewModel document, string? folder, MainWindowViewModel? shell,
-    IDisposable operation, Func<string, CancellationToken, Task<bool>> load) : IScriptExecutionHost, IDisposable
+    EditorOperation operation, Func<string, CancellationToken, Task<bool>> load) : IScriptExecutionHost, IDisposable
 {
     internal DocumentViewModel Document { get; private set; } = document;
-    private IDisposable _operation = operation;
     private ScriptApi _api = null!;
     private ScriptExecutionContext _context = null!;
     private readonly Selection _selection = new();
@@ -47,7 +48,7 @@ internal sealed class DocumentScriptHost(DocumentViewModel document, string? fol
         _api = new ScriptApi(Document.World, Document.UndoManager, _selection, context,
             sheets: Document.Inspection.GetSprites(Document).AllSheets);
         if (context.AccessProfile == ScriptAccessProfile.LocalSidebar)
-            _api.Tools = new ToolsApi(this, _selection, folder, context.CancellationToken, shell?.Preferences.SteamWorldsPath);
+            _api.Tools = new ToolsApi(new DocumentScriptToolsHost(this, _selection, folder, context.CancellationToken, shell?.Preferences.SteamWorldsPath));
         return _api;
     }
 
@@ -67,6 +68,7 @@ internal sealed class DocumentScriptHost(DocumentViewModel document, string? fol
     // Without a version, the world keeps its own format.
     internal async Task<bool> SaveAsync(string path, int? version = null)
     {
+        using var ownership = operation.Lease.Enter();
         if (shell == null || shell.SelectedDocument != Document) return false;
         try
         {
@@ -98,6 +100,7 @@ internal sealed class DocumentScriptHost(DocumentViewModel document, string? fol
 
     internal async Task<bool> LoadAsync(string path)
     {
+        using var ownership = operation.Lease.Enter();
         if (!_api.CanLoad || shell == null || shell.SelectedDocument != Document || !File.Exists(path)) return false;
         _context.CancellationToken.ThrowIfCancellationRequested();
         await CommitEditsAsync();
@@ -106,9 +109,6 @@ internal sealed class DocumentScriptHost(DocumentViewModel document, string? fol
         _context.CancellationToken.ThrowIfCancellationRequested();
         if (shell.SelectedDocument != Document) return false;
 
-        // Enter the shell's busy state immediately after releasing the old document.
-        // No UI work may interleave before the validated load starts.
-        _operation.Dispose();
         try
         {
             if (shell.ConfirmRecordingAsync != null && !await shell.ConfirmRecordingAsync()) return false;
@@ -124,7 +124,6 @@ internal sealed class DocumentScriptHost(DocumentViewModel document, string? fol
         finally
         {
             var next = shell.SelectedDocument ?? throw new OperationCanceledException();
-            _operation = next.TryBeginOperation(Language.history_script) ?? throw new OperationCanceledException();
             if (Document != next)
             {
                 Document = next;
@@ -188,6 +187,6 @@ internal sealed class DocumentScriptHost(DocumentViewModel document, string? fol
     public void Dispose()
     {
         _tracker?.Dispose();
-        _operation.Dispose();
+        operation.Dispose();
     }
 }

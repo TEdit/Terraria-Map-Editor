@@ -1,3 +1,4 @@
+using TEdit.Editor.Edits;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;

@@ -24,8 +24,6 @@ public sealed record ApiGroup(string Name, string Signatures);
 /// <summary>One draft per workspace. Bundled examples are read from the WPF resources and saved as copies.</summary>
 public sealed partial class ScriptingViewModel : ReactiveObject
 {
-    private const string ExamplePrefix = "TEdit5.Scripting.Examples.";
-    private static readonly System.Reflection.Assembly Assembly = typeof(ScriptingViewModel).Assembly;
     private readonly ScriptFile[] _examples;
     private string _saved = "";
     private string _code = "";
@@ -48,9 +46,7 @@ public sealed partial class ScriptingViewModel : ReactiveObject
     {
         DirectoryPath = directory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TEdit5", "Scripts");
         _engine = Languages[0];
-        _examples = Assembly.GetManifestResourceNames()
-            .Where(name => name.StartsWith(ExamplePrefix, StringComparison.Ordinal))
-            .Select(name => new ScriptFile(name[ExamplePrefix.Length..]))
+        _examples = ScriptExamples.Names.Select(name => new ScriptFile(name))
             .Where(script => LanguageFor(script.Name) != null)
             .OrderBy(script => script.Name, StringComparer.OrdinalIgnoreCase)
             .ToArray();
@@ -127,8 +123,7 @@ public sealed partial class ScriptingViewModel : ReactiveObject
         if (LanguageFor(file.Name) is not { } engine) throw new InvalidDataException(file.Name);
         using var reader = file.Path is { } path
             ? File.OpenText(path)
-            : new StreamReader(Assembly.GetManifestResourceStream(ExamplePrefix + file.Name)
-                ?? throw new FileNotFoundException(file.Name));
+            : new StreamReader(ScriptExamples.Open(file.Name));
         var code = await reader.ReadToEndAsync();
         Engine = engine;
         SetDraft(file, code);

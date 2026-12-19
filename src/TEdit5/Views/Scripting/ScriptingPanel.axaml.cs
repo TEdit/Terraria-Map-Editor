@@ -15,7 +15,7 @@ using TEdit5.ViewModels.Scripting;
 
 namespace TEdit5.Views.Scripting;
 
-public partial class ScriptingPanel : UserControl
+public partial class ScriptingPanel : UserControl, IScriptPanel
 {
     private readonly ScriptingViewModel _model = new();
     private bool _busy;

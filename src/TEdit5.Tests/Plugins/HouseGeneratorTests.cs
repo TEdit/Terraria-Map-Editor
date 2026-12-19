@@ -1,3 +1,4 @@
+using TEdit.Editor.Edits;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Automation;
@@ -28,7 +29,7 @@ public sealed class HouseGeneratorTests
         });
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task RoomVariantsStayIndependentWhileRoofsCanBeLinked()
     {
         var template = Template();

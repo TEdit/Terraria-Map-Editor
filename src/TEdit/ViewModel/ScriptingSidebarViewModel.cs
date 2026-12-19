@@ -235,21 +235,11 @@ public partial class ScriptingSidebarViewModel
     {
         var dir = GetScriptsDirectory();
 
-        var assembly = System.Reflection.Assembly.GetExecutingAssembly();
-        var prefix = "TEdit.Scripting.Examples.";
-
-        foreach (var resourceName in assembly.GetManifestResourceNames()
-            .Where(n => n.StartsWith(prefix)))
+        foreach (var name in ScriptExamples.Names)
         {
-            var fileName = resourceName[prefix.Length..];
-            var destPath = Path.Combine(dir, fileName);
-
-            using var stream = assembly.GetManifestResourceStream(resourceName);
-            if (stream != null)
-            {
-                using var fs = File.Create(destPath);
-                stream.CopyTo(fs);
-            }
+            using var stream = ScriptExamples.Open(name);
+            using var destination = File.Create(Path.Combine(dir, name));
+            stream.CopyTo(destination);
         }
 
         // Always regenerate API reference

@@ -1,3 +1,4 @@
+using TEdit.Editor.Session;
 using System;
 using System.ComponentModel;
 using System.Text;
@@ -53,7 +54,7 @@ public sealed partial class ScriptingViewModel
         _loadingWorld = true;
         try
         {
-            return await shell.LoadWorldCoreAsync(path, unattended: false, cancellation) == MainWindowViewModel.WorldLoadResult.Loaded;
+            return await shell.LoadWorldCoreAsync(path, unattended: false, cancellation, allowReentry: true) == WorldLoadResult.Loaded;
         }
         finally
         {
@@ -80,7 +81,7 @@ public sealed partial class ScriptingViewModel
         {
             IScriptEngine engine = Engine.Extension == ".lua" ? new LuaScriptEngine() : new JintScriptEngine();
             Output = string.Format(Language.scripting_running, Engine.Name);
-            var service = new ScriptExecutionService(host, new WorldOperationCoordinator());
+            var service = new ScriptExecutionService(host, document.Session.Operations);
             var updates = new ScriptOutput(this);
             var context = new ScriptExecutionContext
             {
@@ -95,7 +96,7 @@ public sealed partial class ScriptingViewModel
                 OnFindResult = host.AddResult,
                 OnFindNavigate = host.Navigate
             };
-            var run = await service.ExecuteAsync(engine, Code, context);
+            var run = await service.ExecuteAsync(engine, Code, context, existingLease: operation.Lease);
             updates.Flush();
             Output += Environment.NewLine + (run.Script.Success
                 ? string.Format(Language.scripting_done, run.Script.ElapsedMs)

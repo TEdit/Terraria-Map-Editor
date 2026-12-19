@@ -1,3 +1,4 @@
+using TEdit.Editor.Session;
 using TUnit.Assertions.Enums;
 using System.IO.Compression;
 using Avalonia.Controls;
@@ -66,17 +67,17 @@ public class DesktopLifecycleTests
             TwldFile.Save(path, new TwldData { RawTag = new TagCompound { ["test"] = 42 } });
             var sidecar = File.ReadAllBytes(DocumentService.SidecarPath(path));
             model.ConfirmLoad = (_, _) => throw new InvalidOperationException();
-            await Assert.That(await model.LoadWorldCoreAsync(path, true)).IsEqualTo(MainWindowViewModel.WorldLoadResult.ConfirmationRequired);
+            await Assert.That(await model.LoadWorldCoreAsync(path, true)).IsEqualTo(WorldLoadResult.ConfirmationRequired);
             await Assert.That(model.SelectedDocument).IsSameReferenceAs(first);
             model.ConfirmLoad = (_, _) => Task.FromResult(false);
-            await Assert.That(await model.LoadWorldCoreAsync(path, false)).IsEqualTo(MainWindowViewModel.WorldLoadResult.ConfirmationRequired);
+            await Assert.That(await model.LoadWorldCoreAsync(path, false)).IsEqualTo(WorldLoadResult.ConfirmationRequired);
             await Assert.That(model.SelectedDocument).IsSameReferenceAs(first);
             model.ConfirmLoad = (_, _) => Task.FromResult(true);
-            await Assert.That(await model.LoadWorldCoreAsync(path, false)).IsEqualTo(MainWindowViewModel.WorldLoadResult.Loaded);
+            await Assert.That(await model.LoadWorldCoreAsync(path, false)).IsEqualTo(WorldLoadResult.Loaded);
             var doc = model.SelectedDocument!;
             await Assert.That(doc).IsNotSameReferenceAs(first);
             await Assert.That(doc.World.TwldData).IsNotNull();
-            await Assert.That(await model.LoadWorldCoreAsync(path + ".missing", true)).IsEqualTo(MainWindowViewModel.WorldLoadResult.Failed);
+            await Assert.That(await model.LoadWorldCoreAsync(path + ".missing", true)).IsEqualTo(WorldLoadResult.Failed);
             await Assert.That(model.SelectedDocument).IsSameReferenceAs(doc);
             doc.World.Title += "2";
             await Assert.That(doc.NeedsAutosave).IsTrue();
@@ -96,7 +97,7 @@ public class DesktopLifecycleTests
             var copy = Path.Combine(root.FullName, "copy.wld");
             await model.SaveAsync(copy);
             await Assert.That(doc.IsModified).IsFalse();
-            await Assert.That(await model.LoadWorldCoreAsync(copy, false)).IsEqualTo(MainWindowViewModel.WorldLoadResult.Loaded);
+            await Assert.That(await model.LoadWorldCoreAsync(copy, false)).IsEqualTo(WorldLoadResult.Loaded);
             await Assert.That(model.SelectedDocument!.World.TwldData!.RawTag["test"]).IsEqualTo(42);
         }
         finally { root.Delete(true); }

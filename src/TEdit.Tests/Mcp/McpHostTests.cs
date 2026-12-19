@@ -100,7 +100,7 @@ public class McpHostTests
         var ui = ProductionExecutionTests.Ui.Value;
         var vm = await ui.InvokeAsync(() => new WorldViewModel { IsAutoSaveEnabled = false });
         var directory = Directory.CreateTempSubdirectory("tedit-mcp-");
-        var host = new McpServerService(vm, ui, directory.FullName);
+        var host = new McpServerService(new WpfMcpEditor(vm, ui), directory.FullName);
         using var occupied = new TcpListener(IPAddress.Loopback, 0);
         occupied.Start();
         var port = ((IPEndPoint)occupied.LocalEndpoint).Port;
@@ -115,7 +115,7 @@ public class McpHostTests
             occupied.Stop();
             await host.ApplyAsync(settings);
             host.State.ShouldBe(HostState.Running);
-            var other = new McpServerService(vm, ui, directory.FullName);
+            var other = new McpServerService(new WpfMcpEditor(vm, ui), directory.FullName);
             await other.ApplyAsync(settings);
             other.State.ShouldBe(HostState.OtherEditor);
             var firstEndpoint = host.Endpoint;
@@ -251,7 +251,7 @@ public class McpHostTests
         await ui.InvokeAsync(() =>
         {
             var vm = new WorldViewModel { IsAutoSaveEnabled = false };
-            var server = new McpServerService(vm, ui, Path.GetTempPath());
+            var server = new McpServerService(new WpfMcpEditor(vm, ui), Path.GetTempPath());
             var saved = UserSettingsService.Current.McpServer;
             var dialog = new View.Popups.SettingsWindow(vm, server);
             var toggle = (System.Windows.Controls.CheckBox)dialog.FindName("McpEnabled");

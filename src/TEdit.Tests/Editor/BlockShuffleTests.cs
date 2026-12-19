@@ -123,7 +123,7 @@ public sealed class BlockShuffleTests
         }
 
         var original = Enumerable.Range(30, 3).Select(x => world.Tiles[x, y]).ToArray();
-        using var undo = new UndoManager(world, null, () => { });
+        using var undo = new UndoManager(world, new TemporaryUndoStorage(), null, () => { });
         var options = new BlockShufflePlugin.TileShuffleOptions(100, true, false, false, true);
         const string label = "Shuffle Block Locations";
         (await BlockShufflePlugin.ShuffleTilesOnlyAsync(world, new RectangleInt32(30, y, 3, 1), new ZeroRandom(), options, undo, label)).ShouldBeTrue();

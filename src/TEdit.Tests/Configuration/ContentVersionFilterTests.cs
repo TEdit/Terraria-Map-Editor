@@ -23,7 +23,7 @@ public class ContentVersionFilterTests : IDisposable
 
     private void Apply(World? world, bool? locked = null, string? version = null) =>
         ProductionExecutionTests.Ui.Value.Invoke(() =>
-            ContentVersionFilter.Apply(world, new(locked, version), _settings));
+            ContentVersionFilter.Apply(world, new(locked, version), _settings.FilterVanillaWorldContent, _settings.FilterTModLoaderWorldContent));
 
     private void Select(string version) => Apply(new World(), false, version);
 

@@ -30,6 +30,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Script engines and the world change tracker discover members by reflection. -->
+    <TrimmerRootAssembly Include="TEdit.Scripting;TEdit.Terraria;TEdit.Common" />
     <ProjectReference Include="..\TEdit5.AndroidCore\TEdit5.AndroidCore.csproj" />
   </ItemGroup>
 </Project>

@@ -275,7 +275,7 @@ public sealed class WorldSaveSafetyTests : IDisposable
 
         world.Title = "Script";
         using (vm.BeginWorldOperation("Script"))
-            (await Task.Run(() => new ToolsApi(vm).Save())).ShouldBeTrue();
+            (await Task.Run(() => new ToolsApi(new WpfScriptToolsHost(vm, ProductionExecutionTests.Ui.Value)).Save())).ShouldBeTrue();
         Load(phone).ShouldBe((true, "Script"));
 
         world.Title = "Autosaved";

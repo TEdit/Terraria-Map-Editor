@@ -18,13 +18,13 @@ public sealed class AvaloniaDesktopParityTests
         var folder = Directory.CreateTempSubdirectory("tedit-parity-");
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         var settings = new EditorPreferences { Autosave = false };
-        using var model = new MainWindowViewModel(new DocumentService(settings, folder.FullName, null),
+        using var model = new MainWindowViewModel(new DocumentService(settings, Path.Combine(folder.FullName, "autosaves"), null),
             new ToolSelectionViewModel([]), settings);
         var owner = new Window();
         owner.Show();
         try
         {
-            await using var host = new McpServerService(model, folder.FullName);
+            await using var host = new McpServerService(new McpEditor(model), folder.FullName);
             using var socket = new TcpListener(IPAddress.Loopback, 0);
             socket.Start();
             int port = ((IPEndPoint)socket.LocalEndpoint).Port;

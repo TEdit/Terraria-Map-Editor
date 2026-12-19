@@ -98,6 +98,7 @@ public partial class App : Application
 
         // TEdit-only labels used when composing localized game-data names; must be set before game data loads.
         TEdit.Terraria.LocalizationUiLabels.Resolver = UiLabelResolver.Resolve;
+        TEdit.Editor.EditorText.Resolver = key => TEdit.Properties.Language.ResourceManager.GetString(key, TEdit.Properties.Language.Culture);
     }
 
     public static SemVersion Version { get; set; }

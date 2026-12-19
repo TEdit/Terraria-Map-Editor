@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TEdit.Configuration;
 using TEdit.Editor;
+using TEdit.Editor.Interaction;
 using TEdit.Geometry;
 using TEdit.Terraria;
 using TEdit.Terraria.Objects;
@@ -12,7 +13,7 @@ using TEdit5.Services;
 namespace TEdit5.ViewModels.Inspect;
 
 /// <summary>The browser uses world UVs. No texture or game-view type is needed to select a style.</summary>
-public sealed partial class SpriteBrowserViewModel : ReactiveObject
+public sealed partial class SpriteBrowserViewModel : ReactiveObject, ISpriteCatalog
 {
     private readonly SpriteSheet[] _sheets;
     private readonly Dictionary<SpriteSheet, TileProperty> _tileBySheet = [];
@@ -32,8 +33,7 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
     private int? _manualIndex;
     [Reactive] private double _thumbnailSize = 48;
 
-    public SpriteBrowserViewModel(World world, string? dataDirectory = null) : this(WorldConfiguration.TileProperties.Where(t =>
-        t.Id < WorldConfiguration.TileCount || world.TwldData?.VirtualTileIdToMapIndex.ContainsKey((ushort)t.Id) == true), dataDirectory)
+    public SpriteBrowserViewModel(World world, string? dataDirectory = null) : this(SpriteCatalog.Tiles(world), dataDirectory)
     {
         World = world;
         Vanilla = true;
@@ -49,7 +49,7 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
             var tile = SpriteOverrides.Apply(original, saved);
             bool mod = tile.Id >= WorldConfiguration.TileCount;
             if (!mod && tile.Frames is not { Count: > 0 }) continue;
-            var sheet = CreateSheet(tile);
+            var sheet = SpriteCatalog.CreateSheet(tile);
             sheets.Add(sheet);
             _tileBySheet.Add(sheet, tile);
             _originals[sheet.Tile] = original;
@@ -66,7 +66,7 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
 
     internal bool HasModSprites { get; }
     internal TileProperty? ModTile(ushort id) => id >= WorldConfiguration.TileCount ? Tile(id) : null;
-    internal TileProperty? Tile(ushort id) => _tiles.GetValueOrDefault(id);
+    public TileProperty? Tile(ushort id) => _tiles.GetValueOrDefault(id);
     internal short[]? RowHeights(ushort id) => _overrides.GetValueOrDefault(id)?.CoordinateHeights;
 
     internal SpriteSheetEditorViewModel Edit(TileProperty tile, int index)
@@ -81,7 +81,7 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
         var original = _originals[id];
         var saved = value ?? _store.Read(original, bundledOnly: true);
         var tile = SpriteOverrides.Apply(original, saved);
-        var next = CreateSheet(tile);
+        var next = SpriteCatalog.CreateSheet(tile);
         var index = Array.FindIndex(_sheets, sheet => sheet.Tile == id);
         _store.Write(original, value);
         if (saved != null) _overrides[id] = saved;
@@ -113,32 +113,6 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
     public SpriteItem[] Styles { get; private set; } = [];
     public TileProperty? SelectedTile => _selectedSheet != null ? _tileBySheet.GetValueOrDefault(_selectedSheet) : null;
     public bool CanEdit => SelectedTile != null;
-
-    private static SpriteSheet CreateSheet(TileProperty tile)
-    {
-        var size = tile.FrameSize is { Length: > 0 } ? tile.FrameSize : [new Vector2Short(1, 1)];
-        var sheet = new SpriteSheet
-        {
-            Tile = (ushort)tile.Id, Name = tile.Name, LocalizedName = tile.LocalizedName,
-            SizeTiles = size, SizePixelsRender = tile.TextureGrid, SizePixelsInterval = tile.TextureGrid + tile.FrameGap,
-            IsAnimated = tile.IsAnimated
-        };
-        var frames = tile.Frames is { Count: > 0 } ? tile.Frames : [new FrameProperty { Name = tile.Name }];
-        foreach (var frame in frames)
-        {
-            var style = new SpriteItem
-            {
-                Tile = sheet.Tile, Style = sheet.Styles.Count, Name = frame.ToString(),
-                LocalizedName = WorldConfiguration.GetLocalizedFrameName(tile, frame), UV = frame.UV,
-                SizeTiles = frame.Size.X > 0 && frame.Size.Y > 0 ? frame.Size : size[0],
-                SizePixelsInterval = sheet.SizePixelsInterval, Anchor = frame.Anchor,
-                StyleColor = frame.Color.A > 0 ? frame.Color : tile.Color
-            };
-            SpritePreviewConfiguration.Configure(style, tile, frame);
-            sheet.Styles.Add(style);
-        }
-        return sheet;
-    }
 
     public string Filter
     {
@@ -196,7 +170,7 @@ public sealed partial class SpriteBrowserViewModel : ReactiveObject
         }
     }
 
-    internal void Pick(SpriteItem style)
+    public void Pick(SpriteItem style)
     {
         // Sampling an existing tile is independent of a previous browser search.
         // Bring its sheet into view without changing the content-version lock.

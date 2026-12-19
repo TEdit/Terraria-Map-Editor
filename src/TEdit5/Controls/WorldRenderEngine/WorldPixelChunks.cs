@@ -1,3 +1,4 @@
+using TEdit.Editor.Search;
 using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;

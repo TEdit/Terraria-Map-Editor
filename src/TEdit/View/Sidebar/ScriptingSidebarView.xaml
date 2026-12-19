@@ -8,7 +8,7 @@
              xmlns:viewModel="clr-namespace:TEdit.ViewModel"
              xmlns:cv="clr-namespace:TEdit.Converters"
              xmlns:avalonedit="http://icsharpcode.net/sharpdevelop/avalonedit"
-             xmlns:scripting="clr-namespace:TEdit.Scripting"
+             xmlns:scripting="clr-namespace:TEdit.Scripting;assembly=TEdit.Scripting"
              mc:Ignorable="d"
              d:DesignHeight="700" d:DesignWidth="400"
              d:DataContext="{d:DesignInstance Type=viewModel:ScriptingSidebarViewModel}">

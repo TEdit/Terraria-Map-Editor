@@ -35,6 +35,7 @@ public partial class App : Application
             }
         }
         TEdit.Terraria.LocalizationUiLabels.Resolver = TEdit.UiLabelResolver.Resolve;
+        TEdit.Editor.EditorText.Resolver = key => TEdit.Properties.Language.ResourceManager.GetString(key, TEdit.Properties.Language.Culture);
         AvaloniaXamlLoader.Load(this);
         PlatformHost.Current.ConfigureApplication(this);
 

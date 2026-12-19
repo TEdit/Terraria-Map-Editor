@@ -38,7 +38,7 @@ internal sealed class McpEditorSession(int width = 100, int height = 100) : IAsy
         probe.Start();
         int port = ((IPEndPoint)probe.LocalEndpoint).Port;
         probe.Stop();
-        Host = new(Vm, Ui, hostDirectory ?? Temp.FullName);
+        Host = new(new WpfMcpEditor(Vm, Ui), hostDirectory ?? Temp.FullName);
         await Host.ApplyAsync(new(true, port, AllowEdits: edits, AllowScripts: scripts));
         Host.State.ShouldBe(HostState.Running);
         _credential = Host.Profiles.Issue("TEdit tests " + Guid.NewGuid().ToString("N"));

@@ -90,6 +90,7 @@ public partial class MainWindow
     internal static void AdjustSelection(DocumentViewModel doc, int dx, int dy, bool resize)
     {
         if (doc.Operation != null || doc.Paste != null || !doc.Selection.IsActive) return;
+        using var operation = doc.Session.EnterMutation();
         var before = SelectionHistoryState.Capture(doc.Selection);
         var area = doc.Selection.SelectionArea;
         if (resize)

@@ -21,6 +21,14 @@ public sealed class WorldViewModelScriptHost(WorldViewModel worldViewModel, Disp
         return dispatcher.InvokeAsync(action).Task;
     }
 
-    public ScriptApi CreateApi(ScriptExecutionContext context) => new(worldViewModel, context);
-    public Task FinalizeExecutionAsync(ScriptApi api) => api.EndExecutionAsync();
+    public ScriptApi CreateApi(ScriptExecutionContext context)
+    {
+        var vm = worldViewModel;
+        var api = new ScriptApi(vm.CurrentWorld, vm.UndoManager, vm.Selection, context);
+        api.Tools = new ToolsApi(new WpfScriptToolsHost(vm, dispatcher, () => api.CanLoad,
+            () => api.BindWorld(vm.CurrentWorld, vm.UndoManager, vm.Selection, context), context.CancellationToken));
+        return api;
+    }
+
+    public Task FinalizeExecutionAsync(ScriptApi api) => worldViewModel.FinalizeScriptExecutionAsync();
 }

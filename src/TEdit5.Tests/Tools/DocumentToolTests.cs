@@ -35,6 +35,157 @@ public class DocumentToolTests
     }
 
     [Test, TestExecutor<HeadlessExecutor>]
+    public void SelectionHandleReleaseDuringAutosaveDoesNotCommitTwice()
+    {
+        using var model = WindowModel();
+        var doc = model.SelectedDocument!;
+        var tools = model.ToolSelection;
+        tools.SelectTool("Selection");
+        doc.Selection.SetRectangle(new(2, 3), new(5, 6));
+        var original = doc.Selection.SelectionArea;
+        tools.BeginSelectionResize(1, 1);
+        tools.ResizeSelection(9, 10);
+        doc.Selection.SelectionArea.ShouldNotBe(original);
+        tools.FinishGesture();
+        // Pointer release runs outside the autosave's ownership scope.
+        doc.Session.Operations.TryAcquire(true, null, out var save, "autosave");
+        save.ShouldNotBeNull();
+        using (save)
+        {
+            tools.FinishSelectionResize();
+            tools.BeginSelectionResize(1, 1);
+            tools.IsResizingSelection.ShouldBeFalse();
+        }
+        doc.UndoManager.History.ShouldHaveSingleItem();
+        doc.UndoManager.Undo();
+        doc.Selection.SelectionArea.ShouldBe(original);
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>, MatrixDataSource]
+    public async Task StrokeCommitsExactlyTheReportedTiles(
+        [Matrix("Pencil", "Brush", "Morph", "Hammer", "Sprite2")] string name,
+        [Matrix("click", "drag", "line", "constrained", "switch", "capture", "detach")] string gesture)
+    {
+        using var model = WindowModel();
+        var doc = model.SelectedDocument!;
+        var tools = model.ToolSelection;
+        var tiles = doc.World.Tiles;
+        tools.Brush.Shape = BrushShape.Square;
+        tools.Brush.Width = tools.Brush.Height = 1;
+        tools.TilePicker.TileStyleActive = false;
+        tools.TilePicker.WallStyleActive = true;
+        tools.TilePicker.Wall = 2;
+        tools.Morph.EnableMoss = false;
+        if (name == "Sprite2")
+            doc.Inspection.GetSprites(doc).SelectedStyle = new()
+                { Tile = 4, SizeTiles = new(1, 1), SizePixelsInterval = new(18, 18) };
+        else tools.SelectTool(name);
+
+        if (name == "Morph")
+            for (int x = 7; x <= 11; x++)
+                tiles[x, 7] = new Tile { Type = 203, IsActive = true };
+        if (name == "Hammer")
+            foreach (int x in new[] { 7, 11 })
+                tiles[x, 7] = tiles[x - 1, 7] = tiles[x, 8] = new Tile { Type = 1, IsActive = true };
+
+        var before = (Tile[,])tiles.Clone();
+        var dirty = new List<(int X, int Y, int Height, int Width)>();
+        doc.TilesChanged += (x, y, h, w) => dirty.Add((x, y, h, w));
+        var tool = tools.ActiveTool.ShouldBeAssignableTo<StrokeTool>()!;
+        var modifiers = gesture switch
+        {
+            "click" or "drag" => KeyModifiers.None,
+            "constrained" => KeyModifiers.Control,
+            _ => KeyModifiers.Shift
+        };
+        var changed = from x in Enumerable.Range(0, doc.World.TilesWide)
+                      from y in Enumerable.Range(0, doc.World.TilesHigh)
+                      where tiles[x, y] != before[x, y]
+                      select (x, y);
+        tool.Name.ShouldBe(name);
+        tool.Start(doc.WorldEditor, new(7, 7), true, false, modifiers);
+        if (gesture != "click")
+            tool.Drag(doc.WorldEditor, new(11, gesture == "constrained" ? 8 : 7), true, false);
+        if (modifiers == KeyModifiers.Shift)
+        {
+            changed.ShouldBeEmpty();
+            dirty.ShouldBeEmpty();
+            doc.UndoManager.History.ShouldBeEmpty();
+        }
+        EndGesture(doc, tool, gesture);
+        doc.UndoManager.History.ShouldHaveSingleItem();
+        // A late release after interruption must not finish the stroke twice.
+        tool.Finish(doc.WorldEditor, new(11, 7));
+
+        int[] xs = gesture == "click" ? [7] : name == "Hammer" ? [7, 11] : [7, 8, 9, 10, 11];
+        // A deferred square stamp advances from the anchor without stamping it.
+        if (modifiers == KeyModifiers.Shift && tool is AreaTool) xs = xs[1..];
+        dirty.OrderBy(p => p.X).ShouldBe(xs.Select(x => (x, 7, 1, 1)));
+        changed.ShouldBe(xs.Select(x => (x, 7)));
+        foreach (int x in xs)
+        {
+            var tile = tiles[x, 7];
+            switch (name)
+            {
+                case "Hammer": tile.BrickStyle.ShouldBe(BrickStyle.SlopeTopRight); break;
+                case "Morph": tile.Type.ShouldBe((ushort)1); break;
+                case "Sprite2":
+                    tile.IsActive.ShouldBeTrue();
+                    (tile.Type, tile.U, tile.V).ShouldBe(((ushort)4, (short)0, (short)0));
+                    break;
+                default: tile.Wall.ShouldBe((ushort)2); break;
+            }
+        }
+        await Assert.That(doc.UndoManager.History).HasSingleItem();
+        doc.NavigateHistory(0);
+        changed.ShouldBeEmpty();
+    }
+
+    private static void EndGesture(DocumentViewModel doc, DocumentTool tool, string gesture)
+    {
+        switch (gesture)
+        {
+            case "switch": doc.ToolSelection.SelectTool(tool is PencilTool ? "Arrow" : "Pencil"); break;
+            case "capture": tool.LeaveWindow(doc.WorldEditor, default, default); break;
+            case "detach": doc.ToolSelection.Document = null; break;
+            default: tool.Finish(doc.WorldEditor, new(11, 7)); break;
+        }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>, MatrixDataSource]
+    public async Task InterruptedGesturesWithoutTileEditsDoNotInvalidateTiles(
+        [Matrix("Arrow", "Picker", "Point", "Selection")] string name,
+        [Matrix("switch", "capture", "detach")] string gesture)
+    {
+        using var model = WindowModel();
+        var doc = model.SelectedDocument!;
+        var tools = model.ToolSelection;
+        tools.SelectTool(name);
+        var tool = tools.ActiveTool.ShouldBeAssignableTo<DocumentTool>()!;
+        doc.World.Signs.Add(new Sign(7, 7, nameof(DocumentToolTests)));
+        doc.World.Tiles[7, 7].Wall = 3;
+        int notifications = 0;
+        doc.TilesChanged += (_, _, _, _) => notifications++;
+        tool.Start(doc.WorldEditor, new(7, 7), name != "Arrow", name == "Arrow");
+        EndGesture(doc, tool, gesture);
+        tool.Finish(doc.WorldEditor, new(7, 7));
+
+        await Assert.That(notifications).IsEqualTo(0);
+        doc.UndoManager.History.Count.ShouldBe(name == "Selection" ? 1 : 0);
+        switch (name)
+        {
+            case "Arrow": doc.Inspection.SelectedObject.ShouldBeNull(); break;
+            case "Picker": tools.TilePicker.Wall.ShouldBe(3); break;
+            case "Point": (doc.World.SpawnX, doc.World.SpawnY).ShouldBe((7, 7)); break;
+            case "Selection":
+                doc.Selection.IsActive.ShouldBeTrue();
+                doc.NavigateHistory(0);
+                doc.Selection.IsActive.ShouldBeFalse();
+                break;
+        }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
     public async Task FloodStopsAtDisconnectedWallsAndSelectionEdgesAndUndoesAsOneEdit()
     {
         using var model = WindowModel();
@@ -47,11 +198,14 @@ public class DocumentToolTests
         var fill = tools.ActiveTool.ShouldBeOfType<FillTool>();
         doc.Selection.SetRectangle(new(0, 0), new(6, 3));
         for (int y = 0; y <= 3; y++) doc.World.Tiles[4, y].Wall = 1;
+        var spans = new List<(int X, int Y, int Height, int Width)>();
+        doc.TilesChanged += (x, y, h, w) => spans.Add((x, y, h, w));
         fill.Start(doc.WorldEditor, new(8, 0), true, false);
         fill.Finish();
         await Assert.That(doc.UndoManager.History).IsEmpty();
         fill.Start(doc.WorldEditor, new(0, 0), true, false);
         fill.Finish();
+        spans.OrderBy(p => p.Y).ShouldBe(Enumerable.Range(0, 4).Select(y => (0, y, 1, 4)));
         await Assert.That(doc.World.Tiles[3, 3].Wall).IsEqualTo(2);
         await Assert.That(doc.World.Tiles[4, 2].Wall).IsEqualTo(1);
         await Assert.That(doc.World.Tiles[5, 3].Wall).IsEqualTo(0);

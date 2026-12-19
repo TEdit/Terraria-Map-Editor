@@ -1,3 +1,4 @@
+using TEdit.Editor.Edits;
 using TUnit.Assertions.Enums;
 using System.IO.Compression;
 using Avalonia.Controls;
@@ -107,7 +108,7 @@ public class ModdedWorldRoundTripTests
             await Assert.That(chest.Items[1].ModItemName).IsEqualTo("EnchantedKnifeStaff");
             ApplyNbtEdit(document, chest);
             var edit = new ObjectDraft(world, ObjectTarget.From(chest)) { Text = "Calamity chest" };
-            await Assert.That(edit.Save(world)).IsTrue();
+            await Assert.That(edit.Commit(document.Session)).IsTrue();
             await service.SaveAsync(document, output, null!);
             await Assert.That(document.IsModified).IsFalse();
             await Assert.That(document.FilePath).IsEqualTo(output);

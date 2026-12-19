@@ -81,7 +81,15 @@ public enum PaintMode
 
 ## 2. Tool Architecture
 
-### ITool Interface
+### Shared tools and Avalonia input
+
+[EditorTool](../../src/TEdit.Editor/Interaction/EditorTool.cs) receives tile coordinates, button state and modifiers through `ToolInput`. Start and drag identify the session. Finish commits any deferred line and history even when pointer capture ends early. Hosts finish the gesture and clear route and line anchors before switching worlds or tools. [ToolSettings](../../src/TEdit.Editor/Interaction/ToolSettings.cs) holds pencil and brush routing, the active point, morph settings and the clock and random source for spray.
+
+[The Avalonia adapter](../../src/TEdit5/Editor/IMouseTool.cs) converts pointer and touch input, filters stale events and keeps localized tool metadata. Arrow opens the inspector. The sprite browser implements [ISpriteCatalog](../../src/TEdit.Editor/Interaction/SpriteCatalog.cs) so tools see its current selection and edited sheets. A standalone session builds sheets from the world's vanilla and mapped mod tile definitions. Hosts with custom overrides can supply their own catalog.
+
+[PasteState](../../src/TEdit.Editor/Interaction/PasteState.cs) stages transforms and dimensions, clips the dirty region and waits for the undo write before releasing the operation. Avalonia checks that the preview is still current and handles cancellation and repeat stamping. `EditorSession.ReplaceAsync` guards selection bounds before calling the world editor and saves the undo entry.
+
+### WPF ITool Interface
 
 **File:** `src/TEdit/Editor/Tools/ITool.cs`
 
@@ -327,11 +335,27 @@ Mask modes (`MaskMode.Match`, `Empty`, `NotMatching`) filter which existing tile
 
 ## 5. Undo/Redo System
 
+### Editor sessions
+
+An `EditorSession` in `src/TEdit.Editor/Session` holds the world, selection, paint settings, masks, brush, editor, undo history and save checkpoints. It exposes `TilesChanged(x, y, height, width)`. The Avalonia `DocumentViewModel` forwards document properties and notifications, and retains the viewport, paste preview, inspection panels and export callbacks. A session can also run without a window.
+
+The manual save and autosave checkpoints identify tile history entries by reference. A selection-only entry does not dirty the world. Saving records both checkpoints and clears the original backup path. Autosaving only advances the recovery checkpoint. Replaying a history range reports restored tiles and recomputes the dirty state. A cut uses the same deletion path as Delete. The host takes the active clipboard filter from the UI and supplies its exclusion predicates to the session, including the tile position for framed objects.
+
+### World operations
+
+Avalonia's `ToolSelectionViewModel` supplies one `WorldOperationCoordinator` for the editor lifetime. Document commands, sidebar scripts and MCP requests share it across world changes. A command acquires the outer lease. Nested operations may reenter under that owner, and a reader cannot promote its lease to a writer. Synchronous edits use short scopes without displaying progress. Document commands invalidate the revision on actual changes. MCP mutations and WPF keep the conservative invalidation on lease release.
+
+A floating paste allows inspection of committed tiles. Asynchronous map capture retains a nested read lease until rendering finishes. The sidebar lends its mutation lease to `ScriptExecutionService` for API capture, execution and finalization. A validated script load installs the next world under that lease, creates a new world revision and rebinds the API. Failure or cancellation before installation leaves the existing world and revision intact. WPF still acquires its own script lease.
+
 ### UndoManager
 
-**File:** `src/TEdit/Editor/Undo/UndoManager.cs`
+**File:** `src/TEdit.Editor/Undo/UndoManager.cs`
 
-Both desktop apps compile the same history and file replay code. WPF supplies session storage and cleanup in `UndoManager.Windows.cs`. Avalonia allocates a temporary directory per document in `src/TEdit5/Editor/UndoManager.Desktop.cs` and removes it when the document closes.
+WPF, Avalonia desktop, Android and the browser use the same history manager in TEdit.Editor. Each manager owns an `IUndoStorage` instance. WPF supplies `WindowsUndoStorage` with its heartbeat and cache cleanup. Avalonia uses `TemporaryUndoStorage`, which removes the document's directory on disposal. The browser runs the same storage code against its in-memory filesystem. The manager drains writes and disposes its buffer before asking storage to delete files. Clearing history also resets both indices and opens a fresh buffer.
+
+`SnapshotEntryAsync` queues a byte snapshot after pending writes and before the next undo, redo or cleanup can reuse the path. The shared [ReplayCapture](../../src/TEdit.Editor/Edits/ReplayCapture.cs) attaches those bytes to a frame. The browser reads inline.
+
+`WorldOperationCoordinator` and `WorldChangeTracker` live in `TEdit.Editor/Session` under their existing `TEdit.Scripting.Execution` namespace. Hosts register `EditorText.Resolver` for translated history and busy messages. Headless callers fall back to the neutral Language.resx.
 
 **Lifecycle:**
 1. During a stroke, `SaveTile(x, y)` is called per modified pixel → tiles accumulate in the current `UndoBuffer`
@@ -343,7 +367,7 @@ Tile edits use `undo_temp_{index}` and `redo_temp_{index}` files. Selection chan
 
 `RollbackPendingAsync` waits for pending writes, closes the uncommitted buffer, restores tiles, entities and mod overlays, then opens a fresh buffer at the same position. The caller invalidates the affected region. Cancellation leaves the history timeline, existing redo files and saved checkpoint intact.
 
-**WPF keep-alive:** A `Timer` touches an `alive.txt` file every 5 minutes. Old undo directories (>7 days or >20 minutes stale) are cleaned up on startup.
+**WPF keep-alive:** A `Timer` touches an `alive.txt` file every 5 minutes. WPF removes directories with stale heartbeats after seven days on startup or twenty minutes on disposal.
 
 **Entity handling:** `SaveTile` also captures associated chests, signs, and tile entities at anchor positions. `ValidateAndRemoveChests` synchronizes entity collections when tiles change underneath them.
 
@@ -399,21 +423,60 @@ Both desktop hosts use `UndoManager` directly through `IUndoManager` for editor 
 
 Clipboard mirrors copy chest, sign and tile entity records and use the sprite's frame dimensions to place each anchor. Cancelling a transformed paste leaves the original schematic unchanged. Rotation and resizing still discard framed objects. Pasting a tile entity over an existing one keeps the destination ID. A new entity gets a world-local ID through `TileEntity.PlaceEntity`, and history restores that ID on replay. The optional NBT payload carries item extensions, including prefix-only items, dyes and miscellaneous display slots. Older payloads without those slots remain readable.
 
+### Script execution
+
+[TEdit.Scripting](../../src/TEdit.Scripting) contains the JavaScript and Lua engines, API metadata, examples and execution service. Each app supplies an execution host and an [IScriptToolsHost](../../src/TEdit.Scripting/Api/ToolsApi.cs) for picker, clipboard and file operations. Hosts without file access return false from load and save. Both engines resolve the current modules again after a world load. WPF finalizes edits through its world view model.
+
+The desktop and Android builds include the scripting panel. The browser excludes its code, markup, syntax resources and both engines. MCP uses its own restricted worker API. Changes to the local API require a decision in the [member inventory](../../src/TEdit.Tests/Scripting/mcp-script-api-members.txt).
+
 ### Avalonia plugin operations
 
 [MainWindow.Plugins.cs](../../src/TEdit5/Views/MainWindow.Plugins.cs) registers actions by resource key, finishes an active gesture and holds the document operation lock while the callback runs. Image to Pixel Art also opens without a world. Texture export is available in Debug builds. Both hosts use the same [player map writer](../../src/TEdit.Editor/Plugins/PlayerMapRenderer.cs). It selects the filename from the world ID or GUID, writes a temporary map and replaces the destination only after encoding succeeds.
 
 The map palette follows the world's save version. If a liquid, tile or wall ID exceeds that palette, the writer falls through to the next visible layer or the normal map background.
 
-[PluginEdits](../../src/TEdit5/Services/Plugins/PluginEdits.cs) runs Cleanse World, Settle Sand, Sprite Debugger and the chest actions in batches on the UI thread. Each successful edit commits one undo entry. Cancellation and failures roll back the pending buffer before refreshing the viewport.
+[PluginEdits](../../src/TEdit.Editor/Edits/PluginEdits.cs) runs Cleanse World, Settle Sand, Sprite Debugger and the chest actions in batches on the UI thread. Each successful edit commits one undo entry. Cancellation and failures roll back the pending buffer before refreshing the viewport.
+
+The host supplies progress updates and an optional texture size lookup through `EditorSession`. [TerrainTools](../../src/TEdit.Editor/Edits/TerrainTools.cs) can run without undo and does not support cancellation. The shared [schematic generators](../../src/TEdit.Editor/Edits/SchematicGenerators.cs) use the sprite catalog for statues and carry their own house layout JSON metadata.
+
+### Search and object editing
+
+[WorldQuery](../../src/TEdit.Editor/Search/WorldQuery.cs) searches world data and formats results. Avalonia builds picker choices from the active document. [ObjectDraft](../../src/TEdit.Editor/Edits/ObjectDraft.cs) validates a commit against the session world, marks successful changes and refreshes both anchors when an entity moves. The frame dialog previews changes locally and enters the document operation lease before applying them.
+
+### Command line
+
+[TEdit.Cli](../../src/TEdit.Cli) uses the shared world loader, editing session and local script engines. It does not start a UI or an MCP server. Run these commands from the repository root with .NET 11.
+
+```shell
+dotnet run --project src/TEdit.Cli -- info MyWorld.wld --json
+dotnet run --project src/TEdit.Cli -- validate MyWorld.wld
+dotnet run --project src/TEdit.Cli -- run edit.js MyWorld.wld --out Edited.wld
+dotnet run --project src/TEdit.Cli -- run edit.lua Edited.wld --in-place
+```
+
+- `info` prints the title, dimensions, world format version, seed and mod status. `validate` reads the whole world. Both leave the files untouched.
+- `--out` requires a new `.wld` path in an existing directory. For a modded world keep the matching `.twld` beside the input. TEdit writes the pair together and refuses to replace either destination file.
+- `--in-place` requires a non-modded `.wld` eligible for unattended saving. It checks for external changes and rotates the usual ten `.TEdit` backup slots. A script failure prevents saving.
+- Append `--json` to any command to get one JSON object on stdout. Check the exit code, which is zero on success. Script messages and plain-text errors go to stderr.
+- Only run trusted scripts. They run in the CLI process with the local script timeout. There is no UI tool list or clipboard. The picker is local to the run. Script calls to `tools.load`, `tools.save` and `tools.saveAs` return false.
+
+Use PowerShell 7.3 or later to run `./build-cli.ps1 -RuntimeIdentifier linux-x64`. The output in `release/TEdit.Cli-linux-x64` includes the runtime. Substitute `win-x64`, `osx-arm64` or another runtime supported by the script for the target machine. With the test worlds fetched through Git LFS, run `python3 scripts/test-cli.py release/TEdit.Cli-linux-x64` on the target platform.
+
+### Desktop MCP
+
+[TEdit.Mcp](../../src/TEdit.Mcp) hosts the loopback server, profile store, stdio bridge, tools and isolated script worker. The [editor host](../../src/TEdit.Mcp/IMcpEditorHost.cs) coordinates access to the active world and dispatches commands on the UI thread. Each desktop app supplies its own viewport, prompt and file operations. Avalonia keeps the session read lease until an asynchronous region capture finishes.
+
+The apps share the local application data folder `TEdit/Mcp`. Windows protects profiles with current-user DPAPI. Linux and macOS share a private key ring under `keys` with the bridge process. The worker uses a Windows job object or a managed heap limit on Unix. The browser and Android reference only the service contract and preferences in `TEdit.Editor`.
 
 ### World files and recovery
 
-[DocumentService](../../src/TEdit5/Services/DocumentService.cs) and [WorldFiles](../../src/TEdit5/Services/WorldFiles.cs) stage the world and its mod sidecar on the destination volume. They publish the sidecar first and restore its previous version if the world rename fails. The two filesystem operations can still be interrupted by a process or system crash. A manual save rotates `.TEdit`, `.TEdit.2` and subsequent generations up to the configured limit, preserving a backup currently being recovered.
+[SessionFiles](../../src/TEdit.Editor/Session/SessionFiles.cs) receives autosave and backup directories, a backup limit and an optional diagnostics callback. [LoadAsync](../../src/TEdit.Editor/Session/SessionFiles.Load.cs) validates versions and mod data, checks for unsaved work in unattended mode and returns a candidate for the host to install. Interactive callers supply a confirmation callback. Unattended loads return a result without showing dialogs. The Avalonia shell holds the operation lease through installation.
+
+[WorldFiles](../../src/TEdit.Terraria/IO/WorldFiles.cs) stages the world and its mod sidecar on the destination volume. It publishes the sidecar first and restores its previous version if the world rename fails. The two filesystem operations can still be interrupted by a process or system crash. A manual save rotates `.TEdit`, `.TEdit.2` and subsequent generations up to the configured limit, preserving a backup currently being recovered.
 
 Both desktop loaders use `TwldFile.GetTwldPath`. For example, `Town.wld.TEdit.2` uses `Town.twld.TEdit.2`, and `Town.wld.bak2` prefers `Town.twld.bak2`. Legacy Terraria backups without their own sidecar fall back to the live `.twld`. TEdit recovery files use only their matching generation.
 
-Avalonia records the existence, size and last write time of both files when opening a world or completing a manual save. Before overwriting the same destination, the shell can identify which file changed externally. Autosave preserves this checkpoint.
+Avalonia records the existence, size and last write time of both files when opening a world or completing a manual save. For in-place saves, `WorldSave.InPlace` identifies which file changed and passes the inspected pair to the writer, which checks it again before publication. Unattended saves require an unchanged, tracked desktop world. Save As takes the selected version first, then infers Windows Phone format from `.world` or converts a phone world to desktop format. Scripts can explicitly preserve the source format. Autosave preserves the manual checkpoint and waits for host persistence before marking the session autosaved.
 
 Avalonia stores timestamped snapshots under `TEdit5/backups` in the application data folder and writes autosaves under `TEdit5/autosave`. Autosaving preserves the manual save path, revision, last-save timestamp and dirty state. An open error with a usable tile grid can be passed to the shell as `RecoverableWorldException` for confirmation before replacing the active document.
 
@@ -445,7 +508,7 @@ Avalonia stores timestamped snapshots under `TEdit5/backups` in the application 
 
 ### DrawApi
 
-**File:** `src/TEdit/Scripting/Api/DrawApi.cs`
+**File:** `src/TEdit.Scripting/Api/DrawApi.cs`
 
 Scripting surface that wraps `WorldEditor` for user scripts. Provides a simplified API:
 
@@ -608,7 +671,7 @@ These components have **no inherent WPF dependency** and can move with minimal c
 | `UndoBuffer` | `TEdit.Editor` | Binary serialization, no UI dependency. |
 | `Fill`, `Shape` (geometry) | `TEdit.Geometry` | Pure math, no dependencies. |
 | `ISelection` | `TEdit.Editor` | Interface, already decoupled. |
-| `DrawApi` | `TEdit` (scripting) | Depends only on `WorldEditor` + interfaces. |
+| `DrawApi` | `TEdit.Scripting` | Depends only on `WorldEditor` + interfaces. |
 
 ### What Stays in UI Layer
 
@@ -616,7 +679,7 @@ These components have **no inherent WPF dependency** and can move with minimal c
 |---|---|
 | `BaseTool` / `BrushToolBase` / `BrushTool` | Mouse event handling, `WriteableBitmap` preview, WPF input system |
 | `ITool` interface | References `WriteableBitmap`, `BitmapImage`, `SymbolRegular` |
-| `UndoManager.Windows.cs` | WPF session directory management and cache error dialogs |
+| `WindowsUndoStorage.cs` | WPF session directory management and cache error dialogs |
 | `FillTool` | Uses `_wvm.UpdateRenderPixel` directly in the fill loop |
 | `PixelMap` / `BlendRules` | WPF rendering pipeline |
 | `WorldViewModel.SetPixel` | Thin wrapper: delegates to `WorldEditor.SetPixel` + `UpdateRenderPixel` |

@@ -1,3 +1,4 @@
+using TEdit.Editor.Search;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;

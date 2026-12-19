@@ -33,6 +33,7 @@ public partial class App : Application
         // Each backup is a full copy of a world, and browsers limit how much a site may store.
         preferences.MaxBackups = Math.Min(preferences.MaxBackups, 3);
         TEdit.Terraria.LocalizationUiLabels.Resolver = TEdit.UiLabelResolver.Resolve;
+        TEdit.Editor.EditorText.Resolver = key => TEdit.Properties.Language.ResourceManager.GetString(key, TEdit.Properties.Language.Culture);
         AvaloniaXamlLoader.Load(this);
 
         // Keep these registrations in step with ../TEdit5/App.axaml.cs.

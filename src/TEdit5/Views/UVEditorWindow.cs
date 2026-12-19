@@ -1,3 +1,4 @@
+using TEdit.Editor.Edits;
 using System;
 using Avalonia;
 using Avalonia.Controls;
@@ -11,7 +12,7 @@ namespace TEdit5.Views;
 
 public sealed class UVEditorWindow : Window
 {
-    public UVEditorWindow(DocumentViewModel document)
+    public UVEditorWindow(DocumentViewModel document, TEdit.Editor.Session.EditorOperation operation)
     {
         Title = Language.menu_uveditor_title;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -19,7 +20,7 @@ public sealed class UVEditorWindow : Window
         Height = 620;
         MinWidth = 340;
         MinHeight = 500;
-        var edit = new FrameEdit(document);
+        var edit = new FrameEdit(document.Session);
         var rows = edit.GetRows();
         var list = new ListBox { ItemsSource = rows };
         void Preview() => list.ItemTemplate = new FuncDataTemplate<int>((index, _) =>
@@ -92,7 +93,12 @@ public sealed class UVEditorWindow : Window
             Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
             Spacing = 8, Margin = new Thickness(0, 10, 0, 0),
             Children = { cancel, ActionButton(Language.menu_uveditor_restore, () => { edit.Restore(); Preview(); }),
-                ActionButton(Language.menu_uveditor_ok, () => { edit.Apply(); Close(); }) }
+                ActionButton(Language.menu_uveditor_ok, () =>
+                {
+                    using (operation.Lease.Enter())
+                        edit.Apply();
+                    Close();
+                }) }
         };
         DockPanel.SetDock(header, Dock.Top);
         DockPanel.SetDock(footer, Dock.Bottom);

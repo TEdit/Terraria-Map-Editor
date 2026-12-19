@@ -10,7 +10,7 @@ public partial class MainWindowViewModel
 
     public bool LockToWorldVersion
     {
-        get => SelectedDocument is { ContentPreference: { } choice } doc && choice.IsLocked(doc.World, Preferences);
+        get => SelectedDocument is { ContentPreference: { } choice } doc && choice.IsLocked(doc.World, Preferences.FilterVanillaWorldContent, Preferences.FilterTModLoaderWorldContent);
         set
         {
             if (value != LockToWorldVersion) SetContentVersion(value, SpecificContentVersion);
@@ -39,7 +39,7 @@ public partial class MainWindowViewModel
         var defaults = new ContentVersionPreference();
         var specific = ContentVersionFilter.SpecificVersion(version);
         doc.ContentPreference = specific == ContentVersionFilter.Latest
-            ? locked == defaults.IsLocked(doc.World, Preferences) ? defaults : new(locked)
+            ? locked == defaults.IsLocked(doc.World, Preferences.FilterVanillaWorldContent, Preferences.FilterTModLoaderWorldContent) ? defaults : new(locked)
             : new(locked, specific);
         RefreshContentVersion();
         doc.SaveContentVersion();
@@ -56,7 +56,7 @@ public partial class MainWindowViewModel
     public void RefreshContentVersion()
     {
         var doc = SelectedDocument;
-        ContentVersionFilter.Apply(doc?.World, doc?.ContentPreference ?? new(), Preferences);
+        ContentVersionFilter.Apply(doc?.World, doc?.ContentPreference ?? new(), Preferences.FilterVanillaWorldContent, Preferences.FilterTModLoaderWorldContent, message => System.Diagnostics.Trace.TraceWarning(message));
         doc?.Inspection.RefreshContentVersion(doc.World.Version);
         this.RaisePropertyChanged(nameof(LockToWorldVersion));
         this.RaisePropertyChanged(nameof(CanSelectContentVersion));

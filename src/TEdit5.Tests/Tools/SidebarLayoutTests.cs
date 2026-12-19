@@ -1,3 +1,4 @@
+using TEdit.Editor.Search;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;

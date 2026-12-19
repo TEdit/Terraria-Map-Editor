@@ -1,3 +1,4 @@
+using TEdit.Editor.Search;
 using TUnit.Assertions.Enums;
 using Avalonia;
 using Avalonia.Automation;

@@ -25,11 +25,10 @@
     <PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
-    <PackageReference Include="Jint" Version="4.18.2" />
-    <PackageReference Include="LuaCSharp" Version="0.5.8" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TEdit.Scripting\TEdit.Scripting.csproj" />
     <ProjectReference Include="..\TEdit.Editor\TEdit.Editor.csproj" />
     <ProjectReference Include="..\TEdit.Png\TEdit.Png.csproj" />
     <ProjectReference Include="..\TEdit.Terraria\TEdit.Terraria.csproj" />
@@ -71,19 +70,14 @@
                       ManifestResourceName="TEdit.Properties.%(Filename)" />
     <Compile Include="..\TEdit\UiLabelResolver.cs;..\TEdit\ProgressLocalization.cs" Link="Localization\%(Filename)%(Extension)" />
     <Compile Include="..\TEdit\ViewModel\NpcListItem.cs;..\TEdit\ViewModel\NbtNodeViewModel.cs" Link="ViewModels\Shared\%(Filename)%(Extension)" />
-    <Compile Include="..\TEdit\Editor\Undo\UndoManager.cs;..\TEdit\Editor\Undo\UndoHistoryEntry.cs" Link="Editor\Undo\%(Filename)%(Extension)" />
     <Compile Include="..\TEdit\DependencyChecker.Content.cs" Link="Services\DependencyChecker.Content.cs" />
     <Compile Include="..\TEdit\Services\CrashReportSession.cs" Link="Services\CrashReportSession.cs" />
     <EmbeddedResource Include="..\..\PRIVACY.md" LogicalName="TEdit5.PRIVACY.md" />
     <EmbeddedResource Include="..\TEdit\Resources\JavaScript.xshd;..\TEdit\Resources\Lua.xshd" LogicalName="TEdit.Resources.%(Filename)%(Extension)" />
     <Compile Include="..\TEdit\ViewModel\UpdateOptions.cs" Link="ViewModels\Shared\UpdateOptions.cs" />
     <Compile Include="..\TEdit\Configuration\WindowBounds.cs" Link="Services\WindowBounds.cs" />
-    <Compile Include="..\TEdit\Configuration\PaintToolPreferences.cs" Link="Services\PaintToolPreferences.cs" />
-    <Compile Include="..\TEdit\Configuration\ContentVersionFilter.cs" Link="Services\ContentVersionFilter.cs" />
     <Compile Include="..\TEdit\Render\WorldGrid.cs" Link="Controls\WorldRenderEngine\Shared\WorldGrid.cs" />
-    <Compile Include="..\TEdit\Editor\Plugins\PerlinNoise.cs" Link="Services\Plugins\PerlinNoise.cs" />
     <EmbeddedResource Include="..\TEdit\MapColors.xml" LogicalName="TEdit5.MapColors.xml" />
-    <Compile Include="..\TEdit\Editor\Plugins\ReplayPluginFile.cs;..\TEdit\Editor\Plugins\ReplayPluginPlayer.cs" Link="Services\Plugins\%(Filename)%(Extension)" />
     <Compile Include="..\TEdit\Export\PngExporter.cs;..\TEdit\Export\LeafletTileExporter.cs" Link="Export\%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\TEdit\Images\favicon-96x96.png" LogicalName="TEdit.Images.favicon-96x96.png" />
     <EmbeddedResource Include="..\TEdit\Images\Overlays\spawn_marker.png;..\TEdit\Images\Overlays\dungeon_marker.png;..\TEdit\Images\Overlays\grid.png"
@@ -93,15 +87,6 @@
              Link="Controls\WorldRenderEngine\Shared\%(Filename)%(Extension)" />
     <Compile Include="..\TEdit\Render\BlendRules.cs;..\TEdit\Render\GlowMaskData.cs;..\TEdit\ViewModel\FilterManager.cs"
              Link="Controls\WorldRenderEngine\Shared\%(Filename)%(Extension)" />
-    <Compile Include="..\TEdit\Scripting\ScriptApiMetadata.cs;..\TEdit\Scripting\ScriptApiDocGenerator.cs"
-             Link="Scripting\%(Filename)%(Extension)" />
-    <EmbeddedResource Include="..\TEdit\Scripting\Examples\*.js;..\TEdit\Scripting\Examples\*.lua"
-                      Link="Scripting\Examples\%(Filename)%(Extension)" />
-    <Compile Include="..\TEdit\Scripting\Engine\*.cs" Link="Scripting\Engine\%(Filename)%(Extension)" />
-    <Compile Include="..\TEdit\Scripting\Api\*.cs" Exclude="..\TEdit\Scripting\Api\ToolsApi.cs"
-             Link="Scripting\Api\%(Filename)%(Extension)" />
-    <Compile Include="..\TEdit\Scripting\Execution\*.cs" Exclude="..\TEdit\Scripting\Execution\WorldViewModelScriptHost.cs"
-             Link="Scripting\Execution\%(Filename)%(Extension)" />
     <Compile Include="..\TEdit\ViewModel\WorldEntryViewModel.cs;..\TEdit\ViewModel\BackupEntryViewModel.cs" Link="ViewModels\Shared\%(Filename)%(Extension)" />
     <Compile Include="..\TEdit\UI\MouseTile.cs" Link="ViewModels\Shared\MouseTile.cs" />
     <Compile Include="..\TEdit\ViewModel\PointItem.cs" Link="ViewModels\Shared\PointItem.cs" />

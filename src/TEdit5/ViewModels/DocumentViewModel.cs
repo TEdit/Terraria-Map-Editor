@@ -1,14 +1,13 @@
+using TEdit5.Services;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Linq;
-using System.Reactive.Disposables;
 using System.Threading.Tasks;
 using Avalonia;
 using TEdit.Geometry;
 using TEdit.Editor;
 using TEdit.Editor.Clipboard;
+using TEdit.Editor.Session;
 using TEdit.Editor.Undo;
 using TEdit.Terraria;
 using TEdit.ViewModel;
@@ -23,20 +22,12 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
     [Reactive] private int _minZoom = 7;
     [Reactive] private int _maxZoom = 6400;
     [Reactive] private Point _cursorTileCoordinate;
-    [Reactive] private string? _filePath;
-    [Reactive] private bool _isModified;
-    [Reactive] private string? _operation;
-    private bool _propertiesChanged;
-    private UndoHistoryEntry? _savedEdit;
-    private UndoHistoryEntry? _autosavedEdit;
-    private bool _pendingAutosave;
-    internal bool NeedsAutosave => _pendingAutosave || CurrentEdit != _autosavedEdit;
+    public EditorSession Session { get; }
+    public string? FilePath { get => Session.FilePath; set => Session.FilePath = value; }
+    public bool IsModified => Session.IsModified;
+    public string? Operation => Session.Operations.PublishedName;
+    internal bool NeedsAutosave => Session.NeedsAutosave;
 
-    internal void MarkAutosaved()
-    {
-        _autosavedEdit = CurrentEdit;
-        _pendingAutosave = false;
-    }
     private Action<int, int>? _focus;
     private Action<int, bool>? _zoomHandler;
 
@@ -44,15 +35,15 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
     public LayerSettings Layers => ToolSelection.Layers;
     public PasteOptions PasteOptions { get; } = new();
     public bool InstantPaste { get => ToolSelection.InstantPaste; set => ToolSelection.InstantPaste = value; }
-    public TilePicker TilePicker { get; }
-    public Selection Selection { get; } = new();
-    public World World { get; }
+    public TilePicker TilePicker => Session.TilePicker;
+    public Selection Selection => Session.Selection;
+    public World World => Session.World;
     public Services.WorldViewStateStore WorldViews { get; internal set; } = new();
     internal TEdit.Configuration.ContentVersionPreference? ContentPreference { get; set; }
     internal event Action? Saved;
-    internal string? OriginalBackupPath { get; set; }
-    public WorldEditor WorldEditor { get; }
-    public UndoManager UndoManager { get; }
+    internal string? OriginalBackupPath { get => Session.OriginalBackupPath; set => Session.OriginalBackupPath = value; }
+    public WorldEditor WorldEditor => Session.WorldEditor;
+    public UndoManager UndoManager => Session.UndoManager;
     public InspectionState Inspection { get; }
     public ObservableCollection<ClipboardBuffer> Schematics { get; } = [];
     [Reactive] private ClipboardBuffer? _selectedSchematic;
@@ -69,31 +60,47 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
     {
         if (!Selection.IsActive || Paste != null || Operation != null) return;
         ToolSelection.FinishGesture();
-        var area = Selection.SelectionArea;
-        World.ClearArea(area, UndoManager, (x, y) => NotifyRegion(x, y));
-        UndoManager.SaveUndo(label);
+        Session.DeleteSelection(label);
     }
     public event Action<SidebarTab>? PanelRequested;
     [Reactive] private Func<string, int, IProgress<ProgressChangedEventArgs>?, Task>? _exportSelection;
     [Reactive] private Func<string, RectangleInt32, IProgress<ProgressChangedEventArgs>?, Task<bool>>? _exportMapTilesAction;
     public Action<int, int, bool>? PanRequested { get; set; }
     public System.Threading.CancellationToken ExportCancellation { get; internal set; }
-    public event NotifyTileChanged? TilesChanged;
+    public event NotifyTileChanged? TilesChanged
+    {
+        add => Session.TilesChanged += value;
+        remove => Session.TilesChanged -= value;
+    }
     public bool CanFocus => _focus != null;
 
     public DocumentViewModel(World world, ToolSelectionViewModel toolSelection, TilePicker tilePicker)
     {
-        World = world;
-        Inspection = new(this);
         ToolSelection = toolSelection;
-        TilePicker = tilePicker;
-        UndoManager = new UndoManager(world, NotifyRegion, RefreshModified);
-        WorldEditor = new WorldEditor(tilePicker, toolSelection.MaskSettings, world, Selection, UndoManager, NotifyRegion)
+        Session = new EditorSession(world, toolSelection.Operations, new TemporaryUndoStorage(),
+            tilePicker, toolSelection.MaskSettings, toolSelection.Brush, toolSelection.Settings,
+            GetSpriteCatalog)
         {
-            Brush = toolSelection.Brush
+            ReportProgressAsync = async (_, _) => await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(
+                () => { }, Avalonia.Threading.DispatcherPriority.Background),
+            TextureSize = id =>
+            {
+                if (!AppTextures.IsAvailable) return default;
+                using var texture = AppTextures.Open($"Tiles_{id}");
+                return (texture?.Width ?? 0, texture?.Height ?? 0);
+            }
         };
-        world.PropertyChanged += WorldChanged;
+        Inspection = new(this);
+        Session.PropertyChanged += SessionChanged;
+        Session.Operations.StateChanged += OperationChanged;
     }
+
+    private TEdit.Editor.Interaction.ISpriteCatalog GetSpriteCatalog() => Inspection.GetSprites(this);
+
+    private void SessionChanged(object? sender, PropertyChangedEventArgs args) =>
+        this.RaisePropertyChanged(args.PropertyName);
+
+    private void OperationChanged() => this.RaisePropertyChanged(nameof(Operation));
 
     public void SetFocusHandler(Action<int, int>? focus)
     {
@@ -109,41 +116,22 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
         else Zoom = Math.Clamp((int)Math.Round(Zoom * (direction > 0 ? 2.0 : .5)), MinZoom, MaxZoom);
     }
     public void OpenPanel(SidebarTab id) => PanelRequested?.Invoke(id);
-    public void NotifyRegion(int x, int y, int height = 1, int width = 1) => TilesChanged?.Invoke(x, y, height, width);
+    public void NotifyRegion(int x, int y, int height = 1, int width = 1) => Session.NotifyRegion(x, y, height, width);
 
-    public IDisposable? TryBeginOperation(string text)
-    {
-        if (Operation != null) return null;
-        Operation = text;
-        return Disposable.Create(() => Operation = null);
-    }
+    public EditorOperation? TryBeginOperation(string text, bool allowReentry = false) =>
+        EditorOperation.TryStart(Session.Operations, text, allowReentry);
 
-    private UndoHistoryEntry? CurrentEdit => UndoManager.CurrentEdit;
-
-    private void RefreshModified() => IsModified = _propertiesChanged || CurrentEdit != _savedEdit;
-
-    private void WorldChanged(object? sender, PropertyChangedEventArgs args)
-    {
-        if (Operation == null && args.PropertyName != nameof(World.LastSave))
-            MarkModified();
-    }
-
-    public void MarkModified()
-    {
-        _pendingAutosave = true;
-        _propertiesChanged = true;
-        IsModified = true;
-    }
+    public void MarkModified() => Session.MarkModified();
 
     public void MarkSaved(string filePath)
     {
-        OriginalBackupPath = null;
-        FilePath = filePath;
+        Session.MarkSaved(filePath);
+        OnSaved();
+    }
+
+    internal void OnSaved()
+    {
         SaveContentVersion();
-        _propertiesChanged = false;
-        _savedEdit = CurrentEdit;
-        MarkAutosaved();
-        RefreshModified();
         Saved?.Invoke();
     }
 
@@ -155,29 +143,15 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
 
     public void NavigateHistory(int target)
     {
-        if (Operation == null) ReplayHistory(target);
+        if (Operation == null && Paste == null) ReplayHistory(target);
     }
 
-    // The caller owns the document operation. Returns the number of distinct tiles restored.
-    internal int ReplayHistory(int target)
-    {
-        if (target < 0 || target > UndoManager.History.Count) return 0;
-        var tiles = new HashSet<Vector2Int32>();
-        while (UndoManager.CurrentIndex != target)
-        {
-            int before = UndoManager.CurrentIndex;
-            var changed = before > target ? UndoManager.Undo() : UndoManager.Redo();
-            if (before == UndoManager.CurrentIndex) break;
-            foreach (var p in changed) NotifyRegion(p.X, p.Y, 1, 1);
-            tiles.UnionWith(changed);
-        }
-        RefreshModified();
-        return tiles.Count;
-    }
+    internal int ReplayHistory(int target) => Session.ReplayHistory(target);
 
     public void Dispose()
     {
-        World.PropertyChanged -= WorldChanged;
-        WorldEditor.Dispose();
+        Session.Operations.StateChanged -= OperationChanged;
+        Session.PropertyChanged -= SessionChanged;
+        Session.Dispose();
     }
 }

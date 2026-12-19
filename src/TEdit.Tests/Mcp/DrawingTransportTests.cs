@@ -23,7 +23,7 @@ public class DrawingTransportTests
         var world = ExecutionWorldFixture.Create();
         var vm = await ui.InvokeAsync(() => new WorldViewModel { IsAutoSaveEnabled = false, CurrentWorld = world });
         var temp = Directory.CreateTempSubdirectory("tedit-draw-");
-        var host = new McpServerService(vm, ui, temp.FullName);
+        var host = new McpServerService(new WpfMcpEditor(vm, ui), temp.FullName);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         try
         {

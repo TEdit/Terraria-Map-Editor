@@ -1,9 +1,9 @@
+using TEdit.Editor.Session;
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Threading.Tasks;
-using TEdit.Terraria;
 using TEdit5.Platform;
 using TEdit5.ViewModels;
 
@@ -17,23 +17,19 @@ internal sealed class BrowserDocumentService(EditorPreferences preferences) : ID
 {
     private readonly DocumentService _files = new(preferences);
 
+    public SessionFiles Files => _files.Files;
     public ObservableCollection<DocumentViewModel> Documents => _files.Documents;
 
-    public Task<World> OpenAsync(string path, IProgress<ProgressChangedEventArgs> progress) => _files.OpenAsync(path, progress);
-
-    public async Task SaveAsync(DocumentViewModel document, string path, IProgress<ProgressChangedEventArgs> progress,
-        SaveTarget? target = null)
+    public async Task SaveAsync(DocumentViewModel document, WorldSave save, IProgress<ProgressChangedEventArgs> progress)
     {
-        await _files.SaveAsync(document, path, progress, target);
+        await _files.SaveAsync(document, save, progress);
+        string path = save.Path;
         BrowserFiles.Download(path);
         string sidecar = DocumentService.SidecarPath(path);
         if (File.Exists(sidecar)) BrowserFiles.Download(sidecar);
         await BrowserFiles.SyncAsync();
     }
 
-    public async Task AutosaveAsync(DocumentViewModel document, IProgress<ProgressChangedEventArgs> progress)
-    {
-        await _files.AutosaveAsync(document, progress);
-        await BrowserFiles.SyncAsync();
-    }
+    public Task AutosaveAsync(DocumentViewModel document, IProgress<ProgressChangedEventArgs> progress) =>
+        Files.AutosaveAsync(document.Session, progress, BrowserFiles.SyncAsync);
 }

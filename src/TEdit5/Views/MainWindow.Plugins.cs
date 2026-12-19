@@ -1,3 +1,5 @@
+using TEdit.Editor.Session;
+using TEdit.Editor.Edits;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -83,8 +85,8 @@ public partial class MainWindow
         await EditAsync(doc, (d, token) => PluginEdits.RemoveChestsAsync(d, unlockedOnly, token));
     }
 
-    private Task EditAsync(DocumentViewModel doc, Func<DocumentViewModel, CancellationToken, Task> edit) =>
-        RunPluginWorkAsync(doc.Operation!, token => PluginEdits.ApplyAsync(doc, doc.Operation!, edit, token));
+    private Task EditAsync(DocumentViewModel doc, Func<EditorSession, CancellationToken, Task> edit) =>
+        RunPluginWorkAsync(doc.Operation!, token => PluginEdits.ApplyAsync(doc.Session, doc.Operation!, edit, token));
 
     private async Task RenderPlayerMapAsync(DocumentViewModel doc)
     {
