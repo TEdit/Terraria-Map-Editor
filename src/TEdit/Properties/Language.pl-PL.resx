@@ -60,45 +60,45 @@
             : and then encoded with base64 encoding.
     -->
   <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
-    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
     <xsd:element name="root" msdata:IsDataSet="true">
       <xsd:complexType>
         <xsd:choice maxOccurs="unbounded">
           <xsd:element name="metadata">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0"/>
               </xsd:sequence>
-              <xsd:attribute name="name" use="required" type="xsd:string" />
-              <xsd:attribute name="type" type="xsd:string" />
-              <xsd:attribute name="mimetype" type="xsd:string" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" use="required" type="xsd:string"/>
+              <xsd:attribute name="type" type="xsd:string"/>
+              <xsd:attribute name="mimetype" type="xsd:string"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="assembly">
             <xsd:complexType>
-              <xsd:attribute name="alias" type="xsd:string" />
-              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="alias" type="xsd:string"/>
+              <xsd:attribute name="name" type="xsd:string"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="data">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
-              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
-              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="resheader">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="name" type="xsd:string" use="required"/>
             </xsd:complexType>
           </xsd:element>
         </xsd:choice>
@@ -930,7 +930,7 @@ Naciśnij spróbuj ponownie aby wybrać nowy folder lub anuluj aby użyć {0} ja
     <value>Rosyjski</value>
   </data>
   <data name="menu_language_zh" xml:space="preserve">
-    <value>中文 (简体)</value>
+    <value>中文</value>
   </data>
   <data name="menu_language_zh_hant" xml:space="preserve">
     <value>中文 (繁體)</value>
@@ -1014,7 +1014,7 @@ Naciśnij spróbuj ponownie aby wybrać nowy folder lub anuluj aby użyć {0} ja
     <value>Nakładka Granicy Świata</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>Wklej do zaznaczonych miejsc</value>
+    <value>Paste to selected slots</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>Pluginy</value>
@@ -1270,16 +1270,16 @@ Naciśnij spróbuj ponownie aby wybrać nowy folder lub anuluj aby użyć {0} ja
     <value>Wybór płytek</value>
   </data>
   <data name="palette_changes" xml:space="preserve">
-    <value>Zmienia {0}</value>
+    <value>Changes {0}</value>
   </data>
   <data name="palette_eyedropper" xml:space="preserve">
-    <value>Pipeta</value>
+    <value>Eyedropper</value>
   </data>
   <data name="palette_eyedropper_hint" xml:space="preserve">
-    <value>Wyłączenie nie usuwa masek. Kliknięcie prawym przyciskiem pipety włącza wtedy dopasowanie niestandardowe. Aby usunąć maski, wybierz Wyczyść wszystko.</value>
+    <value>Off keeps current masks. Right-clicking with the eyedropper switches Off to Match Custom. Use Clear All to remove masks.</value>
   </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>Wyłącz maskę pomija typ ściany przy dopasowaniu. Aby zachować ściany, wyłącz opcję Ściana w panelu Wybór płytek. Farba i powłoki ścian mają osobne przełączniki.</value>
+    <value>Disable Mask ignores wall type when matching. To preserve walls, turn off Wall in Tile Picker. Wall paint and coatings have separate switches.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>Paleta kolorów</value>
@@ -2158,6 +2158,43 @@ Naciśnij spróbuj ponownie aby wybrać nowy folder lub anuluj aby użyć {0} ja
   <data name="settings_enable_player_editor_desc" xml:space="preserve">
     <value>Pokaż kartę edytora gracza na pasku bocznym, aby edytować pliki gracza .plr (funkcja eksperymentalna)</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>Przy zapisywaniu ustawień ponownie wyszukaj tekstury gry Terraria i modów</value>
+  </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>Error reports help improve TEdit’s stability.</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>What a report includes
+  • Category of the unhandled error, TEdit version, operating system family and UTC time
+
+What a report leaves out
+  • Error messages, stack traces, files, paths and account details
+
+Microsoft Application Insights receives the report. Microsoft sees your IP address when TEdit connects. You can change your choice in Settings under Privacy.
+
+Would you like to enable error reporting?</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>W przypadku nieobsłużonego błędu usługa Microsoft Application Insights otrzymuje kategorię błędu, wersję aplikacji TEdit, rodzinę systemu operacyjnego i czas wystąpienia błędu. Przy nawiązywaniu połączenia firma Microsoft otrzymuje Twój adres IP. Raporty nie zawierają komunikatów o błędach, śladów stosu, plików ani danych konta. Wysyłanie raportów jest dobrowolne. Możesz zmienić decyzję w sekcji Prywatność w ustawieniach.</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>Interesuje mnie anonimowe zgłaszanie błędów</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>What TEdit saves on this device
+  • Yes or No records whether you’re interested.
+  • Closing this window leaves the question unanswered.
+
+What TEdit sends
+  • This version sends no error reports.
+  • Neither answer gives permission to send reports now or later.
+
+Would you be interested in anonymous error reporting?</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>Ta wersja zapisuje tylko Twój wybór. Nie wysyła żadnych raportów.</value>
+  </data>
   <data name="settings_error_reporting" xml:space="preserve">
     <value>Włącz Raportowanie Błędów</value>
   </data>
@@ -2346,6 +2383,57 @@ Naciśnij spróbuj ponownie aby wybrać nowy folder lub anuluj aby użyć {0} ja
   </data>
   <data name="settings_terraria_path" xml:space="preserve">
     <value>Ścieżka zawartości Terrarii</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>Folder lokalnych modów</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>Folder zawierający lokalne mody tModLoadera.</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>Obraz PNG</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>Mężczyzna (domyślny)</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>Mężczyzna (naklejka)</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>Mężczyzna (gangster)</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>Mężczyzna (płaszcz)</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>Kobieta (domyślna)</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>Kobieta (naklejka)</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>Kobieta (gangsterka)</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>Kobieta (płaszcz)</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>Sukienka</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>Kobieta (sukienka)</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>Nadpisać {0}? Kopia zapasowa zostanie zachowana obok pliku świata.</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Świat z Windows Phone w wersji 1.2.4.3</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>Wyeksportowano tekstury ({0}) do {1}</value>
   </data>
   <data name="settings_terraria_path_desc" xml:space="preserve">
     <value>Ścieżka do folderu Content Terrarii do ładowania tekstur</value>
@@ -4064,6 +4152,9 @@ Czy chcesz włączyć raportowanie błędów?</value>
     <value>Usunąć kopię zapasową?
 {0}</value>
   </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>Usunąć pliki z pamięci podręcznej w liczbie {0:N0} ({1})? Spowoduje to usunięcie kopii zapasowych i automatycznych zapisów aplikacji TEdit. Pliki światów gry Terraria i pliki .bak pozostaną bez zmian.</value>
+  </data>
   <data name="dialog_clear_cache_title" xml:space="preserve">
     <value>Wyczyść pamięć podręczną TEdit</value>
   </data>
@@ -4149,6 +4240,30 @@ Sprawdź, czy ten folder istnieje i czy TEdit ma do niego dostęp do odczytu.
   </data>
   <data name="settings_filter_mode_desc" xml:space="preserve">
     <value>Domyślny tryb filtrowania przy stosowaniu filtrów kafelków, ścian, cieczy i przewodów</value>
+  </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>Wersja zawartości</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>Filtruje listy wyboru i wyniki wyszukiwania dla tego świata. Świat i wersja jego zapisu pozostają bez zmian.</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>Najnowsza</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>Zablokuj na wersji świata</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>Konkretna wersja</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>Filtruj kafelki według wersji świata w światach bez modów</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>Filtruj kafelki według wersji świata w światach tModLoader</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>Automatycznie ogranicza listy wyboru i wyniki wyszukiwania do wczytanej wersji, chyba że ten świat ma własne ustawienie.</value>
   </data>
   <data name="settings_darken_amount" xml:space="preserve">
     <value>Stopień przyciemnienia</value>
@@ -4971,7 +5086,7 @@ Błąd:
     <value>العربية</value>
   </data>
   <data name="enum_LanguageSelection_Chinese" xml:space="preserve">
-    <value>中文 (简体)</value>
+    <value>中文</value>
   </data>
   <data name="enum_LanguageSelection_ChineseTraditional" xml:space="preserve">
     <value>中文 (繁體)</value>
@@ -5526,7 +5641,7 @@ Błąd:
     <value>Włącz lokalny serwer MCP</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>Zezwalaj na edycję, cofanie i zapisywanie</value>
+    <value>Allow edits, undo and saving</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>Port (1024–65535)</value>
@@ -5598,7 +5713,7 @@ Błąd:
     <value>Zezwalaj również na skrypty JavaScript i Lua</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>Nasłuchiwanie · edycja i skrypty włączone</value>
+    <value>Listening · edits and scripts enabled</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>Udostępnij dostęp bez tokenu wszystkim lokalnym klientom</value>
@@ -5607,7 +5722,7 @@ Błąd:
     <value>Połącz się z TEdit pod adresem {0} przez Streamable HTTP bez uwierzytelniania. Sprawdź połączenie za pomocą get_status.</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>Aktywny · edycja dozwolona</value>
+    <value>Listening · edits enabled</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>Połącz agenta</value>
@@ -5927,121 +6042,6 @@ Przed udostępnieniem sprawdź, czy w dziennikach nie ma ścieżek do plików an
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
   </data>
-  <data name="settings_content_version" xml:space="preserve">
-    <value>Wersja zawartości</value>
-  </data>
-  <data name="settings_content_version_desc" xml:space="preserve">
-    <value>Filtruje listy wyboru i wyniki wyszukiwania dla tego świata. Świat i wersja jego zapisu pozostają bez zmian.</value>
-  </data>
-  <data name="settings_content_version_latest" xml:space="preserve">
-    <value>Najnowsza</value>
-  </data>
-  <data name="settings_content_version_world" xml:space="preserve">
-    <value>Zablokuj na wersji świata</value>
-  </data>
-  <data name="settings_content_version_specific" xml:space="preserve">
-    <value>Konkretna wersja</value>
-  </data>
-  <data name="settings_filter_vanilla_world" xml:space="preserve">
-    <value>Filtruj kafelki według wersji świata w światach bez modów</value>
-  </data>
-  <data name="settings_filter_tmodloader_world" xml:space="preserve">
-    <value>Filtruj kafelki według wersji świata w światach tModLoader</value>
-  </data>
-  <data name="settings_filter_world_desc" xml:space="preserve">
-    <value>Automatycznie ogranicza listy wyboru i wyniki wyszukiwania do wczytanej wersji, chyba że ten świat ma własne ustawienie.</value>
-  </data>
-  <data name="settings_rescan_textures" xml:space="preserve">
-    <value>Przy zapisywaniu ustawień ponownie wyszukaj tekstury gry Terraria i modów</value>
-  </data>
-  <data name="telemetry_avalonia_intro" xml:space="preserve">
-    <value>Raporty o błędach pomagają poprawić stabilność TEdit.</value>
-  </data>
-  <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>Co zawiera raport
-  • Kategoria nieobsłużonego błędu, wersja TEdit, rodzina systemu operacyjnego i czas UTC
-
-Czego raport nie zawiera
-  • Komunikatów o błędach, śladów stosu, plików, ścieżek i danych konta
-
-Raport trafia do usługi Microsoft Application Insights. Podczas połączenia firma Microsoft widzi Twój adres IP. Wybór możesz zmienić w ustawieniach w sekcji Prywatność.
-
-Czy chcesz włączyć raportowanie błędów?</value>
-  </data>
-  <data name="telemetry_avalonia_details" xml:space="preserve">
-    <value>W przypadku nieobsłużonego błędu usługa Microsoft Application Insights otrzymuje kategorię błędu, wersję aplikacji TEdit, rodzinę systemu operacyjnego i czas wystąpienia błędu. Przy nawiązywaniu połączenia firma Microsoft otrzymuje Twój adres IP. Raporty nie zawierają komunikatów o błędach, śladów stosu, plików ani danych konta. Wysyłanie raportów jest dobrowolne. Możesz zmienić decyzję w sekcji Prywatność w ustawieniach.</value>
-  </data>
-  <data name="telemetry_local_interest" xml:space="preserve">
-    <value>Interesuje mnie anonimowe zgłaszanie błędów</value>
-  </data>
-  <data name="telemetry_local_question" xml:space="preserve">
-    <value>Co TEdit zapisuje na tym urządzeniu
-  • Odpowiedź „Tak” lub „Nie” określa, czy ta funkcja Cię interesuje.
-  • Zamknięcie okna pozostawia pytanie bez odpowiedzi.
-
-Co TEdit wysyła
-  • Ta wersja nie wysyła raportów o błędach.
-  • Żadna z odpowiedzi nie upoważnia do wysyłania raportów teraz ani w przyszłości.
-
-Czy interesuje Cię anonimowe raportowanie błędów?</value>
-  </data>
-  <data name="telemetry_local_only" xml:space="preserve">
-    <value>Ta wersja zapisuje tylko Twój wybór. Nie wysyła żadnych raportów.</value>
-  </data>
-  <data name="settings_mod_folder" xml:space="preserve">
-    <value>Folder lokalnych modów</value>
-  </data>
-  <data name="settings_mod_folder_desc" xml:space="preserve">
-    <value>Folder zawierający lokalne mody tModLoadera.</value>
-  </data>
-  <data name="export_png_filter" xml:space="preserve">
-    <value>Obraz PNG</value>
-  </data>
-  <data name="player_skin_0" xml:space="preserve">
-    <value>Mężczyzna (domyślny)</value>
-  </data>
-  <data name="player_skin_1" xml:space="preserve">
-    <value>Mężczyzna (naklejka)</value>
-  </data>
-  <data name="player_skin_2" xml:space="preserve">
-    <value>Mężczyzna (gangster)</value>
-  </data>
-  <data name="player_skin_3" xml:space="preserve">
-    <value>Mężczyzna (płaszcz)</value>
-  </data>
-  <data name="player_skin_4" xml:space="preserve">
-    <value>Kobieta (domyślna)</value>
-  </data>
-  <data name="player_skin_5" xml:space="preserve">
-    <value>Kobieta (naklejka)</value>
-  </data>
-  <data name="player_skin_6" xml:space="preserve">
-    <value>Kobieta (gangsterka)</value>
-  </data>
-  <data name="player_skin_7" xml:space="preserve">
-    <value>Kobieta (płaszcz)</value>
-  </data>
-  <data name="player_skin_8" xml:space="preserve">
-    <value>Sukienka</value>
-  </data>
-  <data name="player_skin_9" xml:space="preserve">
-    <value>Kobieta (sukienka)</value>
-  </data>
-  <data name="scripting_overwrite_world" xml:space="preserve">
-    <value>Nadpisać {0}? Kopia zapasowa zostanie zachowana obok pliku świata.</value>
-  </data>
-  <data name="dialog_versioned_world" xml:space="preserve">
-    <value>Terraria v{0}</value>
-  </data>
-  <data name="dialog_windows_phone_world" xml:space="preserve">
-    <value>Świat z Windows Phone w wersji 1.2.4.3</value>
-  </data>
-  <data name="dialog_export_textures_completed" xml:space="preserve">
-    <value>Wyeksportowano tekstury ({0}) do {1}</value>
-  </data>
-  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
-    <value>Usunąć pliki z pamięci podręcznej w liczbie {0:N0} ({1})? Spowoduje to usunięcie kopii zapasowych i automatycznych zapisów aplikacji TEdit. Pliki światów gry Terraria i pliki .bak pozostaną bez zmian.</value>
-  </data>
   <data name="wind_speed_mph_format" xml:space="preserve">
     <value>{0} mil/h</value>
   </data>
@@ -6146,6 +6146,7 @@ Czy interesuje Cię anonimowe raportowanie błędów?</value>
   </data>
   <data name="renderer_wayland_start_failed" xml:space="preserve">
     <value>Nie udało się uruchomić Waylanda. Jeśli jest dostępny X11 lub XWayland, uruchom aplikację ponownie bez opcji --wayland. W przeciwnym razie sprawdź poniższe wymagania dotyczące kompozytora.</value>
+    <comment>Keep the command-line flag --wayland untranslated. The compositor error follows this message.</comment>
   </data>
   <data name="renderer_benchmark_title" xml:space="preserve">
     <value>TEdit • Test wydajności Avalonia</value>
@@ -6155,6 +6156,7 @@ Czy interesuje Cię anonimowe raportowanie błędów?</value>
   </data>
   <data name="renderer_reference_title" xml:space="preserve">
     <value>TEdit • Wzorzec MonoGame {0}</value>
+    <comment>{0} is the graphics backend name, for example DesktopGL.</comment>
   </data>
   <data name="plugin_replay_unsaved" xml:space="preserve">
     <value>Zapisać bieżące nagranie powtórki przed zamknięciem?</value>
@@ -6193,28 +6195,28 @@ Czy interesuje Cię anonimowe raportowanie błędów?</value>
     <value>Przenośna wersja ZIP tylko powiadamia o aktualizacjach. Wybierz „Wyłączone”, aby nie sprawdzać ich przy uruchamianiu.</value>
   </data>
   <data name="browser_save_name" xml:space="preserve">
-    <value>Nazwa pliku</value>
+    <value>File name</value>
   </data>
   <data name="browser_save_format" xml:space="preserve">
     <value>Format</value>
   </data>
   <data name="browser_overwrite_prompt" xml:space="preserve">
-    <value>Plik {0} jest już zapisany w tej przeglądarce. Zastąpić go?</value>
+    <value>{0} is already saved in this browser. Replace it?</value>
   </data>
   <data name="browser_storage_failed" xml:space="preserve">
-    <value>TEdit nie mógł zachować plików w tej przeglądarce. Pobierz swój świat przed zamknięciem tej strony. {0}</value>
+    <value>TEdit could not keep your files in this browser. Download your world before you close this page. {0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>Światy zapisane w tej przeglądarce. W przypadku świata tModLoader wybierz razem pliki .wld i .twld.</value>
+    <value>Worlds stored in this browser. For a tModLoader world, select the .wld and .twld files together.</value>
   </data>
   <data name="browser_twld_needs_world" xml:space="preserve">
-    <value>{0} zawiera dane modów świata tModLoader. Wybierz go razem z jego plikiem .wld.</value>
+    <value>{0} is the mod data of a tModLoader world. Select it together with its .wld file.</value>
   </data>
   <data name="browser_copy_world_folder" xml:space="preserve">
-    <value>Kopiuj ścieżkę folderu</value>
+    <value>Copy folder path</value>
   </data>
   <data name="browser_world_folder_copied" xml:space="preserve">
-    <value>Skopiowano {0}. Wklej ją w polu nazwy pliku w oknie wyboru plików.</value>
+    <value>Copied {0}. Paste it into the file name field of the file dialog.</value>
   </data>
   <data name="android_account_tag" xml:space="preserve">
     <value>Account {0}</value>
@@ -6235,7 +6237,7 @@ Czy interesuje Cię anonimowe raportowanie błędów?</value>
     <value>Local Docs</value>
   </data>
   <data name="android_minimap" xml:space="preserve">
-    <value>Minimap</value>
+    <value>Minimapa</value>
   </data>
   <data name="android_press_back_to_exit" xml:space="preserve">
     <value>Press Back again to exit TEdit</value>
@@ -6291,22 +6293,22 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Shizuku service or permission is required to read/write Terraria Players folders on Android.</value>
   </data>
   <data name="frame_text_forest" xml:space="preserve">
-    <value>Forest</value>
+    <value>Las</value>
   </data>
   <data name="frame_text_corrupt" xml:space="preserve">
     <value>Corrupt</value>
   </data>
   <data name="frame_text_jungle" xml:space="preserve">
-    <value>Jungle</value>
+    <value>Dżungla</value>
   </data>
   <data name="frame_text_hallow" xml:space="preserve">
-    <value>Hallow</value>
+    <value>Bajkowy</value>
   </data>
   <data name="frame_text_boreal" xml:space="preserve">
-    <value>Boreal</value>
+    <value>Borealny</value>
   </data>
   <data name="frame_text_crimson" xml:space="preserve">
-    <value>Crimson</value>
+    <value>Szkarłat</value>
   </data>
   <data name="frame_text_underground_jungle" xml:space="preserve">
     <value>Underground Jungle</value>
