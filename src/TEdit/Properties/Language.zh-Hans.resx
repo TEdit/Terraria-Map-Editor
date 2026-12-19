@@ -60,45 +60,45 @@
             : and then encoded with base64 encoding.
     -->
   <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
-    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
     <xsd:element name="root" msdata:IsDataSet="true">
       <xsd:complexType>
         <xsd:choice maxOccurs="unbounded">
           <xsd:element name="metadata">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0"/>
               </xsd:sequence>
-              <xsd:attribute name="name" use="required" type="xsd:string" />
-              <xsd:attribute name="type" type="xsd:string" />
-              <xsd:attribute name="mimetype" type="xsd:string" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" use="required" type="xsd:string"/>
+              <xsd:attribute name="type" type="xsd:string"/>
+              <xsd:attribute name="mimetype" type="xsd:string"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="assembly">
             <xsd:complexType>
-              <xsd:attribute name="alias" type="xsd:string" />
-              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="alias" type="xsd:string"/>
+              <xsd:attribute name="name" type="xsd:string"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="data">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
-              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
-              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="resheader">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="name" type="xsd:string" use="required"/>
             </xsd:complexType>
           </xsd:element>
         </xsd:choice>
@@ -1276,10 +1276,10 @@
     <value>吸管</value>
   </data>
   <data name="palette_eyedropper_hint" xml:space="preserve">
-    <value>关闭预设会保留当前蒙版。关闭时用吸管右键取样会切换到自定义匹配。使用“全部清除”移除蒙版。</value>
+    <value>“关闭”会保留当前覆盖条件。使用吸管右键取样时，会将“关闭”切换为“匹配自定义”。使用“清除全部”可移除覆盖条件。</value>
   </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>禁用蒙版会在匹配时忽略墙壁类型。要保留墙壁，请在图格选择器中关闭墙壁。墙壁油漆与涂层分别控制。</value>
+    <value>“禁用覆盖”会在匹配时忽略墙类型。若要保留墙，请在物块选择器中关闭“墙”。墙油漆与墙涂料有独立开关。</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>调色板</value>
@@ -1585,7 +1585,7 @@
     <value>将方块保留在特殊图格实体下方</value>
   </data>
   <data name="plugin_blockshuffle_keep_supports" xml:space="preserve">
-    <value>保留支撑精灵和图块实体的方块</value>
+    <value>保留支撑物体和图格实体的方块</value>
   </data>
   <data name="plugin_blockshuffle_scope_selection" xml:space="preserve">
     <value>选区</value>
@@ -1603,7 +1603,7 @@
     <value>仅打乱图块</value>
   </data>
   <data name="plugin_blockshuffle_tiles_only_tooltip" xml:space="preserve">
-    <value>随机重排地形方块和空地。墙壁、线路、液体、精灵图和图块实体保持原位。</value>
+    <value>随机重排地形方块和空地。墙、电线、液体、物体和图格实体保持原位。</value>
   </data>
   <data name="plugin_blockshuffle_title" xml:space="preserve">
     <value>随机打乱方块位置</value>
@@ -2158,6 +2158,43 @@
   <data name="settings_enable_player_editor_desc" xml:space="preserve">
     <value>在侧边栏显示玩家编辑器，用于编辑.plr玩家文件（实验性）</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>保存设置时重新扫描 Terraria 和模组纹理</value>
+  </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>错误报告有助于提高 TEdit 的稳定性。</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>报告包含的内容
+  • 未处理错误的类别、TEdit 版本、操作系统类型和 UTC 时间
+
+报告不包含的内容
+  • 错误消息、堆栈跟踪、文件、路径和账户详细信息
+
+报告会发送到 Microsoft Application Insights。TEdit 连接时，Microsoft 会收到你的 IP 地址。你可以随时在设置的“隐私”中更改选择。
+
+是否启用错误报告？</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>发生未处理的错误时，Microsoft Application Insights 会收到错误类别、TEdit 版本、操作系统类型及发生时间。建立连接时，Microsoft 会收到你的 IP 地址。报告不包含错误消息、堆栈跟踪、文件或账户详细信息。你可以自行决定是否发送报告，并可随时在设置的“隐私”中更改此选项。</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>匿名错误报告意向</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>TEdit 在此设备上保存的内容
+  • 选择“是”或“否”会记录你是否对此功能感兴趣。
+  • 关闭此窗口将保留未回答状态。
+
+TEdit 发送的内容
+  • 此版本不会发送任何错误报告。
+  • 无论你如何选择，都不会授权 TEdit 现在或将来发送报告。
+
+你对匿名错误报告感兴趣吗？</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>此版本仅保存你的偏好，不会发送任何报告。</value>
+  </data>
   <data name="settings_error_reporting" xml:space="preserve">
     <value>启用错误报告</value>
   </data>
@@ -2346,6 +2383,57 @@
   </data>
   <data name="settings_terraria_path" xml:space="preserve">
     <value>泰拉瑞亚Content文件夹路径</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>本地模组文件夹</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>包含本地 tModLoader 模组的文件夹。</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>PNG 图像</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>男性（初心者）</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>男性（坚决者）</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>男性（匪徒）</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>男性（外套）</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>女性（初心者）</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>女性（坚决者）</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>女性（匪徒）</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>女性（外套）</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>男性（礼服）</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>女性（礼服）</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>要覆盖 {0} 吗？将在世界文件所在的文件夹中保留备份。</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Windows Phone v1.2.4.3 世界</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>已将 {0} 张纹理导出到 {1}</value>
   </data>
   <data name="settings_terraria_path_desc" xml:space="preserve">
     <value>泰拉瑞亚Content文件夹的路径，用于加载纹理</value>
@@ -2574,7 +2662,7 @@
     <value>通过纹理尺寸自动检测帧网格</value>
   </data>
   <data name="spriteeditor_edit_tooltip" xml:space="preserve">
-    <value>打开该图格的精灵表编辑器</value>
+    <value>打开该图格的物体编辑器</value>
   </data>
   <data name="spriteeditor_frames" xml:space="preserve">
     <value>帧</value>
@@ -4064,6 +4152,9 @@
     <value>删除备份？
 {0}</value>
   </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>要删除 {0:N0} 个缓存文件（{1}）吗？此操作将删除 TEdit 的备份和自动保存文件，不会影响 Terraria 世界文件或 .bak 文件。</value>
+  </data>
   <data name="dialog_clear_cache_title" xml:space="preserve">
     <value>清除 TEdit 缓存</value>
   </data>
@@ -4149,6 +4240,30 @@
   </data>
   <data name="settings_filter_mode_desc" xml:space="preserve">
     <value>应用方块、墙壁、液体和电线筛选器时的默认筛选模式</value>
+  </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>内容版本</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>筛选此世界的选择列表和搜索结果，不会更改世界或其存档版本。</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>最新版</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>锁定为世界版本</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>指定版本</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>在原版世界中按世界版本筛选物块</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>在 tModLoader 世界中按世界版本筛选物块</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>如果未为此世界单独设置版本，则自动将选择列表和搜索结果锁定为已加载的世界版本。</value>
   </data>
   <data name="settings_darken_amount" xml:space="preserve">
     <value>变暗程度</value>
@@ -4397,7 +4512,7 @@
     <value>选择工具</value>
   </data>
   <data name="input_tool_sprite" xml:space="preserve">
-    <value>精灵工具</value>
+    <value>物体工具</value>
   </data>
   <data name="input_tool_hammer" xml:space="preserve">
     <value>锤子工具</value>
@@ -5307,7 +5422,7 @@ TEdit 最大世界尺寸：{1}
     <value>小型碎石（1×1）</value>
   </data>
   <data name="frame_text_flat" xml:space="preserve">
-    <value>平坦</value>
+    <value>平铺</value>
   </data>
   <data name="frame_text_endcap_right" xml:space="preserve">
     <value>右端盖</value>
@@ -5526,7 +5641,7 @@ TEdit 最大世界尺寸：{1}
     <value>启用本地 MCP 服务器</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>允许编辑、撤销和保存</value>
+    <value>Allow edits, undo and saving</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>端口（1024–65535）</value>
@@ -5598,7 +5713,7 @@ TEdit 最大世界尺寸：{1}
     <value>同时允许 JavaScript 和 Lua 脚本</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>正在监听 · 已启用编辑和脚本</value>
+    <value>Listening · edits and scripts enabled</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>允许所有本地客户端无需令牌即可访问</value>
@@ -5607,7 +5722,7 @@ TEdit 最大世界尺寸：{1}
     <value>通过 Streamable HTTP 连接到 {0} 上的 TEdit，无需身份验证。调用 get_status 检查连接。</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>正在监听 · 允许编辑</value>
+    <value>Listening · edits enabled</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>连接智能体</value>
@@ -5820,7 +5935,7 @@ TEdit 最大世界尺寸：{1}
     <value>填充区域</value>
   </data>
   <data name="history_place_sprite" xml:space="preserve">
-    <value>放置精灵图像</value>
+    <value>放置物体</value>
   </data>
   <data name="menu_help_save_diagnostics" xml:space="preserve">
     <value>保存诊断信息 ZIP 文件</value>
@@ -5904,7 +6019,7 @@ TEdit 最大世界尺寸：{1}
     <value>玩家</value>
   </data>
   <data name="sidebar_group_creative" xml:space="preserve">
-    <value>创作</value>
+    <value>旅行</value>
   </data>
   <data name="sidebar_move_panel_up" xml:space="preserve">
     <value>上移面板</value>
@@ -5927,121 +6042,6 @@ TEdit 最大世界尺寸：{1}
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit 无法再访问图形设备。请保存世界，然后重新打开 TEdit，以继续渲染地图。</value>
   </data>
-  <data name="settings_content_version" xml:space="preserve">
-    <value>内容版本</value>
-  </data>
-  <data name="settings_content_version_desc" xml:space="preserve">
-    <value>筛选此世界的选择列表和搜索结果，不会更改世界或其存档版本。</value>
-  </data>
-  <data name="settings_content_version_latest" xml:space="preserve">
-    <value>最新版</value>
-  </data>
-  <data name="settings_content_version_world" xml:space="preserve">
-    <value>锁定为世界版本</value>
-  </data>
-  <data name="settings_content_version_specific" xml:space="preserve">
-    <value>指定版本</value>
-  </data>
-  <data name="settings_filter_vanilla_world" xml:space="preserve">
-    <value>在原版世界中按世界版本筛选物块</value>
-  </data>
-  <data name="settings_filter_tmodloader_world" xml:space="preserve">
-    <value>在 tModLoader 世界中按世界版本筛选物块</value>
-  </data>
-  <data name="settings_filter_world_desc" xml:space="preserve">
-    <value>如果未为此世界单独设置版本，则自动将选择列表和搜索结果锁定为已加载的世界版本。</value>
-  </data>
-  <data name="settings_rescan_textures" xml:space="preserve">
-    <value>保存设置时重新扫描 Terraria 和模组纹理</value>
-  </data>
-  <data name="telemetry_avalonia_intro" xml:space="preserve">
-    <value>错误报告有助于提高 TEdit 的稳定性。</value>
-  </data>
-  <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>报告包含的内容
-  • 未处理错误的类别、TEdit 版本、操作系统类型和时间（UTC）
-
-报告不包含的内容
-  • 错误消息、堆栈跟踪、文件、路径和帐户信息
-
-报告会发送到 Microsoft Application Insights。TEdit 连接时，Microsoft 能看到您的 IP 地址。您可以在设置的“隐私”中更改选择。
-
-您想启用错误报告吗？</value>
-  </data>
-  <data name="telemetry_avalonia_details" xml:space="preserve">
-    <value>发生未处理的错误时，Microsoft Application Insights 会收到错误类别、TEdit 版本、操作系统类型及发生时间。建立连接时，Microsoft 会收到你的 IP 地址。报告不包含错误消息、堆栈跟踪、文件或帐户详细信息。你可以自行决定是否发送报告，并可随时在设置的“隐私”中更改此选项。</value>
-  </data>
-  <data name="telemetry_local_interest" xml:space="preserve">
-    <value>有兴趣匿名报告错误</value>
-  </data>
-  <data name="telemetry_local_question" xml:space="preserve">
-    <value>TEdit 在此设备上保存的内容
-  • 选择“是”或“否”会记录您是否对此功能感兴趣。
-  • 关闭此窗口将保留未回答状态。
-
-TEdit 发送的内容
-  • 此版本不会发送任何错误报告。
-  • 无论您如何选择，都不会授权 TEdit 现在或将来发送报告。
-
-您对匿名错误报告感兴趣吗？</value>
-  </data>
-  <data name="telemetry_local_only" xml:space="preserve">
-    <value>此版本仅保存你的偏好，不会发送任何报告。</value>
-  </data>
-  <data name="settings_mod_folder" xml:space="preserve">
-    <value>本地模组文件夹</value>
-  </data>
-  <data name="settings_mod_folder_desc" xml:space="preserve">
-    <value>包含本地 tModLoader 模组的文件夹。</value>
-  </data>
-  <data name="export_png_filter" xml:space="preserve">
-    <value>PNG 图像</value>
-  </data>
-  <data name="player_skin_0" xml:space="preserve">
-    <value>男性（默认）</value>
-  </data>
-  <data name="player_skin_1" xml:space="preserve">
-    <value>男性（贴纸）</value>
-  </data>
-  <data name="player_skin_2" xml:space="preserve">
-    <value>男性（帮派）</value>
-  </data>
-  <data name="player_skin_3" xml:space="preserve">
-    <value>男性（外套）</value>
-  </data>
-  <data name="player_skin_4" xml:space="preserve">
-    <value>女性（默认）</value>
-  </data>
-  <data name="player_skin_5" xml:space="preserve">
-    <value>女性（贴纸）</value>
-  </data>
-  <data name="player_skin_6" xml:space="preserve">
-    <value>女性（帮派）</value>
-  </data>
-  <data name="player_skin_7" xml:space="preserve">
-    <value>女性（外套）</value>
-  </data>
-  <data name="player_skin_8" xml:space="preserve">
-    <value>连衣裙</value>
-  </data>
-  <data name="player_skin_9" xml:space="preserve">
-    <value>女性（连衣裙）</value>
-  </data>
-  <data name="scripting_overwrite_world" xml:space="preserve">
-    <value>要覆盖 {0} 吗？将在世界文件所在的文件夹中保留备份。</value>
-  </data>
-  <data name="dialog_versioned_world" xml:space="preserve">
-    <value>Terraria v{0}</value>
-  </data>
-  <data name="dialog_windows_phone_world" xml:space="preserve">
-    <value>Windows Phone v1.2.4.3 世界</value>
-  </data>
-  <data name="dialog_export_textures_completed" xml:space="preserve">
-    <value>已将 {0} 张纹理导出到 {1}</value>
-  </data>
-  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
-    <value>要删除 {0:N0} 个缓存文件（{1}）吗？此操作将删除 TEdit 的备份和自动保存文件，不会影响 Terraria 世界文件或 .bak 文件。</value>
-  </data>
   <data name="wind_speed_mph_format" xml:space="preserve">
     <value>{0} 英里/小时</value>
   </data>
@@ -6052,13 +6052,13 @@ TEdit 发送的内容
     <value>Lua</value>
   </data>
   <data name="player_editor_discard_changes" xml:space="preserve">
-    <value>要放弃对此角色所做的未保存更改吗？</value>
+    <value>要放弃对此玩家的未保存更改吗？</value>
   </data>
   <data name="player_editor_file_exists" xml:space="preserve">
-    <value>请使用新文件名保存角色副本。</value>
+    <value>请选择新文件名以保存玩家副本。</value>
   </data>
   <data name="player_editor_confirm_save" xml:space="preserve">
-    <value>要覆盖 {0} 吗？将在角色文件所在的文件夹中保留备份。</value>
+    <value>要覆盖 {0} 吗？将在玩家文件旁保留备份。</value>
   </data>
   <data name="player_color_hue" xml:space="preserve">
     <value>H</value>
@@ -6070,10 +6070,10 @@ TEdit 发送的内容
     <value>L</value>
   </data>
   <data name="player_slot_vanity" xml:space="preserve">
-    <value>时装{0}</value>
+    <value>时装 {0}</value>
   </data>
   <data name="player_slot_accessory" xml:space="preserve">
-    <value>饰品 {0}</value>
+    <value>配饰 {0}</value>
   </data>
   <data name="player_slot_pet" xml:space="preserve">
     <value>宠物</value>
@@ -6085,7 +6085,7 @@ TEdit 发送的内容
     <value>矿车</value>
   </data>
   <data name="player_slot_hook" xml:space="preserve">
-    <value>抓钩</value>
+    <value>钩爪</value>
   </data>
   <data name="player_buff_format" xml:space="preserve">
     <value>增益 #{0}</value>
@@ -6146,15 +6146,17 @@ TEdit 发送的内容
   </data>
   <data name="renderer_wayland_start_failed" xml:space="preserve">
     <value>无法启动 Wayland。如果可以使用 X11 或 XWayland，请去掉 --wayland 参数后重新启动。否则，请查看下方的合成器要求。</value>
+    <comment>Keep the command-line flag --wayland untranslated. The compositor error follows this message.</comment>
   </data>
   <data name="renderer_benchmark_title" xml:space="preserve">
     <value>TEdit • Avalonia 基准测试</value>
   </data>
   <data name="renderer_preview_title" xml:space="preserve">
-    <value>TEdit • 只读精灵预览 • 拖动平移，滚动缩放</value>
+    <value>TEdit • 只读物体预览 • 拖动平移，滚动缩放</value>
   </data>
   <data name="renderer_reference_title" xml:space="preserve">
-    <value>TEdit • MonoGame {0} 参考</value>
+    <value>TEdit • MonoGame {0} 对照窗口</value>
+    <comment>{0} is the graphics backend name, for example DesktopGL.</comment>
   </data>
   <data name="plugin_replay_unsaved" xml:space="preserve">
     <value>关闭前要保存当前录制的回放吗？</value>
@@ -6190,78 +6192,78 @@ TEdit 发送的内容
     <value>下载 {0}</value>
   </data>
   <data name="settings_update_zip_desc" xml:space="preserve">
-    <value>便携 ZIP 版仅提供更新通知。选择“禁用”可关闭启动时检查。</value>
+    <value>便携 ZIP 版仅提供更新通知。选择“已禁用”可关闭启动时检查。</value>
   </data>
   <data name="browser_save_name" xml:space="preserve">
-    <value>文件名</value>
+    <value>File name</value>
   </data>
   <data name="browser_save_format" xml:space="preserve">
-    <value>格式</value>
+    <value>Format</value>
   </data>
   <data name="browser_overwrite_prompt" xml:space="preserve">
-    <value>{0} 已保存在此浏览器中。要替换吗？</value>
+    <value>{0} is already saved in this browser. Replace it?</value>
   </data>
   <data name="browser_storage_failed" xml:space="preserve">
-    <value>TEdit 无法在此浏览器中保留您的文件。请在关闭此页面之前下载您的世界。{0}</value>
+    <value>TEdit could not keep your files in this browser. Download your world before you close this page. {0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>存储在此浏览器中的世界。打开 tModLoader 世界时，请同时选择 .wld 和 .twld 文件。</value>
+    <value>Worlds stored in this browser. For a tModLoader world, select the .wld and .twld files together.</value>
   </data>
   <data name="browser_twld_needs_world" xml:space="preserve">
-    <value>{0} 是 tModLoader 世界的模组数据。请将它与对应的 .wld 文件一起选择。</value>
+    <value>{0} is the mod data of a tModLoader world. Select it together with its .wld file.</value>
   </data>
   <data name="browser_copy_world_folder" xml:space="preserve">
-    <value>复制文件夹路径</value>
+    <value>Copy folder path</value>
   </data>
   <data name="browser_world_folder_copied" xml:space="preserve">
-    <value>已复制 {0}。请将其粘贴到文件对话框的文件名栏中。</value>
+    <value>Copied {0}. Paste it into the file name field of the file dialog.</value>
   </data>
   <data name="android_account_tag" xml:space="preserve">
-    <value>账号 {0}</value>
+    <value>Account {0}</value>
   </data>
   <data name="android_badge_cn_legacy" xml:space="preserve">
-    <value>国服(旧版)</value>
+    <value>CN (Legacy)</value>
   </data>
   <data name="android_badge_cn_xd" xml:space="preserve">
-    <value>国服(心动)</value>
+    <value>CN (XD)</value>
   </data>
   <data name="android_badge_global" xml:space="preserve">
-    <value>国际版</value>
+    <value>Global</value>
   </data>
   <data name="android_badge_global_paid" xml:space="preserve">
-    <value>国际正式版</value>
+    <value>Global Paid</value>
   </data>
   <data name="android_badge_local_docs" xml:space="preserve">
-    <value>本地文档</value>
+    <value>Local Docs</value>
   </data>
   <data name="android_minimap" xml:space="preserve">
     <value>小地图</value>
   </data>
   <data name="android_press_back_to_exit" xml:space="preserve">
-    <value>再按一次返回键退出 TEdit</value>
+    <value>Press Back again to exit TEdit</value>
   </data>
   <data name="android_shizuku_denied" xml:space="preserve">
-    <value>未获得 Shizuku 授权。可在 Shizuku 应用管理中允许 TEdit 访问后重试。</value>
+    <value>Shizuku permission denied. Grant TEdit access in Shizuku and try again.</value>
   </data>
   <data name="android_shizuku_fallback_prompt" xml:space="preserve">
     <value>{0}
 
-是否改用系统文件选择器 (SAF) 打开世界？</value>
+Open a world with the system file picker (SAF) instead?</value>
   </data>
   <data name="android_shizuku_multi_folders" xml:space="preserve">
-    <value>Shizuku ({0} 个目录) · {1}</value>
+    <value>Shizuku ({0} folders) · {1}</value>
   </data>
   <data name="android_shizuku_no_worlds" xml:space="preserve">
-    <value>Shizuku · 未扫描到 Terraria 世界目录 (Android/data)</value>
+    <value>Shizuku · No Terraria Worlds folder found (Android/data)</value>
   </data>
   <data name="android_shizuku_not_running" xml:space="preserve">
-    <value>未检测到运行中的 Shizuku 服务。请先在 Shizuku 中启动服务，或改用系统文件选择器打开。</value>
+    <value>Shizuku service is not running. Start Shizuku first, or open a world using the system file picker (SAF).</value>
   </data>
   <data name="android_shizuku_too_old" xml:space="preserve">
-    <value>当前 Shizuku 版本过旧（&lt; v11），请更新 Shizuku 后重试。</value>
+    <value>Shizuku version is too old (&lt; v11). Please update Shizuku and retry.</value>
   </data>
   <data name="android_system_file_picker" xml:space="preserve">
-    <value>系统文件选择器 (SAF)</value>
+    <value>System File Picker (SAF)</value>
   </data>
   <data name="android_badge_android_data" xml:space="preserve">
     <value>Android/data</value>
@@ -6270,31 +6272,31 @@ TEdit 发送的内容
     <value>Shizuku · {0}</value>
   </data>
   <data name="android_shizuku_io_error" xml:space="preserve">
-    <value>Shizuku 文件操作失败（退出码 {0}）。请检查 Shizuku 状态后重试。</value>
+    <value>Shizuku file operation failed (exit {0}). Check Shizuku status and try again.</value>
   </data>
   <data name="android_touch_toggle_bar" xml:space="preserve">
-    <value>显示 / 隐藏修饰键 (Shift/Ctrl)</value>
+    <value>Show / Hide modifiers (Shift/Ctrl)</value>
   </data>
   <data name="android_saf_tmodloader_unsupported" xml:space="preserve">
-    <value>无法通过系统文件选择器 (SAF) 覆盖保存 tModLoader（.wld + .twld）世界，因为无法同步更新对应的 .twld 文件。请改用 Shizuku 打开并保存。</value>
+    <value>Cannot overwrite a tModLoader (.wld + .twld) world via the system file picker (SAF) because the .twld file cannot be updated together. Please open and save via Shizuku instead.</value>
   </data>
   <data name="android_saf_nonseekable_stream" xml:space="preserve">
-    <value>当前文件提供方返回了不支持定位（非 Seek）的写入流，直接覆盖存在尾部残留损坏风险。请改用“另存为”创建新文件。</value>
+    <value>This file provider returned a non-seekable stream that cannot safely overwrite an existing world. Choose Save As to write a new file instead.</value>
   </data>
   <data name="android_playermap_no_players" xml:space="preserve">
-    <value>未通过 Shizuku 扫描到 Terraria 玩家 (.plr) 文件。</value>
+    <value>No Terraria player (.plr) files found via Shizuku.</value>
   </data>
   <data name="android_playermap_select_prompt" xml:space="preserve">
-    <value>请选择要生成小地图 (.map) 的玩家：</value>
+    <value>Select a player to generate the minimap (.map) for:</value>
   </data>
   <data name="android_playermap_shizuku_required" xml:space="preserve">
-    <value>在 Android 上读写 Terraria 玩家目录需要运行中的 Shizuku 服务与授权。</value>
+    <value>Shizuku service or permission is required to read/write Terraria Players folders on Android.</value>
   </data>
   <data name="frame_text_forest" xml:space="preserve">
     <value>森林</value>
   </data>
   <data name="frame_text_corrupt" xml:space="preserve">
-    <value>腐化</value>
+    <value>Corrupt</value>
   </data>
   <data name="frame_text_jungle" xml:space="preserve">
     <value>丛林</value>
@@ -6303,39 +6305,39 @@ TEdit 发送的内容
     <value>神圣</value>
   </data>
   <data name="frame_text_boreal" xml:space="preserve">
-    <value>雪原</value>
+    <value>针叶林</value>
   </data>
   <data name="frame_text_crimson" xml:space="preserve">
     <value>猩红</value>
   </data>
   <data name="frame_text_underground_jungle" xml:space="preserve">
-    <value>地下丛林</value>
+    <value>Underground Jungle</value>
   </data>
   <data name="frame_text_giant_glowing_mushroom" xml:space="preserve">
-    <value>巨型发光蘑菇</value>
+    <value>Giant Glowing Mushroom</value>
   </data>
   <data name="frame_text_beach_palm" xml:space="preserve">
-    <value>海滩棕榈</value>
+    <value>Beach Palm</value>
   </data>
   <data name="frame_text_beach_crimson_palm" xml:space="preserve">
-    <value>海滩猩红棕榈</value>
+    <value>Beach Crimson Palm</value>
   </data>
   <data name="frame_text_beach_hallowed_palm" xml:space="preserve">
-    <value>海滩神圣棕榈</value>
+    <value>Beach Hallowed Palm</value>
   </data>
   <data name="frame_text_beach_corrupt_palm" xml:space="preserve">
-    <value>海滩腐化棕榈</value>
+    <value>Beach Corrupt Palm</value>
   </data>
   <data name="frame_text_oasis_palm" xml:space="preserve">
-    <value>绿洲棕榈</value>
+    <value>Oasis Palm</value>
   </data>
   <data name="frame_text_oasis_crimson_palm" xml:space="preserve">
-    <value>绿洲猩红棕榈</value>
+    <value>Oasis Crimson Palm</value>
   </data>
   <data name="frame_text_oasis_hallowed_palm" xml:space="preserve">
-    <value>绿洲神圣棕榈</value>
+    <value>Oasis Hallowed Palm</value>
   </data>
   <data name="frame_text_oasis_corrupt_palm" xml:space="preserve">
-    <value>绿洲腐化棕榈</value>
+    <value>Oasis Corrupt Palm</value>
   </data>
 </root>

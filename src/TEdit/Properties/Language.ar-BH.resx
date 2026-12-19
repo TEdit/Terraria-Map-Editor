@@ -60,45 +60,45 @@
             : and then encoded with base64 encoding.
     -->
   <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
-    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
     <xsd:element name="root" msdata:IsDataSet="true">
       <xsd:complexType>
         <xsd:choice maxOccurs="unbounded">
           <xsd:element name="metadata">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0"/>
               </xsd:sequence>
-              <xsd:attribute name="name" use="required" type="xsd:string" />
-              <xsd:attribute name="type" type="xsd:string" />
-              <xsd:attribute name="mimetype" type="xsd:string" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" use="required" type="xsd:string"/>
+              <xsd:attribute name="type" type="xsd:string"/>
+              <xsd:attribute name="mimetype" type="xsd:string"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="assembly">
             <xsd:complexType>
-              <xsd:attribute name="alias" type="xsd:string" />
-              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="alias" type="xsd:string"/>
+              <xsd:attribute name="name" type="xsd:string"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="data">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
-              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
-              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="resheader">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="name" type="xsd:string" use="required"/>
             </xsd:complexType>
           </xsd:element>
         </xsd:choice>
@@ -642,13 +642,13 @@
     <value>تعطيل القناع</value>
   </data>
   <data name="MaskPreset_Custom" xml:space="preserve">
-    <value>مطابقة مخصصة</value>
+    <value>Match Custom</value>
   </data>
   <data name="MaskPreset_ExactMatch" xml:space="preserve">
-    <value>مطابقة الكل</value>
+    <value>Match All</value>
   </data>
   <data name="MaskPreset_Off" xml:space="preserve">
-    <value>إيقاف</value>
+    <value>انطلق</value>
   </data>
   <data name="mask_clear_all" xml:space="preserve">
     <value>مسح الكل</value>
@@ -1014,7 +1014,7 @@
     <value>تراكب حدود العالم</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>لصق في الفتحات المحددة</value>
+    <value>Paste to selected slots</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>الإضافات</value>
@@ -1270,16 +1270,16 @@
     <value>منتقي البلاطات</value>
   </data>
   <data name="palette_changes" xml:space="preserve">
-    <value>يغيّر {0}</value>
+    <value>Changes {0}</value>
   </data>
   <data name="palette_eyedropper" xml:space="preserve">
-    <value>القطّارة</value>
+    <value>Eyedropper</value>
   </data>
   <data name="palette_eyedropper_hint" xml:space="preserve">
-    <value>إيقاف الإعداد المسبق يُبقي الأقنعة الحالية. النقر بالزر الأيمن بالقطّارة يفعّل المطابقة المخصصة. استخدم «مسح الكل» لإزالة الأقنعة.</value>
+    <value>Off keeps current masks. Right-clicking with the eyedropper switches Off to Match Custom. Use Clear All to remove masks.</value>
   </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>يتجاهل «تعطيل القناع» نوع الجدار عند المطابقة. للحفاظ على الجدران عطّل «جدار» في منتقي البلاطات. للون الجدار وطلاءاته مفاتيح مستقلة.</value>
+    <value>Disable Mask ignores wall type when matching. To preserve walls, turn off Wall in Tile Picker. Wall paint and coatings have separate switches.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>لوحة الألوان</value>
@@ -2158,6 +2158,43 @@
   <data name="settings_enable_player_editor_desc" xml:space="preserve">
     <value>عرض علامة محرر اللاعب في الشريط الجانبي لتحرير ملفات .plr الخاصة باللاعب (تجريبي)</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>إعادة فحص خامات Terraria والتعديلات عند حفظ الإعدادات</value>
+  </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>Error reports help improve TEdit’s stability.</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>What a report includes
+  • Category of the unhandled error, TEdit version, operating system family and UTC time
+
+What a report leaves out
+  • Error messages, stack traces, files, paths and account details
+
+Microsoft Application Insights receives the report. Microsoft sees your IP address when TEdit connects. You can change your choice in Settings under Privacy.
+
+Would you like to enable error reporting?</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>عند حدوث خطأ غير معالج، تتلقى خدمة Microsoft Application Insights فئة الخطأ وإصدار TEdit وعائلة نظام التشغيل ووقت حدوث الخطأ. تتلقى Microsoft عنوان IP الخاص بك عند الاتصال. لا تشمل التقارير رسائل الخطأ أو تتبعات مكدس الاستدعاءات أو الملفات أو تفاصيل الحساب. إرسال التقارير اختياري. يمكنك تغيير اختيارك من قسم الخصوصية في الإعدادات.</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>أرغب في الإبلاغ عن الأخطاء دون الكشف عن هويتي</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>What TEdit saves on this device
+  • Yes or No records whether you’re interested.
+  • Closing this window leaves the question unanswered.
+
+What TEdit sends
+  • This version sends no error reports.
+  • Neither answer gives permission to send reports now or later.
+
+Would you be interested in anonymous error reporting?</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>يحفظ هذا الإصدار تفضيلك فقط ولا يرسل أي تقارير.</value>
+  </data>
   <data name="settings_error_reporting" xml:space="preserve">
     <value>تمكين الإبلاغ عن الأخطاء</value>
   </data>
@@ -2346,6 +2383,57 @@
   </data>
   <data name="settings_terraria_path" xml:space="preserve">
     <value>مسار محتوى Terraria</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>مجلد التعديلات المحلية</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>المجلد الذي يحتوي على تعديلات tModLoader المحلية.</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>صورة PNG</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>ذكر (افتراضي)</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>ذكر (ملصق)</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>ذكر (رجل عصابات)</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>ذكر (معطف)</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>أنثى (افتراضي)</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>أنثى (ملصق)</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>أنثى (امرأة عصابات)</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>أنثى (معطف)</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>فستان</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>أنثى (فستان)</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>هل تريد الكتابة فوق {0}؟ ستُحفظ نسخة احتياطية بجوار ملف العالم.</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>عالم Windows Phone الإصدار 1.2.4.3</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>تم تصدير {0} من الخامات إلى {1}</value>
   </data>
   <data name="settings_terraria_path_desc" xml:space="preserve">
     <value>مسار مجلد محتوى Terraria لتحميل القوام</value>
@@ -4064,6 +4152,9 @@
     <value>حذف النسخة الاحتياطية؟
 {0}</value>
   </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>هل تريد حذف {0:N0} من الملفات المخزنة مؤقتًا ({1})؟ سيؤدي ذلك إلى حذف النسخ الاحتياطية وملفات الحفظ التلقائي لبرنامج TEdit. لن تتأثر ملفات عوالم Terraria ولا ملفات ‎.bak.</value>
+  </data>
   <data name="dialog_clear_cache_title" xml:space="preserve">
     <value>مسح ذاكرة TEdit المؤقتة</value>
   </data>
@@ -4150,6 +4241,30 @@
   </data>
   <data name="settings_filter_mode_desc" xml:space="preserve">
     <value>وضع التصفية الافتراضي عند تطبيق فلاتر البلاط والجدران والسوائل والأسلاك</value>
+  </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>إصدار المحتوى</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>تصفية قوائم الاختيار ونتائج البحث لهذا العالم دون تغيير العالم أو إصدار ملف الحفظ.</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>الأحدث</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>تثبيت الإصدار على إصدار العالم</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>إصدار محدد</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>تصفية البلاط حسب إصدار العالم في العوالم غير المعدّلة</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>تصفية البلاط حسب إصدار العالم في عوالم tModLoader</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>تقييد قوائم الاختيار ونتائج البحث تلقائيًا بإصدار العالم المحمّل ما لم يُحدَّد إعداد خاص بهذا العالم.</value>
   </data>
   <data name="settings_darken_amount" xml:space="preserve">
     <value>مقدار التغميق</value>
@@ -5526,7 +5641,7 @@ TEdit الإصدار {0}
     <value>تمكين خادم MCP المحلي</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>السماح بالتعديل والتراجع والحفظ</value>
+    <value>Allow edits, undo and saving</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>المنفذ (1024–65535)</value>
@@ -5598,7 +5713,7 @@ TEdit الإصدار {0}
     <value>السماح أيضًا ببرامج JavaScript وLua النصية</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>قيد الاستماع · التعديل والبرامج النصية مفعّلان</value>
+    <value>Listening · edits and scripts enabled</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>مشاركة الوصول مع جميع العملاء المحليين دون رمز</value>
@@ -5607,7 +5722,7 @@ TEdit الإصدار {0}
     <value>اتصل بـ TEdit على {0} باستخدام Streamable HTTP دون مصادقة. تحقق من الاتصال باستخدام get_status.</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>نشط · التعديل متاح</value>
+    <value>Listening · edits enabled</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>توصيل وكيل</value>
@@ -5927,121 +6042,6 @@ TEdit الإصدار {0}
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
   </data>
-  <data name="settings_content_version" xml:space="preserve">
-    <value>إصدار المحتوى</value>
-  </data>
-  <data name="settings_content_version_desc" xml:space="preserve">
-    <value>تصفية قوائم الاختيار ونتائج البحث لهذا العالم دون تغيير العالم أو إصدار ملف الحفظ.</value>
-  </data>
-  <data name="settings_content_version_latest" xml:space="preserve">
-    <value>الأحدث</value>
-  </data>
-  <data name="settings_content_version_world" xml:space="preserve">
-    <value>تثبيت الإصدار على إصدار العالم</value>
-  </data>
-  <data name="settings_content_version_specific" xml:space="preserve">
-    <value>إصدار محدد</value>
-  </data>
-  <data name="settings_filter_vanilla_world" xml:space="preserve">
-    <value>تصفية البلاط حسب إصدار العالم في العوالم غير المعدّلة</value>
-  </data>
-  <data name="settings_filter_tmodloader_world" xml:space="preserve">
-    <value>تصفية البلاط حسب إصدار العالم في عوالم tModLoader</value>
-  </data>
-  <data name="settings_filter_world_desc" xml:space="preserve">
-    <value>تقييد قوائم الاختيار ونتائج البحث تلقائيًا بإصدار العالم المحمّل ما لم يُحدَّد إعداد خاص بهذا العالم.</value>
-  </data>
-  <data name="settings_rescan_textures" xml:space="preserve">
-    <value>إعادة فحص خامات Terraria والتعديلات عند حفظ الإعدادات</value>
-  </data>
-  <data name="telemetry_avalonia_intro" xml:space="preserve">
-    <value>تساعد تقارير الأخطاء على تحسين استقرار TEdit.</value>
-  </data>
-  <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>ما يتضمنه التقرير
-  • فئة الخطأ غير المعالج وإصدار TEdit وعائلة نظام التشغيل والوقت بالتوقيت العالمي المنسق (UTC)
-
-ما يستبعده التقرير
-  • رسائل الخطأ وتتبّعات المكدس والملفات والمسارات وبيانات الحساب
-
-تتلقى خدمة Microsoft Application Insights التقرير. ترى Microsoft عنوان IP الخاص بك عند اتصال TEdit. يمكنك تغيير اختيارك في قسم الخصوصية في الإعدادات.
-
-هل ترغب في تفعيل إرسال تقارير الأخطاء؟</value>
-  </data>
-  <data name="telemetry_avalonia_details" xml:space="preserve">
-    <value>عند حدوث خطأ غير معالج، تتلقى خدمة Microsoft Application Insights فئة الخطأ وإصدار TEdit وعائلة نظام التشغيل ووقت حدوث الخطأ. تتلقى Microsoft عنوان IP الخاص بك عند الاتصال. لا تشمل التقارير رسائل الخطأ أو تتبعات مكدس الاستدعاءات أو الملفات أو تفاصيل الحساب. إرسال التقارير اختياري. يمكنك تغيير اختيارك من قسم الخصوصية في الإعدادات.</value>
-  </data>
-  <data name="telemetry_local_interest" xml:space="preserve">
-    <value>أرغب في الإبلاغ عن الأخطاء دون الكشف عن هويتي</value>
-  </data>
-  <data name="telemetry_local_question" xml:space="preserve">
-    <value>ما يحفظه TEdit على هذا الجهاز
-  • تُسجّل إجابتك بنعم أو لا ما إذا كنت مهتمًا بهذه الميزة.
-  • إذا أغلقت هذه النافذة يبقى السؤال بلا إجابة.
-
-ما يرسله TEdit
-  • لا يرسل هذا الإصدار أي تقارير أخطاء.
-  • لا تمنح أي من الإجابتين إذنًا بإرسال التقارير الآن أو في المستقبل.
-
-هل يهمّك إرسال تقارير أخطاء مجهولة الهوية؟</value>
-  </data>
-  <data name="telemetry_local_only" xml:space="preserve">
-    <value>يحفظ هذا الإصدار تفضيلك فقط ولا يرسل أي تقارير.</value>
-  </data>
-  <data name="settings_mod_folder" xml:space="preserve">
-    <value>مجلد التعديلات المحلية</value>
-  </data>
-  <data name="settings_mod_folder_desc" xml:space="preserve">
-    <value>المجلد الذي يحتوي على تعديلات tModLoader المحلية.</value>
-  </data>
-  <data name="export_png_filter" xml:space="preserve">
-    <value>صورة PNG</value>
-  </data>
-  <data name="player_skin_0" xml:space="preserve">
-    <value>ذكر (افتراضي)</value>
-  </data>
-  <data name="player_skin_1" xml:space="preserve">
-    <value>ذكر (ملصق)</value>
-  </data>
-  <data name="player_skin_2" xml:space="preserve">
-    <value>ذكر (رجل عصابات)</value>
-  </data>
-  <data name="player_skin_3" xml:space="preserve">
-    <value>ذكر (معطف)</value>
-  </data>
-  <data name="player_skin_4" xml:space="preserve">
-    <value>أنثى (افتراضي)</value>
-  </data>
-  <data name="player_skin_5" xml:space="preserve">
-    <value>أنثى (ملصق)</value>
-  </data>
-  <data name="player_skin_6" xml:space="preserve">
-    <value>أنثى (امرأة عصابات)</value>
-  </data>
-  <data name="player_skin_7" xml:space="preserve">
-    <value>أنثى (معطف)</value>
-  </data>
-  <data name="player_skin_8" xml:space="preserve">
-    <value>فستان</value>
-  </data>
-  <data name="player_skin_9" xml:space="preserve">
-    <value>أنثى (فستان)</value>
-  </data>
-  <data name="scripting_overwrite_world" xml:space="preserve">
-    <value>هل تريد الكتابة فوق {0}؟ ستُحفظ نسخة احتياطية بجوار ملف العالم.</value>
-  </data>
-  <data name="dialog_versioned_world" xml:space="preserve">
-    <value>Terraria v{0}</value>
-  </data>
-  <data name="dialog_windows_phone_world" xml:space="preserve">
-    <value>عالم Windows Phone الإصدار 1.2.4.3</value>
-  </data>
-  <data name="dialog_export_textures_completed" xml:space="preserve">
-    <value>تم تصدير {0} من الخامات إلى {1}</value>
-  </data>
-  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
-    <value>هل تريد حذف {0:N0} من الملفات المخزنة مؤقتًا ({1})؟ سيؤدي ذلك إلى حذف النسخ الاحتياطية وملفات الحفظ التلقائي لبرنامج TEdit. لن تتأثر ملفات عوالم Terraria ولا ملفات ‎.bak.</value>
-  </data>
   <data name="wind_speed_mph_format" xml:space="preserve">
     <value>{0} ميل/ساعة</value>
   </data>
@@ -6146,6 +6146,7 @@ TEdit الإصدار {0}
   </data>
   <data name="renderer_wayland_start_failed" xml:space="preserve">
     <value>تعذّر بدء تشغيل Wayland. إذا كان X11 أو XWayland متاحًا، فأعِد التشغيل دون الخيار ‎--wayland. وإلا فتحقق من متطلبات مدير تركيب النوافذ أدناه.</value>
+    <comment>Keep the command-line flag --wayland untranslated. The compositor error follows this message.</comment>
   </data>
   <data name="renderer_benchmark_title" xml:space="preserve">
     <value>TEdit • اختبار أداء Avalonia</value>
@@ -6155,6 +6156,7 @@ TEdit الإصدار {0}
   </data>
   <data name="renderer_reference_title" xml:space="preserve">
     <value>TEdit • مرجع MonoGame {0}</value>
+    <comment>{0} is the graphics backend name, for example DesktopGL.</comment>
   </data>
   <data name="plugin_replay_unsaved" xml:space="preserve">
     <value>هل تريد حفظ تسجيل الإعادة الحالي قبل الإغلاق؟</value>
@@ -6193,28 +6195,28 @@ TEdit الإصدار {0}
     <value>تكتفي إصدارات ZIP المحمولة بإشعارك بالتحديثات. اختر «معطّل» لإيقاف التحقق عند بدء التشغيل.</value>
   </data>
   <data name="browser_save_name" xml:space="preserve">
-    <value>اسم الملف</value>
+    <value>File name</value>
   </data>
   <data name="browser_save_format" xml:space="preserve">
-    <value>التنسيق</value>
+    <value>Format</value>
   </data>
   <data name="browser_overwrite_prompt" xml:space="preserve">
-    <value>الملف {0} محفوظ بالفعل في هذا المتصفح. هل تريد استبداله؟</value>
+    <value>{0} is already saved in this browser. Replace it?</value>
   </data>
   <data name="browser_storage_failed" xml:space="preserve">
-    <value>تعذّر على TEdit الاحتفاظ بملفاتك في هذا المتصفح. نزّل عالمك قبل إغلاق هذه الصفحة. {0}</value>
+    <value>TEdit could not keep your files in this browser. Download your world before you close this page. {0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>العوالم المخزنة في هذا المتصفح. لعالم tModLoader، حدّد ملفي ‎.wld و‎.twld معًا.</value>
+    <value>Worlds stored in this browser. For a tModLoader world, select the .wld and .twld files together.</value>
   </data>
   <data name="browser_twld_needs_world" xml:space="preserve">
-    <value>{0} هو بيانات المودات لعالم tModLoader. حدّده مع ملف ‎.wld الخاص به.</value>
+    <value>{0} is the mod data of a tModLoader world. Select it together with its .wld file.</value>
   </data>
   <data name="browser_copy_world_folder" xml:space="preserve">
-    <value>نسخ مسار المجلد</value>
+    <value>Copy folder path</value>
   </data>
   <data name="browser_world_folder_copied" xml:space="preserve">
-    <value>تم نسخ {0}. الصقه في حقل اسم الملف في مربع حوار الملفات.</value>
+    <value>Copied {0}. Paste it into the file name field of the file dialog.</value>
   </data>
   <data name="android_account_tag" xml:space="preserve">
     <value>Account {0}</value>
@@ -6235,7 +6237,7 @@ TEdit الإصدار {0}
     <value>Local Docs</value>
   </data>
   <data name="android_minimap" xml:space="preserve">
-    <value>Minimap</value>
+    <value>الخريطة المصغّرة</value>
   </data>
   <data name="android_press_back_to_exit" xml:space="preserve">
     <value>Press Back again to exit TEdit</value>
@@ -6291,22 +6293,22 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Shizuku service or permission is required to read/write Terraria Players folders on Android.</value>
   </data>
   <data name="frame_text_forest" xml:space="preserve">
-    <value>Forest</value>
+    <value>غابة</value>
   </data>
   <data name="frame_text_corrupt" xml:space="preserve">
     <value>Corrupt</value>
   </data>
   <data name="frame_text_jungle" xml:space="preserve">
-    <value>Jungle</value>
+    <value>أيك</value>
   </data>
   <data name="frame_text_hallow" xml:space="preserve">
-    <value>Hallow</value>
+    <value>هالو</value>
   </data>
   <data name="frame_text_boreal" xml:space="preserve">
-    <value>Boreal</value>
+    <value>شماليّ بارد</value>
   </data>
   <data name="frame_text_crimson" xml:space="preserve">
-    <value>Crimson</value>
+    <value>قرمزي</value>
   </data>
   <data name="frame_text_underground_jungle" xml:space="preserve">
     <value>Underground Jungle</value>

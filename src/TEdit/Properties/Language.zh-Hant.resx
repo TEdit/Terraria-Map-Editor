@@ -60,45 +60,45 @@
             : and then encoded with base64 encoding.
     -->
   <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
-    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
     <xsd:element name="root" msdata:IsDataSet="true">
       <xsd:complexType>
         <xsd:choice maxOccurs="unbounded">
           <xsd:element name="metadata">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0"/>
               </xsd:sequence>
-              <xsd:attribute name="name" use="required" type="xsd:string" />
-              <xsd:attribute name="type" type="xsd:string" />
-              <xsd:attribute name="mimetype" type="xsd:string" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" use="required" type="xsd:string"/>
+              <xsd:attribute name="type" type="xsd:string"/>
+              <xsd:attribute name="mimetype" type="xsd:string"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="assembly">
             <xsd:complexType>
-              <xsd:attribute name="alias" type="xsd:string" />
-              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="alias" type="xsd:string"/>
+              <xsd:attribute name="name" type="xsd:string"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="data">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
-              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
-              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="resheader">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="name" type="xsd:string" use="required"/>
             </xsd:complexType>
           </xsd:element>
         </xsd:choice>
@@ -1014,7 +1014,7 @@
     <value>世界邊界覆蓋</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>貼上到選取的插槽</value>
+    <value>貼上至所選欄位</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>插件</value>
@@ -1276,10 +1276,10 @@
     <value>滴管</value>
   </data>
   <data name="palette_eyedropper_hint" xml:space="preserve">
-    <value>關閉預設會保留目前的遮罩。關閉時用滴管按右鍵取樣會切換到自訂比對。使用「全部清除」移除遮罩。</value>
+    <value>「關掉」會保留目前遮罩。使用滴管右鍵取樣時，會將「關掉」切換為「匹配自訂」。使用「清除全部」可移除遮罩。</value>
   </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>停用遮罩會在比對時忽略牆壁類型。若要保留牆壁，請在圖格選擇器中關閉牆壁。牆壁油漆與塗層分別控制。</value>
+    <value>「解除遮罩」會在匹配時忽略牆類型。若要保留牆，請在方塊選擇器中關閉「牆」。牆油漆與牆塗料有獨立開關。</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>調色板</value>
@@ -1585,7 +1585,7 @@
     <value>將方塊保留在特殊圖格實體下方</value>
   </data>
   <data name="plugin_blockshuffle_keep_supports" xml:space="preserve">
-    <value>保留支撐精靈圖與圖格實體的方塊</value>
+    <value>保留支撐物件與圖格實體的方塊</value>
   </data>
   <data name="plugin_blockshuffle_scope_selection" xml:space="preserve">
     <value>選取範圍</value>
@@ -1603,7 +1603,7 @@
     <value>僅隨機排列圖塊</value>
   </data>
   <data name="plugin_blockshuffle_tiles_only_tooltip" xml:space="preserve">
-    <value>隨機調整地形方塊和空曠區域。保留牆壁、電線、液體、精靈圖和圖格實體的位置。</value>
+    <value>隨機重排地形方塊與空地。牆、電線、液體、物件與圖格實體保持原位。</value>
   </data>
   <data name="plugin_blockshuffle_title" xml:space="preserve">
     <value>隨機打亂方塊位置</value>
@@ -2158,6 +2158,43 @@
   <data name="settings_enable_player_editor_desc" xml:space="preserve">
     <value>在側邊欄顯示 Player Editor 標籤，用於編輯 .plr 播放器檔案（實驗性）</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>儲存設定時重新掃描 Terraria 和模組材質</value>
+  </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>錯誤報告有助於提升 TEdit 的穩定性。</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>報告包含的內容
+  • 未處理錯誤的類別、TEdit 版本、作業系統類型與 UTC 時間
+
+報告不包含的內容
+  • 錯誤訊息、堆疊追蹤、檔案、路徑與帳戶詳細資訊
+
+報告會傳送到 Microsoft Application Insights。TEdit 連線時，Microsoft 會收到你的 IP 位址。你可以隨時在設定的「隱私權」中變更選擇。
+
+是否啟用錯誤報告？</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>發生未處理的錯誤時，Microsoft Application Insights 會收到錯誤類別、TEdit 版本、作業系統類型與發生時間。建立連線時，Microsoft 會收到你的 IP 位址。報告不包含錯誤訊息、堆疊追蹤、檔案或帳戶詳細資訊。你可以自行決定是否傳送報告，並可隨時在設定的「隱私權」中變更此選項。</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>匿名錯誤報告意向</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>TEdit 在此裝置上儲存的內容
+  • 選擇「是」或「否」會記錄你是否對此功能感興趣。
+  • 關閉此視窗將保留未回答狀態。
+
+TEdit 傳送的內容
+  • 此版本不會傳送任何錯誤報告。
+  • 無論你如何選擇，都不會授權 TEdit 現在或將來傳送報告。
+
+你對匿名錯誤報告感興趣嗎？</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>此版本僅會儲存你的偏好設定，不會傳送任何報告。</value>
+  </data>
   <data name="settings_error_reporting" xml:space="preserve">
     <value>啟用錯誤回報</value>
   </data>
@@ -2346,6 +2383,57 @@
   </data>
   <data name="settings_terraria_path" xml:space="preserve">
     <value>Terraria 內容路徑</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>本機模組資料夾</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>包含本機 tModLoader 模組的資料夾。</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>PNG 圖片</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>男性（初心者）</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>男性（堅決者）</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>男性（匪徒）</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>男性（外套）</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>女性（初心者）</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>女性（堅決者）</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>女性（匪徒）</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>女性（外套）</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>男性（禮服）</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>女性（禮服）</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>要覆寫 {0} 嗎？將在世界檔案所在的資料夾保留備份。</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Windows Phone v1.2.4.3 世界</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>已將 {0} 張材質匯出至 {1}</value>
   </data>
   <data name="settings_terraria_path_desc" xml:space="preserve">
     <value>前往 Terraria 的 Content 資料夾，用於材質載入</value>
@@ -2574,7 +2662,7 @@
     <value>通過紋理尺寸自動檢測幀網格</value>
   </data>
   <data name="spriteeditor_edit_tooltip" xml:space="preserve">
-    <value>開啟此圖格的精靈圖集編輯器</value>
+    <value>開啟此圖格的物件編輯器</value>
   </data>
   <data name="spriteeditor_frames" xml:space="preserve">
     <value>幀</value>
@@ -4064,6 +4152,9 @@
     <value>要刪除備份嗎？
 {0}</value>
   </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>要刪除 {0:N0} 個快取檔案（{1}）嗎？這會刪除 TEdit 的備份和自動儲存檔案，不會影響 Terraria 世界檔案或 .bak 檔案。</value>
+  </data>
   <data name="dialog_clear_cache_title" xml:space="preserve">
     <value>清除 TEdit 快取</value>
   </data>
@@ -4149,6 +4240,30 @@
   </data>
   <data name="settings_filter_mode_desc" xml:space="preserve">
     <value>套用方塊、牆壁、液體和電線篩選器時的預設篩選模式</value>
+  </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>內容版本</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>篩選此世界的選取清單與搜尋結果，不會變更世界或其存檔版本。</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>最新版</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>鎖定為世界版本</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>指定版本</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>在原版世界中依世界版本篩選圖塊</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>在 tModLoader 世界中依世界版本篩選圖塊</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>若未為此世界個別設定版本，則自動將選取清單與搜尋結果鎖定為已載入的世界版本。</value>
   </data>
   <data name="settings_darken_amount" xml:space="preserve">
     <value>變暗程度</value>
@@ -4397,7 +4512,7 @@
     <value>選取工具</value>
   </data>
   <data name="input_tool_sprite" xml:space="preserve">
-    <value>精靈工具</value>
+    <value>物件工具</value>
   </data>
   <data name="input_tool_hammer" xml:space="preserve">
     <value>鎚子工具</value>
@@ -5307,7 +5422,7 @@ TEdit 最大世界尺寸：{1}
     <value>小型碎石（1×1）</value>
   </data>
   <data name="frame_text_flat" xml:space="preserve">
-    <value>平坦化</value>
+    <value>平鋪</value>
   </data>
   <data name="frame_text_endcap_right" xml:space="preserve">
     <value>右端封蓋</value>
@@ -5526,7 +5641,7 @@ TEdit 最大世界尺寸：{1}
     <value>啟用本機 MCP 伺服器</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>允許編輯、復原和儲存</value>
+    <value>Allow edits, undo and saving</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>連接埠（1024–65535）</value>
@@ -5598,7 +5713,7 @@ TEdit 最大世界尺寸：{1}
     <value>同時允許 JavaScript 和 Lua 指令碼</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>正在接聽 · 已啟用編輯和指令碼</value>
+    <value>Listening · edits and scripts enabled</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>允許所有本機用戶端免權杖存取</value>
@@ -5607,7 +5722,7 @@ TEdit 最大世界尺寸：{1}
     <value>透過 Streamable HTTP 連線到 {0} 的 TEdit，無須驗證。呼叫 get_status 檢查連線。</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>接聽中 · 允許編輯</value>
+    <value>Listening · edits enabled</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>連線至代理程式</value>
@@ -5820,7 +5935,7 @@ TEdit 最大世界尺寸：{1}
     <value>填滿區域</value>
   </data>
   <data name="history_place_sprite" xml:space="preserve">
-    <value>放置精靈圖</value>
+    <value>放置物件</value>
   </data>
   <data name="menu_help_save_diagnostics" xml:space="preserve">
     <value>儲存診斷 ZIP 檔案</value>
@@ -5904,7 +6019,7 @@ TEdit 最大世界尺寸：{1}
     <value>玩家</value>
   </data>
   <data name="sidebar_group_creative" xml:space="preserve">
-    <value>創作</value>
+    <value>旅行</value>
   </data>
   <data name="sidebar_move_panel_up" xml:space="preserve">
     <value>將面板上移</value>
@@ -5927,121 +6042,6 @@ TEdit 最大世界尺寸：{1}
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit 無法再存取圖形裝置。請先儲存世界，再重新開啟 TEdit 以繼續繪製地圖。</value>
   </data>
-  <data name="settings_content_version" xml:space="preserve">
-    <value>內容版本</value>
-  </data>
-  <data name="settings_content_version_desc" xml:space="preserve">
-    <value>篩選此世界的選取清單與搜尋結果，不會變更世界或其存檔版本。</value>
-  </data>
-  <data name="settings_content_version_latest" xml:space="preserve">
-    <value>最新版</value>
-  </data>
-  <data name="settings_content_version_world" xml:space="preserve">
-    <value>鎖定為世界版本</value>
-  </data>
-  <data name="settings_content_version_specific" xml:space="preserve">
-    <value>指定版本</value>
-  </data>
-  <data name="settings_filter_vanilla_world" xml:space="preserve">
-    <value>在原版世界中依世界版本篩選圖塊</value>
-  </data>
-  <data name="settings_filter_tmodloader_world" xml:space="preserve">
-    <value>在 tModLoader 世界中依世界版本篩選圖塊</value>
-  </data>
-  <data name="settings_filter_world_desc" xml:space="preserve">
-    <value>若未為此世界個別設定版本，則自動將選取清單與搜尋結果鎖定為已載入的世界版本。</value>
-  </data>
-  <data name="settings_rescan_textures" xml:space="preserve">
-    <value>儲存設定時重新掃描 Terraria 和模組材質</value>
-  </data>
-  <data name="telemetry_avalonia_intro" xml:space="preserve">
-    <value>錯誤回報有助於提升 TEdit 的穩定性。</value>
-  </data>
-  <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>回報包含的內容
-  • 未處理錯誤的類別、TEdit 版本、作業系統類型和時間（UTC）
-
-回報不包含的內容
-  • 錯誤訊息、堆疊追蹤、檔案、路徑和帳戶資訊
-
-回報會傳送至 Microsoft Application Insights。TEdit 連線時，Microsoft 可以看到你的 IP 位址。你可以在設定的「隱私」中變更選擇。
-
-你想啟用錯誤回報嗎？</value>
-  </data>
-  <data name="telemetry_avalonia_details" xml:space="preserve">
-    <value>發生未處理的錯誤時，Microsoft Application Insights 會收到錯誤類別、TEdit 版本、作業系統類型及發生時間。建立連線時，Microsoft 會收到你的 IP 位址。報告不含錯誤訊息、堆疊追蹤、檔案或帳戶詳細資料。你可以自行決定是否傳送報告，並可隨時在設定的「隱私權」中變更此選項。</value>
-  </data>
-  <data name="telemetry_local_interest" xml:space="preserve">
-    <value>有興趣匿名回報錯誤</value>
-  </data>
-  <data name="telemetry_local_question" xml:space="preserve">
-    <value>TEdit 在此裝置上儲存的內容
-  • 選擇「是」或「否」會記錄你是否對這項功能感興趣。
-  • 關閉此視窗會讓問題維持未回答狀態。
-
-TEdit 傳送的內容
-  • 此版本不會傳送任何錯誤回報。
-  • 無論選哪一項，都不會授權 TEdit 現在或日後傳送回報。
-
-你對匿名錯誤回報感興趣嗎？</value>
-  </data>
-  <data name="telemetry_local_only" xml:space="preserve">
-    <value>此版本僅會儲存你的偏好設定，不會傳送任何報告。</value>
-  </data>
-  <data name="settings_mod_folder" xml:space="preserve">
-    <value>本機模組資料夾</value>
-  </data>
-  <data name="settings_mod_folder_desc" xml:space="preserve">
-    <value>包含本機 tModLoader 模組的資料夾。</value>
-  </data>
-  <data name="export_png_filter" xml:space="preserve">
-    <value>PNG 圖片</value>
-  </data>
-  <data name="player_skin_0" xml:space="preserve">
-    <value>男性（預設）</value>
-  </data>
-  <data name="player_skin_1" xml:space="preserve">
-    <value>男性（貼紙）</value>
-  </data>
-  <data name="player_skin_2" xml:space="preserve">
-    <value>男性（幫派）</value>
-  </data>
-  <data name="player_skin_3" xml:space="preserve">
-    <value>男性（外套）</value>
-  </data>
-  <data name="player_skin_4" xml:space="preserve">
-    <value>女性（預設）</value>
-  </data>
-  <data name="player_skin_5" xml:space="preserve">
-    <value>女性（貼紙）</value>
-  </data>
-  <data name="player_skin_6" xml:space="preserve">
-    <value>女性（幫派）</value>
-  </data>
-  <data name="player_skin_7" xml:space="preserve">
-    <value>女性（外套）</value>
-  </data>
-  <data name="player_skin_8" xml:space="preserve">
-    <value>洋裝</value>
-  </data>
-  <data name="player_skin_9" xml:space="preserve">
-    <value>女性（洋裝）</value>
-  </data>
-  <data name="scripting_overwrite_world" xml:space="preserve">
-    <value>要覆寫 {0} 嗎？將在世界檔案所在的資料夾保留備份。</value>
-  </data>
-  <data name="dialog_versioned_world" xml:space="preserve">
-    <value>Terraria v{0}</value>
-  </data>
-  <data name="dialog_windows_phone_world" xml:space="preserve">
-    <value>Windows Phone v1.2.4.3 世界</value>
-  </data>
-  <data name="dialog_export_textures_completed" xml:space="preserve">
-    <value>已將 {0} 張材質匯出至 {1}</value>
-  </data>
-  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
-    <value>要刪除 {0:N0} 個快取檔案（{1}）嗎？這會刪除 TEdit 的備份和自動儲存檔案，不會影響 Terraria 世界檔案或 .bak 檔案。</value>
-  </data>
   <data name="wind_speed_mph_format" xml:space="preserve">
     <value>{0} 英里/小時</value>
   </data>
@@ -6052,13 +6052,13 @@ TEdit 傳送的內容
     <value>Lua</value>
   </data>
   <data name="player_editor_discard_changes" xml:space="preserve">
-    <value>要捨棄此角色尚未儲存的變更嗎？</value>
+    <value>要放棄對此玩家的未儲存變更嗎？</value>
   </data>
   <data name="player_editor_file_exists" xml:space="preserve">
-    <value>請使用新檔名儲存角色副本。</value>
+    <value>請選擇新檔案名稱以儲存玩家複本。</value>
   </data>
   <data name="player_editor_confirm_save" xml:space="preserve">
-    <value>要覆寫 {0} 嗎？將在角色檔案所在的資料夾保留備份。</value>
+    <value>要覆寫 {0} 嗎？將在玩家檔案旁保留備份。</value>
   </data>
   <data name="player_color_hue" xml:space="preserve">
     <value>H</value>
@@ -6070,10 +6070,10 @@ TEdit 傳送的內容
     <value>L</value>
   </data>
   <data name="player_slot_vanity" xml:space="preserve">
-    <value>時裝{0}</value>
+    <value>時裝 {0}</value>
   </data>
   <data name="player_slot_accessory" xml:space="preserve">
-    <value>飾品 {0}</value>
+    <value>配飾 {0}</value>
   </data>
   <data name="player_slot_pet" xml:space="preserve">
     <value>寵物</value>
@@ -6085,7 +6085,7 @@ TEdit 傳送的內容
     <value>礦車</value>
   </data>
   <data name="player_slot_hook" xml:space="preserve">
-    <value>抓鉤</value>
+    <value>鉤爪</value>
   </data>
   <data name="player_buff_format" xml:space="preserve">
     <value>增益效果 #{0}</value>
@@ -6146,15 +6146,17 @@ TEdit 傳送的內容
   </data>
   <data name="renderer_wayland_start_failed" xml:space="preserve">
     <value>無法啟動 Wayland。若可使用 X11 或 XWayland，請移除 --wayland 參數後重新啟動。否則請查看下方的合成器需求。</value>
+    <comment>Keep the command-line flag --wayland untranslated. The compositor error follows this message.</comment>
   </data>
   <data name="renderer_benchmark_title" xml:space="preserve">
     <value>TEdit • Avalonia 效能測試</value>
   </data>
   <data name="renderer_preview_title" xml:space="preserve">
-    <value>TEdit • 唯讀精靈預覽 • 拖曳以平移，捲動以縮放</value>
+    <value>TEdit • 唯讀物件預覽 • 拖曳平移，捲動縮放</value>
   </data>
   <data name="renderer_reference_title" xml:space="preserve">
-    <value>TEdit • MonoGame {0} 參考</value>
+    <value>TEdit • MonoGame {0} 對照視窗</value>
+    <comment>{0} is the graphics backend name, for example DesktopGL.</comment>
   </data>
   <data name="plugin_replay_unsaved" xml:space="preserve">
     <value>關閉前要儲存目前錄製的重播嗎？</value>
@@ -6190,31 +6192,31 @@ TEdit 傳送的內容
     <value>下載 {0}</value>
   </data>
   <data name="settings_update_zip_desc" xml:space="preserve">
-    <value>可攜式 ZIP 版僅提供更新通知。選取「停用」即可關閉啟動時檢查。</value>
+    <value>可攜式 ZIP 版僅提供更新通知。選擇「已停用」可關閉啟動時檢查。</value>
   </data>
   <data name="browser_save_name" xml:space="preserve">
-    <value>檔案名稱</value>
+    <value>File name</value>
   </data>
   <data name="browser_save_format" xml:space="preserve">
-    <value>格式</value>
+    <value>Format</value>
   </data>
   <data name="browser_overwrite_prompt" xml:space="preserve">
-    <value>{0} 已儲存在此瀏覽器中。要取代嗎？</value>
+    <value>{0} is already saved in this browser. Replace it?</value>
   </data>
   <data name="browser_storage_failed" xml:space="preserve">
-    <value>TEdit 無法在此瀏覽器中保留您的檔案。請在關閉此頁面之前下載您的世界。{0}</value>
+    <value>TEdit could not keep your files in this browser. Download your world before you close this page. {0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>儲存在此瀏覽器中的世界。開啟 tModLoader 世界時，請同時選取 .wld 和 .twld 檔案。</value>
+    <value>Worlds stored in this browser. For a tModLoader world, select the .wld and .twld files together.</value>
   </data>
   <data name="browser_twld_needs_world" xml:space="preserve">
-    <value>{0} 是 tModLoader 世界的模組資料。請將它與對應的 .wld 檔案一起選取。</value>
+    <value>{0} is the mod data of a tModLoader world. Select it together with its .wld file.</value>
   </data>
   <data name="browser_copy_world_folder" xml:space="preserve">
-    <value>複製資料夾路徑</value>
+    <value>Copy folder path</value>
   </data>
   <data name="browser_world_folder_copied" xml:space="preserve">
-    <value>已複製 {0}。請將其貼到檔案對話方塊的檔案名稱欄位中。</value>
+    <value>Copied {0}. Paste it into the file name field of the file dialog.</value>
   </data>
   <data name="android_account_tag" xml:space="preserve">
     <value>Account {0}</value>
@@ -6235,7 +6237,7 @@ TEdit 傳送的內容
     <value>Local Docs</value>
   </data>
   <data name="android_minimap" xml:space="preserve">
-    <value>Minimap</value>
+    <value>迷你地圖</value>
   </data>
   <data name="android_press_back_to_exit" xml:space="preserve">
     <value>Press Back again to exit TEdit</value>
@@ -6291,22 +6293,22 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Shizuku service or permission is required to read/write Terraria Players folders on Android.</value>
   </data>
   <data name="frame_text_forest" xml:space="preserve">
-    <value>Forest</value>
+    <value>森林</value>
   </data>
   <data name="frame_text_corrupt" xml:space="preserve">
     <value>Corrupt</value>
   </data>
   <data name="frame_text_jungle" xml:space="preserve">
-    <value>Jungle</value>
+    <value>叢林</value>
   </data>
   <data name="frame_text_hallow" xml:space="preserve">
-    <value>Hallow</value>
+    <value>哈洛</value>
   </data>
   <data name="frame_text_boreal" xml:space="preserve">
-    <value>Boreal</value>
+    <value>針葉林</value>
   </data>
   <data name="frame_text_crimson" xml:space="preserve">
-    <value>Crimson</value>
+    <value>深紅</value>
   </data>
   <data name="frame_text_underground_jungle" xml:space="preserve">
     <value>Underground Jungle</value>

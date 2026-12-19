@@ -60,45 +60,45 @@
             : and then encoded with base64 encoding.
     -->
   <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
-    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
     <xsd:element name="root" msdata:IsDataSet="true">
       <xsd:complexType>
         <xsd:choice maxOccurs="unbounded">
           <xsd:element name="metadata">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0"/>
               </xsd:sequence>
-              <xsd:attribute name="name" use="required" type="xsd:string" />
-              <xsd:attribute name="type" type="xsd:string" />
-              <xsd:attribute name="mimetype" type="xsd:string" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" use="required" type="xsd:string"/>
+              <xsd:attribute name="type" type="xsd:string"/>
+              <xsd:attribute name="mimetype" type="xsd:string"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="assembly">
             <xsd:complexType>
-              <xsd:attribute name="alias" type="xsd:string" />
-              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="alias" type="xsd:string"/>
+              <xsd:attribute name="name" type="xsd:string"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="data">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
-              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
-              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="resheader">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="name" type="xsd:string" use="required"/>
             </xsd:complexType>
           </xsd:element>
         </xsd:choice>
@@ -1014,7 +1014,7 @@
     <value>세계 경계 오버레이</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
-    <value>선택한 슬롯에 붙여넣기</value>
+    <value>Paste to selected slots</value>
   </data>
   <data name="menu_plugins" xml:space="preserve">
     <value>플러그인</value>
@@ -1270,16 +1270,16 @@
     <value>타일 선택기</value>
   </data>
   <data name="palette_changes" xml:space="preserve">
-    <value>변경 대상 {0}</value>
+    <value>Changes {0}</value>
   </data>
   <data name="palette_eyedropper" xml:space="preserve">
-    <value>스포이트</value>
+    <value>Eyedropper</value>
   </data>
   <data name="palette_eyedropper_hint" xml:space="preserve">
-    <value>꺼짐 상태에서도 기존 마스크는 유지됩니다. 스포이트로 우클릭하면 꺼짐에서 사용자 지정 일치로 전환됩니다. 마스크를 해제하려면 모두 지우기를 사용하세요.</value>
+    <value>Off keeps current masks. Right-clicking with the eyedropper switches Off to Match Custom. Use Clear All to remove masks.</value>
   </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>마스크 비활성화는 일치 여부를 확인할 때 벽 종류를 무시합니다. 벽을 유지하려면 타일 선택기에서 벽을 끄세요. 벽 페인트와 코팅은 따로 설정합니다.</value>
+    <value>Disable Mask ignores wall type when matching. To preserve walls, turn off Wall in Tile Picker. Wall paint and coatings have separate switches.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>팔레트</value>
@@ -2158,6 +2158,43 @@
   <data name="settings_enable_player_editor_desc" xml:space="preserve">
     <value>.plr 플레이어 파일 편집을 위한 사이드바의 플레이어 편집기 탭을 보여주세요 (실험 중)</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>설정 저장 시 Terraria 및 모드 텍스처 다시 검색</value>
+  </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>Error reports help improve TEdit’s stability.</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>What a report includes
+  • Category of the unhandled error, TEdit version, operating system family and UTC time
+
+What a report leaves out
+  • Error messages, stack traces, files, paths and account details
+
+Microsoft Application Insights receives the report. Microsoft sees your IP address when TEdit connects. You can change your choice in Settings under Privacy.
+
+Would you like to enable error reporting?</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>처리되지 않은 오류가 발생하면 Microsoft Application Insights로 오류 분류, TEdit 버전, 운영 체제 종류 및 발생 시각이 전송됩니다. 연결 시 Microsoft에 IP 주소가 전달됩니다. 보고서에는 오류 메시지, 스택 추적, 파일 및 계정 정보가 포함되지 않습니다. 보고서 전송은 선택 사항이며 설정의 개인정보 보호 항목에서 변경할 수 있습니다.</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>익명 오류 보고에 관심 있음</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>What TEdit saves on this device
+  • Yes or No records whether you’re interested.
+  • Closing this window leaves the question unanswered.
+
+What TEdit sends
+  • This version sends no error reports.
+  • Neither answer gives permission to send reports now or later.
+
+Would you be interested in anonymous error reporting?</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>이 빌드에서는 선택한 설정만 저장합니다. 보고서는 전송하지 않습니다.</value>
+  </data>
   <data name="settings_error_reporting" xml:space="preserve">
     <value>오류 보고 활성화</value>
   </data>
@@ -2346,6 +2383,57 @@
   </data>
   <data name="settings_terraria_path" xml:space="preserve">
     <value>테라리아 콘텐츠 경로</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>로컬 모드 폴더</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>로컬 tModLoader 모드가 들어 있는 폴더입니다.</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>PNG 이미지</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>남성(기본)</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>남성(스티커)</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>남성(갱스터)</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>남성(코트)</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>여성(기본)</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>여성(스티커)</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>여성(갱스터)</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>여성(코트)</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>드레스</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>여성(드레스)</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>{0}을(를) 덮어쓰시겠습니까? 월드 파일과 같은 폴더에 백업이 저장됩니다.</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Windows Phone v1.2.4.3 월드</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>텍스처 {0}개를 {1}에 내보냈습니다</value>
   </data>
   <data name="settings_terraria_path_desc" xml:space="preserve">
     <value>텍스처 로딩을 위한 Terraria의 콘텐츠 폴더로 가는 경로</value>
@@ -4064,6 +4152,9 @@
     <value>백업을 삭제하시겠습니까?
 {0}</value>
   </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>캐시된 파일 {0:N0}개({1})를 삭제하시겠습니까? TEdit 백업과 자동 저장 파일이 삭제됩니다. Terraria 월드 파일과 .bak 파일에는 영향을 주지 않습니다.</value>
+  </data>
   <data name="dialog_clear_cache_title" xml:space="preserve">
     <value>TEdit 캐시 지우기</value>
   </data>
@@ -4149,6 +4240,30 @@ TEdit 백업, 자동 저장 파일 및 모든 실행 취소/다시 실행 기록
   </data>
   <data name="settings_filter_mode_desc" xml:space="preserve">
     <value>타일/벽/액체/전선 필터 적용 시 기본 필터 모드</value>
+  </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>콘텐츠 버전</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>이 월드의 선택 목록과 검색 결과를 필터링합니다. 월드나 저장 버전은 변경되지 않습니다.</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>최신</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>월드 버전으로 고정</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>특정 버전</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>바닐라 월드에서 월드 버전에 따라 타일 필터링</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>tModLoader 월드에서 월드 버전에 따라 타일 필터링</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>이 월드에 별도로 지정한 설정이 없으면 선택 목록과 검색 결과를 불러온 월드의 버전으로 자동 고정합니다.</value>
   </data>
   <data name="settings_darken_amount" xml:space="preserve">
     <value>어둡게 할 정도</value>
@@ -5526,7 +5641,7 @@ TEdit 최대 월드: {1}
     <value>로컬 MCP 서버 사용</value>
   </data>
   <data name="mcp_edit" xml:space="preserve">
-    <value>편집, 실행 취소 및 저장 허용</value>
+    <value>Allow edits, undo and saving</value>
   </data>
   <data name="mcp_port" xml:space="preserve">
     <value>포트(1024~65535)</value>
@@ -5598,7 +5713,7 @@ TEdit 최대 월드: {1}
     <value>JavaScript 및 Lua 스크립트도 허용</value>
   </data>
   <data name="mcp_scripts_enabled" xml:space="preserve">
-    <value>수신 대기 중 · 편집 및 스크립트 사용</value>
+    <value>Listening · edits and scripts enabled</value>
   </data>
   <data name="mcp_shared" xml:space="preserve">
     <value>모든 로컬 클라이언트에 토큰 없이 접근 허용</value>
@@ -5607,7 +5722,7 @@ TEdit 최대 월드: {1}
     <value>인증 없이 Streamable HTTP로 {0}의 TEdit에 연결하고 get_status로 연결을 확인하세요.</value>
   </data>
   <data name="mcp_drawing_enabled" xml:space="preserve">
-    <value>실행 중 · 편집 허용</value>
+    <value>Listening · edits enabled</value>
   </data>
   <data name="agent_connect" xml:space="preserve">
     <value>에이전트 연결</value>
@@ -5927,121 +6042,6 @@ TEdit 최대 월드: {1}
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
   </data>
-  <data name="settings_content_version" xml:space="preserve">
-    <value>콘텐츠 버전</value>
-  </data>
-  <data name="settings_content_version_desc" xml:space="preserve">
-    <value>이 월드의 선택 목록과 검색 결과를 필터링합니다. 월드나 저장 버전은 변경되지 않습니다.</value>
-  </data>
-  <data name="settings_content_version_latest" xml:space="preserve">
-    <value>최신</value>
-  </data>
-  <data name="settings_content_version_world" xml:space="preserve">
-    <value>월드 버전으로 고정</value>
-  </data>
-  <data name="settings_content_version_specific" xml:space="preserve">
-    <value>특정 버전</value>
-  </data>
-  <data name="settings_filter_vanilla_world" xml:space="preserve">
-    <value>바닐라 월드에서 월드 버전에 따라 타일 필터링</value>
-  </data>
-  <data name="settings_filter_tmodloader_world" xml:space="preserve">
-    <value>tModLoader 월드에서 월드 버전에 따라 타일 필터링</value>
-  </data>
-  <data name="settings_filter_world_desc" xml:space="preserve">
-    <value>이 월드에 별도로 지정한 설정이 없으면 선택 목록과 검색 결과를 불러온 월드의 버전으로 자동 고정합니다.</value>
-  </data>
-  <data name="settings_rescan_textures" xml:space="preserve">
-    <value>설정 저장 시 Terraria 및 모드 텍스처 다시 검색</value>
-  </data>
-  <data name="telemetry_avalonia_intro" xml:space="preserve">
-    <value>오류 보고서는 TEdit의 안정성을 높이는 데 도움이 됩니다.</value>
-  </data>
-  <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>보고서에 포함되는 정보
-  • 처리되지 않은 오류의 범주, TEdit 버전, 운영 체제 계열 및 시간(UTC)
-
-보고서에서 제외되는 정보
-  • 오류 메시지, 스택 추적, 파일, 경로 및 계정 정보
-
-Microsoft Application Insights에서 보고서를 받습니다. TEdit이 연결되면 Microsoft에서 IP 주소를 볼 수 있습니다. 설정의 프라이버시 항목에서 선택을 변경할 수 있습니다.
-
-오류 보고를 활성화하시겠습니까?</value>
-  </data>
-  <data name="telemetry_avalonia_details" xml:space="preserve">
-    <value>처리되지 않은 오류가 발생하면 Microsoft Application Insights로 오류 분류, TEdit 버전, 운영 체제 종류 및 발생 시각이 전송됩니다. 연결 시 Microsoft에 IP 주소가 전달됩니다. 보고서에는 오류 메시지, 스택 추적, 파일 및 계정 정보가 포함되지 않습니다. 보고서 전송은 선택 사항이며 설정의 개인정보 보호 항목에서 변경할 수 있습니다.</value>
-  </data>
-  <data name="telemetry_local_interest" xml:space="preserve">
-    <value>익명 오류 보고에 관심 있음</value>
-  </data>
-  <data name="telemetry_local_question" xml:space="preserve">
-    <value>이 기기에 저장되는 내용
-  • 예 또는 아니요를 선택하면 이 기능에 관심이 있는지 기록됩니다.
-  • 이 창을 닫으면 응답하지 않은 상태로 남습니다.
-
-TEdit에서 보내는 내용
-  • 이 버전은 오류 보고서를 보내지 않습니다.
-  • 어느 쪽을 선택해도 현재 또는 향후 보고서 전송에 동의하는 것은 아닙니다.
-
-익명 오류 보고에 관심이 있으신가요?</value>
-  </data>
-  <data name="telemetry_local_only" xml:space="preserve">
-    <value>이 빌드에서는 선택한 설정만 저장합니다. 보고서는 전송하지 않습니다.</value>
-  </data>
-  <data name="settings_mod_folder" xml:space="preserve">
-    <value>로컬 모드 폴더</value>
-  </data>
-  <data name="settings_mod_folder_desc" xml:space="preserve">
-    <value>로컬 tModLoader 모드가 들어 있는 폴더입니다.</value>
-  </data>
-  <data name="export_png_filter" xml:space="preserve">
-    <value>PNG 이미지</value>
-  </data>
-  <data name="player_skin_0" xml:space="preserve">
-    <value>남성(기본)</value>
-  </data>
-  <data name="player_skin_1" xml:space="preserve">
-    <value>남성(스티커)</value>
-  </data>
-  <data name="player_skin_2" xml:space="preserve">
-    <value>남성(갱스터)</value>
-  </data>
-  <data name="player_skin_3" xml:space="preserve">
-    <value>남성(코트)</value>
-  </data>
-  <data name="player_skin_4" xml:space="preserve">
-    <value>여성(기본)</value>
-  </data>
-  <data name="player_skin_5" xml:space="preserve">
-    <value>여성(스티커)</value>
-  </data>
-  <data name="player_skin_6" xml:space="preserve">
-    <value>여성(갱스터)</value>
-  </data>
-  <data name="player_skin_7" xml:space="preserve">
-    <value>여성(코트)</value>
-  </data>
-  <data name="player_skin_8" xml:space="preserve">
-    <value>드레스</value>
-  </data>
-  <data name="player_skin_9" xml:space="preserve">
-    <value>여성(드레스)</value>
-  </data>
-  <data name="scripting_overwrite_world" xml:space="preserve">
-    <value>{0}을(를) 덮어쓰시겠습니까? 월드 파일과 같은 폴더에 백업이 저장됩니다.</value>
-  </data>
-  <data name="dialog_versioned_world" xml:space="preserve">
-    <value>Terraria v{0}</value>
-  </data>
-  <data name="dialog_windows_phone_world" xml:space="preserve">
-    <value>Windows Phone v1.2.4.3 월드</value>
-  </data>
-  <data name="dialog_export_textures_completed" xml:space="preserve">
-    <value>텍스처 {0}개를 {1}에 내보냈습니다</value>
-  </data>
-  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
-    <value>캐시된 파일 {0:N0}개({1})를 삭제하시겠습니까? TEdit 백업과 자동 저장 파일이 삭제됩니다. Terraria 월드 파일과 .bak 파일에는 영향을 주지 않습니다.</value>
-  </data>
   <data name="wind_speed_mph_format" xml:space="preserve">
     <value>{0} mph</value>
   </data>
@@ -6146,6 +6146,7 @@ TEdit에서 보내는 내용
   </data>
   <data name="renderer_wayland_start_failed" xml:space="preserve">
     <value>Wayland를 시작할 수 없습니다. X11 또는 XWayland를 사용할 수 있으면 --wayland 없이 다시 실행하세요. 그렇지 않으면 아래의 컴포지터 요구 사항을 확인하세요.</value>
+    <comment>Keep the command-line flag --wayland untranslated. The compositor error follows this message.</comment>
   </data>
   <data name="renderer_benchmark_title" xml:space="preserve">
     <value>TEdit • Avalonia 벤치마크</value>
@@ -6155,6 +6156,7 @@ TEdit에서 보내는 내용
   </data>
   <data name="renderer_reference_title" xml:space="preserve">
     <value>TEdit • MonoGame {0} 참조</value>
+    <comment>{0} is the graphics backend name, for example DesktopGL.</comment>
   </data>
   <data name="plugin_replay_unsaved" xml:space="preserve">
     <value>닫기 전에 현재 리플레이 녹화를 저장하시겠습니까?</value>
@@ -6193,28 +6195,28 @@ TEdit에서 보내는 내용
     <value>휴대용 ZIP 버전은 업데이트 알림만 제공합니다. 시작할 때 확인하지 않으려면 사용 안 함을 선택하세요.</value>
   </data>
   <data name="browser_save_name" xml:space="preserve">
-    <value>파일 이름</value>
+    <value>File name</value>
   </data>
   <data name="browser_save_format" xml:space="preserve">
-    <value>형식</value>
+    <value>Format</value>
   </data>
   <data name="browser_overwrite_prompt" xml:space="preserve">
-    <value>{0}이(가) 이 브라우저에 이미 저장되어 있습니다. 바꾸시겠습니까?</value>
+    <value>{0} is already saved in this browser. Replace it?</value>
   </data>
   <data name="browser_storage_failed" xml:space="preserve">
-    <value>TEdit이 이 브라우저에 파일을 보관하지 못했습니다. 이 페이지를 닫기 전에 월드를 다운로드하세요. {0}</value>
+    <value>TEdit could not keep your files in this browser. Download your world before you close this page. {0}</value>
   </data>
   <data name="browser_storage_location" xml:space="preserve">
-    <value>이 브라우저에 저장된 월드. tModLoader 월드는 .wld 파일과 .twld 파일을 함께 선택하세요.</value>
+    <value>Worlds stored in this browser. For a tModLoader world, select the .wld and .twld files together.</value>
   </data>
   <data name="browser_twld_needs_world" xml:space="preserve">
-    <value>{0}은(는) tModLoader 월드의 모드 데이터입니다. 해당 .wld 파일과 함께 선택하세요.</value>
+    <value>{0} is the mod data of a tModLoader world. Select it together with its .wld file.</value>
   </data>
   <data name="browser_copy_world_folder" xml:space="preserve">
-    <value>폴더 경로 복사</value>
+    <value>Copy folder path</value>
   </data>
   <data name="browser_world_folder_copied" xml:space="preserve">
-    <value>{0}을(를) 복사했습니다. 파일 대화 상자의 파일 이름 입력란에 붙여 넣으세요.</value>
+    <value>Copied {0}. Paste it into the file name field of the file dialog.</value>
   </data>
   <data name="android_account_tag" xml:space="preserve">
     <value>Account {0}</value>
@@ -6235,7 +6237,7 @@ TEdit에서 보내는 내용
     <value>Local Docs</value>
   </data>
   <data name="android_minimap" xml:space="preserve">
-    <value>Minimap</value>
+    <value>미니맵</value>
   </data>
   <data name="android_press_back_to_exit" xml:space="preserve">
     <value>Press Back again to exit TEdit</value>
@@ -6291,22 +6293,22 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Shizuku service or permission is required to read/write Terraria Players folders on Android.</value>
   </data>
   <data name="frame_text_forest" xml:space="preserve">
-    <value>Forest</value>
+    <value>숲</value>
   </data>
   <data name="frame_text_corrupt" xml:space="preserve">
     <value>Corrupt</value>
   </data>
   <data name="frame_text_jungle" xml:space="preserve">
-    <value>Jungle</value>
+    <value>정글</value>
   </data>
   <data name="frame_text_hallow" xml:space="preserve">
-    <value>Hallow</value>
+    <value>할로우</value>
   </data>
   <data name="frame_text_boreal" xml:space="preserve">
-    <value>Boreal</value>
+    <value>한대 침엽수림</value>
   </data>
   <data name="frame_text_crimson" xml:space="preserve">
-    <value>Crimson</value>
+    <value>크림슨</value>
   </data>
   <data name="frame_text_underground_jungle" xml:space="preserve">
     <value>Underground Jungle</value>
