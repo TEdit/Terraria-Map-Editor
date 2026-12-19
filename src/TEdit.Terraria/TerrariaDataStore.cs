@@ -599,6 +599,17 @@ public class TerrariaDataStore
             foreach (var wall in Walls)
                 baseLocalizedByName.TryAdd(wall.Name, wall.LocalizedName);
 
+            // A natural/unused variant often has no base wall of its own, but the item that
+            // places it still carries a translated name (e.g. "Ebonstone Wall").
+            string? ResolveBaseName(string baseEnglish)
+            {
+                if (baseLocalizedByName.TryGetValue(baseEnglish, out var baseLocalized) && baseLocalized != baseEnglish)
+                    return baseLocalized;
+                if (_itemKeyByName.TryGetValue(baseEnglish, out var itemKey) && data.Items.TryGetValue(itemKey, out var itemName))
+                    return itemName;
+                return null;
+            }
+
             foreach (var wall in Walls)
             {
                 string format;
@@ -610,7 +621,7 @@ public class TerrariaDataStore
                     continue;
 
                 var baseEnglish = wall.Name[..wall.Name.LastIndexOf('(')].TrimEnd();
-                if (baseLocalizedByName.TryGetValue(baseEnglish, out var baseLocalized) && baseLocalized != baseEnglish)
+                if (ResolveBaseName(baseEnglish) is { } baseLocalized)
                     wall.LocalizedName = FormatOrFallback(format, baseLocalized, wall.Name);
             }
         }
@@ -868,6 +879,11 @@ public class TerrariaDataStore
         ["Books"] = "Book",
         ["Tombstones"] = "Tombstone",
         ["Catacombs"] = "Catacomb",
+        // Frame names that misspell the item they show.
+        ["Nypmh Banner"] = "Nymph Banner",
+        ["Martian Brainscrambler Banner"] = "Martian Brain Scrambler Banner",
+        ["Hemoglobin Shark Banner"] = "Hemogoblin Shark Banner",
+        ["Ancient Cultist Trophy"] = "Lunatic Cultist Trophy",
     };
 
     /// <summary>Resolves by base name + variant suffix (e.g. split 'Flat A' into 'Flat' + ' A').</summary>
@@ -877,8 +893,19 @@ public class TerrariaDataStore
         if (lastSpace <= 0)
             return null;
 
-        string basePart = variety[..lastSpace];
-        var resolved = ResolveItemName(loc, basePart);
-        return resolved is null ? null : resolved + variety[lastSpace..];
+        // Longest base first: "Blue Portal 0 deg Left" composes "Blue Portal" with "0 deg Left".
+        for (int space = lastSpace; space > 0; space = variety.LastIndexOf(' ', space - 1))
+        {
+            var basePart = variety[..space];
+            var baseResolved = ResolveItemName(loc, basePart) ?? ResolveFrameText(basePart);
+            if (baseResolved is null)
+                continue;
+
+            if (ResolveFrameText(variety[(space + 1)..]) is { } suffixResolved)
+                return baseResolved + " " + suffixResolved;
+            if (space == lastSpace)
+                return baseResolved + variety[space..]; // keep an untranslated identifier suffix
+        }
+        return null;
     }
 }

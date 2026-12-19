@@ -18,10 +18,13 @@ public class FrameNameLocalizationTests : IDisposable
         LocalizationUiLabels.Resolver = null;
     }
 
-    private static TerrariaDataStore InitJapanese(Func<string, string?>? resolver = null)
+    private static TerrariaDataStore InitJapanese(Func<string, string?>? resolver = null) =>
+        Init("ja-JP", resolver);
+
+    private static TerrariaDataStore Init(string locale, Func<string, string?>? resolver = null)
     {
         LocalizationUiLabels.Resolver = resolver;
-        return TerrariaDataStore.Initialize(locale: "ja-JP");
+        return TerrariaDataStore.Initialize(locale: locale);
     }
 
     private static (TileProperty Tile, FrameProperty Frame) FindFrame(TerrariaDataStore store, Func<FrameProperty, bool> match)
@@ -159,5 +162,47 @@ public class FrameNameLocalizationTests : IDisposable
 
         store.GetLocalizedFrameName(trophyTile, anchoredTrophy).ShouldEndWith(" [L!]");
         store.GetLocalizedFrameName(bannerTile, anchoredBanner).ShouldEndWith(" [L!]");
+    }
+
+    [Test]
+    public void NaturalWallVariant_UsesThePlacingItemsTranslation()
+    {
+        var store = Init("zh-Hans", key => key switch
+        {
+            LocalizationUiLabels.WallNaturalFormat => "{0}（天然）",
+            LocalizationUiLabels.WallUnusedFormat => "{0}（未使用）",
+            _ => null
+        });
+        var wall = store.Walls.First(w => w.Name == "Ebonstone Wall (natural)");
+        var item = store.Items.First(i => i.Name == "Ebonstone Wall");
+
+        item.LocalizedName.ShouldNotBe(item.Name);
+        wall.LocalizedName.ShouldStartWith(item.LocalizedName);
+        wall.LocalizedName.ShouldEndWith("（天然）");
+    }
+
+    [Test]
+    public void VarietySuffix_UsesFrameTextForItsBase()
+    {
+        var store = InitJapanese(key => key == LocalizationUiLabels.FrameTextPrefix + "Flower" ? "花" : null);
+        var (tile, frame) = FindFrame(store, f => f.Variety == "Flower A");
+
+        store.GetLocalizedFrameName(tile, frame).ShouldContain("花 A");
+        frame.Variety.ShouldBe("Flower A");
+    }
+
+    [Test]
+    public void VarietySuffix_ComposesBaseAndMultiWordSuffix()
+    {
+        var store = InitJapanese(key => key switch
+        {
+            "FrameText.Blue Portal" => "青色传送门",
+            "FrameText.0 deg Left" => "正左",
+            _ => null
+        });
+        var (tile, frame) = FindFrame(store, f => f.Variety == "Blue Portal 0 deg Left");
+
+        store.GetLocalizedFrameName(tile, frame).ShouldContain("青色传送门 正左");
+        frame.Variety.ShouldBe("Blue Portal 0 deg Left");
     }
 }
