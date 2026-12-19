@@ -868,6 +868,11 @@ public class TerrariaDataStore
         ["Books"] = "Book",
         ["Tombstones"] = "Tombstone",
         ["Catacombs"] = "Catacomb",
+        // Frame names that misspell the item they show.
+        ["Nypmh Banner"] = "Nymph Banner",
+        ["Martian Brainscrambler Banner"] = "Martian Brain Scrambler Banner",
+        ["Hemoglobin Shark Banner"] = "Hemogoblin Shark Banner",
+        ["Ancient Cultist Trophy"] = "Lunatic Cultist Trophy",
     };
 
     /// <summary>Resolves by base name + variant suffix (e.g. split 'Flat A' into 'Flat' + ' A').</summary>
@@ -877,8 +882,19 @@ public class TerrariaDataStore
         if (lastSpace <= 0)
             return null;
 
-        string basePart = variety[..lastSpace];
-        var resolved = ResolveItemName(loc, basePart);
-        return resolved is null ? null : resolved + variety[lastSpace..];
+        // Longest base first: "Blue Portal 0 deg Left" composes "Blue Portal" with "0 deg Left".
+        for (int space = lastSpace; space > 0; space = variety.LastIndexOf(' ', space - 1))
+        {
+            var basePart = variety[..space];
+            var baseResolved = ResolveItemName(loc, basePart) ?? ResolveFrameText(basePart);
+            if (baseResolved is null)
+                continue;
+
+            if (ResolveFrameText(variety[(space + 1)..]) is { } suffixResolved)
+                return baseResolved + " " + suffixResolved;
+            if (space == lastSpace)
+                return baseResolved + variety[space..]; // keep an untranslated identifier suffix
+        }
+        return null;
     }
 }

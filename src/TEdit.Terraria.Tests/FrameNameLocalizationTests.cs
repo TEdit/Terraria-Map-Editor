@@ -160,4 +160,29 @@ public class FrameNameLocalizationTests : IDisposable
         store.GetLocalizedFrameName(trophyTile, anchoredTrophy).ShouldEndWith(" [L!]");
         store.GetLocalizedFrameName(bannerTile, anchoredBanner).ShouldEndWith(" [L!]");
     }
+
+    [Test]
+    public void VarietySuffix_UsesFrameTextForItsBase()
+    {
+        var store = InitJapanese(key => key == LocalizationUiLabels.FrameTextPrefix + "Flower" ? "花" : null);
+        var (tile, frame) = FindFrame(store, f => f.Variety == "Flower A");
+
+        store.GetLocalizedFrameName(tile, frame).ShouldContain("花 A");
+        frame.Variety.ShouldBe("Flower A");
+    }
+
+    [Test]
+    public void VarietySuffix_ComposesBaseAndMultiWordSuffix()
+    {
+        var store = InitJapanese(key => key switch
+        {
+            "FrameText.Blue Portal" => "青色传送门",
+            "FrameText.0 deg Left" => "正左",
+            _ => null
+        });
+        var (tile, frame) = FindFrame(store, f => f.Variety == "Blue Portal 0 deg Left");
+
+        store.GetLocalizedFrameName(tile, frame).ShouldContain("青色传送门 正左");
+        frame.Variety.ShouldBe("Blue Portal 0 deg Left");
+    }
 }
