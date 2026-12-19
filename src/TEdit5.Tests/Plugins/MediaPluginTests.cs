@@ -1,3 +1,4 @@
+using TEdit.Editor.Edits;
 using TUnit.Assertions.Enums;
 using Avalonia;
 using Avalonia.Controls;
@@ -109,25 +110,23 @@ public sealed class MediaPluginTests
         finally { folder.Delete(true); }
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task RapidEditUndoRedoProducesWpfReplayAndSeeksInBothDirections()
     {
-        using var model = Shell();
-        var builder = new NewWorldViewModel();
-        builder.Draft.TilesWide = 200;
-        builder.Draft.TilesHigh = 450;
-        builder.Draft.GroundLevel = 100;
-        builder.Draft.RockLevel = 190;
-        var world = await builder.CreateAsync(null, CancellationToken.None);
-        var doc = new DocumentViewModel(world, model.ToolSelection, model.ToolSelection.TilePicker);
-        model.ReplaceDocument(doc);
+        var draft = TEdit.Editor.WorldGenerator.CreateDraft(["Normal", "Large", "Labyrinth"]);
+        draft.TilesWide = 200;
+        draft.TilesHigh = 450;
+        draft.GroundLevel = 100;
+        draft.RockLevel = 190;
+        var world = new TEdit.Editor.WorldGenerator().Generate(draft);
+        using var doc = new TEdit.Editor.Session.EditorSession(world, new(), new TEdit.Editor.Undo.TemporaryUndoStorage());
         world.Tiles[1, 1] = default;
         using var capture = new ReplayCapture(doc.UndoManager, world);
         doc.UndoManager.SaveTile(1, 1);
         world.Tiles[1, 1] = new Tile { Type = 1, IsActive = true };
         doc.UndoManager.SaveUndo();
-        doc.NavigateHistory(0);
-        doc.NavigateHistory(1);
+        doc.ReplayHistory(0);
+        doc.ReplayHistory(1);
         var recording = await capture.FinishAsync();
         await Assert.That(recording.Frames.Count).IsEqualTo(3);
         string path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.TEditReplay");

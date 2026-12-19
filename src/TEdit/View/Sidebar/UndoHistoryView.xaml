@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
-             xmlns:undo="clr-namespace:TEdit.Editor.Undo"
+             xmlns:undo="clr-namespace:TEdit.Editor.Undo;assembly=TEdit.Editor"
              xmlns:p="clr-namespace:TEdit.Properties">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="HistoryVisibility" />

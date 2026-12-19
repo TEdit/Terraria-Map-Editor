@@ -1,3 +1,4 @@
+using TEdit.Editor.Edits;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless;
@@ -131,16 +132,14 @@ public class ShellTests
         }
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task FrameChangesStageRestoreAndCommitAsOneUndoableEdit()
     {
-        using var model = CreateModel();
         var world = new World(450, 200, nameof(ShellTests))
         {
             Tiles = new Tile[200, 450], Version = WorldConfiguration.CompatibleVersion
         };
-        var doc = new DocumentViewModel(world, model.ToolSelection, model.ToolSelection.TilePicker);
-        model.ReplaceDocument(doc);
+        using var doc = new TEdit.Editor.Session.EditorSession(world, new(), new TEdit.Editor.Undo.TemporaryUndoStorage());
         world.Tiles[3, 4] = new Tile { IsActive = true, Type = 4, U = 18, V = 36 };
         doc.Selection.SetRectangle(new(3, 4), new(5, 5));
         var edit = new FrameEdit(doc);
@@ -162,7 +161,7 @@ public class ShellTests
         await Assert.That(world.Tiles[6, 5].U).IsEqualTo(0);
         await Assert.That(doc.UndoManager.History).HasSingleItem();
         await Assert.That(doc.IsModified).IsTrue();
-        doc.NavigateHistory(0);
+        doc.ReplayHistory(0);
         await Assert.That(world.Tiles[3, 4].V).IsEqualTo(36);
         await Assert.That(doc.IsModified).IsFalse();
     }

@@ -1,3 +1,4 @@
+using TEdit.Editor.Edits;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -81,16 +82,12 @@ internal sealed class ObjectEditor : UserControl
             if (_draft == null) return;
             using var operation = document.TryBeginOperation(Language.editor_tabs_special);
             if (operation == null) return;
-            if (!_draft.Save(document.World))
+            if (!_draft.Commit(document.Session))
             {
                 _status.Text = Language.common_error;
                 _status.IsVisible = true;
                 return;
             }
-            document.MarkModified();
-            document.NotifyRegion(_draft.Target.X, _draft.Target.Y);
-            if (_draft.Entity is { } entity && (entity.PosX != _draft.Target.X || entity.PosY != _draft.Target.Y))
-                document.NotifyRegion(entity.PosX, entity.PosY);
             var source = _draft.Target.Source;
             _draft = null;
             Refresh(source);

@@ -114,7 +114,7 @@ public class ToolbarMcpTests
                 Dispatcher.UIThread.RunJobs();
             }
 
-            await using var service = new McpServerService(model, folder.FullName);
+            await using var service = new McpServerService(new McpEditor(model), folder.FullName);
             using var probe = new TcpListener(IPAddress.Loopback, 0);
             probe.Start();
             int port = ((IPEndPoint)probe.LocalEndpoint).Port;

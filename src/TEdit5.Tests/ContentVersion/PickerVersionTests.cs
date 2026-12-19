@@ -1,3 +1,5 @@
+using TEdit.Editor.Edits;
+using TEdit.Editor.Search;
 using TUnit.Assertions.Enums;
 using TEdit.Configuration;
 using TEdit.Terraria;

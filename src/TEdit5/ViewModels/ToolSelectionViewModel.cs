@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using ReactiveUI.Primitives;
 using TEdit.Configuration;
 using TEdit.Editor;
+using Interaction = TEdit.Editor.Interaction;
 using TEdit.Editor.Undo;
 using TEdit.Geometry;
 using TEdit.Properties;
@@ -21,6 +22,7 @@ namespace TEdit5.ViewModels;
 
 public partial class ToolSelectionViewModel : ReactiveObject
 {
+    internal TEdit.Scripting.Execution.WorldOperationCoordinator Operations { get; } = new();
     private IMouseTool? _activeTool;
 
     public IMouseTool? ActiveTool => _activeTool;
@@ -33,7 +35,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
     public LayerSettings Layers { get; internal set; } = new();
     public TileMaskSettings MaskSettings { get; } = new();
     public BrushSettings Brush { get; } = new();
-    public MorphToolOptions Morph { get; } = new();
+    public MorphToolOptions Morph => Settings.Morph;
 
     [Reactive] private ISelection? _selection;
     private DocumentViewModel? _document;
@@ -108,22 +110,13 @@ public partial class ToolSelectionViewModel : ReactiveObject
     public bool ShowPaintAndCoating => ShowTargets || TilePicker.PaintMode == PaintMode.Sprites;
     public bool ShowLiquid => TilePicker.PaintMode == PaintMode.Liquid;
     public bool ShowWires => TilePicker.PaintMode == PaintMode.Wire;
-    public bool CanRoute => ActiveToolName is "Brush" or "Pencil";
-    public bool IsRouting => CanRoute && !ShowLiquid && !IsWireModeOff;
+    public bool CanRoute => Settings.CanRoute;
+    public bool IsRouting => Settings.IsRouting;
     public bool ShowRoute => ShowWires || ShowTrack || ShowPlatform || IsRouting;
-    private WireRoutingPreferences _pencilRouting = new(false, WireRoutingMode.Elbow90, null);
-    private WireRoutingPreferences _brushRouting = new(false, WireRoutingMode.Elbow90, null);
-    private WireRoutingPreferences ActiveRouting
-    {
-        get => ActiveTool is BrushTool ? _brushRouting : _pencilRouting;
-        set
-        {
-            if (ActiveTool is BrushTool) _brushRouting = value;
-            else _pencilRouting = value;
-        }
-    }
-    public WireRoutingMode? RoutingMode => ActiveRouting.Enabled ? ActiveRouting.ValidMode : null;
-    public bool? VerticalFirst => ActiveRouting.VerticalFirst;
+    public Interaction.ToolSettings Settings { get; }
+    private WireRoutingPreferences ActiveRouting { get => Settings.ActiveRouting; set => Settings.ActiveRouting = value; }
+    public WireRoutingMode? RoutingMode => Settings.RoutingMode;
+    public bool? VerticalFirst => Settings.VerticalFirst;
     public bool IsWireModeOff => RoutingMode == null;
     public bool IsWireMode90 => RoutingMode == WireRoutingMode.Elbow90;
     public bool IsWireMode45 => RoutingMode == WireRoutingMode.Miter45;
@@ -145,27 +138,19 @@ public partial class ToolSelectionViewModel : ReactiveObject
         (WireTraceHighlight, WireTraceColor) = WorldEditor.TraceWire(doc.World, TilePicker, location);
     }
 
-    [Reactive] private bool _wireChainMode = true;
+    public bool WireChainMode
+    {
+        get => Settings.WireChainMode;
+        set
+        {
+            if (Settings.WireChainMode == value) return;
+            Settings.WireChainMode = value;
+            this.RaisePropertyChanged();
+        }
+    }
     [Reactive] private bool _instantPaste;
-    private Vector2Int32? _routeAnchor;
-    public Vector2Int32? RouteAnchor
-    {
-        get => _routeAnchor;
-        internal set => this.RaiseAndSetIfChanged(ref _routeAnchor, value);
-    }
-
-    public List<Vector2Int32> CalculateRoute(Vector2Int32 end)
-    {
-        if (!IsRouting || RouteAnchor is not { } anchor) return [];
-        bool vertical = VerticalFirst ?? WireRouter.DetectVerticalFirst(anchor, end);
-        if (ActiveTool is BrushTool)
-            return IsWireMode90
-                ? WireRouter.RouteBus90(anchor, end, Brush.Width, Brush.Height, vertical)
-                : WireRouter.RouteBusMiter(anchor, end, Brush.Width, Brush.Height, vertical);
-        if (IsWireMode90) return WireRouter.Route90(anchor, end, vertical);
-        return ShowTrack ? WireRouter.RouteMiterThin(anchor, end, vertical)
-            : WireRouter.RouteMiter(anchor, end, vertical);
-    }
+    public Vector2Int32? RouteAnchor => Settings.RouteAnchor;
+    public List<Vector2Int32> CalculateRoute(Vector2Int32 end) => Settings.CalculateRoute(end);
 
     public string DrawingModeText => IsRouting
         ? (ActiveToolName == "Brush" ? Language.drawing_mode_bus + " " : string.Empty)
@@ -173,12 +158,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
             + (VerticalFirst switch { true => " ↓", false => " →", null => " ↔" })
         : ShowWires && CanRoute ? Language.drawing_mode_wire : string.Empty;
 
-    public bool CancelRoute()
-    {
-        bool anchored = RouteAnchor != null;
-        RouteAnchor = null;
-        return anchored;
-    }
+    public bool CancelRoute() => Settings.CancelRoute();
 
     internal void ResetRouting()
     {
@@ -241,6 +221,8 @@ public partial class ToolSelectionViewModel : ReactiveObject
         Tools = tools.ToList();
         Slots = ToolSlot.Create(Tools);
         TilePicker = tilePicker ?? new TilePicker();
+        Settings = new(TilePicker, Brush);
+        Settings.PropertyChanged += (_, e) => this.RaisePropertyChanged(e.PropertyName);
         SetToolCommand = ReactiveCommand.Create<IMouseTool>(SetTool);
         SelectTool("Arrow");
         RefreshPoints();
@@ -296,8 +278,8 @@ public partial class ToolSelectionViewModel : ReactiveObject
         TilePicker.TrackTunnelEnabled = preferences.TrackTunnelEnabled;
         WireChainMode = preferences.WireChainMode;
         InstantPaste = preferences.InstantPaste;
-        if (saved?.PencilRouting is { } pencil) _pencilRouting = pencil with { Mode = pencil.ValidMode };
-        if (saved?.BrushRouting is { } brush) _brushRouting = brush with { Mode = brush.ValidMode };
+        if (saved?.PencilRouting is { } pencil) Settings.PencilRouting = pencil with { Mode = pencil.ValidMode };
+        if (saved?.BrushRouting is { } brush) Settings.BrushRouting = brush with { Mode = brush.ValidMode };
         CancelRoute();
         NotifyRouting();
     }
@@ -308,8 +290,8 @@ public partial class ToolSelectionViewModel : ReactiveObject
         {
             Brush = BrushPreferences.Capture(Brush),
             Paint = PaintModePreferences.Capture(TilePicker, MaskSettings),
-            PencilRouting = _pencilRouting,
-            BrushRouting = _brushRouting
+            PencilRouting = Settings.PencilRouting,
+            BrushRouting = Settings.BrushRouting
         };
         preferences.TrackTunnelEnabled = TilePicker.TrackTunnelEnabled;
         preferences.WireChainMode = WireChainMode;
@@ -325,6 +307,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
         if (Selection?.IsActive != true || Document?.Operation != null) return;
         if (Document is { } document && document.Selection == Selection)
         {
+            using var operation = document.Session.EnterMutation();
             var before = SelectionHistoryState.Capture(document.Selection);
             document.Selection.IsActive = false;
             document.UndoManager.RecordSelectionChange(document.Selection, before, TimeSpan.Zero);
@@ -333,27 +316,8 @@ public partial class ToolSelectionViewModel : ReactiveObject
             Selection.IsActive = false;
     }
 
-    public async Task<bool> ReplaceAsync(bool selectionOnly)
-    {
-        if (Document is not { } document || MaskSettings.AllMasksOff) return false;
-        if (selectionOnly)
-        {
-            // WorldEditor falls back to the full world when there is no active selection.
-            var area = document.Selection.SelectionArea;
-            if (!document.Selection.IsActive || area.Width <= 0 || area.Height <= 0 ||
-                area.Left < 0 || area.Top < 0 || area.Right > document.World.TilesWide ||
-                area.Bottom > document.World.TilesHigh)
-                return false;
-        }
-
-        var label = selectionOnly ? Language.palette_replace_selection : Language.palette_replace_all;
-        using var operation = document.TryBeginOperation(label);
-        if (operation == null) return false;
-        if (!document.WorldEditor.ReplaceAll(selectionOnly)) return false;
-        await document.UndoManager.SaveUndoAsync(label);
-        return true;
-    }
-
+    public Task<bool> ReplaceAsync(bool selectionOnly) =>
+        Document is { Paste: null } document ? document.Session.ReplaceAsync(selectionOnly) : Task.FromResult(false);
 
     public bool SelectTool(string name)
     {
@@ -363,8 +327,36 @@ public partial class ToolSelectionViewModel : ReactiveObject
         return true;
     }
 
+    private (SelectionHistoryState Before, int EdgeX, int EdgeY)? _resize;
+    internal bool IsResizingSelection => _resize.HasValue;
+
+    internal void BeginSelectionResize(int edgeX, int edgeY)
+    {
+        if (_resize == null && Document is { Operation: null } doc && doc.Selection.IsActive)
+            _resize = (SelectionHistoryState.Capture(doc.Selection), edgeX, edgeY);
+    }
+
+    internal void ResizeSelection(int x, int y)
+    {
+        if (_resize is not { } drag || Document is not { Operation: null } doc) return;
+        using var operation = doc.Session.EnterMutation();
+        var area = drag.Before.Area;
+        doc.Selection.SetRectangle(
+            new Vector2Int32(drag.EdgeX == -1 ? x : area.Left, drag.EdgeY == -1 ? y : area.Top),
+            new Vector2Int32(drag.EdgeX == 1 ? x : area.Right - 1, drag.EdgeY == 1 ? y : area.Bottom - 1));
+    }
+
+    internal void FinishSelectionResize()
+    {
+        if (_resize is not { } drag || Document is not { } doc) return;
+        using var operation = doc.Session.EnterMutation();
+        _resize = null;
+        doc.UndoManager.RecordSelectionChange(doc.Selection, drag.Before, TimeSpan.Zero);
+    }
+
     internal void FinishGesture()
     {
+        FinishSelectionResize();
         (_activeTool as DocumentTool)?.Finish();
         (_activeTool as StrokeTool)?.ResetLine();
     }
@@ -382,6 +374,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
         CancelRoute();
         ClearWireTrace();
         if (_activeTool != null) _activeTool.IsActive = false;
+        Settings.Select((tool as DocumentTool)?.Tool);
         tool.IsActive = true;
         this.RaiseAndSetIfChanged(ref _activeTool, tool, nameof(ActiveTool));
         this.RaisePropertyChanged(nameof(ActiveToolName));

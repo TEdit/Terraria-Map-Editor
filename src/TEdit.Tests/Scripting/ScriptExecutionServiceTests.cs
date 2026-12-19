@@ -45,6 +45,34 @@ public class ScriptExecutionServiceTests
     }
 
     [Test]
+    public async Task BorrowedMutationRemainsOwnedByCallerThroughFinalization()
+    {
+        using var host = new TestHost();
+        var gate = new WorldOperationCoordinator();
+        gate.TrySetWorld(host.World);
+        var service = new ScriptExecutionService(host, gate);
+        gate.TryAcquire(true, null, out var lease).ShouldBe(OperationRejection.None);
+        using (lease)
+        {
+            host.OnFinalize = () => gate.CanMutate.ShouldBeTrue();
+            var run = await service.ExecuteAsync(new JintScriptEngine(), "tile.setType(2, 3, 1);",
+                LocalContext(), existingLease: lease);
+            run.Script.Success.ShouldBeTrue(run.Script.Error);
+            host.Finalizations.ShouldBe(1);
+            gate.IsBusy.ShouldBeTrue();
+        }
+        gate.IsBusy.ShouldBeFalse();
+        gate.TryAcquire(false, null, out var read).ShouldBe(OperationRejection.None);
+        using (read)
+        {
+            var rejected = await service.ExecuteAsync(new JintScriptEngine(), "tile.setType(2, 3, 2);",
+                LocalContext(), existingLease: read);
+            rejected.Rejection.ShouldBe(OperationRejection.Busy);
+            host.Captures.ShouldBe(1);
+        }
+    }
+
+    [Test]
     public async Task BusyRequestCannotCaptureApiOrRunEngine()
     {
         using var host = new TestHost();

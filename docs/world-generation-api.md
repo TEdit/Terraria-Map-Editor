@@ -91,7 +91,7 @@ Each shape adds per-tile random jitter at the boundary for natural edges.
 
 ---
 
-The API is implemented as a partial class split across five files in `src/TEdit/Scripting/Api/`:
+The API is implemented as a partial class split across five files in `src/TEdit.Scripting/Api/`:
 
 | File | Category | Methods |
 |------|----------|---------|

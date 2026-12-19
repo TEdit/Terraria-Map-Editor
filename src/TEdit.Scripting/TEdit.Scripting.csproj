@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TEdit.Editor\TEdit.Editor.csproj" />
+    <PackageReference Include="Jint" Version="4.18.2" />
+    <PackageReference Include="LuaCSharp" Version="0.5.8" />
+    <EmbeddedResource Include="Examples\*.js;Examples\*.lua" />
+    <InternalsVisibleTo Include="TEdit.Cli" />
+    <InternalsVisibleTo Include="TEdit.Mcp" />
+    <InternalsVisibleTo Include="TEdit" />
+    <InternalsVisibleTo Include="TEdit5" />
+    <InternalsVisibleTo Include="TEdit.Tests" />
+    <InternalsVisibleTo Include="TEdit5.Tests" />
+  </ItemGroup>
+</Project>

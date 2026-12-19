@@ -22,8 +22,6 @@
     <InternalsVisibleTo Include="TEdit.Tests" />
   </ItemGroup>
   <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
     <PackageReference Include="ReactiveUI.WPF" Version="28.1.0" />
     <PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0" PrivateAssets="all" />
     <PackageReference Include="System.Reactive" Version="7.0.0" />
@@ -35,8 +33,6 @@
     <PackageReference Include="Semver" Version="3.0.0" />
     <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="VirtualizingWrapPanel" Version="2.5.4" />
-    <PackageReference Include="Jint" Version="4.18.2" />
-    <PackageReference Include="LuaCSharp" Version="0.5.8" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
     <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
     <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.6.1" />
@@ -83,6 +79,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TEdit.Common\TEdit.Common.csproj" />
+    <ProjectReference Include="..\TEdit.Mcp\TEdit.Mcp.csproj" />
+    <ProjectReference Include="..\TEdit.Scripting\TEdit.Scripting.csproj" />
     <ProjectReference Include="..\TEdit.Editor\TEdit.Editor.csproj" />
     <ProjectReference Include="..\TEdit.Png\TEdit.Png.csproj" />
     <ProjectReference Include="..\TEdit.Terraria\TEdit.Terraria.csproj" />
@@ -155,8 +153,6 @@
     <Folder Include="View\Sidebar\SpecialTilesViews\" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Scripting\Examples\*.js" />
-    <EmbeddedResource Include="Scripting\Examples\*.lua" />
     <EmbeddedResource Include="Resources\Lua.xshd" />
     <EmbeddedResource Include="Resources\JavaScript.xshd" />
   </ItemGroup>

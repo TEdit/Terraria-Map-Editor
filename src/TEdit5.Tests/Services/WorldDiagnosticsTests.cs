@@ -1,3 +1,4 @@
+using TEdit.Editor.Session;
 using TEdit.Common.IO;
 using TEdit.Terraria;
 using TEdit.Terraria.TModLoader;
@@ -94,10 +95,10 @@ public sealed class WorldDiagnosticsTests : IDisposable
         using var shell = new MainWindowViewModel(service, tools, prefs);
         var path = Local("secret-world.wld");
         await World.SaveAsync(await NewWorld(), path);
-        (await shell.LoadWorldCoreAsync(path, unattended: true)).ShouldBe(MainWindowViewModel.WorldLoadResult.Loaded);
+        (await shell.LoadWorldCoreAsync(path, unattended: true)).ShouldBe(WorldLoadResult.Loaded);
         var doc = shell.SelectedDocument!;
         doc.MarkModified();
-        (await shell.LoadWorldCoreAsync(path, unattended: true)).ShouldBe(MainWindowViewModel.WorldLoadResult.ConfirmationRequired);
+        (await shell.LoadWorldCoreAsync(path, unattended: true)).ShouldBe(WorldLoadResult.ConfirmationRequired);
         await shell.AutosaveAsync();
         await shell.AutosaveAsync();
         await shell.SaveAsync(path);
@@ -105,9 +106,9 @@ public sealed class WorldDiagnosticsTests : IDisposable
         await shell.SaveAsync(Local("secret-copy.wld"));
         TwldFile.Save(path, new TwldData { RawTag = new TagCompound { ["secret-mod"] = 1 } });
         shell.ConfirmLoad = (_, _) => Task.FromResult(false);
-        (await shell.LoadWorldCoreAsync(path, unattended: false)).ShouldBe(MainWindowViewModel.WorldLoadResult.ConfirmationRequired);
+        (await shell.LoadWorldCoreAsync(path, unattended: false)).ShouldBe(WorldLoadResult.ConfirmationRequired);
         shell.SelectedDocument.ShouldBeSameAs(doc);
-        (await shell.LoadWorldCoreAsync(Local("secret-missing.wld"), unattended: true)).ShouldBe(MainWindowViewModel.WorldLoadResult.Failed);
+        (await shell.LoadWorldCoreAsync(Local("secret-missing.wld"), unattended: true)).ShouldBe(WorldLoadResult.Failed);
         await Assert.That(() => shell.SaveAsync(Local("missing/secret-world.wld"))).Throws<DirectoryNotFoundException>();
         var broken = new DocumentService(prefs, path, null);
         await Assert.That(() => broken.AutosaveAsync(doc, null!)).Throws<IOException>();

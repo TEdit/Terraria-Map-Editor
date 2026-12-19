@@ -124,6 +124,19 @@ public class SpriteOverrideTests
     }
 
     [Test]
+    public void StandaloneCatalogMatchesUnmodifiedBrowserSheets()
+    {
+        var world = new World(14, 16, "Catalog") { Tiles = new Tile[16, 14] };
+        var catalog = new TEdit.Editor.Interaction.SpriteCatalog(world);
+        var browser = new SpriteBrowserViewModel(world);
+        catalog.AllSheets.Select(s => (s.Tile, s.Styles.Count))
+            .ShouldBe(browser.AllSheets.Select(s => (s.Tile, s.Styles.Count)));
+        var style = catalog.AllSheets.Single(sheet => sheet.Tile == 5).Default;
+        catalog.Pick(style);
+        catalog.SelectedStyle.ShouldBeSameAs(style);
+    }
+
+    [Test]
     public async Task AutomaticBiomeFollowsCursorAndRespectsManualOverride()
     {
         var world = new World(14, 16, "Preview") { Tiles = new Tile[16, 14] };

@@ -14,7 +14,7 @@ public partial class MainWindowViewModel
     internal async Task ApplyMcpAsync(McpPreferences requested)
     {
         if (!requested.Enabled && McpServer == null) return;
-        McpServer ??= new McpServerService(this, McpServerService.UserDirectory);
+        McpServer ??= new McpServerService(new McpEditor(this), McpServerService.UserDirectory);
         await McpServer.ApplyAsync(requested);
     }
 

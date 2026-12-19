@@ -1,3 +1,4 @@
+using TEdit.Editor.Search;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -98,7 +99,7 @@ public sealed class QueryPickerViewModel : ReactiveObject
         {
             var category = _categories[Tab];
             if (!_pages.TryGetValue(category, out var rows))
-                _pages[category] = rows = QueryChoice.Choices(category, _document).Select(c => new QueryRow(c, OnCheckChanged)).ToArray();
+                _pages[category] = rows = QueryChoices.For(category, _document).Select(c => new QueryRow(c, OnCheckChanged)).ToArray();
             var term = Search.Trim();
             return rows.Where(row => row.Choice.IsAllowed && (term.Length == 0 ||
                 row.Label.Contains(term, StringComparison.OrdinalIgnoreCase) ||

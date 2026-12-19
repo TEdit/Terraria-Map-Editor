@@ -2233,7 +2233,7 @@ public partial class WorldViewModel : ReactiveObject
 
     public bool LockToWorldVersion
     {
-        get => _contentPreference.IsLocked(CurrentWorld, UserSettingsService.Current);
+        get => _contentPreference.IsLocked(CurrentWorld, UserSettingsService.Current.FilterVanillaWorldContent, UserSettingsService.Current.FilterTModLoaderWorldContent);
         set
         {
             if (CurrentWorld == null || value == LockToWorldVersion) return;
@@ -2258,7 +2258,7 @@ public partial class WorldViewModel : ReactiveObject
         var defaults = new ContentVersionPreference();
         var specific = ContentVersionFilter.SpecificVersion(version);
         _contentPreference = specific == ContentVersionFilter.Latest
-            ? (locked == defaults.IsLocked(CurrentWorld, UserSettingsService.Current) ? defaults : new(locked))
+            ? (locked == defaults.IsLocked(CurrentWorld, UserSettingsService.Current.FilterVanillaWorldContent, UserSettingsService.Current.FilterTModLoaderWorldContent) ? defaults : new(locked))
             : new(locked, specific);
         RefreshContentVersion();
         SaveContentVersion();
@@ -2270,7 +2270,7 @@ public partial class WorldViewModel : ReactiveObject
 
     internal void RefreshContentVersion()
     {
-        ContentVersionFilter.Apply(CurrentWorld, _contentPreference, UserSettingsService.Current);
+        ContentVersionFilter.Apply(CurrentWorld, _contentPreference, UserSettingsService.Current.FilterVanillaWorldContent, UserSettingsService.Current.FilterTModLoaderWorldContent, message => ErrorLogging.LogWarn(message));
         this.RaisePropertyChanged(nameof(LockToWorldVersion));
         this.RaisePropertyChanged(nameof(CanSelectContentVersion));
         this.RaisePropertyChanged(nameof(SpecificContentVersion));
@@ -2333,7 +2333,7 @@ public partial class WorldViewModel : ReactiveObject
                     rb.UpdateTile(x, y, width, height);
                 };
 
-                _undoManager = new UndoManager(CurrentWorld, updateTiles, InvalidateMinimap,
+                _undoManager = new UndoManager(CurrentWorld, new WindowsUndoStorage(), updateTiles, InvalidateMinimap,
                     () => WorldOperations.OwnedMutationElapsed);
 
                 // Reset both autosave and user save tracking

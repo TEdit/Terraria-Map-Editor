@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using Android.Util;
 using Avalonia.Threading;
 using TEdit.Properties;
-using TEdit.Terraria.IO;
 using TEdit5.Services;
 using TEdit5.ViewModels;
 using TEdit5.Views;
@@ -134,7 +133,7 @@ internal sealed class AndroidRecoveryService
                 !doc.NeedsAutosave || doc.Paste != null)
                 return;
 
-            string expectedPath = ResolveAutosavePath(doc);
+            string expectedPath = vm.DocumentService.Files.AutosavePath(doc.Session);
             DateTime? prevWriteUtc = File.Exists(expectedPath) ? File.GetLastWriteTimeUtc(expectedPath) : null;
             await vm.AutosaveAsync();
 
@@ -232,15 +231,6 @@ internal sealed class AndroidRecoveryService
         {
             Log.Warn("TEditRecovery", $"Failed to recover autosave: {ex.Message}");
         }
-    }
-
-    private static string ResolveAutosavePath(DocumentViewModel doc)
-    {
-        string name = Path.GetFileNameWithoutExtension(doc.FilePath) ?? $"newworld-{doc.World.WorldId}";
-        string path = Path.Combine(DocumentService.AutosaveDirectory, name + ".autosave");
-        if (WorldFiles.SamePath(doc.OriginalBackupPath, path))
-            path = Path.Combine(DocumentService.AutosaveDirectory, name + ".recovered.autosave");
-        return path;
     }
 
     private void SaveSession(RecoverySession session)

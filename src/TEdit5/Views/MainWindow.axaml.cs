@@ -1,3 +1,4 @@
+using TEdit.Editor.Session;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -155,7 +156,7 @@ public partial class MainWindow : Window
         if (!Model.CanEdit || _current is not { Selection.IsActive: true, Paste: null } doc) return;
         using var operation = doc.TryBeginOperation(Language.history_edit_frames);
         if (operation == null) return;
-        await RunAsync(() => new UVEditorWindow(doc).ShowDialog(this));
+        await RunAsync(() => new UVEditorWindow(doc, operation).ShowDialog(this));
         UpdateHover();
     }
 
@@ -368,6 +369,7 @@ public partial class MainWindow : Window
     private void SelectAll()
     {
         if (_current is not { } doc) return;
+        using var operation = doc.Session.EnterMutation();
         var before = SelectionHistoryState.Capture(doc.Selection);
         doc.Selection.SetRectangle(new(0, 0), new(doc.World.TilesWide - 1, doc.World.TilesHigh - 1));
         doc.UndoManager.RecordSelectionChange(doc.Selection, before, TimeSpan.Zero);
@@ -489,21 +491,19 @@ public partial class MainWindow : Window
             }
             if (result.SelectedFileType is { } chosen && versions.TryGetValue(chosen.Name, out var selected))
                 target = selected;
-            if (target == null && path.EndsWith(".world", StringComparison.OrdinalIgnoreCase))
-                target = new(0, true, WinPhone: true);
-            // A .wld file holds the desktop format, so this converts a Windows Phone world.
-            if (target == null && doc.World.IsWinPhone) target = new((int)doc.World.Version, true);
         }
         try
         {
-            if (!saveAs && DocumentService.ExternalChange(doc, path!) is string changedPath &&
+            var save = saveAs ? WorldSave.SaveAs(doc.Session, path!, target) : WorldSave.InPlace(doc.Session, target);
+            if (save.ChangedPath is string changedPath &&
                 !await DialogService.ConfirmAsync(this, Language.dialog_world_modified_title,
                     string.Format(Language.dialog_world_modified_prompt, changedPath)))
             {
                 DesktopDiagnostics.Info("world.save", "status=overwrite-declined");
                 return false;
             }
-            await Model.SaveAsync(path!, target);
+            if (Model.SelectedDocument != doc || !Model.CanEdit) return false;
+            await Model.SaveAsync(save);
             return true;
         }
         catch (Exception ex)

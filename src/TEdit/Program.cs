@@ -10,16 +10,11 @@ public static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        if (args is [Mcp.AgentBridge.Argument, ..])
+        // Agent mode starts before the application installs its resource resolver.
+        TEdit.Editor.EditorText.Resolver = key => TEdit.Properties.Language.ResourceManager.GetString(key, TEdit.Properties.Language.Culture);
+        if (Mcp.McpServerService.TryRunCommand(args, out var exitCode))
         {
-            Environment.ExitCode = Mcp.AgentBridge.RunAsync(args).GetAwaiter().GetResult();
-            return;
-        }
-
-        if (args is [Mcp.Scripting.ScriptProtocol.WorkerArgument])
-        {
-            try { Mcp.Scripting.ScriptWorker.MainLoop(Console.OpenStandardInput(), Console.OpenStandardOutput()); }
-            catch { Environment.ExitCode = 1; }
+            Environment.ExitCode = exitCode;
             return;
         }
 

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TEdit.Scripting\TEdit.Scripting.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
+    <InternalsVisibleTo Include="TEdit" />
+    <InternalsVisibleTo Include="TEdit5" />
+    <InternalsVisibleTo Include="TEdit.Tests" />
+    <InternalsVisibleTo Include="TEdit5.Tests" />
+  </ItemGroup>
+</Project>

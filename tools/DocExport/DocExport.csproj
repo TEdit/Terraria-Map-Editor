@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/TEdit/Scripting/ScriptApiMetadata.cs" Link="ScriptApiMetadata.cs" />
-    <Compile Include="../../src/TEdit/Scripting/ScriptApiDocGenerator.cs" Link="ScriptApiDocGenerator.cs" />
+    <Compile Include="../../src/TEdit.Scripting/ScriptApiMetadata.cs" Link="ScriptApiMetadata.cs" />
+    <Compile Include="../../src/TEdit.Scripting/ScriptApiDocGenerator.cs" Link="ScriptApiDocGenerator.cs" />
   </ItemGroup>
 </Project>

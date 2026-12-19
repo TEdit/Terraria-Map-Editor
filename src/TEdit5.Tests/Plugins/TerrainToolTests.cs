@@ -1,3 +1,6 @@
+using TEdit.Editor.Undo;
+using TEdit.Editor.Session;
+using TEdit.Editor.Edits;
 using TUnit.Assertions.Enums;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -12,17 +15,16 @@ namespace TEdit5.Tests.Plugins;
 
 public class TerrainToolTests
 {
-    private static DocumentViewModel Create()
+    private static EditorSession Create()
     {
-        var tools = new ToolSelectionViewModel([]);
         var world = new World(90, 120, nameof(TerrainToolTests))
         {
             Tiles = new Tile[120, 90], Version = WorldConfiguration.CompatibleVersion
         };
-        return new DocumentViewModel(world, tools, tools.TilePicker);
+        return new EditorSession(world, new(), new TemporaryUndoStorage());
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task ShuffleKeepsLayersAndProtectedSupportsAndUndoesOnce()
     {
         using var doc = Create();
@@ -41,11 +43,11 @@ public class TerrainToolTests
             await Assert.That(tiles[x, 40].Wall).IsEqualTo(original[x, 40].Wall);
             await Assert.That(tiles[x, 40].WireBlue).IsEqualTo(original[x, 40].WireBlue);
         }
-        doc.NavigateHistory(0);
+        doc.ReplayHistory(0);
         for (int x = 20; x < 70; x++) await Assert.That(tiles[x, 40]).IsEqualTo(original[x, 40]);
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task WholeCellShuffleSamplesOnceAndMarksDirtyWithoutUndo()
     {
         using var doc = Create();
@@ -58,7 +60,7 @@ public class TerrainToolTests
         await Assert.That(doc.UndoManager.History).IsEmpty();
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task RandomizerHandlesTopAndBottomSupportsAndSelection()
     {
         using var doc = Create();
@@ -73,12 +75,12 @@ public class TerrainToolTests
         await Assert.That(tiles[2, 89].Type).IsNotEqualTo(80);
         await Assert.That(tiles[1, 0].Type).IsEqualTo(1);
         await Assert.That(tiles[1, 0].Wall).IsEqualTo(1);
-        doc.NavigateHistory(0);
+        doc.ReplayHistory(0);
         await Assert.That(tiles[2, 0].Type).IsEqualTo(52);
         await Assert.That(tiles[2, 89].Type).IsEqualTo(80);
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task RemoveMatchesSelectionPreservesForegroundPaintAndRestoresUndo()
     {
         using var doc = Create();
@@ -92,14 +94,35 @@ public class TerrainToolTests
         await Assert.That(tiles[1, 0].WallColor).IsEqualTo(0);
         await Assert.That(tiles[1, 0].TileColor).IsEqualTo(4);
         await Assert.That(tiles[0, 0]).IsEqualTo(stone);
-        doc.NavigateHistory(0);
+        doc.ReplayHistory(0);
         await Assert.That(tiles[1, 0]).IsEqualTo(stone);
         await Assert.That(await TerrainTools.RemoveAsync(doc, WorldConfiguration.TileProperties[1].Name, "")).IsEqualTo(1);
         await Assert.That(tiles[1, 0].IsActive).IsFalse();
         await Assert.That(tiles[1, 0].Wall).IsEqualTo(1);
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
+    public async Task RemoveCountsBothLayersAndUndoesThemTogether()
+    {
+        using var doc = Create();
+        var tiles = doc.World.Tiles;
+        var stone = new Tile { IsActive = true, Type = 1, Wall = 1, TileColor = 4, WallColor = 3 };
+        var other = new Tile { IsActive = true, Type = 0, TileColor = 5 };
+        tiles[0, 0] = stone;
+        tiles[1, 0] = other;
+
+        int removed = await TerrainTools.RemoveAsync(doc, WorldConfiguration.TileProperties[1].Name,
+            WorldConfiguration.WallProperties[1].Name);
+
+        await Assert.That(removed).IsEqualTo(2);
+        await Assert.That(tiles[0, 0].IsActive).IsFalse();
+        await Assert.That(tiles[0, 0].Wall).IsEqualTo(0);
+        await Assert.That(tiles[1, 0]).IsEqualTo(other);
+        doc.ReplayHistory(0);
+        await Assert.That(tiles[0, 0]).IsEqualTo(stone);
+    }
+
+    [Test]
     public async Task OreUsesChosenTiersAndHonorsAshAndBounds()
     {
         using var doc = Create();
@@ -110,16 +133,32 @@ public class TerrainToolTests
         doc.Selection.SetRectangle(new(20, 0), new(119, 89));
         await TerrainTools.OreAsync(doc, [166], true, true, false, 2);
         await Assert.That(doc.UndoManager.History).HasSingleItem();
-        var ore = tiles.Cast<Tile>().Count(t => t.Type == 166);
-        await Assert.That(ore > 0).IsTrue();
+        // Inclusive horizontal runs from seed 2, including the vein clipped by ash at x=90.
+        (int Y, int Left, int Right)[] runs =
+        [
+            (1,86,86), (2,85,87), (3,84,89), (4,84,89), (5,84,89), (6,85,88),
+            (7,85,88), (8,86,88), (9,87,89), (10,87,88), (11,87,88), (12,87,87),
+            (13,87,87), (14,86,87), (15,86,86), (16,86,87), (17,86,89), (18,87,89),
+            (47,63,64), (48,63,64), (58,63,63), (59,63,64), (60,63,64), (78,63,63),
+            (79,63,64), (80,63,64), (81,63,66), (82,63,66), (83,63,67), (84,64,68),
+            (85,65,68), (86,67,67)
+        ];
+        var expected = from run in runs
+                       from x in Enumerable.Range(run.Left, run.Right - run.Left + 1)
+                       select (x, run.Y);
+        var actual = from y in Enumerable.Range(0, 90)
+                     from x in Enumerable.Range(0, 120)
+                     where tiles[x, y].Type == 166
+                     select (x, y);
+        actual.ShouldBe(expected);
         await Assert.That(tiles.Cast<Tile>().Count(t => t.Type == 57)).IsEqualTo(2700);
         for (int x = 0; x < 20; x++)
             for (int y = 0; y < 90; y++) await Assert.That(tiles[x, y].Type).IsEqualTo(1);
-        doc.NavigateHistory(0);
+        doc.ReplayHistory(0);
         await Assert.That(tiles.Cast<Tile>()).DoesNotContain(tile => tile.Type == 166);
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task StatuesUseActualFramesSpacingWrapAndAlignment()
     {
         var result = StatueGenerator.Generate("ab c", 1, 2, 2, StatueAlignment.Right);
@@ -132,7 +171,7 @@ public class TerrainToolTests
         await Assert.That(result.Tiles[4, 4].GetUV()).IsNotEqualTo(result.Tiles[0, 0].GetUV());
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task HouseSharesOneRoofVariantAndRejectsInvalidBounds()
     {
         var source = new ClipboardBuffer(new(4, 4));
@@ -157,7 +196,8 @@ public class TerrainToolTests
     [Test, TestExecutor<HeadlessExecutor>]
     public async Task CompactOreDialogHasScrollableTiersAndVisibleActionsAndCancelDoesNothing()
     {
-        using var doc = Create();
+        var tools = new ToolSelectionViewModel([]);
+        using var doc = new DocumentViewModel(new World(90, 120, "test") { Tiles = new Tile[120, 90] }, tools, tools.TilePicker);
         var owner = new Window { Width = 355, Height = 360 };
         try
         {

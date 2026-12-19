@@ -56,7 +56,7 @@
   <!-- Shared editor sources. The exclusions are desktop services that Desktop/ and Graphics/ replace. -->
   <ItemGroup>
     <Compile Include="..\TEdit5\**\*.cs" LinkBase="Shared"
-             Exclude="..\TEdit5\bin\**;..\TEdit5\obj\**;..\TEdit5\Mcp\**;..\TEdit5\Program.cs;..\TEdit5\App.axaml.cs;
+             Exclude="..\TEdit5\bin\**;..\TEdit5\obj\**;..\TEdit5\Mcp\**;..\TEdit5\**\Scripting\**;..\TEdit5\Program.cs;..\TEdit5\App.axaml.cs;
                       ..\TEdit5\Controls\WorldRenderEngine\DesktopGlContext.cs;..\TEdit5\Controls\WorldRenderEngine\DesktopGlSurface.cs;
                       ..\TEdit5\Services\DesktopStartup.cs;..\TEdit5\Services\PortableUpdates.cs;
                       ..\TEdit5\Services\ApplicationInsightsTransport.cs;
@@ -73,27 +73,19 @@
                       ..\TEdit\ViewModel\WorldEntryViewModel.cs;..\TEdit\ViewModel\BackupEntryViewModel.cs;
                       ..\TEdit\ViewModel\PointItem.cs;..\TEdit\ViewModel\PaletteTargets.cs;..\TEdit\ViewModel\FilterManager.cs;
                       ..\TEdit\UI\MouseTile.cs;..\TEdit\View\WorldRenderXna.Layers.cs;
-                      ..\TEdit\Editor\Undo\UndoManager.cs;..\TEdit\Editor\Undo\UndoHistoryEntry.cs;
                       ..\TEdit\DependencyChecker.Content.cs;..\TEdit\Services\CrashReportSession.cs;
-                      ..\TEdit\Configuration\WindowBounds.cs;..\TEdit\Configuration\PaintToolPreferences.cs;
-                      ..\TEdit\Configuration\ContentVersionFilter.cs;
+                      ..\TEdit\Configuration\WindowBounds.cs;
                       ..\TEdit\Render\WorldGrid.cs;..\TEdit\Render\GeometryUtils.cs;..\TEdit\Render\PixelMap.cs;
                       ..\TEdit\Render\BuffTileCache.cs;..\TEdit\Render\BlendRules.cs;..\TEdit\Render\GlowMaskData.cs;
-                      ..\TEdit\Editor\Plugins\PerlinNoise.cs;..\TEdit\Editor\Plugins\ReplayPluginFile.cs;
-                      ..\TEdit\Editor\Plugins\ReplayPluginPlayer.cs;
-                      ..\TEdit\Export\PngExporter.cs;..\TEdit\Export\LeafletTileExporter.cs;
-                      ..\TEdit\Scripting\ScriptApiMetadata.cs;..\TEdit\Scripting\ScriptApiDocGenerator.cs"
+                      ..\TEdit\Export\PngExporter.cs;..\TEdit\Export\LeafletTileExporter.cs"
              LinkBase="SharedWpf" />
 
     <EmbeddedResource Include="..\TEdit\Properties\Language*.resx" Link="Properties\%(Filename)%(Extension)"
                       ManifestResourceName="TEdit.Properties.%(Filename)" />
     <EmbeddedResource Include="..\..\PRIVACY.md" LogicalName="TEdit5.PRIVACY.md" />
-    <EmbeddedResource Include="..\TEdit\Resources\JavaScript.xshd;..\TEdit\Resources\Lua.xshd" LogicalName="TEdit.Resources.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\TEdit\Images\favicon-96x96.png" LogicalName="TEdit.Images.favicon-96x96.png" />
     <EmbeddedResource Include="..\TEdit\Images\Overlays\spawn_marker.png;..\TEdit\Images\Overlays\dungeon_marker.png;..\TEdit\Images\Overlays\grid.png"
                       LogicalName="TEdit.Images.Overlays.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="..\TEdit\Scripting\Examples\*.js;..\TEdit\Scripting\Examples\*.lua"
-                      Link="Scripting\Examples\%(Filename)%(Extension)" />
     <!-- Shared code loads compiled MonoGame effects by these names. Skia compiles the SkSL source at run time. -->
     <EmbeddedResource Include="Graphics\*.sksl" LogicalName="%(Filename).mgfxo" />
 
@@ -125,7 +117,6 @@
     <Content Include="wwwroot\fonts\*.otf" Condition="'$(SkipWebFontDownload)' == 'true'" />
     <Content Include="wwwroot\fonts\OFL-Noto.txt" />
   </ItemGroup>
-  <Import Project="..\TEdit5\Scripting\Scripting.props" />
 
   <!-- Markup with a Window root is copied with BrowserWindow as its root. Everything else is linked unchanged. -->
   <ItemGroup>
@@ -139,7 +130,7 @@
     <WindowMarkup Include="..\TEdit5\Views\WorldPanels\ExpandWorldDialog.axaml" Folder="Views\WorldPanels\" />
     <WindowMarkup Include="..\TEdit5\Views\WorldPanels\NewWorldDialog.axaml" Folder="Views\WorldPanels\" />
     <AvaloniaXaml Include="..\TEdit5\**\*.axaml" Link="%(RecursiveDir)%(Filename)%(Extension)"
-                  Exclude="..\TEdit5\bin\**;..\TEdit5\obj\**;..\TEdit5\App.axaml;@(WindowMarkup)" />
+                  Exclude="..\TEdit5\bin\**;..\TEdit5\obj\**;..\TEdit5\App.axaml;..\TEdit5\Views\Scripting\**;@(WindowMarkup)" />
     <AvaloniaXaml Include="@(WindowMarkup->'$(BaseIntermediateOutputPath)markup\%(Folder)%(Filename)%(Extension)')"
                   Link="%(Folder)%(Filename)%(Extension)" />
   </ItemGroup>

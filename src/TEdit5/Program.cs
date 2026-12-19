@@ -11,6 +11,8 @@ class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        // Agent mode starts before the application installs its resource resolver.
+        TEdit.Editor.EditorText.Resolver = key => TEdit.Properties.Language.ResourceManager.GetString(key, TEdit.Properties.Language.Culture);
         if (TEdit.Mcp.McpServerService.TryRunCommand(args, out var code))
         {
             Environment.ExitCode = code;

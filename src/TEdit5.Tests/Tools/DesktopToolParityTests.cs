@@ -1,3 +1,5 @@
+using TEdit.Editor.Edits;
+using TEdit.Editor.Search;
 using TUnit.Assertions.Enums;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -325,7 +327,7 @@ public class DesktopToolParityTests
         selection.SetRectangle(new(3, 5), new(6, 5));
         using var host = new DocumentScriptHost(doc, null, model, doc.TryBeginOperation(nameof(ToolsApi))!,
             (_, _) => Task.FromResult(false));
-        var api = new ToolsApi(host, selection, ".", default, null);
+        var api = new ToolsApi(new DocumentScriptToolsHost(host, selection, ".", default, null));
         api.CopySelection();
         var scripted = doc.Schematics.ShouldHaveSingleItem();
         await Assert.That(scripted.Size.Y).IsEqualTo(1);

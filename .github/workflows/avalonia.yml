@@ -203,6 +203,12 @@ jobs:
         run: |
           $filter = '/*/*/(WpfDesktopParityTests)|(WpfToolbarMcpTests)/*'
           dotnet test --project src/TEdit.Tests -c Release --treenode-filter $filter --minimum-expected-tests 3 --timeout 120s --show-test-results failed
+      - name: Publish and test the CLI on the native runner
+        shell: pwsh
+        run: |
+          ./build-cli.ps1 -RuntimeIdentifier $env:RID
+          $python = if ($IsWindows) { 'python' } else { 'python3' }
+          & $python scripts/test-cli.py "release/TEdit.Cli-$env:RID"
       - name: Build and validate Release ZIP
         shell: pwsh
         run: |

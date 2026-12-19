@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using TEdit;
 using TEdit.Properties;
+using TEdit.Editor.Session;
 using TEdit.ViewModel;
 using TEdit5.Services;
 
@@ -29,10 +30,11 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
 
     public string WindowTitle => SelectedDocument is { } doc
         ? $"{(doc.IsModified ? "*" : "")}{doc.World.Title} — {ProductTitle}" : ProductTitle;
+    internal bool IsRunningTask => _busy;
     public bool IsIdle => !_busy && SelectedDocument?.Operation == null;
     public bool CanEdit => IsIdle && SelectedDocument != null;
     public bool HasWorld => SelectedDocument != null;
-    public string Status => SelectedDocument?.Operation ?? ProgressText;
+    public string Status => _busy && ProgressText.Length > 0 ? ProgressText : SelectedDocument?.Operation ?? ProgressText;
     [Reactive] private int _progressPercentage;
     [Reactive] private string _progressText = string.Empty;
     private DocumentViewModel? _selectedDocument;
@@ -55,6 +57,7 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
         set
         {
             if (value == _selectedDocument) return;
+            value?.Session.Activate();
             if (_selectedDocument is { } old)
             {
                 old.PropertyChanged -= DocumentChanged;
@@ -108,11 +111,13 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
             ReportOpen(WorldLoadResult.Busy);
             return;
         }
+        using var operation = EditorOperation.TryStart(ToolSelection.Operations, Language.menu_file_open, allowNoWorld: true);
+        if (operation == null) return;
         try
         {
             await RunAsync(async progress =>
             {
-                var world = await DocumentService.OpenAsync(path, progress);
+                var world = await DocumentService.Files.OpenAsync(path, progress);
                 InstallWorld(world, path);
             });
             ReportOpen(WorldLoadResult.Loaded);
@@ -126,6 +131,10 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
 
     public void ReplaceDocument(DocumentViewModel next)
     {
+        using var change = EditorOperation.TryStart(ToolSelection.Operations, "Replace world",
+            allowReentry: true, publishState: false, allowNoWorld: true);
+        if (change == null) throw new InvalidOperationException(Language.scripting_busy);
+        ToolSelection.FinishGesture();
         var previous = DocumentService.Documents.ToArray();
         SelectedDocument = null;
         DocumentService.Documents.Clear();
@@ -135,12 +144,15 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
             if (document != next) document.Dispose();
     }
 
-    public async Task SaveAsync(string path, SaveTarget? target = null)
+    public Task SaveAsync(string path, SaveTarget? target = null) => SaveAsync(new WorldSave(path, target));
+
+    internal async Task SaveAsync(WorldSave save)
     {
         if (!CanEdit || SelectedDocument is not { } doc) return;
         ToolSelection.FinishGesture();
         using var operation = doc.TryBeginOperation(Language.progress_saving_world);
-        await RunAsync(progress => DocumentService.SaveAsync(doc, path, progress, target));
+        if (operation == null) return;
+        await RunAsync(progress => DocumentService.SaveAsync(doc, save, progress));
     }
 
     internal async Task AutosaveAsync()
@@ -151,7 +163,6 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
         using var operation = doc.TryBeginOperation(Language.menu_file_autosave);
         if (operation == null) return;
         await RunAsync(progress => DocumentService.AutosaveAsync(doc, progress));
-        doc.MarkAutosaved();
     }
 
     internal async Task RunAsync(Func<IProgress<ProgressChangedEventArgs>, Task> work)
@@ -180,6 +191,7 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
     public void Dispose()
     {
         SelectedDocument = null;
+        ToolSelection.Operations.TrySetWorld(null);
         Preferences.WorldViews.Flush();
         foreach (var doc in DocumentService.Documents) doc.Dispose();
         DocumentService.Documents.Clear();

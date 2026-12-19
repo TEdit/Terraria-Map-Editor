@@ -55,7 +55,7 @@ public sealed class EntityPasteUndoRegressionTests
             world.TileEntities[0].ModPrefixName = "TestPrefix";
         }
         world.TileEntities[1].Id = 41;
-        using var undo = new UndoManager(world, null, () => { });
+        using var undo = new UndoManager(world, new TemporaryUndoStorage(), null, () => { });
         var buffer = ClipboardBuffer.GetSelectionBuffer(world, new RectangleInt32(10, 10, 2, 2));
         buffer.Paste(world, new Vector2Int32(40, 10), undo, new PasteOptions());
         buffer.Paste(world, new Vector2Int32(50, 10), undo, new PasteOptions());
@@ -127,7 +127,7 @@ public sealed class EntityPasteUndoRegressionTests
         Place(world, kind, 40, 10, 3);
         Place(world, kind, 44, 14, 4);
         var buffer = ClipboardBuffer.GetSelectionBuffer(world, new RectangleInt32(10, 10, 8, 8));
-        using var undo = new UndoManager(world, null, () => { });
+        using var undo = new UndoManager(world, new TemporaryUndoStorage(), null, () => { });
         buffer.Paste(world, new Vector2Int32(40, 10), undo, new PasteOptions());
 
         for (int cycle = 0; cycle < 3; cycle++)
@@ -171,7 +171,7 @@ public sealed class EntityPasteUndoRegressionTests
         Place(world, kind, 40, 10, 3);
         int height = Height(kind);
         var buffer = ClipboardBuffer.GetSelectionBuffer(world, new RectangleInt32(10, 10, 2, height));
-        using var undo = new UndoManager(world, null, () => { });
+        using var undo = new UndoManager(world, new TemporaryUndoStorage(), null, () => { });
         buffer.Paste(world, new Vector2Int32(40, 10), undo, new PasteOptions());
         for (int cycle = 0; cycle < 3; cycle++)
         {
@@ -221,7 +221,7 @@ public sealed class EntityPasteUndoRegressionTests
         for (int x = hasNeighbor ? 38 : 40; x < 42; x++)
         for (int y = 10; y < 12; y++)
             world.Tiles[x, y].Type = virtualType;
-        using var undo = new UndoManager(world, null, () => { });
+        using var undo = new UndoManager(world, new TemporaryUndoStorage(), null, () => { });
         for (int x = 40; x < 42; x++)
         for (int y = 10; y < 12; y++)
         {

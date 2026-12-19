@@ -53,7 +53,7 @@ public class ProductionExecutionTests
                 var spriteCode = lua
                     ? "if not sprites.place(21,0,5,5) then error('sprite failed') end; if sprites.place(21,0,99,99) then error('clipped sprite allowed') end;"
                     : "if (!sprites.place(21,0,5,5)) throw new Error('sprite failed'); if (sprites.place(21,0,99,99)) throw new Error('clipped sprite allowed');";
-                var code = "tile.setType(0, 0, 2);" + spriteCode + (fail ? (lua ? "error('partial')" : "throw new Error('partial')") : "");
+                var code = "tools.setTilePickerTile(2); tools.setTilePickerWall(3); tile.setType(0, 0, tools.getTilePickerTile());" + spriteCode + (fail ? (lua ? "error('partial')" : "throw new Error('partial')") : "");
                 var run = await Task.Run(() => vm.ScriptExecution.ExecuteAsync(lua ? new LuaScriptEngine() : new JintScriptEngine(), code,
                     new ScriptExecutionContext { AccessProfile = ScriptAccessProfile.LocalSidebar }));
                 run.Started.ShouldBeTrue();

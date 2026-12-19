@@ -1,3 +1,4 @@
+using TEdit.Editor.Session;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

@@ -1,3 +1,4 @@
+using TEdit.Editor.Edits;
 using System.Reflection;
 using System.Text.Json;
 using TEdit.Configuration;

@@ -4,8 +4,8 @@ on:
   push:
     branches: ["*"]
     paths:
-      - "src/TEdit/Scripting/ScriptApiMetadata.cs"
-      - "src/TEdit/Scripting/ScriptApiDocGenerator.cs"
+      - "src/TEdit.Scripting/ScriptApiMetadata.cs"
+      - "src/TEdit.Scripting/ScriptApiDocGenerator.cs"
       - "tools/DocExport/**"
       - ".github/workflows/export-api-docs.yml"
   workflow_dispatch:

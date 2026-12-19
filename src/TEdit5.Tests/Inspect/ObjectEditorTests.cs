@@ -1,3 +1,6 @@
+using TEdit.Editor.Undo;
+using TEdit.Editor.Session;
+using TEdit.Editor.Edits;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -26,21 +29,37 @@ public class ObjectEditorTests
         var sensor = new TileEntity { EntityType = TileEntityType.LogicSensor, PosX = 1, PosY = 1, Id = 42 };
         world.TileEntities.Add(sensor);
         world.TileEntities.Add(new TileEntity { PosX = 5, PosY = 5, Id = 43 });
+        using var session = new EditorSession(world, new(), new TemporaryUndoStorage());
         var draft = new ObjectDraft(world, ObjectTarget.From(sensor));
+        var regions = new List<(int, int, int, int)>();
+        session.TilesChanged += (x, y, h, w) => regions.Add((x, y, h, w));
+        using var other = new EditorSession(CreateWorld(), new(), new TemporaryUndoStorage());
+        draft.Commit(other).ShouldBeFalse();
+        other.IsModified.ShouldBeFalse();
         var entity = draft.Entity!;
         entity.On = true;
         entity.Id = 43;
-        await Assert.That(draft.Save(world)).IsFalse();
+        await Assert.That(draft.Commit(session)).IsFalse();
         await Assert.That(sensor.On).IsFalse();
         entity.Id = 44;
         entity.PosX = 2;
-        await Assert.That(draft.Save(world)).IsFalse();
+        await Assert.That(draft.Commit(session)).IsFalse();
         await Assert.That(sensor.Id).IsEqualTo(42);
+        session.IsModified.ShouldBeFalse();
+        regions.ShouldBeEmpty();
         world.Tiles[2, 1] = new Tile { IsActive = true, Type = (ushort)TileType.LogicSensor };
-        await Assert.That(draft.Save(world)).IsTrue();
+        await Assert.That(draft.Commit(session)).IsTrue();
+        session.IsModified.ShouldBeTrue();
+        regions.ShouldBe([(1, 1, 1, 1), (2, 1, 1, 1)]);
         await Assert.That(sensor.Id).IsEqualTo(44);
         await Assert.That(sensor.PosX).IsEqualTo(2);
         await Assert.That(sensor.On).IsTrue();
+
+        // Moving the source invalidates the draft's original anchor.
+        entity.On = false;
+        draft.Commit(session).ShouldBeFalse();
+        sensor.On.ShouldBeTrue();
+        regions.Count.ShouldBe(2);
     }
 
     [Test]
@@ -49,6 +68,7 @@ public class ObjectEditorTests
         var world = CreateWorld();
         var mannequin = TileEntity.CreateForTile(new Tile { Type = (ushort)TileType.DisplayDoll }, 1, 1, 1);
         world.TileEntities.Add(mannequin);
+        using var session = new EditorSession(world, new(), new TemporaryUndoStorage());
         var draft = new ObjectDraft(world, ObjectTarget.From(mannequin));
         await Assert.That(draft.Slots[0].Label).Contains(Language.specialtile_label_head);
         await Assert.That(draft.Slots[0].Choices).IsSameReferenceAs(WorldConfiguration.ArmorHeadItems);
@@ -58,7 +78,7 @@ public class ObjectEditorTests
         await Assert.That(draft.Slots[^1].Label).Contains(Language.specialtile_label_weapon);
         draft.Slots[0].Replace(new Item(1, 1));
         mannequin.Items.Clear();
-        await Assert.That(draft.Save(world)).IsFalse();
+        await Assert.That(draft.Commit(session)).IsFalse();
     }
 
     [Test, TestExecutor<HeadlessExecutor>]

@@ -2,13 +2,17 @@
   <Folder Name="/Solution Items/">
     <File Path="../.editorconfig" />
     <File Path="../build.ps1" />
+    <File Path="../build-cli.ps1" />
   </Folder>
   <Project Path="SettingsFileUpdater/SettingsFileUpdater.csproj">
     <Platform Solution="Debug|*" Project="x86" />
     <Build Project="false" />
   </Project>
+  <Project Path="TEdit.Cli/TEdit.Cli.csproj" />
   <Project Path="TEdit.Common/TEdit.Common.csproj" />
   <Project Path="TEdit.Png/TEdit.Png.csproj" />
+  <Project Path="TEdit.Mcp/TEdit.Mcp.csproj" />
+  <Project Path="TEdit.Scripting/TEdit.Scripting.csproj" />
   <Project Path="TEdit.Editor/TEdit.Editor.csproj" />
   <Project Path="TEdit.Terraria/TEdit.Terraria.csproj" />
   <Project Path="TEdit.Terraria.Tests/TEdit.Terraria.Tests.csproj" />

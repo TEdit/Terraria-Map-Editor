@@ -16,7 +16,6 @@ using SkiaSharp;
 using TEdit.Common;
 using TEdit.Editor;
 using TEdit.Editor.Tools;
-using TEdit.Editor.Undo;
 using TEdit.Export;
 using TEdit.Geometry;
 using TEdit.Properties;
@@ -131,13 +130,7 @@ public sealed class SkiaWorldRenderBox : Control
     private PointerPoint? _lastPointer;
     private PasteViewModel? _paste;
     private PasteDrag? _pasteDrag;
-    private SelectionDrag? _selectionDrag;
     private PendingSelectPress? _pendingSelectPress;
-
-    private sealed record SelectionDrag(
-        SelectionHistoryState Before,
-        int Left, int Top, int Right, int Bottom,
-        int EdgeX, int EdgeY);
 
     private sealed record PendingSelectPress(
         SelectTool Tool,
@@ -830,11 +823,7 @@ public sealed class SkiaWorldRenderBox : Control
             doc.Selection.SelectionArea is { Width: > 0, Height: > 0 } selArea &&
             HitTestSelectionHandle(selArea, pos) is { } selEdge)
         {
-            _selectionDrag = new SelectionDrag(
-                SelectionHistoryState.Capture(doc.Selection),
-                selArea.Left, selArea.Top,
-                selArea.Right - 1, selArea.Bottom - 1,
-                selEdge.X, selEdge.Y);
+            doc.ToolSelection.BeginSelectionResize(selEdge.X, selEdge.Y);
             RequestRedraw();
             e.Handled = true;
             return;
@@ -919,16 +908,10 @@ public sealed class SkiaWorldRenderBox : Control
             return;
         }
 
-        if (_selectionDrag is { } selDrag && tracked)
+        if (doc.ToolSelection.IsResizingSelection && tracked)
         {
             var clamped = ClampWorldPoint(doc, worldPos);
-            int tx = (int)Math.Floor(clamped.X);
-            int ty = (int)Math.Floor(clamped.Y);
-            int x1 = selDrag.EdgeX == -1 ? tx : selDrag.Left;
-            int y1 = selDrag.EdgeY == -1 ? ty : selDrag.Top;
-            int x2 = selDrag.EdgeX == 1 ? tx : selDrag.Right;
-            int y2 = selDrag.EdgeY == 1 ? ty : selDrag.Bottom;
-            doc.Selection.SetRectangle(new Vector2Int32(x1, y1), new Vector2Int32(x2, y2));
+            doc.ToolSelection.ResizeSelection((int)Math.Floor(clamped.X), (int)Math.Floor(clamped.Y));
             RequestRedraw();
             e.Handled = true;
             return;
@@ -1033,11 +1016,7 @@ public sealed class SkiaWorldRenderBox : Control
             }
             _isPanning = false;
             _pasteDrag = null;
-            if (_selectionDrag is { } selDrag && _document is { } selDoc)
-            {
-                _selectionDrag = null;
-                selDoc.UndoManager.RecordSelectionChange(selDoc.Selection, selDrag.Before, TimeSpan.Zero);
-            }
+            _document?.ToolSelection.FinishSelectionResize();
             _strokeLineStart = null;
             _strokeLineEnd = null;
             _strokeLineDir = null;
@@ -1062,11 +1041,7 @@ public sealed class SkiaWorldRenderBox : Control
         _pendingSelectPress = null;
         _isPanning = false;
         _pasteDrag = null;
-        if (_selectionDrag is { } selDrag && _document is { } selDoc)
-        {
-            _selectionDrag = null;
-            selDoc.UndoManager.RecordSelectionChange(selDoc.Selection, selDrag.Before, TimeSpan.Zero);
-        }
+        _document?.ToolSelection.FinishSelectionResize();
         _strokeLineStart = null;
         _strokeLineEnd = null;
         _strokeLineDir = null;

@@ -76,14 +76,15 @@ internal static class BrowserFiles
         !path.StartsWith(Path.GetTempPath(), StringComparison.Ordinal);
 
     /// <summary>Writes every changed file. Calls during a running pass wait for a new one.</summary>
-    public static async Task SyncAsync()
+    public static async Task<bool> SyncAsync()
     {
         while (_syncing) await _last;
         _syncing = true;
-        _last = RunAsync();
-        await _last;
+        var pass = RunAsync();
+        _last = pass;
+        return await pass;
 
-        static async Task RunAsync()
+        static async Task<bool> RunAsync()
         {
             try
             {
@@ -104,12 +105,14 @@ internal static class BrowserFiles
                     Stored.Remove(path);
                 }
                 _failed = false;
+                return true;
             }
             catch (Exception error)
             {
                 DesktopDiagnostics.Warn("browser.storage.failed", error);
                 if (!_failed) StorageFailed?.Invoke(error);
                 _failed = true;
+                return false;
             }
             finally { _syncing = false; }
         }

@@ -25,7 +25,7 @@ public sealed class ChestPasteUndoRegressionTests
         PlaceChest(world, 42, 22, "Second destination", 9, 20);
 
         var buffer = ClipboardBuffer.GetSelectionBuffer(world, new RectangleInt32(10, 20, 6, 6));
-        using var undo = new UndoManager(world, notifyTileChanged: null, undoApplied: () => { });
+        using var undo = new UndoManager(world, new TemporaryUndoStorage(), notifyTileChanged: null, undoApplied: () => { });
         buffer.Paste(world, new Vector2Int32(40, 20), undo, new PasteOptions());
 
         // Grouped tiles can replay the second destination chest's non-anchor
@@ -55,7 +55,7 @@ public sealed class ChestPasteUndoRegressionTests
         PlaceChest(world, 10, 20, "Source", itemId: 29, stack: 3);
 
         var buffer = ClipboardBuffer.GetSelectionBuffer(world, new RectangleInt32(10, 20, 2, 2));
-        var undo = new UndoManager(world, notifyTileChanged: null, undoApplied: () => { });
+        var undo = new UndoManager(world, new TemporaryUndoStorage(), notifyTileChanged: null, undoApplied: () => { });
         var options = new PasteOptions { PasteOverTiles = false };
 
         try
@@ -92,7 +92,7 @@ public sealed class ChestPasteUndoRegressionTests
         PlaceChest(world, 40, 20, "Destination", itemId: 73, stack: 50);
 
         var buffer = ClipboardBuffer.GetSelectionBuffer(world, new RectangleInt32(10, 20, 2, 2));
-        var undo = new UndoManager(world, notifyTileChanged: null, undoApplied: () => { });
+        var undo = new UndoManager(world, new TemporaryUndoStorage(), notifyTileChanged: null, undoApplied: () => { });
 
         try
         {

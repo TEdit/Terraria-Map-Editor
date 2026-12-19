@@ -1,3 +1,5 @@
+using TEdit.Editor.Search;
+using TEdit.Editor.Session;
 using Avalonia.Threading;
 using TEdit.Properties;
 using TEdit.Scripting.Execution;
@@ -39,6 +41,20 @@ public sealed class LocalScriptFileTests : IDisposable
             if (e.PropertyName == nameof(_shell.SelectedDocument)) vm.Document = _shell.SelectedDocument;
         };
         return vm;
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    [Arguments(".js")]
+    [Arguments(".lua")]
+    public async Task BothEnginesUseTheActiveDocumentPicker(string extension)
+    {
+        var vm = await Start(extension);
+        var doc = vm.Document!;
+        vm.Code = "tools.setTilePickerTile(2); tools.setTilePickerWall(3); tile.setType(0, 0, tools.getTilePickerTile());";
+        await vm.RunAsync();
+        doc.World.Tiles[0, 0].Type.ShouldBe((ushort)2);
+        doc.TilePicker.Wall.ShouldBe(3);
+        doc.IsModified.ShouldBeTrue();
     }
 
     [Test, TestExecutor<HeadlessExecutor>]
@@ -119,6 +135,10 @@ public sealed class LocalScriptFileTests : IDisposable
     {
         var vm = await Start(extension);
         var original = vm.Document!;
+        var gate = original.Session.Operations;
+        var originalRevision = gate.GetRevision(original.World)!.Value;
+        var transitions = new List<bool>();
+        gate.StateChanged += () => transitions.Add(gate.IsBusy);
         int confirmations = 0;
         bool owned = false;
         _shell.ConfirmScript = (_, _) =>
@@ -140,6 +160,10 @@ public sealed class LocalScriptFileTests : IDisposable
         await Assert.That(vm.Output.Contains("finished")).IsTrue().Because(vm.Output);
         await Assert.That(confirmations).IsEqualTo(1);
         await Assert.That(owned).IsTrue();
+        transitions.ShouldBe(new[] { true, false });
+        vm.Document!.Session.Operations.ShouldBeSameAs(gate);
+        gate.GetRevision(original.World).ShouldBeNull();
+        gate.GetRevision(vm.Document.World)!.Value.WorldId.ShouldNotBe(originalRevision.WorldId);
         await Assert.That(vm.Document).IsNotSameReferenceAs(original);
         await Assert.That(vm.Document).IsSameReferenceAs(_shell.SelectedDocument);
         await Assert.That(vm.Document!.FilePath).IsEqualTo(Path.Combine(_folder.FullName, "fresh.wld"));
@@ -239,10 +263,11 @@ public sealed class LocalScriptFileTests : IDisposable
         vm.Code = "tools.saveAs('first');";
         await vm.RunAsync();
         await Assert.That(File.Exists(Path.Combine(_folder.FullName, "first.wld"))).IsTrue().Because(vm.Output);
+        var revision = original.Session.Operations.GetRevision(original.World);
         _shell.PropertyChanged += (_, e) =>
         {
-            // The document lease moves to the busy shell before validation.
-            if (e.PropertyName == nameof(_shell.IsIdle) && !_shell.IsIdle && original.Operation == null)
+            // Cancel during validation without requiring a gap in the script lease.
+            if (e.PropertyName == nameof(_shell.IsIdle) && _shell.IsRunningTask && original.Operation == Language.history_script)
                 vm.Stop();
         };
         vm.Code = "tools.load('first');";
@@ -250,8 +275,24 @@ public sealed class LocalScriptFileTests : IDisposable
         await Assert.That(vm.Output).Contains(Language.scripting_cancel);
         await Assert.That(vm.Document).IsSameReferenceAs(original);
         await Assert.That(_shell.SelectedDocument).IsSameReferenceAs(original);
+        await Assert.That(original.Session.Operations.GetRevision(original.World)).IsEqualTo(revision);
         await Assert.That(original.Operation).IsNull();
         await Assert.That(_shell.IsIdle).IsTrue();
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public async Task FailedLoadPreservesTheSessionAndRevision()
+    {
+        var vm = await Start(".js");
+        var session = vm.Document!.Session;
+        var revision = session.Operations.GetRevision(session.World);
+        File.WriteAllBytes(Path.Combine(_folder.FullName, "invalid.wld"), [0, 1, 2]);
+        vm.Code = "if (!tools.load('invalid')) print('retained');";
+        await vm.RunAsync();
+        vm.Output.ShouldContain("retained");
+        vm.Document.Session.ShouldBeSameAs(session);
+        session.Operations.GetRevision(session.World).ShouldBe(revision);
+        session.Operations.IsBusy.ShouldBeFalse();
     }
 
     [Test, TestExecutor<HeadlessExecutor>]

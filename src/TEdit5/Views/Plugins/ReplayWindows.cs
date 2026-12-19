@@ -1,3 +1,4 @@
+using TEdit.Editor.Edits;
 using System;
 using System.ComponentModel;
 using System.IO;
@@ -114,7 +115,7 @@ internal sealed class ReplayRecorderWindow : ReplayWindow
         if (_confirming) return false;
         bool detached = Model.SelectedDocument != Document;
         if (!detached) Document.ToolSelection.FinishGesture();
-        using var operation = Document.TryBeginOperation(Title!);
+        using var operation = Document.TryBeginOperation(Title!, allowReentry: true);
         if (operation == null) return false;
         _confirming = true;
         try

@@ -1,3 +1,6 @@
+using TEdit.Editor.Undo;
+using TEdit.Editor.Session;
+using TEdit.Editor.Edits;
 using System.IO.Compression;
 using System.Numerics;
 using Avalonia.Controls;
@@ -27,7 +30,7 @@ public class PluginEditTests
         await Assert.That(plugins.Length).IsEqualTo(15);
 #endif
         await Assert.That(plugins.Where(item => item.IsEnabled).ShouldHaveSingleItem().Header).IsEqualTo(Language.plugin_pixelart_menu);
-        var doc = Document();
+        var doc = new DocumentViewModel(new World(40, 32, "test") { Tiles = new Tile[32, 40] }, model.ToolSelection, model.ToolSelection.TilePicker);
         model.ReplaceDocument(doc);
         foreach (var item in plugins) item.IsEnabled.ShouldBeTrue(item.Header?.ToString());
         using (doc.TryBeginOperation(Language.progress_saving_world))
@@ -35,18 +38,17 @@ public class PluginEditTests
         foreach (var item in plugins) item.IsEnabled.ShouldBeTrue();
     }
 
-    private static DocumentViewModel Document()
+    private static EditorSession Document()
     {
         var world = new World(40, 32, nameof(PluginEditTests), 42)
         {
             Version = WorldConfiguration.CompatibleVersion,
             Tiles = new Tile[32, 40]
         };
-        var tools = new ToolSelectionViewModel([new ArrowTool()]);
-        return new DocumentViewModel(world, tools, tools.TilePicker);
+        return new EditorSession(world, new(), new TemporaryUndoStorage());
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task SandAndSiltSettleInOrderAndUndoAsOneOperation()
     {
         using var doc = Document();
@@ -68,11 +70,11 @@ public class PluginEditTests
         await Assert.That(tiles[4, 9].Wall).IsEqualTo(3);
         await Assert.That(tiles[6, 39].Type).IsEqualTo(224);
         await Assert.That(tiles[7, 39].IsActive).IsFalse();
-        doc.NavigateHistory(0);
+        doc.ReplayHistory(0);
         await Assert.That(doc.IsModified).IsFalse();
         await Assert.That(tiles[4, 3].IsActive).IsTrue();
         await Assert.That(tiles[4, 8].IsActive).IsFalse();
-        doc.NavigateHistory(1);
+        doc.ReplayHistory(1);
         await Assert.That(tiles[4, 8].Type).IsEqualTo(53);
     }
 
@@ -87,7 +89,7 @@ public class PluginEditTests
             };
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     [Arguments(true)]
     [Arguments(false)]
     public async Task ChestRemovalHonorsLocksAndRestoresMetadata(bool unlockedOnly)
@@ -100,14 +102,14 @@ public class PluginEditTests
         await Assert.That(doc.World.Tiles[4, 5].IsActive).IsFalse();
         await Assert.That(doc.World.Tiles[9, 6].IsActive).IsEqualTo(unlockedOnly);
         await Assert.That(doc.World.Chests.Count).IsEqualTo(unlockedOnly ? 1 : 0);
-        doc.NavigateHistory(0);
+        doc.ReplayHistory(0);
         await Assert.That(doc.World.Chests.Count).IsEqualTo(2);
         await Assert.That(doc.World.GetChestAtTile(4, 5)?.Name).IsEqualTo("4");
         await Assert.That(doc.World.GetChestAtTile(8, 5)?.Name).IsEqualTo("8");
         await Assert.That(doc.World.Tiles[4, 5].IsActive).IsTrue();
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     [Arguments(72, 36)]
     [Arguments(144, 108)]
     [Arguments(828, 648)]
@@ -123,12 +125,12 @@ public class PluginEditTests
         await Assert.That(doc.World.Tiles[5, 5].U).IsEqualTo(open);
         await Assert.That(doc.World.Tiles[6, 6].U).IsEqualTo(open + 18);
         await Assert.That(doc.World.Chests.ShouldHaveSingleItem().Name).IsEqualTo("5");
-        doc.NavigateHistory(0);
+        doc.ReplayHistory(0);
         await Assert.That(doc.World.Tiles[5, 5].U).IsEqualTo(locked);
         await Assert.That(doc.World.Chests.ShouldHaveSingleItem().Name).IsEqualTo("5");
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task CleanseRecordsMossGrowthBeforeChangingNeighborTiles()
     {
         using var doc = Document();
@@ -138,13 +140,13 @@ public class PluginEditTests
         await PluginEdits.ApplyAsync(doc, Language.plugin_cleanseworld_menu, PluginEdits.CleanseAsync, default);
         await Assert.That(tiles[10, 7].Type).IsNotEqualTo(25);
         await Assert.That(tiles[8, 6].Type).IsEqualTo(184);
-        doc.NavigateHistory(0);
+        doc.ReplayHistory(0);
         await Assert.That(tiles[10, 7].Type).IsEqualTo(25);
         await Assert.That(tiles[8, 6].IsActive).IsFalse();
         await Assert.That(tiles[7, 5].IsActive).IsFalse();
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task CancellationRestoresThePreviouslySavedState()
     {
         using var doc = Document();
@@ -163,7 +165,7 @@ public class PluginEditTests
         await Assert.That(doc.UndoManager.RedoCount).IsEqualTo(0);
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     [Arguments(true)]
     [Arguments(false)]
     public async Task CancelledPluginPreservesRedoAndSavedCheckpoint(bool savedAfterEdit)
@@ -175,7 +177,7 @@ public class PluginEditTests
         doc.UndoManager.SaveUndo(Language.history_edit);
         if (savedAfterEdit) doc.MarkSaved("saved.wld");
         var entry = doc.UndoManager.History.ShouldHaveSingleItem();
-        doc.NavigateHistory(0);
+        doc.ReplayHistory(0);
         using var cancel = new CancellationTokenSource();
         await Assert.That(() => PluginEdits.ApplyAsync(doc,
             Language.plugin_removeallchests_menu, async (d, token) =>
@@ -188,22 +190,22 @@ public class PluginEditTests
         await Assert.That(doc.IsModified).IsEqualTo(savedAfterEdit);
         await Assert.That(doc.World.Chests.ShouldHaveSingleItem().Name).IsEqualTo("4");
         await Assert.That(doc.World.Tiles[5, 6].IsActive).IsTrue();
-        doc.NavigateHistory(1);
+        doc.ReplayHistory(1);
         await Assert.That(doc.World.Tiles[1, 3].Wall).IsEqualTo(3);
         await Assert.That(doc.IsModified).IsEqualTo(!savedAfterEdit);
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     public async Task SpriteDebuggerClipsWholeStylesToWorldBounds()
     {
         using var doc = Document();
         await PluginEdits.ApplyAsync(doc, Language.plugin_spritedebugger_menu, PluginEdits.GenerateSpritesAsync, default);
         await Assert.That(doc.World.Tiles.Cast<Tile>()).Contains(t => t.IsActive);
-        doc.NavigateHistory(0);
+        doc.ReplayHistory(0);
         await Assert.That(doc.World.Tiles.Cast<Tile>()).DoesNotContain(t => t.IsActive);
     }
 
-    [Test, TestExecutor<HeadlessExecutor>]
+    [Test]
     [Arguments(0UL, 38u)]
     [Arguments(777389080577UL, 0u)]
     public async Task PlayerMapUsesTerrariaNameAndHeaderAndDoesNotModifyWorld(ulong generator, uint version)

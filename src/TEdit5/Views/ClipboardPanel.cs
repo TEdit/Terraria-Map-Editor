@@ -14,6 +14,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using TEdit.Editor.Clipboard;
+using TEdit.Editor.Session;
 using TEdit.Geometry;
 using TEdit.Properties;
 using TEdit5.Services;
@@ -85,10 +86,8 @@ internal sealed class ClipboardPanel : DockPanel
         var query = Dispatcher.UIThread.Invoke(() =>
             document.Inspection is { IsFilterEnabled: true, Filter: { FilterClipboard: true, Query: { HasClipboardCriteria: true } filter } }
                 ? filter : null);
-        if (query == null) return ClipboardBuffer.GetSelectionBuffer(document.World, area);
-        return ClipboardBuffer.GetSelectionBuffer(document.World, area, true,
-            wallFilter: query.ExcludeWall, liquidFilter: query.ExcludeLiquid,
-            wireFilter: query.ExcludeWire, tilePositionFilter: query.ExcludeTile);
+        return document.Session.CopySelection(area, query == null ? null : new ClipboardFilter(
+            query.ExcludeWall, query.ExcludeLiquid, query.ExcludeWire, query.ExcludeTile));
     }
 
     private Control Row(ClipboardBuffer item)

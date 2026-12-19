@@ -60,7 +60,7 @@ public partial class MainWindow : FluentWindow
         InitializeComponent();
         DataContext = ViewModelLocator.WorldViewModel;
         _vm = (WorldViewModel)DataContext;
-        _mcp = new(_vm, Dispatcher, Mcp.McpServerService.UserDirectory);
+        _mcp = new(new Mcp.WpfMcpEditor(_vm, Dispatcher), Mcp.McpServerService.UserDirectory, ErrorLogging.LogWarn);
         Deactivated += (_, _) => _vm.CompleteManualStroke();
         // A stroke can temporarily change paint options. Save once after closing is accepted.
         Closed += (_, _) => _vm.SavePaintToolPreferences();
