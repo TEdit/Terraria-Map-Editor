@@ -81,6 +81,7 @@ public class UiLabelResolverTests : IDisposable
     [Arguments("Jungle Plants Echo", "Jungle Plants Echo")]
     [Arguments("Locked", "Locked")]
     [Arguments("Jungle Large Plants", "Jungle Large Plants")]
+    [Arguments("Crimstone Stalagmite 1x2", "Crimstone Stalagmite 1×2")]
     public void OriginalFrameLabels_ResolveToReadableEnglish(string original, string expected)
     {
         UiLabelResolver.Resolve(LocalizationUiLabels.FrameTextPrefix + original).ShouldBe(expected);
@@ -99,15 +100,26 @@ public class UiLabelResolverTests : IDisposable
     }
 
     [Test]
-    [Arguments("de-DE", "Flat A", "frame_text_flat_a", "Flach A")]
-    [Arguments("ar-BH", "Flat A", "frame_text_flat_a", "\u0645\u0633\u0637\u0651\u062d A")]
-    [Arguments("en", "Crimstone Stalagmite 1x2", "frame_text_crimstone_stalagmite_1x2", "Crimstone Stalagmite 1×2")]
-    public void GameFrameLabels_UseBundledJson(string locale, string original, string key, string expected)
+    [Arguments("en", "Crimstone Stalagmite 1x2", "frame_text_crimstone_stalagmite_1x2")]
+    [Arguments("de-DE", "Flat A", "frame_text_flat_a")]
+    [Arguments("ar-BH", "Flat A", "frame_text_flat_a")]
+    public void GameFrameLabels_ResolveFromLanguageResources(string locale, string original, string key)
     {
-        Language.Culture = CultureInfo.GetCultureInfo(locale);
+        var culture = CultureInfo.GetCultureInfo(locale);
+        Language.Culture = culture;
 
-        Language.ResourceManager.GetString(key, Language.Culture).ShouldBeNull();
-        UiLabelResolver.Resolve(LocalizationUiLabels.FrameTextPrefix + original).ShouldBe(expected);
+        var expected = Language.ResourceManager.GetString(key, culture);
+        expected.ShouldNotBeNullOrWhiteSpace();
+
+        var resolved = UiLabelResolver.Resolve(LocalizationUiLabels.FrameTextPrefix + original);
+        resolved.ShouldBe(expected);
+
+        if (!culture.TwoLetterISOLanguageName.Equals("en", StringComparison.OrdinalIgnoreCase))
+        {
+            var neutral = Language.ResourceManager.GetString(key, CultureInfo.InvariantCulture);
+            resolved.ShouldNotBe(neutral);
+            resolved.ShouldNotBe(original);
+        }
     }
 
     [Test]
@@ -147,7 +159,7 @@ public class UiLabelResolverTests : IDisposable
         Language.Culture = CultureInfo.GetCultureInfo(locale);
         foreach (var original in new[]
         {
-            "Endcap Left", "Attach Right", "Attach Left Endcap",
+            "Endcap Left", "Attach Right", "Attach Left Endcap", "Flat A",
             "Stair Up-Right Riser", "Stair Up-Left Stringer",
             "Stair Top Landing L-R", "Stair Top Landing R Endcap",
             "Stair Bottom Landing L", "Stair Inset Up-Right 3", "Stair Inverted Left",
