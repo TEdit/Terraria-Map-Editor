@@ -162,27 +162,68 @@ public class FrameNameLocalizationTests : IDisposable
     }
 
     [Test]
-    public void VarietySuffix_UsesFrameTextForItsBase()
-    {
-        var store = InitJapanese(key => key == LocalizationUiLabels.FrameTextPrefix + "Flower" ? "花" : null);
-        var (tile, frame) = FindFrame(store, f => f.Variety == "Flower A");
-
-        store.GetLocalizedFrameName(tile, frame).ShouldContain("花 A");
-        frame.Variety.ShouldBe("Flower A");
-    }
-
-    [Test]
     public void VarietySuffix_ComposesBaseAndMultiWordSuffix()
     {
         var store = InitJapanese(key => key switch
         {
-            "FrameText.Blue Portal" => "青色传送门",
-            "FrameText.0 deg Left" => "正左",
+            LocalizationUiLabels.FrameTextPrefix + "Blue Portal" => "PORTAL_BASE",
+            LocalizationUiLabels.FrameTextPrefix + "0 deg Left" => "ANGLE_SUFFIX",
             _ => null
         });
         var (tile, frame) = FindFrame(store, f => f.Variety == "Blue Portal 0 deg Left");
 
-        store.GetLocalizedFrameName(tile, frame).ShouldContain("青色传送门 正左");
+        store.GetLocalizedFrameName(tile, frame).ShouldContain("PORTAL_BASE ANGLE_SUFFIX");
         frame.Variety.ShouldBe("Blue Portal 0 deg Left");
+    }
+
+    [Test]
+    public void LegacyKeyFrameNames_ResolveViaSpaceStrippedItemKey()
+    {
+        var store = InitJapanese();
+        var item = store.Items.First(i => i.Key == "ZombieEskimoBanner");
+        var (tile, frame) = FindFrame(store, f => f.Variety == "Zombie Eskimo Banner");
+
+        store.GetLocalizedFrameName(tile, frame).ShouldBe(item.LocalizedName);
+        frame.Variety.ShouldBe("Zombie Eskimo Banner");
+    }
+
+    [Test]
+    public void TextStatues_ResolveViaAlphabetStatueItemKey()
+    {
+        var store = InitJapanese();
+        var zeroItem = store.Items.First(i => i.Key == "AlphabetStatue0");
+        var aItem = store.Items.First(i => i.Key == "AlphabetStatueA");
+        var (zeroTile, zeroFrame) = FindFrame(store, f => f.Variety == "0 Statue");
+        var (aTile, aFrame) = FindFrame(store, f => f.Variety == "A Statue");
+
+        store.GetLocalizedFrameName(zeroTile, zeroFrame).ShouldContain(zeroItem.LocalizedName);
+        store.GetLocalizedFrameName(aTile, aFrame).ShouldContain(aItem.LocalizedName);
+        zeroFrame.Variety.ShouldBe("0 Statue");
+        aFrame.Variety.ShouldBe("A Statue");
+    }
+
+    [Test]
+    public void VarietySuffix_OnlyKeepsVariantIdentifiers()
+    {
+        var store = InitJapanese(key => key switch
+        {
+            LocalizationUiLabels.FrameTextPrefix + "Flower" => "FLOWER_BASE",
+            LocalizationUiLabels.FrameTextPrefix + "Base Plain" => "PLAIN_BASE",
+            LocalizationUiLabels.FrameTextPrefix + "Grass" => "GRASS_BASE",
+            _ => null
+        });
+        var (flowerTile, flowerFrame) = FindFrame(store, f => f.Variety == "Flower A");
+        var (baseTile, baseFrame) = FindFrame(store, f => f.Variety == "Base Plain A1");
+        var (grassTile, grassFrame) = FindFrame(store, f => f.Variety == "Grass Hooked");
+
+        store.GetLocalizedFrameName(flowerTile, flowerFrame).ShouldContain("FLOWER_BASE A");
+        flowerFrame.Variety.ShouldBe("Flower A");
+
+        store.GetLocalizedFrameName(baseTile, baseFrame).ShouldContain("PLAIN_BASE A1");
+        baseFrame.Variety.ShouldBe("Base Plain A1");
+
+        var grassDisplay = store.GetLocalizedFrameName(grassTile, grassFrame);
+        grassDisplay.ShouldContain("Grass Hooked");
+        grassDisplay.ShouldNotContain("GRASS_BASE Hooked");
     }
 }
