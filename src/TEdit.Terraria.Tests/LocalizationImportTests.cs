@@ -136,11 +136,6 @@ public class LocalizationImportTests
 
             var sorted = SortLocalizationData(data);
             var outputPath = Path.Combine(OutputRoot, $"{locale}.json");
-            if (File.Exists(outputPath))
-            {
-                // These TEdit frame translations do not come from the Terraria language pack.
-                data.FrameLabels = JsonSerializer.Deserialize<LocalizationData>(File.ReadAllText(outputPath))?.FrameLabels ?? [];
-            }
             using var stream = File.Create(outputPath);
             JsonSerializer.Serialize(stream, sorted, WriteOptions);
 
