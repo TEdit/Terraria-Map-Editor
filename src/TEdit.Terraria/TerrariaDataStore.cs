@@ -849,6 +849,15 @@ public class TerrariaDataStore
             return value;
         if (loc.Items.TryGetValue(name, out var directValue))
             return directValue;
+        // TEdit frame names that match an internal Terraria item key with spaces (e.g. "Zombie Eskimo Banner" -> "ZombieEskimoBanner").
+        if (name.Contains(' ') && loc.Items.TryGetValue(name.Replace(" ", ""), out var keyValue))
+            return keyValue;
+        // Text Statue frames omit the single quotes from the game's item names ("0 Statue" -> AlphabetStatue0).
+        if (name.Length == 8
+            && name.EndsWith(" Statue", StringComparison.Ordinal)
+            && char.IsAsciiLetterOrDigit(name[0])
+            && loc.Items.TryGetValue("AlphabetStatue" + char.ToUpperInvariant(name[0]), out var statueValue))
+            return statueValue;
         // TEdit frame names that differ from the game's item name (kept as-is because they are identities).
         if (FrameItemNameAliases.TryGetValue(name, out var itemName)
             && _itemKeyByName.TryGetValue(itemName, out var aliasKey)
@@ -868,6 +877,9 @@ public class TerrariaDataStore
         ["Books"] = "Book",
         ["Tombstones"] = "Tombstone",
         ["Catacombs"] = "Catacomb",
+        // Frame names that misspell the item they show and have no matching item key.
+        ["Hemoglobin Shark Banner"] = "Hemogoblin Shark Banner",
+        ["Grolem Banner"] = "Granite Golem Banner",
     };
 
     /// <summary>Resolves by base name + variant suffix (e.g. split 'Flat A' into 'Flat' + ' A').</summary>
@@ -877,8 +889,35 @@ public class TerrariaDataStore
         if (lastSpace <= 0)
             return null;
 
-        string basePart = variety[..lastSpace];
-        var resolved = ResolveItemName(loc, basePart);
-        return resolved is null ? null : resolved + variety[lastSpace..];
+        // Longest base first: "Blue Portal 0 deg Left" composes "Blue Portal" with "0 deg Left".
+        for (int space = lastSpace; space > 0; space = variety.LastIndexOf(' ', space - 1))
+        {
+            var basePart = variety[..space];
+            var baseResolved = ResolveItemName(loc, basePart) ?? ResolveFrameText(basePart);
+            if (baseResolved is null)
+                continue;
+
+            var suffix = variety[(space + 1)..];
+            if (ResolveFrameText(suffix) is { } suffixResolved)
+                return baseResolved + " " + suffixResolved;
+            if (space == lastSpace && IsVariantIdentifierSuffix(suffix))
+                return baseResolved + variety[space..]; // keep an untranslated variant identifier (e.g. A, 1, (Echo))
+        }
+        return null;
+    }
+
+    private static bool IsVariantIdentifierSuffix(ReadOnlySpan<char> suffix)
+    {
+        if (suffix.SequenceEqual("(Echo)"))
+            return true;
+        if (suffix.Length is < 1 or > 3)
+            return false;
+        var digits = char.IsAsciiLetterUpper(suffix[0]) ? suffix[1..] : suffix;
+        if (digits.Length > 2)
+            return false;
+        foreach (char c in digits)
+            if (!char.IsAsciiDigit(c))
+                return false;
+        return true;
     }
 }
