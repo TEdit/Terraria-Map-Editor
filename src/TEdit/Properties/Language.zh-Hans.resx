@@ -7584,7 +7584,7 @@ TEdit 发送的内容
     <value>地狱罐子</value>
   </data>
   <data name="frame_text_up" xml:space="preserve">
-    <value>上移</value>
+    <value>上方</value>
   </data>
   <data name="frame_text_up_left" xml:space="preserve">
     <value>左上方</value>
@@ -7651,5 +7651,479 @@ TEdit 发送的内容
   </data>
   <data name="frame_text_yellow_moss_block" xml:space="preserve">
     <value>黄色苔藓块</value>
+  </data>
+  <data name="frame_text_0_deg_left" xml:space="preserve">
+    <value>正左</value>
+  </data>
+  <data name="frame_text_0_deg_right" xml:space="preserve">
+    <value>正右</value>
+  </data>
+  <data name="frame_text_22_5_deg_left" xml:space="preserve">
+    <value>左偏22.5°</value>
+  </data>
+  <data name="frame_text_22_5_deg_right" xml:space="preserve">
+    <value>右偏22.5°</value>
+  </data>
+  <data name="frame_text_45_deg_left" xml:space="preserve">
+    <value>左偏45°</value>
+  </data>
+  <data name="frame_text_45_deg_right" xml:space="preserve">
+    <value>右偏45°</value>
+  </data>
+  <data name="frame_text_67_5_deg_left" xml:space="preserve">
+    <value>左偏67.5°</value>
+  </data>
+  <data name="frame_text_67_5_deg_right" xml:space="preserve">
+    <value>右偏67.5°</value>
+  </data>
+  <data name="frame_text_90_deg_elevation" xml:space="preserve">
+    <value>正上</value>
+  </data>
+  <data name="frame_text_active" xml:space="preserve">
+    <value>激活</value>
+  </data>
+  <data name="frame_text_animal_skull" xml:space="preserve">
+    <value>动物骷髅头</value>
+  </data>
+  <data name="frame_text_base" xml:space="preserve">
+    <value>底座</value>
+  </data>
+  <data name="frame_text_base_plain" xml:space="preserve">
+    <value>底座（平）</value>
+  </data>
+  <data name="frame_text_blue" xml:space="preserve">
+    <value>蓝色</value>
+  </data>
+  <data name="frame_text_blue_flower" xml:space="preserve">
+    <value>蓝花</value>
+  </data>
+  <data name="frame_text_blue_portal" xml:space="preserve">
+    <value>蓝色传送门</value>
+  </data>
+  <data name="frame_text_blue_red_brown" xml:space="preserve">
+    <value>蓝、红、棕</value>
+  </data>
+  <data name="frame_text_blue_with_white_ribbon" xml:space="preserve">
+    <value>蓝底白丝带</value>
+  </data>
+  <data name="frame_text_blue_with_yellow_ribbon" xml:space="preserve">
+    <value>蓝底黄丝带</value>
+  </data>
+  <data name="frame_text_blue_yellow" xml:space="preserve">
+    <value>蓝、黄</value>
+  </data>
+  <data name="frame_text_bones" xml:space="preserve">
+    <value>骨头</value>
+  </data>
+  <data name="frame_text_branch_left" xml:space="preserve">
+    <value>左侧树枝</value>
+  </data>
+  <data name="frame_text_branch_left_bare" xml:space="preserve">
+    <value>左侧枯枝</value>
+  </data>
+  <data name="frame_text_branch_right" xml:space="preserve">
+    <value>右侧树枝</value>
+  </data>
+  <data name="frame_text_branch_right_bare" xml:space="preserve">
+    <value>右侧枯枝</value>
+  </data>
+  <data name="frame_text_broken_machine" xml:space="preserve">
+    <value>破损机器</value>
+  </data>
+  <data name="frame_text_broken_tool" xml:space="preserve">
+    <value>破损工具</value>
+  </data>
+  <data name="frame_text_brown_water_bolt_gray" xml:space="preserve">
+    <value>棕、水矢、灰</value>
+  </data>
+  <data name="frame_text_cage" xml:space="preserve">
+    <value>笼子</value>
+  </data>
+  <data name="frame_text_cocoon" xml:space="preserve">
+    <value>茧</value>
+  </data>
+  <data name="frame_text_copper_pile" xml:space="preserve">
+    <value>铜币堆</value>
+  </data>
+  <data name="frame_text_corrupt_stone" xml:space="preserve">
+    <value>腐化石</value>
+  </data>
+  <data name="frame_text_debris" xml:space="preserve">
+    <value>碎屑</value>
+  </data>
+  <data name="frame_text_dirt" xml:space="preserve">
+    <value>泥土</value>
+  </data>
+  <data name="frame_text_double_small" xml:space="preserve">
+    <value>双联小号</value>
+  </data>
+  <data name="frame_text_empty" xml:space="preserve">
+    <value>空</value>
+  </data>
+  <data name="frame_text_faulty" xml:space="preserve">
+    <value>故障</value>
+  </data>
+  <data name="frame_text_filled" xml:space="preserve">
+    <value>满</value>
+  </data>
+  <data name="frame_text_flipped" xml:space="preserve">
+    <value>翻转</value>
+  </data>
+  <data name="frame_text_flower" xml:space="preserve">
+    <value>花</value>
+  </data>
+  <data name="frame_text_frozen" xml:space="preserve">
+    <value>冰冻</value>
+  </data>
+  <data name="frame_text_gold_pile" xml:space="preserve">
+    <value>金币堆</value>
+  </data>
+  <data name="frame_text_gore" xml:space="preserve">
+    <value>残骸</value>
+  </data>
+  <data name="frame_text_gore_skeleton_left" xml:space="preserve">
+    <value>骷髅残骸（左）</value>
+  </data>
+  <data name="frame_text_gore_skeleton_right" xml:space="preserve">
+    <value>骷髅残骸（右）</value>
+  </data>
+  <data name="frame_text_gore_skull_crushed" xml:space="preserve">
+    <value>骷髅头残骸（压碎）</value>
+  </data>
+  <data name="frame_text_gore_skull_down" xml:space="preserve">
+    <value>骷髅头残骸（下）</value>
+  </data>
+  <data name="frame_text_gore_skull_left" xml:space="preserve">
+    <value>骷髅头残骸（左）</value>
+  </data>
+  <data name="frame_text_gore_skull_up" xml:space="preserve">
+    <value>骷髅头残骸（上）</value>
+  </data>
+  <data name="frame_text_grass" xml:space="preserve">
+    <value>草</value>
+  </data>
+  <data name="frame_text_grass_double_blade" xml:space="preserve">
+    <value>双叶草</value>
+  </data>
+  <data name="frame_text_grass_fleshy" xml:space="preserve">
+    <value>肉质草</value>
+  </data>
+  <data name="frame_text_grass_single_blade" xml:space="preserve">
+    <value>单叶草</value>
+  </data>
+  <data name="frame_text_grass_small" xml:space="preserve">
+    <value>小草</value>
+  </data>
+  <data name="frame_text_grass_thick" xml:space="preserve">
+    <value>浓密草</value>
+  </data>
+  <data name="frame_text_grass_three_large" xml:space="preserve">
+    <value>三株大草</value>
+  </data>
+  <data name="frame_text_grass_three_small" xml:space="preserve">
+    <value>三株小草</value>
+  </data>
+  <data name="frame_text_green" xml:space="preserve">
+    <value>绿色</value>
+  </data>
+  <data name="frame_text_green_blue" xml:space="preserve">
+    <value>绿、蓝</value>
+  </data>
+  <data name="frame_text_green_blue_yellow" xml:space="preserve">
+    <value>绿、蓝、黄</value>
+  </data>
+  <data name="frame_text_green_orange" xml:space="preserve">
+    <value>绿、橙</value>
+  </data>
+  <data name="frame_text_green_with_red_ribbon" xml:space="preserve">
+    <value>绿底红丝带</value>
+  </data>
+  <data name="frame_text_green_with_white_ribbon" xml:space="preserve">
+    <value>绿底白丝带</value>
+  </data>
+  <data name="frame_text_green_yellow" xml:space="preserve">
+    <value>绿、黄</value>
+  </data>
+  <data name="frame_text_ground" xml:space="preserve">
+    <value>地面</value>
+  </data>
+  <data name="frame_text_hanging" xml:space="preserve">
+    <value>吊挂</value>
+  </data>
+  <data name="frame_text_ice" xml:space="preserve">
+    <value>冰雪</value>
+  </data>
+  <data name="frame_text_ice_junk" xml:space="preserve">
+    <value>冰块碎屑</value>
+  </data>
+  <data name="frame_text_icy" xml:space="preserve">
+    <value>冰雪</value>
+  </data>
+  <data name="frame_text_immature" xml:space="preserve">
+    <value>未成熟</value>
+  </data>
+  <data name="frame_text_inactive" xml:space="preserve">
+    <value>未激活</value>
+  </data>
+  <data name="frame_text_jungle_seeds" xml:space="preserve">
+    <value>丛林种子</value>
+  </data>
+  <data name="frame_text_jungle_stone" xml:space="preserve">
+    <value>丛林石</value>
+  </data>
+  <data name="frame_text_large_pink" xml:space="preserve">
+    <value>大号粉色</value>
+  </data>
+  <data name="frame_text_large_purple" xml:space="preserve">
+    <value>大号紫色</value>
+  </data>
+  <data name="frame_text_lihzahrd" xml:space="preserve">
+    <value>丛林蜥蜴</value>
+  </data>
+  <data name="frame_text_lit" xml:space="preserve">
+    <value>点燃</value>
+  </data>
+  <data name="frame_text_living_leaf" xml:space="preserve">
+    <value>生命树叶</value>
+  </data>
+  <data name="frame_text_living_wood" xml:space="preserve">
+    <value>生命木</value>
+  </data>
+  <data name="frame_text_magenta_flower" xml:space="preserve">
+    <value>洋红花</value>
+  </data>
+  <data name="frame_text_malformed" xml:space="preserve">
+    <value>畸形</value>
+  </data>
+  <data name="frame_text_mature" xml:space="preserve">
+    <value>成熟</value>
+  </data>
+  <data name="frame_text_medium_pink" xml:space="preserve">
+    <value>中号粉色</value>
+  </data>
+  <data name="frame_text_medium_purple" xml:space="preserve">
+    <value>中号紫色</value>
+  </data>
+  <data name="frame_text_mossy_stone" xml:space="preserve">
+    <value>苔藓石</value>
+  </data>
+  <data name="frame_text_multi" xml:space="preserve">
+    <value>多层</value>
+  </data>
+  <data name="frame_text_orange_portal" xml:space="preserve">
+    <value>橙色传送门</value>
+  </data>
+  <data name="frame_text_pink" xml:space="preserve">
+    <value>粉色</value>
+  </data>
+  <data name="frame_text_pink_flower" xml:space="preserve">
+    <value>粉花</value>
+  </data>
+  <data name="frame_text_purple_blue" xml:space="preserve">
+    <value>紫、蓝</value>
+  </data>
+  <data name="frame_text_red" xml:space="preserve">
+    <value>红色</value>
+  </data>
+  <data name="frame_text_red_blue" xml:space="preserve">
+    <value>红、蓝</value>
+  </data>
+  <data name="frame_text_red_blue_yellow" xml:space="preserve">
+    <value>红、蓝、黄</value>
+  </data>
+  <data name="frame_text_red_flower" xml:space="preserve">
+    <value>红花</value>
+  </data>
+  <data name="frame_text_red_green" xml:space="preserve">
+    <value>红、绿</value>
+  </data>
+  <data name="frame_text_red_green_blue" xml:space="preserve">
+    <value>红、绿、蓝</value>
+  </data>
+  <data name="frame_text_red_green_blue_yellow" xml:space="preserve">
+    <value>红、绿、蓝、黄</value>
+  </data>
+  <data name="frame_text_red_green_yellow" xml:space="preserve">
+    <value>红、绿、黄</value>
+  </data>
+  <data name="frame_text_red_with_blue_ribbon" xml:space="preserve">
+    <value>红底蓝丝带</value>
+  </data>
+  <data name="frame_text_red_with_white_ribbon" xml:space="preserve">
+    <value>红底白丝带</value>
+  </data>
+  <data name="frame_text_red_yellow" xml:space="preserve">
+    <value>红、黄</value>
+  </data>
+  <data name="frame_text_rocks" xml:space="preserve">
+    <value>岩石</value>
+  </data>
+  <data name="frame_text_sand" xml:space="preserve">
+    <value>沙</value>
+  </data>
+  <data name="frame_text_silver_pile" xml:space="preserve">
+    <value>银币堆</value>
+  </data>
+  <data name="frame_text_skeleton_left" xml:space="preserve">
+    <value>骷髅（左）</value>
+  </data>
+  <data name="frame_text_skeleton_right" xml:space="preserve">
+    <value>骷髅（右）</value>
+  </data>
+  <data name="frame_text_sliver_pile" xml:space="preserve">
+    <value>银币堆</value>
+  </data>
+  <data name="frame_text_small" xml:space="preserve">
+    <value>小</value>
+  </data>
+  <data name="frame_text_small_dirt" xml:space="preserve">
+    <value>小土堆</value>
+  </data>
+  <data name="frame_text_small_pink" xml:space="preserve">
+    <value>小号粉色</value>
+  </data>
+  <data name="frame_text_small_purple" xml:space="preserve">
+    <value>小号紫色</value>
+  </data>
+  <data name="frame_text_small_star_cell_banner" xml:space="preserve">
+    <value>小星细胞旗</value>
+  </data>
+  <data name="frame_text_small_stone" xml:space="preserve">
+    <value>小石块</value>
+  </data>
+  <data name="frame_text_snow" xml:space="preserve">
+    <value>雪</value>
+  </data>
+  <data name="frame_text_snowy" xml:space="preserve">
+    <value>积雪</value>
+  </data>
+  <data name="frame_text_spider_egg_pile" xml:space="preserve">
+    <value>蜘蛛卵堆</value>
+  </data>
+  <data name="frame_text_spider_eggs" xml:space="preserve">
+    <value>蜘蛛卵</value>
+  </data>
+  <data name="frame_text_sponge" xml:space="preserve">
+    <value>海绵</value>
+  </data>
+  <data name="frame_text_sprout" xml:space="preserve">
+    <value>幼苗</value>
+  </data>
+  <data name="frame_text_standard" xml:space="preserve">
+    <value>标准</value>
+  </data>
+  <data name="frame_text_stem" xml:space="preserve">
+    <value>茎</value>
+  </data>
+  <data name="frame_text_stone" xml:space="preserve">
+    <value>石头</value>
+  </data>
+  <data name="frame_text_stony_moss" xml:space="preserve">
+    <value>石苔藓</value>
+  </data>
+  <data name="frame_text_teal_brown" xml:space="preserve">
+    <value>青、棕</value>
+  </data>
+  <data name="frame_text_thin" xml:space="preserve">
+    <value>细</value>
+  </data>
+  <data name="frame_text_top" xml:space="preserve">
+    <value>顶部</value>
+  </data>
+  <data name="frame_text_top_huge" xml:space="preserve">
+    <value>树冠（巨大）</value>
+  </data>
+  <data name="frame_text_top_jagged" xml:space="preserve">
+    <value>树冠（锯齿）</value>
+  </data>
+  <data name="frame_text_top_large" xml:space="preserve">
+    <value>树冠（大）</value>
+  </data>
+  <data name="frame_text_top_left_indent" xml:space="preserve">
+    <value>顶部左凹</value>
+  </data>
+  <data name="frame_text_top_medium" xml:space="preserve">
+    <value>树冠（中）</value>
+  </data>
+  <data name="frame_text_top_right_indent" xml:space="preserve">
+    <value>顶部右凹</value>
+  </data>
+  <data name="frame_text_top_small" xml:space="preserve">
+    <value>树冠（小）</value>
+  </data>
+  <data name="frame_text_top_small_double_slight_bulge" xml:space="preserve">
+    <value>树冠小号两侧微凸</value>
+  </data>
+  <data name="frame_text_top_small_right_slight_bulge" xml:space="preserve">
+    <value>树冠小号右侧微凸</value>
+  </data>
+  <data name="frame_text_tree_top" xml:space="preserve">
+    <value>树冠</value>
+  </data>
+  <data name="frame_text_trunk" xml:space="preserve">
+    <value>树干</value>
+  </data>
+  <data name="frame_text_trunk_double_slight_bulge" xml:space="preserve">
+    <value>树干两侧微凸</value>
+  </data>
+  <data name="frame_text_trunk_large" xml:space="preserve">
+    <value>树干（粗）</value>
+  </data>
+  <data name="frame_text_trunk_left_bulge" xml:space="preserve">
+    <value>树干左侧凸起</value>
+  </data>
+  <data name="frame_text_trunk_left_indent" xml:space="preserve">
+    <value>树干左侧凹陷</value>
+  </data>
+  <data name="frame_text_trunk_left_slight_bulge" xml:space="preserve">
+    <value>树干左侧微凸</value>
+  </data>
+  <data name="frame_text_trunk_ore_left_indent" xml:space="preserve">
+    <value>树干矿石左侧凹陷</value>
+  </data>
+  <data name="frame_text_trunk_ore_right_indent" xml:space="preserve">
+    <value>树干矿石右侧凹陷</value>
+  </data>
+  <data name="frame_text_trunk_plain" xml:space="preserve">
+    <value>树干（直）</value>
+  </data>
+  <data name="frame_text_trunk_right_bulge" xml:space="preserve">
+    <value>树干右侧凸起</value>
+  </data>
+  <data name="frame_text_trunk_right_indent" xml:space="preserve">
+    <value>树干右侧凹陷</value>
+  </data>
+  <data name="frame_text_trunk_right_slight_bulge" xml:space="preserve">
+    <value>树干右侧微凸</value>
+  </data>
+  <data name="frame_text_unlit" xml:space="preserve">
+    <value>未点燃</value>
+  </data>
+  <data name="frame_text_violet_flower" xml:space="preserve">
+    <value>蓝紫花</value>
+  </data>
+  <data name="frame_text_wall" xml:space="preserve">
+    <value>墙壁</value>
+  </data>
+  <data name="frame_text_webbed_stone" xml:space="preserve">
+    <value>蛛网石</value>
+  </data>
+  <data name="frame_text_white_flower" xml:space="preserve">
+    <value>白花</value>
+  </data>
+  <data name="frame_text_yellow" xml:space="preserve">
+    <value>黄色</value>
+  </data>
+  <data name="frame_text_yellow_flower" xml:space="preserve">
+    <value>黄花</value>
+  </data>
+  <data name="frame_text_yellow_pink" xml:space="preserve">
+    <value>黄、粉</value>
+  </data>
+  <data name="frame_text_yellow_with_green_ribbon" xml:space="preserve">
+    <value>黄底绿丝带</value>
+  </data>
+  <data name="frame_text_yellow_with_white_ribbon" xml:space="preserve">
+    <value>黄底白丝带</value>
   </data>
 </root>

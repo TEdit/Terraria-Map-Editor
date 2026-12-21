@@ -103,6 +103,8 @@ public class UiLabelResolverTests : IDisposable
     [Arguments("en", "Crimstone Stalagmite 1x2", "frame_text_crimstone_stalagmite_1x2")]
     [Arguments("de-DE", "Flat A", "frame_text_flat_a")]
     [Arguments("ar-BH", "Flat A", "frame_text_flat_a")]
+    [Arguments("zh-Hans", "Blue Portal", "frame_text_blue_portal")]
+    [Arguments("zh-Hans", "0 deg Left", "frame_text_0_deg_left")]
     public void GameFrameLabels_ResolveFromLanguageResources(string locale, string original, string key)
     {
         var culture = CultureInfo.GetCultureInfo(locale);
