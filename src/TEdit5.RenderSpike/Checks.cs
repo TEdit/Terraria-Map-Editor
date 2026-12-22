@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using TEdit5.Services;
 using TEdit.Editor;
 using TEdit.Editor.Clipboard;
+using TEdit.Editor.Search;
 using TEdit5.ViewModels.Tools;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
@@ -348,7 +349,7 @@ internal static class Checks
         tools.SelectTool("Pencil");
         tools.TilePicker.PaintMode = PaintMode.Wire;
         tools.SetWireMode90();
-        tools.RouteAnchor = new(x - 12, y - 8);
+        tools.Settings.RouteAnchor = new(x - 12, y - 8);
         var elbow = await Snapshot();
         tools.SetWireMode45();
         var diagonal = await Snapshot();
