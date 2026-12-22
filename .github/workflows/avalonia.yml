@@ -222,6 +222,10 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+      - name: Check SpriteBatch and render target pixels on Apple Silicon
+        if: matrix.rid == 'osx-arm64'
+        timeout-minutes: 4
+        run: dotnet run -c Release --project src/TEdit5.RenderSpike -- --bench
       - name: Build and validate unsigned macOS installer and update feed
         if: runner.os == 'macOS' && !inputs.sign_macos
         shell: pwsh
