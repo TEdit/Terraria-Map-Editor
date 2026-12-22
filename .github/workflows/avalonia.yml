@@ -174,6 +174,7 @@ jobs:
         timeout-minutes: 4
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
+          AVALONIA_GLX_IGNORE_RENDERER_BLACKLIST: '1' # Permit Mesa llvmpipe in this test only.
           SDL_AUDIODRIVER: dummy
         run: xvfb-run -a dotnet run -c Release --project src/TEdit5.RenderSpike -- --bench --core
 
