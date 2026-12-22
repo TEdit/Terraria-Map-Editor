@@ -7652,4 +7652,478 @@ Open a world with the system file picker (SAF) instead?</value>
   <data name="frame_text_yellow_moss_block" xml:space="preserve">
     <value>黃色苔蘚磚層</value>
   </data>
+  <data name="frame_text_0_deg_left" xml:space="preserve">
+    <value>0 deg Left</value>
+  </data>
+  <data name="frame_text_0_deg_right" xml:space="preserve">
+    <value>0 deg Right</value>
+  </data>
+  <data name="frame_text_22_5_deg_left" xml:space="preserve">
+    <value>22.5 deg Left</value>
+  </data>
+  <data name="frame_text_22_5_deg_right" xml:space="preserve">
+    <value>22.5 deg Right</value>
+  </data>
+  <data name="frame_text_45_deg_left" xml:space="preserve">
+    <value>45 deg Left</value>
+  </data>
+  <data name="frame_text_45_deg_right" xml:space="preserve">
+    <value>45 deg Right</value>
+  </data>
+  <data name="frame_text_67_5_deg_left" xml:space="preserve">
+    <value>67.5 deg Left</value>
+  </data>
+  <data name="frame_text_67_5_deg_right" xml:space="preserve">
+    <value>67.5 deg Right</value>
+  </data>
+  <data name="frame_text_90_deg_elevation" xml:space="preserve">
+    <value>90 deg Elevation</value>
+  </data>
+  <data name="frame_text_active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="frame_text_animal_skull" xml:space="preserve">
+    <value>Animal Skull</value>
+  </data>
+  <data name="frame_text_base" xml:space="preserve">
+    <value>Base</value>
+  </data>
+  <data name="frame_text_base_plain" xml:space="preserve">
+    <value>Base Plain</value>
+  </data>
+  <data name="frame_text_blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="frame_text_blue_flower" xml:space="preserve">
+    <value>Blue Flower</value>
+  </data>
+  <data name="frame_text_blue_portal" xml:space="preserve">
+    <value>Blue Portal</value>
+  </data>
+  <data name="frame_text_blue_red_brown" xml:space="preserve">
+    <value>Blue Red Brown</value>
+  </data>
+  <data name="frame_text_blue_with_white_ribbon" xml:space="preserve">
+    <value>Blue with White Ribbon</value>
+  </data>
+  <data name="frame_text_blue_with_yellow_ribbon" xml:space="preserve">
+    <value>Blue with Yellow Ribbon</value>
+  </data>
+  <data name="frame_text_blue_yellow" xml:space="preserve">
+    <value>Blue Yellow</value>
+  </data>
+  <data name="frame_text_bones" xml:space="preserve">
+    <value>Bones</value>
+  </data>
+  <data name="frame_text_branch_left" xml:space="preserve">
+    <value>Branch Left</value>
+  </data>
+  <data name="frame_text_branch_left_bare" xml:space="preserve">
+    <value>Branch Left Bare</value>
+  </data>
+  <data name="frame_text_branch_right" xml:space="preserve">
+    <value>Branch Right</value>
+  </data>
+  <data name="frame_text_branch_right_bare" xml:space="preserve">
+    <value>Branch Right Bare</value>
+  </data>
+  <data name="frame_text_broken_machine" xml:space="preserve">
+    <value>Broken Machine</value>
+  </data>
+  <data name="frame_text_broken_tool" xml:space="preserve">
+    <value>Broken Tool</value>
+  </data>
+  <data name="frame_text_brown_water_bolt_gray" xml:space="preserve">
+    <value>Brown Water Bolt Gray</value>
+  </data>
+  <data name="frame_text_cage" xml:space="preserve">
+    <value>Cage</value>
+  </data>
+  <data name="frame_text_cocoon" xml:space="preserve">
+    <value>Cocoon</value>
+  </data>
+  <data name="frame_text_copper_pile" xml:space="preserve">
+    <value>Copper Pile</value>
+  </data>
+  <data name="frame_text_corrupt_stone" xml:space="preserve">
+    <value>Corrupt Stone</value>
+  </data>
+  <data name="frame_text_debris" xml:space="preserve">
+    <value>Debris</value>
+  </data>
+  <data name="frame_text_dirt" xml:space="preserve">
+    <value>Dirt</value>
+  </data>
+  <data name="frame_text_double_small" xml:space="preserve">
+    <value>Double Small</value>
+  </data>
+  <data name="frame_text_empty" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="frame_text_faulty" xml:space="preserve">
+    <value>Faulty</value>
+  </data>
+  <data name="frame_text_filled" xml:space="preserve">
+    <value>Filled</value>
+  </data>
+  <data name="frame_text_flipped" xml:space="preserve">
+    <value>Flipped</value>
+  </data>
+  <data name="frame_text_flower" xml:space="preserve">
+    <value>Flower</value>
+  </data>
+  <data name="frame_text_frozen" xml:space="preserve">
+    <value>Frozen</value>
+  </data>
+  <data name="frame_text_gold_pile" xml:space="preserve">
+    <value>Gold Pile</value>
+  </data>
+  <data name="frame_text_gore" xml:space="preserve">
+    <value>Gore</value>
+  </data>
+  <data name="frame_text_gore_skeleton_left" xml:space="preserve">
+    <value>Gore Skeleton Left</value>
+  </data>
+  <data name="frame_text_gore_skeleton_right" xml:space="preserve">
+    <value>Gore Skeleton Right</value>
+  </data>
+  <data name="frame_text_gore_skull_crushed" xml:space="preserve">
+    <value>Gore Skull Crushed</value>
+  </data>
+  <data name="frame_text_gore_skull_down" xml:space="preserve">
+    <value>Gore Skull Down</value>
+  </data>
+  <data name="frame_text_gore_skull_left" xml:space="preserve">
+    <value>Gore Skull left</value>
+  </data>
+  <data name="frame_text_gore_skull_up" xml:space="preserve">
+    <value>Gore Skull Up</value>
+  </data>
+  <data name="frame_text_grass" xml:space="preserve">
+    <value>Grass</value>
+  </data>
+  <data name="frame_text_grass_double_blade" xml:space="preserve">
+    <value>Grass Double Blade</value>
+  </data>
+  <data name="frame_text_grass_fleshy" xml:space="preserve">
+    <value>Grass Fleshy</value>
+  </data>
+  <data name="frame_text_grass_single_blade" xml:space="preserve">
+    <value>Grass Single Blade</value>
+  </data>
+  <data name="frame_text_grass_small" xml:space="preserve">
+    <value>Grass Small</value>
+  </data>
+  <data name="frame_text_grass_thick" xml:space="preserve">
+    <value>Grass Thick</value>
+  </data>
+  <data name="frame_text_grass_three_large" xml:space="preserve">
+    <value>Grass Three Large</value>
+  </data>
+  <data name="frame_text_grass_three_small" xml:space="preserve">
+    <value>Grass Three Small</value>
+  </data>
+  <data name="frame_text_green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="frame_text_green_blue" xml:space="preserve">
+    <value>Green Blue</value>
+  </data>
+  <data name="frame_text_green_blue_yellow" xml:space="preserve">
+    <value>Green Blue Yellow</value>
+  </data>
+  <data name="frame_text_green_orange" xml:space="preserve">
+    <value>Green Orange</value>
+  </data>
+  <data name="frame_text_green_with_red_ribbon" xml:space="preserve">
+    <value>Green with Red Ribbon</value>
+  </data>
+  <data name="frame_text_green_with_white_ribbon" xml:space="preserve">
+    <value>Green with White Ribbon</value>
+  </data>
+  <data name="frame_text_green_yellow" xml:space="preserve">
+    <value>Green Yellow</value>
+  </data>
+  <data name="frame_text_ground" xml:space="preserve">
+    <value>Ground</value>
+  </data>
+  <data name="frame_text_hanging" xml:space="preserve">
+    <value>Hanging</value>
+  </data>
+  <data name="frame_text_ice" xml:space="preserve">
+    <value>Ice</value>
+  </data>
+  <data name="frame_text_ice_junk" xml:space="preserve">
+    <value>Ice Junk</value>
+  </data>
+  <data name="frame_text_icy" xml:space="preserve">
+    <value>Icy</value>
+  </data>
+  <data name="frame_text_immature" xml:space="preserve">
+    <value>Immature</value>
+  </data>
+  <data name="frame_text_inactive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="frame_text_jungle_seeds" xml:space="preserve">
+    <value>Jungle Seeds</value>
+  </data>
+  <data name="frame_text_jungle_stone" xml:space="preserve">
+    <value>Jungle Stone</value>
+  </data>
+  <data name="frame_text_large_pink" xml:space="preserve">
+    <value>Large Pink</value>
+  </data>
+  <data name="frame_text_large_purple" xml:space="preserve">
+    <value>Large Purple</value>
+  </data>
+  <data name="frame_text_lihzahrd" xml:space="preserve">
+    <value>Lihzahrd</value>
+  </data>
+  <data name="frame_text_lit" xml:space="preserve">
+    <value>Lit</value>
+  </data>
+  <data name="frame_text_living_leaf" xml:space="preserve">
+    <value>Living Leaf</value>
+  </data>
+  <data name="frame_text_living_wood" xml:space="preserve">
+    <value>Living Wood</value>
+  </data>
+  <data name="frame_text_magenta_flower" xml:space="preserve">
+    <value>Magenta Flower</value>
+  </data>
+  <data name="frame_text_malformed" xml:space="preserve">
+    <value>Malformed</value>
+  </data>
+  <data name="frame_text_mature" xml:space="preserve">
+    <value>Mature</value>
+  </data>
+  <data name="frame_text_medium_pink" xml:space="preserve">
+    <value>Medium Pink</value>
+  </data>
+  <data name="frame_text_medium_purple" xml:space="preserve">
+    <value>Medium Purple</value>
+  </data>
+  <data name="frame_text_mossy_stone" xml:space="preserve">
+    <value>Mossy Stone</value>
+  </data>
+  <data name="frame_text_multi" xml:space="preserve">
+    <value>Multi</value>
+  </data>
+  <data name="frame_text_orange_portal" xml:space="preserve">
+    <value>Orange Portal</value>
+  </data>
+  <data name="frame_text_pink" xml:space="preserve">
+    <value>Pink</value>
+  </data>
+  <data name="frame_text_pink_flower" xml:space="preserve">
+    <value>Pink Flower</value>
+  </data>
+  <data name="frame_text_purple_blue" xml:space="preserve">
+    <value>Purple Blue</value>
+  </data>
+  <data name="frame_text_red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="frame_text_red_blue" xml:space="preserve">
+    <value>Red Blue</value>
+  </data>
+  <data name="frame_text_red_blue_yellow" xml:space="preserve">
+    <value>Red Blue Yellow</value>
+  </data>
+  <data name="frame_text_red_flower" xml:space="preserve">
+    <value>Red Flower</value>
+  </data>
+  <data name="frame_text_red_green" xml:space="preserve">
+    <value>Red Green</value>
+  </data>
+  <data name="frame_text_red_green_blue" xml:space="preserve">
+    <value>Red Green Blue</value>
+  </data>
+  <data name="frame_text_red_green_blue_yellow" xml:space="preserve">
+    <value>Red Green Blue Yellow</value>
+  </data>
+  <data name="frame_text_red_green_yellow" xml:space="preserve">
+    <value>Red Green Yellow</value>
+  </data>
+  <data name="frame_text_red_with_blue_ribbon" xml:space="preserve">
+    <value>Red with Blue Ribbon</value>
+  </data>
+  <data name="frame_text_red_with_white_ribbon" xml:space="preserve">
+    <value>Red with White Ribbon</value>
+  </data>
+  <data name="frame_text_red_yellow" xml:space="preserve">
+    <value>Red Yellow</value>
+  </data>
+  <data name="frame_text_rocks" xml:space="preserve">
+    <value>Rocks</value>
+  </data>
+  <data name="frame_text_sand" xml:space="preserve">
+    <value>Sand</value>
+  </data>
+  <data name="frame_text_silver_pile" xml:space="preserve">
+    <value>Silver Pile</value>
+  </data>
+  <data name="frame_text_skeleton_left" xml:space="preserve">
+    <value>Skeleton Left</value>
+  </data>
+  <data name="frame_text_skeleton_right" xml:space="preserve">
+    <value>Skeleton Right</value>
+  </data>
+  <data name="frame_text_sliver_pile" xml:space="preserve">
+    <value>Sliver Pile</value>
+  </data>
+  <data name="frame_text_small" xml:space="preserve">
+    <value>Small</value>
+  </data>
+  <data name="frame_text_small_dirt" xml:space="preserve">
+    <value>Small Dirt</value>
+  </data>
+  <data name="frame_text_small_pink" xml:space="preserve">
+    <value>Small Pink</value>
+  </data>
+  <data name="frame_text_small_purple" xml:space="preserve">
+    <value>Small Purple</value>
+  </data>
+  <data name="frame_text_small_star_cell_banner" xml:space="preserve">
+    <value>Small Star Cell Banner</value>
+  </data>
+  <data name="frame_text_small_stone" xml:space="preserve">
+    <value>Small Stone</value>
+  </data>
+  <data name="frame_text_snow" xml:space="preserve">
+    <value>Snow</value>
+  </data>
+  <data name="frame_text_snowy" xml:space="preserve">
+    <value>Snowy</value>
+  </data>
+  <data name="frame_text_spider_egg_pile" xml:space="preserve">
+    <value>Spider Egg Pile</value>
+  </data>
+  <data name="frame_text_spider_eggs" xml:space="preserve">
+    <value>Spider Eggs</value>
+  </data>
+  <data name="frame_text_sponge" xml:space="preserve">
+    <value>Sponge</value>
+  </data>
+  <data name="frame_text_sprout" xml:space="preserve">
+    <value>Sprout</value>
+  </data>
+  <data name="frame_text_standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="frame_text_stem" xml:space="preserve">
+    <value>Stem</value>
+  </data>
+  <data name="frame_text_stone" xml:space="preserve">
+    <value>Stone</value>
+  </data>
+  <data name="frame_text_stony_moss" xml:space="preserve">
+    <value>Stony Moss</value>
+  </data>
+  <data name="frame_text_teal_brown" xml:space="preserve">
+    <value>Teal Brown</value>
+  </data>
+  <data name="frame_text_thin" xml:space="preserve">
+    <value>Thin</value>
+  </data>
+  <data name="frame_text_top" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="frame_text_top_huge" xml:space="preserve">
+    <value>Top Huge</value>
+  </data>
+  <data name="frame_text_top_jagged" xml:space="preserve">
+    <value>Top Jagged</value>
+  </data>
+  <data name="frame_text_top_large" xml:space="preserve">
+    <value>Top Large</value>
+  </data>
+  <data name="frame_text_top_left_indent" xml:space="preserve">
+    <value>Top Left Indent</value>
+  </data>
+  <data name="frame_text_top_medium" xml:space="preserve">
+    <value>Top Medium</value>
+  </data>
+  <data name="frame_text_top_right_indent" xml:space="preserve">
+    <value>Top Right Indent</value>
+  </data>
+  <data name="frame_text_top_small" xml:space="preserve">
+    <value>Top Small</value>
+  </data>
+  <data name="frame_text_top_small_double_slight_bulge" xml:space="preserve">
+    <value>Top Small Double Slight Bulge</value>
+  </data>
+  <data name="frame_text_top_small_right_slight_bulge" xml:space="preserve">
+    <value>Top Small Right Slight Bulge</value>
+  </data>
+  <data name="frame_text_tree_top" xml:space="preserve">
+    <value>Tree Top</value>
+  </data>
+  <data name="frame_text_trunk" xml:space="preserve">
+    <value>Trunk</value>
+  </data>
+  <data name="frame_text_trunk_double_slight_bulge" xml:space="preserve">
+    <value>Trunk Double Slight Bulge</value>
+  </data>
+  <data name="frame_text_trunk_large" xml:space="preserve">
+    <value>Trunk Large</value>
+  </data>
+  <data name="frame_text_trunk_left_bulge" xml:space="preserve">
+    <value>Trunk Left Bulge</value>
+  </data>
+  <data name="frame_text_trunk_left_indent" xml:space="preserve">
+    <value>Trunk Left Indent</value>
+  </data>
+  <data name="frame_text_trunk_left_slight_bulge" xml:space="preserve">
+    <value>Trunk Left Slight Bulge</value>
+  </data>
+  <data name="frame_text_trunk_ore_left_indent" xml:space="preserve">
+    <value>Trunk Ore Left Indent</value>
+  </data>
+  <data name="frame_text_trunk_ore_right_indent" xml:space="preserve">
+    <value>Trunk Ore Right Indent</value>
+  </data>
+  <data name="frame_text_trunk_plain" xml:space="preserve">
+    <value>Trunk Plain</value>
+  </data>
+  <data name="frame_text_trunk_right_bulge" xml:space="preserve">
+    <value>Trunk Right Bulge</value>
+  </data>
+  <data name="frame_text_trunk_right_indent" xml:space="preserve">
+    <value>Trunk Right Indent</value>
+  </data>
+  <data name="frame_text_trunk_right_slight_bulge" xml:space="preserve">
+    <value>Trunk Right Slight Bulge</value>
+  </data>
+  <data name="frame_text_unlit" xml:space="preserve">
+    <value>Unlit</value>
+  </data>
+  <data name="frame_text_violet_flower" xml:space="preserve">
+    <value>Violet Flower</value>
+  </data>
+  <data name="frame_text_wall" xml:space="preserve">
+    <value>Wall</value>
+  </data>
+  <data name="frame_text_webbed_stone" xml:space="preserve">
+    <value>Webbed Stone</value>
+  </data>
+  <data name="frame_text_white_flower" xml:space="preserve">
+    <value>White Flower</value>
+  </data>
+  <data name="frame_text_yellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="frame_text_yellow_flower" xml:space="preserve">
+    <value>Yellow Flower</value>
+  </data>
+  <data name="frame_text_yellow_pink" xml:space="preserve">
+    <value>Yellow Pink</value>
+  </data>
+  <data name="frame_text_yellow_with_green_ribbon" xml:space="preserve">
+    <value>Yellow with Green Ribbon</value>
+  </data>
+  <data name="frame_text_yellow_with_white_ribbon" xml:space="preserve">
+    <value>Yellow with White Ribbon</value>
+  </data>
 </root>
