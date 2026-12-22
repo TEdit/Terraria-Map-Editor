@@ -29,7 +29,7 @@
     </ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="TUnit" Version="1.95.9" />
+		<PackageReference Include="TUnit" Version="1.95.10" />
 		<PackageReference Include="Shouldly" Version="4.3.0" />
 	</ItemGroup>
 
