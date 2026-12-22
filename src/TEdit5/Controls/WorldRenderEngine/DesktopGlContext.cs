@@ -26,7 +26,7 @@ internal sealed class DesktopGlContext : IDisposable
         {
             // The opaque token never leaves these callbacks. SDL must never own or delete it.
             Replace("SDL_GL_CreateContext", (Func<nint, nint>)(_ => 1));
-            if (OperatingSystem.IsMacOS())
+            if (OperatingSystem.IsMacOS() || DesktopGlSurface.RequireCoreProfile)
                 _sprites = new MacSpriteGl(gl);
             Replace("GetProcAddress", _sprites is null
                 ? (Func<string, nint>)gl.GetProcAddress

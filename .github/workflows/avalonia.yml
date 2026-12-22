@@ -170,6 +170,13 @@ jobs:
       - name: Test editor with bundled textures and Git LFS world fixtures
         run: dotnet test --project src/TEdit5.Tests -c Release --minimum-expected-tests 1 --show-test-results failed
 
+      - name: Check SpriteBatch and render target pixels in core OpenGL
+        timeout-minutes: 4
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          SDL_AUDIODRIVER: dummy
+        run: xvfb-run -a dotnet run -c Release --project src/TEdit5.RenderSpike -- --bench --core
+
   portable:
     name: Portable ${{ matrix.rid }}
     needs: [scope, verify]
@@ -222,10 +229,6 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
-      - name: Check SpriteBatch and render target pixels on Apple Silicon
-        if: matrix.rid == 'osx-arm64'
-        timeout-minutes: 4
-        run: dotnet run -c Release --project src/TEdit5.RenderSpike -- --bench
       - name: Build and validate unsigned macOS installer and update feed
         if: runner.os == 'macOS' && !inputs.sign_macos
         shell: pwsh

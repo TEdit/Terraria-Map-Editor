@@ -34,6 +34,7 @@ internal static class Program
                     world = loaded;
                     Console.WriteLine($"World {world.TilesWide} x {world.TilesHigh}");
                     break;
+                case "--core": DesktopGlSurface.RequireCoreProfile = true; break;
                 case "--wayland" when OperatingSystem.IsLinux(): wayland = true; break;
                 case "--editor": editor = true; break;
                 case "--split": split = true; break;
@@ -49,7 +50,7 @@ internal static class Program
                     break;
                 case "--bench" or "--monogame" or "--check" or "--preview-check" when mode == "view": mode = args[i]; break;
                 default:
-                    Console.Error.WriteLine("Usage: [--world file.wld] [--editor] [--bench | --monogame | --check | --preview-check] [--long] [--dense] [--split | --full Content] [--wayland (Linux)]");
+                    Console.Error.WriteLine("Usage: [--world file.wld] [--editor] [--bench | --monogame | --check | --preview-check] [--long] [--dense] [--split | --full Content] [--wayland (Linux)] [--core]");
                     return 2;
             }
         }

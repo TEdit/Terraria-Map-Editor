@@ -14,6 +14,7 @@ namespace TEdit5.Controls.WorldRenderEngine;
 // Avalonia owns the context and swaps. MonoGame owns the sprite resources.
 public abstract class DesktopGlSurface : OpenGlControlBase
 {
+    internal static bool RequireCoreProfile { get; set; }
     private DesktopGlContext? _context;
     private GraphicsDevice? _device;
     private bool _drawErrorReported;
@@ -44,7 +45,9 @@ public abstract class DesktopGlSurface : OpenGlControlBase
 
     private static AppBuilder Configure(AppBuilder builder, bool wayland)
     {
-        GlVersion[] profiles = [new(GlProfileType.OpenGL, 3, 3, true), new(GlProfileType.OpenGL, 2, 1)];
+        GlVersion[] profiles = RequireCoreProfile
+            ? [new(GlProfileType.OpenGL, 3, 3, false)]
+            : [new(GlProfileType.OpenGL, 3, 3, true), new(GlProfileType.OpenGL, 2, 1)];
         if (OperatingSystem.IsWindows())
             return builder.With(new Win32PlatformOptions
             {
@@ -75,6 +78,11 @@ public abstract class DesktopGlSurface : OpenGlControlBase
             Console.WriteLine($"Avalonia DesktopGL: {gl.Version}, {gl.GetString(0x1F01)}");
             if (GlVersion.Type != GlProfileType.OpenGL)
                 throw new NotSupportedException("MonoGame DesktopGL needs desktop OpenGL.");
+            if (RequireCoreProfile)
+            {
+                gl.GetIntegerv(0x9126, out int mask); // GL_CONTEXT_PROFILE_MASK
+                if ((mask & 1) == 0) throw new NotSupportedException("Expected core OpenGL.");
+            }
             _context = new DesktopGlContext(gl);
             var size = FramebufferSize(Bounds.Size, Scale);
             _device = new GraphicsDevice(GraphicsAdapter.DefaultAdapter, GraphicsProfile.HiDef,
