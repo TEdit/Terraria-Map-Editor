@@ -58,6 +58,7 @@
     <Compile Include="..\TEdit5\**\*.cs" LinkBase="Shared"
              Exclude="..\TEdit5\bin\**;..\TEdit5\obj\**;..\TEdit5\Mcp\**;..\TEdit5\**\Scripting\**;..\TEdit5\Program.cs;..\TEdit5\App.axaml.cs;
                       ..\TEdit5\Controls\WorldRenderEngine\DesktopGlContext.cs;..\TEdit5\Controls\WorldRenderEngine\DesktopGlSurface.cs;
+                      ..\TEdit5\Controls\WorldRenderEngine\MacSpriteGl.cs;
                       ..\TEdit5\Services\DesktopStartup.cs;..\TEdit5\Services\PortableUpdates.cs;
                       ..\TEdit5\Services\ApplicationInsightsTransport.cs;
                       ..\TEdit5\ViewModels\MainWindowViewModel.Mcp.cs;..\TEdit5\Views\Tools\SettingsDialog.Mcp.cs;

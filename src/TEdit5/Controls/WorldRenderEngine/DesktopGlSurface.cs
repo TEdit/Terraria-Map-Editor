@@ -114,6 +114,7 @@ public abstract class DesktopGlSurface : OpenGlControlBase
 
     private void RenderFrame(GlInterface gl, int fb)
     {
+        _context!.BeginFrame();
         var device = _device!;
         var size = FramebufferSize(Bounds.Size, Scale);
         DesktopGlContext.DefaultFramebuffer(device) = fb;
@@ -127,6 +128,7 @@ public abstract class DesktopGlSurface : OpenGlControlBase
         }
         device.Viewport = new Viewport(0, 0, size.Width, size.Height);
         Draw(device, gl);
+        _context.CheckDraw();
         device.Present();
         int error = gl.GetError();
         if (error != 0) throw new InvalidOperationException($"DesktopGL draw failed with GL error 0x{error:X}.");
@@ -157,7 +159,7 @@ public abstract class DesktopGlSurface : OpenGlControlBase
             finally
             {
                 _device = null;
-                _context?.Dispose();
+                _context?.Release(current);
                 _context = null;
             }
         }
