@@ -60,45 +60,45 @@
             : and then encoded with base64 encoding.
     -->
   <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
-    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
     <xsd:element name="root" msdata:IsDataSet="true">
       <xsd:complexType>
         <xsd:choice maxOccurs="unbounded">
           <xsd:element name="metadata">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0"/>
               </xsd:sequence>
-              <xsd:attribute name="name" use="required" type="xsd:string" />
-              <xsd:attribute name="type" type="xsd:string" />
-              <xsd:attribute name="mimetype" type="xsd:string" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" use="required" type="xsd:string"/>
+              <xsd:attribute name="type" type="xsd:string"/>
+              <xsd:attribute name="mimetype" type="xsd:string"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="assembly">
             <xsd:complexType>
-              <xsd:attribute name="alias" type="xsd:string" />
-              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="alias" type="xsd:string"/>
+              <xsd:attribute name="name" type="xsd:string"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="data">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
-              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
-              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="resheader">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="name" type="xsd:string" use="required"/>
             </xsd:complexType>
           </xsd:element>
         </xsd:choice>
@@ -2158,6 +2158,43 @@
   <data name="settings_enable_player_editor_desc" xml:space="preserve">
     <value>.plr 플레이어 파일 편집을 위한 사이드바의 플레이어 편집기 탭을 보여주세요 (실험 중)</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>설정 저장 시 Terraria 및 모드 텍스처 다시 검색</value>
+  </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>오류 보고서는 TEdit의 안정성을 높이는 데 도움이 됩니다.</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>보고서에 포함되는 정보
+  • 처리되지 않은 오류의 범주, TEdit 버전, 운영 체제 계열 및 시간(UTC)
+
+보고서에서 제외되는 정보
+  • 오류 메시지, 스택 추적, 파일, 경로 및 계정 정보
+
+Microsoft Application Insights에서 보고서를 받습니다. TEdit이 연결되면 Microsoft에서 IP 주소를 볼 수 있습니다. 설정의 프라이버시 항목에서 선택을 변경할 수 있습니다.
+
+오류 보고를 활성화하시겠습니까?</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>처리되지 않은 오류가 발생하면 Microsoft Application Insights로 오류 분류, TEdit 버전, 운영 체제 종류 및 발생 시각이 전송됩니다. 연결 시 Microsoft에 IP 주소가 전달됩니다. 보고서에는 오류 메시지, 스택 추적, 파일 및 계정 정보가 포함되지 않습니다. 보고서 전송은 선택 사항이며 설정의 개인정보 보호 항목에서 변경할 수 있습니다.</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>익명 오류 보고에 관심 있음</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>이 기기에 저장되는 내용
+  • 예 또는 아니요를 선택하면 이 기능에 관심이 있는지 기록됩니다.
+  • 이 창을 닫으면 응답하지 않은 상태로 남습니다.
+
+TEdit에서 보내는 내용
+  • 이 버전은 오류 보고서를 보내지 않습니다.
+  • 어느 쪽을 선택해도 현재 또는 향후 보고서 전송에 동의하는 것은 아닙니다.
+
+익명 오류 보고에 관심이 있으신가요?</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>이 빌드에서는 선택한 설정만 저장합니다. 보고서는 전송하지 않습니다.</value>
+  </data>
   <data name="settings_error_reporting" xml:space="preserve">
     <value>오류 보고 활성화</value>
   </data>
@@ -2346,6 +2383,57 @@
   </data>
   <data name="settings_terraria_path" xml:space="preserve">
     <value>테라리아 콘텐츠 경로</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>로컬 모드 폴더</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>로컬 tModLoader 모드가 들어 있는 폴더입니다.</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>PNG 이미지</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>남성(기본)</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>남성(스티커)</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>남성(갱스터)</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>남성(코트)</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>여성(기본)</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>여성(스티커)</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>여성(갱스터)</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>여성(코트)</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>드레스</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>여성(드레스)</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>{0}을(를) 덮어쓰시겠습니까? 월드 파일과 같은 폴더에 백업이 저장됩니다.</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Windows Phone v1.2.4.3 월드</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>텍스처 {0}개를 {1}에 내보냈습니다</value>
   </data>
   <data name="settings_terraria_path_desc" xml:space="preserve">
     <value>텍스처 로딩을 위한 Terraria의 콘텐츠 폴더로 가는 경로</value>
@@ -4064,6 +4152,9 @@
     <value>백업을 삭제하시겠습니까?
 {0}</value>
   </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>캐시된 파일 {0:N0}개({1})를 삭제하시겠습니까? TEdit 백업과 자동 저장 파일이 삭제됩니다. Terraria 월드 파일과 .bak 파일에는 영향을 주지 않습니다.</value>
+  </data>
   <data name="dialog_clear_cache_title" xml:space="preserve">
     <value>TEdit 캐시 지우기</value>
   </data>
@@ -4149,6 +4240,30 @@ TEdit 백업, 자동 저장 파일 및 모든 실행 취소/다시 실행 기록
   </data>
   <data name="settings_filter_mode_desc" xml:space="preserve">
     <value>타일/벽/액체/전선 필터 적용 시 기본 필터 모드</value>
+  </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>콘텐츠 버전</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>이 월드의 선택 목록과 검색 결과를 필터링합니다. 월드나 저장 버전은 변경되지 않습니다.</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>최신</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>월드 버전으로 고정</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>특정 버전</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>바닐라 월드에서 월드 버전에 따라 타일 필터링</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>tModLoader 월드에서 월드 버전에 따라 타일 필터링</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>이 월드에 별도로 지정한 설정이 없으면 선택 목록과 검색 결과를 불러온 월드의 버전으로 자동 고정합니다.</value>
   </data>
   <data name="settings_darken_amount" xml:space="preserve">
     <value>어둡게 할 정도</value>
@@ -5927,121 +6042,6 @@ TEdit 최대 월드: {1}
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
   </data>
-  <data name="settings_content_version" xml:space="preserve">
-    <value>콘텐츠 버전</value>
-  </data>
-  <data name="settings_content_version_desc" xml:space="preserve">
-    <value>이 월드의 선택 목록과 검색 결과를 필터링합니다. 월드나 저장 버전은 변경되지 않습니다.</value>
-  </data>
-  <data name="settings_content_version_latest" xml:space="preserve">
-    <value>최신</value>
-  </data>
-  <data name="settings_content_version_world" xml:space="preserve">
-    <value>월드 버전으로 고정</value>
-  </data>
-  <data name="settings_content_version_specific" xml:space="preserve">
-    <value>특정 버전</value>
-  </data>
-  <data name="settings_filter_vanilla_world" xml:space="preserve">
-    <value>바닐라 월드에서 월드 버전에 따라 타일 필터링</value>
-  </data>
-  <data name="settings_filter_tmodloader_world" xml:space="preserve">
-    <value>tModLoader 월드에서 월드 버전에 따라 타일 필터링</value>
-  </data>
-  <data name="settings_filter_world_desc" xml:space="preserve">
-    <value>이 월드에 별도로 지정한 설정이 없으면 선택 목록과 검색 결과를 불러온 월드의 버전으로 자동 고정합니다.</value>
-  </data>
-  <data name="settings_rescan_textures" xml:space="preserve">
-    <value>설정 저장 시 Terraria 및 모드 텍스처 다시 검색</value>
-  </data>
-  <data name="telemetry_avalonia_intro" xml:space="preserve">
-    <value>오류 보고서는 TEdit의 안정성을 높이는 데 도움이 됩니다.</value>
-  </data>
-  <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>보고서에 포함되는 정보
-  • 처리되지 않은 오류의 범주, TEdit 버전, 운영 체제 계열 및 시간(UTC)
-
-보고서에서 제외되는 정보
-  • 오류 메시지, 스택 추적, 파일, 경로 및 계정 정보
-
-Microsoft Application Insights에서 보고서를 받습니다. TEdit이 연결되면 Microsoft에서 IP 주소를 볼 수 있습니다. 설정의 프라이버시 항목에서 선택을 변경할 수 있습니다.
-
-오류 보고를 활성화하시겠습니까?</value>
-  </data>
-  <data name="telemetry_avalonia_details" xml:space="preserve">
-    <value>처리되지 않은 오류가 발생하면 Microsoft Application Insights로 오류 분류, TEdit 버전, 운영 체제 종류 및 발생 시각이 전송됩니다. 연결 시 Microsoft에 IP 주소가 전달됩니다. 보고서에는 오류 메시지, 스택 추적, 파일 및 계정 정보가 포함되지 않습니다. 보고서 전송은 선택 사항이며 설정의 개인정보 보호 항목에서 변경할 수 있습니다.</value>
-  </data>
-  <data name="telemetry_local_interest" xml:space="preserve">
-    <value>익명 오류 보고에 관심 있음</value>
-  </data>
-  <data name="telemetry_local_question" xml:space="preserve">
-    <value>이 기기에 저장되는 내용
-  • 예 또는 아니요를 선택하면 이 기능에 관심이 있는지 기록됩니다.
-  • 이 창을 닫으면 응답하지 않은 상태로 남습니다.
-
-TEdit에서 보내는 내용
-  • 이 버전은 오류 보고서를 보내지 않습니다.
-  • 어느 쪽을 선택해도 현재 또는 향후 보고서 전송에 동의하는 것은 아닙니다.
-
-익명 오류 보고에 관심이 있으신가요?</value>
-  </data>
-  <data name="telemetry_local_only" xml:space="preserve">
-    <value>이 빌드에서는 선택한 설정만 저장합니다. 보고서는 전송하지 않습니다.</value>
-  </data>
-  <data name="settings_mod_folder" xml:space="preserve">
-    <value>로컬 모드 폴더</value>
-  </data>
-  <data name="settings_mod_folder_desc" xml:space="preserve">
-    <value>로컬 tModLoader 모드가 들어 있는 폴더입니다.</value>
-  </data>
-  <data name="export_png_filter" xml:space="preserve">
-    <value>PNG 이미지</value>
-  </data>
-  <data name="player_skin_0" xml:space="preserve">
-    <value>남성(기본)</value>
-  </data>
-  <data name="player_skin_1" xml:space="preserve">
-    <value>남성(스티커)</value>
-  </data>
-  <data name="player_skin_2" xml:space="preserve">
-    <value>남성(갱스터)</value>
-  </data>
-  <data name="player_skin_3" xml:space="preserve">
-    <value>남성(코트)</value>
-  </data>
-  <data name="player_skin_4" xml:space="preserve">
-    <value>여성(기본)</value>
-  </data>
-  <data name="player_skin_5" xml:space="preserve">
-    <value>여성(스티커)</value>
-  </data>
-  <data name="player_skin_6" xml:space="preserve">
-    <value>여성(갱스터)</value>
-  </data>
-  <data name="player_skin_7" xml:space="preserve">
-    <value>여성(코트)</value>
-  </data>
-  <data name="player_skin_8" xml:space="preserve">
-    <value>드레스</value>
-  </data>
-  <data name="player_skin_9" xml:space="preserve">
-    <value>여성(드레스)</value>
-  </data>
-  <data name="scripting_overwrite_world" xml:space="preserve">
-    <value>{0}을(를) 덮어쓰시겠습니까? 월드 파일과 같은 폴더에 백업이 저장됩니다.</value>
-  </data>
-  <data name="dialog_versioned_world" xml:space="preserve">
-    <value>Terraria v{0}</value>
-  </data>
-  <data name="dialog_windows_phone_world" xml:space="preserve">
-    <value>Windows Phone v1.2.4.3 월드</value>
-  </data>
-  <data name="dialog_export_textures_completed" xml:space="preserve">
-    <value>텍스처 {0}개를 {1}에 내보냈습니다</value>
-  </data>
-  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
-    <value>캐시된 파일 {0:N0}개({1})를 삭제하시겠습니까? TEdit 백업과 자동 저장 파일이 삭제됩니다. Terraria 월드 파일과 .bak 파일에는 영향을 주지 않습니다.</value>
-  </data>
   <data name="wind_speed_mph_format" xml:space="preserve">
     <value>{0} mph</value>
   </data>
@@ -6146,6 +6146,7 @@ TEdit에서 보내는 내용
   </data>
   <data name="renderer_wayland_start_failed" xml:space="preserve">
     <value>Wayland를 시작할 수 없습니다. X11 또는 XWayland를 사용할 수 있으면 --wayland 없이 다시 실행하세요. 그렇지 않으면 아래의 컴포지터 요구 사항을 확인하세요.</value>
+    <comment>Keep the command-line flag --wayland untranslated. The compositor error follows this message.</comment>
   </data>
   <data name="renderer_benchmark_title" xml:space="preserve">
     <value>TEdit • Avalonia 벤치마크</value>
@@ -6155,6 +6156,7 @@ TEdit에서 보내는 내용
   </data>
   <data name="renderer_reference_title" xml:space="preserve">
     <value>TEdit • MonoGame {0} 참조</value>
+    <comment>{0} is the graphics backend name, for example DesktopGL.</comment>
   </data>
   <data name="plugin_replay_unsaved" xml:space="preserve">
     <value>닫기 전에 현재 리플레이 녹화를 저장하시겠습니까?</value>
@@ -6235,7 +6237,7 @@ TEdit에서 보내는 내용
     <value>Local Docs</value>
   </data>
   <data name="android_minimap" xml:space="preserve">
-    <value>Minimap</value>
+    <value>미니맵</value>
   </data>
   <data name="android_press_back_to_exit" xml:space="preserve">
     <value>Press Back again to exit TEdit</value>
@@ -6291,22 +6293,22 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Shizuku service or permission is required to read/write Terraria Players folders on Android.</value>
   </data>
   <data name="frame_text_forest" xml:space="preserve">
-    <value>Forest</value>
+    <value>숲</value>
   </data>
   <data name="frame_text_corrupt" xml:space="preserve">
     <value>Corrupt</value>
   </data>
   <data name="frame_text_jungle" xml:space="preserve">
-    <value>Jungle</value>
+    <value>정글</value>
   </data>
   <data name="frame_text_hallow" xml:space="preserve">
-    <value>Hallow</value>
+    <value>할로우</value>
   </data>
   <data name="frame_text_boreal" xml:space="preserve">
-    <value>Boreal</value>
+    <value>한대 침엽수림</value>
   </data>
   <data name="frame_text_crimson" xml:space="preserve">
-    <value>Crimson</value>
+    <value>크림슨</value>
   </data>
   <data name="frame_text_underground_jungle" xml:space="preserve">
     <value>Underground Jungle</value>
@@ -6339,1318 +6341,1318 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Oasis Corrupt Palm</value>
   </data>
   <data name="frame_text_abigails_flower_replica" xml:space="preserve">
-    <value>애비게일의 꽃 복제품</value>
+    <value>Abigail's Flower Replica</value>
   </data>
   <data name="frame_text_altars" xml:space="preserve">
-    <value>제단</value>
+    <value>Altars</value>
   </data>
   <data name="frame_text_amber_gemspark_block_offline" xml:space="preserve">
-    <value>호박색 보석 발광 블록(오프라인)</value>
+    <value>Amber Gemspark Block (Offline)</value>
   </data>
   <data name="frame_text_amber_sapling" xml:space="preserve">
-    <value>호박색 묘목</value>
+    <value>Amber Sapling</value>
   </data>
   <data name="frame_text_amethyst_gemspark_block_offline" xml:space="preserve">
-    <value>자수정 젬스파크 블록(오프라인)</value>
+    <value>Amethyst Gemspark Block (Offline)</value>
   </data>
   <data name="frame_text_amethyst_sapling" xml:space="preserve">
-    <value>자수정 묘목</value>
+    <value>Amethyst Sapling</value>
   </data>
   <data name="frame_text_antlion_larva" xml:space="preserve">
-    <value>개미귀신 유충</value>
+    <value>Antlion Larva</value>
   </data>
   <data name="frame_text_anvils_hardmode" xml:space="preserve">
-    <value>모루 (하드모드)</value>
+    <value>Hardmode Anvils</value>
   </data>
   <data name="frame_text_argon_moss_block" xml:space="preserve">
-    <value>아르곤 이끼 블록</value>
+    <value>Argon Moss Block</value>
   </data>
   <data name="frame_text_ash_grass_block" xml:space="preserve">
-    <value>재가 묻은 풀 블록</value>
+    <value>Ash Grass Block</value>
   </data>
   <data name="frame_text_ash_short_plants" xml:space="preserve">
-    <value>재 짧은 식물</value>
+    <value>Ash Short Plants</value>
   </data>
   <data name="frame_text_ash_tree_sapling" xml:space="preserve">
-    <value>물푸레나무 묘목</value>
+    <value>Ash Tree Sapling</value>
   </data>
   <data name="frame_text_ash_vines" xml:space="preserve">
-    <value>재 덩굴</value>
+    <value>Ash Vines</value>
   </data>
   <data name="frame_text_attach_left_a" xml:space="preserve">
-    <value>왼쪽 A 연결하기</value>
+    <value>Attach Left A</value>
   </data>
   <data name="frame_text_attach_left_b" xml:space="preserve">
-    <value>왼쪽 B에 연결</value>
+    <value>Attach Left B</value>
   </data>
   <data name="frame_text_attach_left_endcap_a" xml:space="preserve">
-    <value>왼쪽 엔드캡 A 연결하기</value>
+    <value>Attach Left Endcap A</value>
   </data>
   <data name="frame_text_attach_left_endcap_b" xml:space="preserve">
-    <value>왼쪽 끝 장식 B 부착</value>
+    <value>Attach Left Endcap B</value>
   </data>
   <data name="frame_text_attach_right_a" xml:space="preserve">
-    <value>오른쪽 A 연결</value>
+    <value>Attach Right A</value>
   </data>
   <data name="frame_text_attach_right_b" xml:space="preserve">
-    <value>오른쪽 B 연결</value>
+    <value>Attach Right B</value>
   </data>
   <data name="frame_text_attach_right_endcap_a" xml:space="preserve">
-    <value>오른쪽 끝 장식 A 부착하기</value>
+    <value>Attach Right Endcap A</value>
   </data>
   <data name="frame_text_attach_right_endcap_b" xml:space="preserve">
-    <value>오른쪽 끝부분 B 연결</value>
+    <value>Attach Right Endcap B</value>
   </data>
   <data name="frame_text_bamboo_block" xml:space="preserve">
-    <value>대나무 블록</value>
+    <value>Bamboo Block</value>
   </data>
   <data name="frame_text_barstool" xml:space="preserve">
-    <value>바 스툴</value>
+    <value>Barstool</value>
   </data>
   <data name="frame_text_bathtubs" xml:space="preserve">
-    <value>욕조</value>
+    <value>Bathtubs</value>
   </data>
   <data name="frame_text_beds" xml:space="preserve">
-    <value>침대</value>
+    <value>Beds</value>
   </data>
   <data name="frame_text_benches" xml:space="preserve">
-    <value>벤치</value>
+    <value>Benches</value>
   </data>
   <data name="frame_text_blinkroot_planter" xml:space="preserve">
-    <value>깜빡뿌리 화분</value>
+    <value>Blinkroot Planter</value>
   </data>
   <data name="frame_text_blue_moss_block" xml:space="preserve">
-    <value>푸른 이끼 블록</value>
+    <value>Blue Moss Block</value>
   </data>
   <data name="frame_text_blue_moss_brick" xml:space="preserve">
-    <value>푸른 이끼 벽돌</value>
+    <value>Blue Moss Brick</value>
   </data>
   <data name="frame_text_bookcases" xml:space="preserve">
-    <value>책장</value>
+    <value>Bookcases</value>
   </data>
   <data name="frame_text_books" xml:space="preserve">
-    <value>책</value>
+    <value>Books</value>
   </data>
   <data name="frame_text_books_echo" xml:space="preserve">
-    <value>책 울림</value>
+    <value>Books Echo</value>
   </data>
   <data name="frame_text_boreal_sapling" xml:space="preserve">
-    <value>설원 묘목</value>
+    <value>Boreal Sapling</value>
   </data>
   <data name="frame_text_boreal_work_bench" xml:space="preserve">
-    <value>냉대 목재 작업대</value>
+    <value>Boreal Work Bench</value>
   </data>
   <data name="frame_text_bowls" xml:space="preserve">
-    <value>그릇</value>
+    <value>Bowls</value>
   </data>
   <data name="frame_text_brown_moss_brick" xml:space="preserve">
-    <value>갈색 이끼 벽돌</value>
+    <value>Brown Moss Brick</value>
   </data>
   <data name="frame_text_cactus_block" xml:space="preserve">
-    <value>선인장 블록</value>
+    <value>Cactus Block</value>
   </data>
   <data name="frame_text_cactus_plant" xml:space="preserve">
-    <value>선인장 식물</value>
+    <value>Cactus Plant</value>
   </data>
   <data name="frame_text_cage_enchanted_nightcrawler" xml:space="preserve">
-    <value>케이지에 갇힌 마법의 밤지렁이</value>
+    <value>Enchanted Nightcrawler Cage</value>
   </data>
   <data name="frame_text_campfires" xml:space="preserve">
-    <value>모닥불</value>
+    <value>Campfires</value>
   </data>
   <data name="frame_text_candelabras" xml:space="preserve">
-    <value>촛대</value>
+    <value>Candelabras</value>
   </data>
   <data name="frame_text_candles" xml:space="preserve">
-    <value>양초</value>
+    <value>Candles</value>
   </data>
   <data name="frame_text_cannons" xml:space="preserve">
-    <value>대포</value>
+    <value>Cannons</value>
   </data>
   <data name="frame_text_catacombs" xml:space="preserve">
-    <value>지하 묘지</value>
+    <value>Catacombs</value>
   </data>
   <data name="frame_text_cattails" xml:space="preserve">
-    <value>부들</value>
+    <value>Cattails</value>
   </data>
   <data name="frame_text_cave_decos" xml:space="preserve">
-    <value>동굴 장식품</value>
+    <value>Cave Decorations</value>
   </data>
   <data name="frame_text_chests" xml:space="preserve">
-    <value>상자</value>
+    <value>Chests</value>
   </data>
   <data name="frame_text_chests_group_2" xml:space="preserve">
-    <value>상자(그룹 2)</value>
+    <value>Chests (Group 2)</value>
   </data>
   <data name="frame_text_chillet_egg" xml:space="preserve">
-    <value>칠렛 알</value>
+    <value>Chillet Egg</value>
   </data>
   <data name="frame_text_clocks" xml:space="preserve">
-    <value>시계</value>
+    <value>Clocks</value>
   </data>
   <data name="frame_text_cloud_block" xml:space="preserve">
-    <value>구름 블록</value>
+    <value>Cloud Block</value>
   </data>
   <data name="frame_text_cog_block" xml:space="preserve">
-    <value>톱니바퀴 블록</value>
+    <value>Cog Block</value>
   </data>
   <data name="frame_text_conveyor_belt_ccw" xml:space="preserve">
-    <value>컨베이어 벨트(반시계 방향)</value>
+    <value>Conveyor Belt (CCW)</value>
   </data>
   <data name="frame_text_conveyor_belt_cw" xml:space="preserve">
-    <value>컨베이어 벨트(시계 방향)</value>
+    <value>Conveyor Belt (CW)</value>
   </data>
   <data name="frame_text_cooking_pots" xml:space="preserve">
-    <value>요리 냄비</value>
+    <value>Cooking Pots</value>
   </data>
   <data name="frame_text_copper_coin_pile" xml:space="preserve">
-    <value>구리 동전 더미</value>
+    <value>Copper Coin Pile</value>
   </data>
   <data name="frame_text_corrupt_grass_block" xml:space="preserve">
-    <value>부패한 잔디 블록</value>
+    <value>Corrupt Grass Block</value>
   </data>
   <data name="frame_text_corrupt_hardened_sand_block" xml:space="preserve">
-    <value>오염된 단단한 모래 블록</value>
+    <value>Corrupt Hardened Sand Block</value>
   </data>
   <data name="frame_text_corrupt_jungle_grass_block" xml:space="preserve">
-    <value>손상된 정글 잔디 블록</value>
+    <value>Corrupt Jungle Grass Block</value>
   </data>
   <data name="frame_text_corrupt_palm_sapling" xml:space="preserve">
-    <value>손상된 야자 묘목</value>
+    <value>Corrupt Palm Sapling</value>
   </data>
   <data name="frame_text_corrupt_pink_prickly_pear_use_pure_pear_do_not_use" xml:space="preserve">
-    <value>손상된 분홍 선인장 열매 (순수한 선인장 열매 사용 - 사용 금지)</value>
+    <value>Corrupt Pink Prickly Pear (USE PURE PEAR - DO NOT USE)</value>
   </data>
   <data name="frame_text_corrupt_sandstone_block" xml:space="preserve">
-    <value>오염된 사암 블록</value>
+    <value>Corrupt Sandstone Block</value>
   </data>
   <data name="frame_text_corrupt_sapling" xml:space="preserve">
-    <value>타락한 묘목</value>
+    <value>Corrupt Sapling</value>
   </data>
   <data name="frame_text_corrupt_vines" xml:space="preserve">
-    <value>타락한 덩굴</value>
+    <value>Corrupt Vines</value>
   </data>
   <data name="frame_text_corruption_cattail" xml:space="preserve">
-    <value>타락한 부들</value>
+    <value>Corruption Cattail</value>
   </data>
   <data name="frame_text_corruption_lily_pad" xml:space="preserve">
-    <value>타락한 연꽃잎</value>
+    <value>Corruption Lily Pad</value>
   </data>
   <data name="frame_text_corruption_oasis_plants" xml:space="preserve">
-    <value>부패 오아시스 식물</value>
+    <value>Corruption Oasis Plants</value>
   </data>
   <data name="frame_text_corruption_oasis_plants_echo" xml:space="preserve">
-    <value>타락 오아시스 식물 (에코)</value>
+    <value>Corruption Oasis Plants (Echo)</value>
   </data>
   <data name="frame_text_corruption_pot" xml:space="preserve">
-    <value>타락의 항아리</value>
+    <value>Corruption Pot</value>
   </data>
   <data name="frame_text_corruption_sea_oats" xml:space="preserve">
-    <value>부패한 바닷가 귀리</value>
+    <value>Corruption Sea Oats</value>
   </data>
   <data name="frame_text_corruption_thorns" xml:space="preserve">
-    <value>오염의 가시 덩굴</value>
+    <value>Corruption Thorns</value>
   </data>
   <data name="frame_text_craftable_banner" xml:space="preserve">
-    <value>제작 가능한 깃발</value>
+    <value>Craftable Banner</value>
   </data>
   <data name="frame_text_crimson_cattail" xml:space="preserve">
-    <value>진홍색 부들</value>
+    <value>Crimson Cattail</value>
   </data>
   <data name="frame_text_crimson_grass_block" xml:space="preserve">
-    <value>진홍색 잔디 블록</value>
+    <value>Crimson Grass Block</value>
   </data>
   <data name="frame_text_crimson_hardened_sand_block" xml:space="preserve">
-    <value>진홍색 굳은 모래 블록</value>
+    <value>Crimson Hardened Sand Block</value>
   </data>
   <data name="frame_text_crimson_jungle_grass_block" xml:space="preserve">
-    <value>진홍색 정글 잔디 블록</value>
+    <value>Crimson Jungle Grass Block</value>
   </data>
   <data name="frame_text_crimson_lily_pad" xml:space="preserve">
-    <value>진홍색 연잎</value>
+    <value>Crimson Lily Pad</value>
   </data>
   <data name="frame_text_crimson_oasis_plants" xml:space="preserve">
-    <value>크림슨 오아시스 식물</value>
+    <value>Crimson Oasis Plants</value>
   </data>
   <data name="frame_text_crimson_oasis_plants_echo" xml:space="preserve">
-    <value>진홍색 오아시스 식물 (반향)</value>
+    <value>Crimson Oasis Plants (Echo)</value>
   </data>
   <data name="frame_text_crimson_palm_sapling" xml:space="preserve">
-    <value>진홍색 야자수 묘목</value>
+    <value>Crimson Palm Sapling</value>
   </data>
   <data name="frame_text_crimson_pink_prickly_pear_use_pure_pear_do_not_use" xml:space="preserve">
-    <value>진홍빛 분홍 용과 (순수 배 사용 - 사용하지 말 것)</value>
+    <value>Crimson Pink Prickly Pear (USE PURE PEAR - DO NOT USE)</value>
   </data>
   <data name="frame_text_crimson_pot" xml:space="preserve">
-    <value>진홍색 항아리</value>
+    <value>Crimson Pot</value>
   </data>
   <data name="frame_text_crimson_sandstone_block" xml:space="preserve">
-    <value>진홍색 사암 블록</value>
+    <value>Crimson Sandstone Block</value>
   </data>
   <data name="frame_text_crimson_sapling" xml:space="preserve">
-    <value>진홍색 묘목</value>
+    <value>Crimson Sapling</value>
   </data>
   <data name="frame_text_crimson_sea_oats" xml:space="preserve">
-    <value>진홍색 바다귀리</value>
+    <value>Crimson Sea Oats</value>
   </data>
   <data name="frame_text_crimson_vines" xml:space="preserve">
-    <value>진홍색 덩굴</value>
+    <value>Crimson Vines</value>
   </data>
   <data name="frame_text_crimsonweed_planter" xml:space="preserve">
-    <value>크림슨위드 화분</value>
+    <value>Crimsonweed Planter</value>
   </data>
   <data name="frame_text_crimstone_stalactite_1x1" xml:space="preserve">
-    <value>크림슨석 종유석 1x1</value>
+    <value>Crimstone Stalactite 1x1</value>
   </data>
   <data name="frame_text_crimstone_stalactite_1x2" xml:space="preserve">
-    <value>크림슨스톤 종유석 1x2</value>
+    <value>Crimstone Stalactite 1x2</value>
   </data>
   <data name="frame_text_crimstone_stalagmite_1x1" xml:space="preserve">
-    <value>진홍석 종유석 1x1</value>
+    <value>Crimstone Stalagmite 1x1</value>
   </data>
   <data name="frame_text_crimstone_stalagmite_1x2" xml:space="preserve">
-    <value>크림슨석 종유석 1x2</value>
+    <value>Crimstone Stalagmite 1×2</value>
   </data>
   <data name="frame_text_crimtane_thorns" xml:space="preserve">
-    <value>크림테인 가시</value>
+    <value>Crimtane Thorns</value>
   </data>
   <data name="frame_text_crystal_chest_unused_do_not_use" xml:space="preserve">
-    <value>수정체 상자 (미사용 - 사용하지 마세요)</value>
+    <value>Crystal Chest (Unused — Do Not Use)</value>
   </data>
   <data name="frame_text_crystal_heart" xml:space="preserve">
-    <value>수정 심장</value>
+    <value>Crystal Heart</value>
   </data>
   <data name="frame_text_daybloom_planter" xml:space="preserve">
-    <value>해맞이꽃 화분</value>
+    <value>Daybloom Planter</value>
   </data>
   <data name="frame_text_deathweed_planter" xml:space="preserve">
-    <value>데스위드 화분</value>
+    <value>Deathweed Planter</value>
   </data>
   <data name="frame_text_desert_fossil_block" xml:space="preserve">
-    <value>사막 화석 블록</value>
+    <value>Desert Fossil Block</value>
   </data>
   <data name="frame_text_diablost_lamp" xml:space="preserve">
-    <value>디아블로스트 램프</value>
+    <value>Diablost Lamp</value>
   </data>
   <data name="frame_text_diamond_gemspark_block_offline" xml:space="preserve">
-    <value>다이아몬드 젬스파크 블록(오프라인)</value>
+    <value>Diamond Gemspark Block (Offline)</value>
   </data>
   <data name="frame_text_diamond_sapling" xml:space="preserve">
-    <value>다이아몬드 묘목</value>
+    <value>Diamond Sapling</value>
   </data>
   <data name="frame_text_doors_closed" xml:space="preserve">
-    <value>문(닫힘)</value>
+    <value>Doors (Closed)</value>
   </data>
   <data name="frame_text_doors_open" xml:space="preserve">
-    <value>문(열림)</value>
+    <value>Doors (Open)</value>
   </data>
   <data name="frame_text_down" xml:space="preserve">
-    <value>아래로</value>
+    <value>Down</value>
   </data>
   <data name="frame_text_down_left" xml:space="preserve">
-    <value>왼쪽 아래</value>
+    <value>Down-Left</value>
   </data>
   <data name="frame_text_down_right" xml:space="preserve">
-    <value>오른쪽 아래</value>
+    <value>Down-Right</value>
   </data>
   <data name="frame_text_dressers" xml:space="preserve">
-    <value>서랍장</value>
+    <value>Dressers</value>
   </data>
   <data name="frame_text_dungeon_pot" xml:space="preserve">
-    <value>던전 항아리</value>
+    <value>Dungeon Pot</value>
   </data>
   <data name="frame_text_dye_plants" xml:space="preserve">
-    <value>염료 식물</value>
+    <value>Dye Plants</value>
   </data>
   <data name="frame_text_ebonstone_stalactite_1x1" xml:space="preserve">
-    <value>에본스톤 종유석 1x1</value>
+    <value>Ebonstone Stalactite 1x1</value>
   </data>
   <data name="frame_text_ebonstone_stalactite_1x2" xml:space="preserve">
-    <value>흑요석 종유석 1x2</value>
+    <value>Ebonstone Stalactite 1x2</value>
   </data>
   <data name="frame_text_ebonstone_stalagmite_1x1" xml:space="preserve">
-    <value>흑요석 종유석 1x1</value>
+    <value>Ebonstone Stalagmite 1×1</value>
   </data>
   <data name="frame_text_ebonstone_stalagmite_1x2" xml:space="preserve">
-    <value>흑요석 종유석 1x2</value>
+    <value>Ebonstone Stalagmite 1x2</value>
   </data>
   <data name="frame_text_elder_cystal_stand" xml:space="preserve">
-    <value>고대 수정 거치대</value>
+    <value>Elder Crystal Stand</value>
   </data>
   <data name="frame_text_emerald_gemspark_block_offline" xml:space="preserve">
-    <value>에메랄드 젬스파크 블록(오프라인)</value>
+    <value>Emerald Gemspark Block (Offline)</value>
   </data>
   <data name="frame_text_emerald_sapling" xml:space="preserve">
-    <value>에메랄드 묘목</value>
+    <value>Emerald Sapling</value>
   </data>
   <data name="frame_text_endcap_left_a" xml:space="preserve">
-    <value>왼쪽 끝부분 A</value>
+    <value>Left Endcap A</value>
   </data>
   <data name="frame_text_endcap_left_b" xml:space="preserve">
-    <value>왼쪽 끝부분 B</value>
+    <value>Left B Endcap</value>
   </data>
   <data name="frame_text_endcap_right_a" xml:space="preserve">
-    <value>오른쪽 끝부분 A</value>
+    <value>Endcap Right A</value>
   </data>
   <data name="frame_text_endcap_right_b" xml:space="preserve">
-    <value>오른쪽 끝부분 B</value>
+    <value>Right Endcap B</value>
   </data>
   <data name="frame_text_faction_banner" xml:space="preserve">
-    <value>세력 깃발</value>
+    <value>Faction Banner</value>
   </data>
   <data name="frame_text_fallen_log_echo" xml:space="preserve">
-    <value>쓰러진 통나무(메아리)</value>
+    <value>Fallen Log (Echo)</value>
   </data>
   <data name="frame_text_fireblossom_planter" xml:space="preserve">
-    <value>화염초 화분</value>
+    <value>Fireblossom Planter</value>
   </data>
   <data name="frame_text_fishing_crates" xml:space="preserve">
-    <value>낚시 상자</value>
+    <value>Fishing Crates</value>
   </data>
   <data name="frame_text_fishing_trophy" xml:space="preserve">
-    <value>낚시 트로피</value>
+    <value>Fishing Trophy</value>
   </data>
   <data name="frame_text_flat_a" xml:space="preserve">
-    <value>평면 A</value>
+    <value>Flat A</value>
   </data>
   <data name="frame_text_flat_b" xml:space="preserve">
-    <value>평면 B</value>
+    <value>Flat B</value>
   </data>
   <data name="frame_text_flower_vines" xml:space="preserve">
-    <value>꽃덩굴</value>
+    <value>Flower Vines</value>
   </data>
   <data name="frame_text_forest_cattail" xml:space="preserve">
-    <value>숲 속 부들풀</value>
+    <value>Forest Cattail</value>
   </data>
   <data name="frame_text_forest_lily_pad" xml:space="preserve">
-    <value>숲 연잎</value>
+    <value>Forest Lily Pad</value>
   </data>
   <data name="frame_text_forest_sapling" xml:space="preserve">
-    <value>숲 묘목</value>
+    <value>Forest Sapling</value>
   </data>
   <data name="frame_text_forges" xml:space="preserve">
-    <value>제련소</value>
+    <value>Forges</value>
   </data>
   <data name="frame_text_gem_locks" xml:space="preserve">
-    <value>보석 잠금장치</value>
+    <value>Gem Locks</value>
   </data>
   <data name="frame_text_gem_saplings" xml:space="preserve">
-    <value>보석 묘목</value>
+    <value>Gem Saplings</value>
   </data>
   <data name="frame_text_gems" xml:space="preserve">
-    <value>보석</value>
+    <value>Gems</value>
   </data>
   <data name="frame_text_giant_glowing_mushroom_underground" xml:space="preserve">
-    <value>거대 발광 버섯(지하)</value>
+    <value>Giant Glowing Mushroom (Underground)</value>
   </data>
   <data name="frame_text_glass_block" xml:space="preserve">
-    <value>유리 블록</value>
+    <value>Glass Block</value>
   </data>
   <data name="frame_text_glow_tulip_replica" xml:space="preserve">
-    <value>발광 튤립 복제품</value>
+    <value>Glow Tulip Replica</value>
   </data>
   <data name="frame_text_glowing_mushroom_block" xml:space="preserve">
-    <value>발광 버섯 블록</value>
+    <value>Glowing Mushroom Block</value>
   </data>
   <data name="frame_text_gold_butterfly_cage" xml:space="preserve">
-    <value>황금 나비 우리</value>
+    <value>Gold Butterfly Cage</value>
   </data>
   <data name="frame_text_gold_coin_pile" xml:space="preserve">
-    <value>금화 더미</value>
+    <value>Gold Coin Pile</value>
   </data>
   <data name="frame_text_gold_crate" xml:space="preserve">
-    <value>황금 상자</value>
+    <value>Gold Crate</value>
   </data>
   <data name="frame_text_golden_chest_unused_do_not_use" xml:space="preserve">
-    <value>황금 상자 (미사용 - 사용하지 마세요)</value>
+    <value>Golden Chest (unused — DO NOT USE)</value>
   </data>
   <data name="frame_text_golf_trophies" xml:space="preserve">
-    <value>골프 트로피</value>
+    <value>Golf Trophies</value>
   </data>
   <data name="frame_text_granite_stalactite_1x1" xml:space="preserve">
-    <value>화강암 종유석 1x1</value>
+    <value>Granite Stalactite 1x1</value>
   </data>
   <data name="frame_text_granite_stalactite_1x2" xml:space="preserve">
-    <value>화강암 종유석 1x2</value>
+    <value>Granite Stalactite 1x2</value>
   </data>
   <data name="frame_text_granite_stalagmite_1x1" xml:space="preserve">
-    <value>화강암 종유석 1x1</value>
+    <value>Granite Stalagmite 1x1</value>
   </data>
   <data name="frame_text_granite_stalagmite_1x2" xml:space="preserve">
-    <value>화강암 석순 1×2</value>
+    <value>Granite Stalagmite 1x2</value>
   </data>
   <data name="frame_text_grass_block" xml:space="preserve">
-    <value>잔디 블록</value>
+    <value>Grass Block</value>
   </data>
   <data name="frame_text_grate_block" xml:space="preserve">
-    <value>격자 블록</value>
+    <value>Grate Block</value>
   </data>
   <data name="frame_text_grate_block_closed" xml:space="preserve">
-    <value>닫힌 격자 블록</value>
+    <value>Grate Block Closed</value>
   </data>
   <data name="frame_text_green_moss_block" xml:space="preserve">
-    <value>녹색 이끼 블록</value>
+    <value>Green Moss Block</value>
   </data>
   <data name="frame_text_green_moss_brick" xml:space="preserve">
-    <value>녹색 이끼 벽돌</value>
+    <value>Green Moss Brick</value>
   </data>
   <data name="frame_text_hallow_hardened_sand_block" xml:space="preserve">
-    <value>성스러운 강화 모래 블록</value>
+    <value>Hallow Hardened Sand Block</value>
   </data>
   <data name="frame_text_hallow_pink_prickly_pear_use_pure_pear_do_not_use" xml:space="preserve">
-    <value>신성한 분홍 가시배 (순수 배 사용 - 사용 금지)</value>
+    <value>Hallow Pink Prickly Pear (USE PURE PEAR - DO NOT USE)</value>
   </data>
   <data name="frame_text_hallow_sandstone_block" xml:space="preserve">
-    <value>신성한 사암 블록</value>
+    <value>Hallow Sandstone Block</value>
   </data>
   <data name="frame_text_hallow_tall_plants" xml:space="preserve">
-    <value>신성지 키 큰 식물들</value>
+    <value>Hallow Tall Plants</value>
   </data>
   <data name="frame_text_hallowed_cattail" xml:space="preserve">
-    <value>신성한 부들蕨</value>
+    <value>Hallowed Cattail</value>
   </data>
   <data name="frame_text_hallowed_grass_block" xml:space="preserve">
-    <value>신성한 잔디 블록</value>
+    <value>Hallowed Grass Block</value>
   </data>
   <data name="frame_text_hallowed_lily_pad" xml:space="preserve">
-    <value>신성한 연잎</value>
+    <value>Hallowed Lily Pad</value>
   </data>
   <data name="frame_text_hallowed_mowed_grass_block" xml:space="preserve">
-    <value>신성한 잔디 블록 (잔디 깎임)</value>
+    <value>Hallowed Mowed Grass Block</value>
   </data>
   <data name="frame_text_hallowed_oasis_plants" xml:space="preserve">
-    <value>신성한 오아시스 식물</value>
+    <value>Hallowed Oasis Plants</value>
   </data>
   <data name="frame_text_hallowed_oasis_plants_echo" xml:space="preserve">
-    <value>신성한 오아시스 식물(반향)</value>
+    <value>Hallowed Oasis Plants (Echo)</value>
   </data>
   <data name="frame_text_hallowed_palm_sapling" xml:space="preserve">
-    <value>신성한 야자 묘목</value>
+    <value>Hallowed Palm Sapling</value>
   </data>
   <data name="frame_text_hallowed_palm_tree" xml:space="preserve">
-    <value>신성한 야자수</value>
+    <value>Hallowed Palm Tree</value>
   </data>
   <data name="frame_text_hallowed_sapling" xml:space="preserve">
-    <value>신성한 묘목</value>
+    <value>Hallowed Sapling</value>
   </data>
   <data name="frame_text_hallowed_sea_oats" xml:space="preserve">
-    <value>신성한 바다 귀리</value>
+    <value>Hallowed Sea Oats</value>
   </data>
   <data name="frame_text_hallowed_vines" xml:space="preserve">
-    <value>신성한 덩굴</value>
+    <value>Hallowed Vines</value>
   </data>
   <data name="frame_text_hanging_pots" xml:space="preserve">
-    <value>매달린 화분</value>
+    <value>Hanging Pots</value>
   </data>
   <data name="frame_text_hay_block" xml:space="preserve">
-    <value>건초 블록</value>
+    <value>Hay Block</value>
   </data>
   <data name="frame_text_heavy_work_bench" xml:space="preserve">
-    <value>중형 작업대</value>
+    <value>Heavy Work Bench</value>
   </data>
   <data name="frame_text_helium_moss_block" xml:space="preserve">
-    <value>헬륨 이끼 블록</value>
+    <value>Helium Moss Block</value>
   </data>
   <data name="frame_text_hellstone_ore" xml:space="preserve">
-    <value>지옥석 광석</value>
+    <value>Hellstone Ore</value>
   </data>
   <data name="frame_text_herbs_bloom" xml:space="preserve">
-    <value>허브(개화)</value>
+    <value>Herbs (Bloom)</value>
   </data>
   <data name="frame_text_herbs_mature" xml:space="preserve">
-    <value>약초(성숙)</value>
+    <value>Mature Herbs</value>
   </data>
   <data name="frame_text_herbs_sprout" xml:space="preserve">
-    <value>허브(새싹)</value>
+    <value>Herbs (Sprout)</value>
   </data>
   <data name="frame_text_hive_block" xml:space="preserve">
-    <value>벌집 블록</value>
+    <value>Hive Block</value>
   </data>
   <data name="frame_text_hive_stalactite_1x1" xml:space="preserve">
-    <value>벌집형 종유석 1×1</value>
+    <value>Hive Stalactite 1x1</value>
   </data>
   <data name="frame_text_hive_stalagmite_1x1" xml:space="preserve">
-    <value>벌집형 종유석 1x1</value>
+    <value>Hive Stalagmite 1x1</value>
   </data>
   <data name="frame_text_holiday_lights" xml:space="preserve">
-    <value>크리스마스 조명</value>
+    <value>Holiday Lights</value>
   </data>
   <data name="frame_text_honey_drip" xml:space="preserve">
-    <value>꿀 방울</value>
+    <value>Honey Drip</value>
   </data>
   <data name="frame_text_ice_ice_rod" xml:space="preserve">
-    <value>얼음 (얼음 지팡이)</value>
+    <value>Ice (Ice Rod)</value>
   </data>
   <data name="frame_text_icicle_1x1" xml:space="preserve">
-    <value>고드름 1×1</value>
+    <value>Icicle 1x1</value>
   </data>
   <data name="frame_text_icicle_1x2" xml:space="preserve">
-    <value>고드름 1x2</value>
+    <value>Icicle 1x2</value>
   </data>
   <data name="frame_text_illuminant_paint" xml:space="preserve">
-    <value>발광 페인트(구버전)</value>
+    <value>Illuminant Paint (Legacy)</value>
   </data>
   <data name="frame_text_jungle_cattail" xml:space="preserve">
-    <value>정글 부들풀</value>
+    <value>Jungle Cattail</value>
   </data>
   <data name="frame_text_jungle_grass_block" xml:space="preserve">
-    <value>정글 잔디 블록</value>
+    <value>Jungle Grass Block</value>
   </data>
   <data name="frame_text_jungle_lily_pad" xml:space="preserve">
-    <value>정글 연잎</value>
+    <value>Jungle Lily Pad</value>
   </data>
   <data name="frame_text_jungle_pot" xml:space="preserve">
-    <value>정글 항아리</value>
+    <value>Jungle Pot</value>
   </data>
   <data name="frame_text_jungle_sapling" xml:space="preserve">
-    <value>정글 묘목</value>
+    <value>Jungle Sapling</value>
   </data>
   <data name="frame_text_jungle_tall_plants" xml:space="preserve">
-    <value>정글 대형 식물들</value>
+    <value>Tall Jungle Plants</value>
   </data>
   <data name="frame_text_jungle_thorns" xml:space="preserve">
-    <value>정글 가시덩굴</value>
+    <value>Jungle Thorns</value>
   </data>
   <data name="frame_text_jungle_vines" xml:space="preserve">
-    <value>정글 덩굴(vars?)</value>
+    <value>Jungle Vines</value>
   </data>
   <data name="frame_text_kite_anchor" xml:space="preserve">
-    <value>연 앵커</value>
+    <value>Kite Anchor</value>
   </data>
   <data name="frame_text_krypton_moss_block" xml:space="preserve">
-    <value>크립톤 이끼 블록</value>
+    <value>Krypton Moss Block</value>
   </data>
   <data name="frame_text_lanterns" xml:space="preserve">
-    <value>랜턴</value>
+    <value>Lanterns</value>
   </data>
   <data name="frame_text_large_bamboo_block" xml:space="preserve">
-    <value>큰 대나무 블록</value>
+    <value>Large Bamboo Block</value>
   </data>
   <data name="frame_text_large_dynasty_candelabra" xml:space="preserve">
-    <value>대형 왕조 촛대</value>
+    <value>Large Dynasty Candelabra</value>
   </data>
   <data name="frame_text_large_rubble_3x2_group_3" xml:space="preserve">
-    <value>큰 잔해 (3x2) (그룹 3)</value>
+    <value>Large Rubble (3×2) (Group 3)</value>
   </data>
   <data name="frame_text_lava_drip" xml:space="preserve">
-    <value>용암 방울</value>
+    <value>Lava Drip</value>
   </data>
   <data name="frame_text_left_off" xml:space="preserve">
-    <value>왼쪽에서 떨어진 거리</value>
+    <value>Left Off</value>
   </data>
   <data name="frame_text_left_on" xml:space="preserve">
-    <value>왼쪽에 켜기</value>
+    <value>Left On</value>
   </data>
   <data name="frame_text_left_side" xml:space="preserve">
-    <value>왼쪽 면</value>
+    <value>Left Side</value>
   </data>
   <data name="frame_text_leg_down" xml:space="preserve">
-    <value>아래로 이동</value>
+    <value>Leg Down</value>
   </data>
   <data name="frame_text_leg_up" xml:space="preserve">
-    <value>다리 위로</value>
+    <value>Leg Up</value>
   </data>
   <data name="frame_text_life_fruit_plant" xml:space="preserve">
-    <value>생명 열매 식물</value>
+    <value>Life Fruit Plant</value>
   </data>
   <data name="frame_text_life_fruit_replica" xml:space="preserve">
-    <value>생명 과일 복제품</value>
+    <value>Life Fruit Replica</value>
   </data>
   <data name="frame_text_lihzahrd_locked_door" xml:space="preserve">
-    <value>리자드 사원 잠긴 문</value>
+    <value>Lihzahrd Locked Door</value>
   </data>
   <data name="frame_text_lihzahrd_pot" xml:space="preserve">
-    <value>리자드 항아리</value>
+    <value>Lihzahrd Pot</value>
   </data>
   <data name="frame_text_lihzahrd_statue_a" xml:space="preserve">
-    <value>리자드 조각상 A</value>
+    <value>Lihzahrd Statue A</value>
   </data>
   <data name="frame_text_lihzahrd_statue_b" xml:space="preserve">
-    <value>리자드 석상 B</value>
+    <value>Lihzahrd Statue B</value>
   </data>
   <data name="frame_text_lihzahrd_statue_c" xml:space="preserve">
-    <value>리자드 석상 C</value>
+    <value>Lihzahrd Statue C</value>
   </data>
   <data name="frame_text_lily_pads" xml:space="preserve">
-    <value>수련 잎</value>
+    <value>Lily Pads</value>
   </data>
   <data name="frame_text_living_ichor_fire_block" xml:space="preserve">
-    <value>살아 있는 이코르 불 블록</value>
+    <value>Living Ichor Fire Block</value>
   </data>
   <data name="frame_text_living_leaf_block" xml:space="preserve">
-    <value>살아 있는 나뭇잎 블록</value>
+    <value>Living Leaf Block</value>
   </data>
   <data name="frame_text_living_mahogany_block" xml:space="preserve">
-    <value>살아 있는 마호가니 블록</value>
+    <value>Living Mahogany Block</value>
   </data>
   <data name="frame_text_living_mahogany_leaves_block" xml:space="preserve">
-    <value>살아 있는 마호가니 잎 블록</value>
+    <value>Living Mahogany Leaves Block</value>
   </data>
   <data name="frame_text_living_wood_block" xml:space="preserve">
-    <value>살아있는 나무 블록</value>
+    <value>Living Wood Block</value>
   </data>
   <data name="frame_text_logic_gate_nxor" xml:space="preserve">
-    <value>논리 게이트(NXOR)</value>
+    <value>Logic Gate (XNOR)</value>
   </data>
   <data name="frame_text_logic_gates" xml:space="preserve">
-    <value>논리 게이트</value>
+    <value>Logic Gates</value>
   </data>
   <data name="frame_text_logic_lamp" xml:space="preserve">
-    <value>논리 램프</value>
+    <value>Logic Lamp</value>
   </data>
   <data name="frame_text_logic_sensor" xml:space="preserve">
-    <value>논리 센서</value>
+    <value>Logic Sensor</value>
   </data>
   <data name="frame_text_luminite_ore" xml:space="preserve">
-    <value>루미나이트 광석</value>
+    <value>Luminite Ore</value>
   </data>
   <data name="frame_text_lunar_crafting_station" xml:space="preserve">
-    <value>달빛 제작대</value>
+    <value>Lunar Crafting Station</value>
   </data>
   <data name="frame_text_lunar_monoliths" xml:space="preserve">
-    <value>달의 모노리스</value>
+    <value>Lunar Monoliths</value>
   </data>
   <data name="frame_text_mannequin_legacy" xml:space="preserve">
-    <value>마네킹(레거시)</value>
+    <value>Mannequin (Legacy)</value>
   </data>
   <data name="frame_text_mannequins" xml:space="preserve">
-    <value>마네킹</value>
+    <value>Mannequins</value>
   </data>
   <data name="frame_text_marble_cave_pot" xml:space="preserve">
-    <value>대리석 동굴 항아리</value>
+    <value>Marble Cave Pot</value>
   </data>
   <data name="frame_text_marble_stalactite_1x1" xml:space="preserve">
-    <value>대리석 종유석 1x1</value>
+    <value>Marble Stalactite 1x1</value>
   </data>
   <data name="frame_text_marble_stalactite_1x2" xml:space="preserve">
-    <value>대리석 종유석 1x2</value>
+    <value>Marble Stalactite 1x2</value>
   </data>
   <data name="frame_text_marble_stalagmite_1x1" xml:space="preserve">
-    <value>대리석 종유석 1x1</value>
+    <value>Marble Stalagmite 1x1</value>
   </data>
   <data name="frame_text_marble_stalagmite_1x2" xml:space="preserve">
-    <value>대리석 종유석 1x2</value>
+    <value>Marble Stalagmite 1x2</value>
   </data>
   <data name="frame_text_martian_candelabra" xml:space="preserve">
-    <value>화성인 촛대</value>
+    <value>Martian Candelabra</value>
   </data>
   <data name="frame_text_medium_rubble_2x2" xml:space="preserve">
-    <value>중간 크기 잔해 (2x2)</value>
+    <value>Medium Rubble (2x2)</value>
   </data>
   <data name="frame_text_metal_bathtub" xml:space="preserve">
-    <value>금속 욕조</value>
+    <value>Metal Bathtub</value>
   </data>
   <data name="frame_text_meteor_toilet" xml:space="preserve">
-    <value>운석 변기</value>
+    <value>Meteor Toilet</value>
   </data>
   <data name="frame_text_meteorite_ore" xml:space="preserve">
-    <value>운석 광석</value>
+    <value>Meteorite Ore</value>
   </data>
   <data name="frame_text_middle" xml:space="preserve">
-    <value>중간</value>
+    <value>Middle</value>
   </data>
   <data name="frame_text_moonglow_planter" xml:space="preserve">
-    <value>달빛초 화분</value>
+    <value>Moonglow Planter</value>
   </data>
   <data name="frame_text_moss_plants" xml:space="preserve">
-    <value>이끼 식물</value>
+    <value>Moss Plants</value>
   </data>
   <data name="frame_text_mowed_grass_block" xml:space="preserve">
-    <value>잔디 블록(깎임)</value>
+    <value>Mowed Grass Block</value>
   </data>
   <data name="frame_text_mushroom_cattail" xml:space="preserve">
-    <value>버섯 부들</value>
+    <value>Mushroom Cattail</value>
   </data>
   <data name="frame_text_mushroom_grass_block" xml:space="preserve">
-    <value>버섯 풀이 있는 블록</value>
+    <value>Mushroom Grass Block</value>
   </data>
   <data name="frame_text_mushroom_plant" xml:space="preserve">
-    <value>버섯 식물</value>
+    <value>Mushroom Plant</value>
   </data>
   <data name="frame_text_mushroom_vines" xml:space="preserve">
-    <value>버섯 덩굴</value>
+    <value>Mushroom Vines</value>
   </data>
   <data name="frame_text_music_box_ocean" xml:space="preserve">
-    <value>뮤직 박스(바다)</value>
+    <value>Music Box (Ocean)</value>
   </data>
   <data name="frame_text_music_box_space" xml:space="preserve">
-    <value>뮤직 박스 (공간)</value>
+    <value>Music Box (Space)</value>
   </data>
   <data name="frame_text_music_boxes" xml:space="preserve">
-    <value>뮤직 박스</value>
+    <value>Music Boxes</value>
   </data>
   <data name="frame_text_mystic_snake_rope" xml:space="preserve">
-    <value>신비로운 뱀 밧줄</value>
+    <value>Mystic Snake Rope</value>
   </data>
   <data name="frame_text_neon_moss_block" xml:space="preserve">
-    <value>네온 이끼 블록</value>
+    <value>Neon Moss Block</value>
   </data>
   <data name="frame_text_oasis_plants" xml:space="preserve">
-    <value>오아시스 식물들</value>
+    <value>Oasis Plants</value>
   </data>
   <data name="frame_text_oasis_plants_echo" xml:space="preserve">
-    <value>오아시스 식물(에코)</value>
+    <value>Oasis Plants (Echo)</value>
   </data>
   <data name="frame_text_oasis_sea_oats" xml:space="preserve">
-    <value>오아시스 해변 귀리풀</value>
+    <value>Oasis Sea Oats</value>
   </data>
   <data name="frame_text_obsidian_block" xml:space="preserve">
-    <value>흑요석 블록</value>
+    <value>Obsidian Block</value>
   </data>
   <data name="frame_text_ocean_sea_oats" xml:space="preserve">
-    <value>바닷가 귀리 풀</value>
+    <value>Sea Oats</value>
   </data>
   <data name="frame_text_oil_rag_sconse" xml:space="preserve">
-    <value>기름 먹인 천 램프</value>
+    <value>Oil Rag Sconce</value>
   </data>
   <data name="frame_text_on_a" xml:space="preserve">
-    <value>A 위에</value>
+    <value>On A</value>
   </data>
   <data name="frame_text_on_b" xml:space="preserve">
-    <value>B 켜기</value>
+    <value>On B</value>
   </data>
   <data name="frame_text_orb_heart" xml:space="preserve">
-    <value>구체의 심장</value>
+    <value>Orb Heart</value>
   </data>
   <data name="frame_text_paintings_2x3" xml:space="preserve">
-    <value>그림 2x3</value>
+    <value>2x3 Paintings</value>
   </data>
   <data name="frame_text_paintings_3x2" xml:space="preserve">
-    <value>그림 3x2</value>
+    <value>Paintings 3×2</value>
   </data>
   <data name="frame_text_paintings_6x4" xml:space="preserve">
-    <value>그림 6x4</value>
+    <value>Paintings 6×4</value>
   </data>
   <data name="frame_text_palm_sapling" xml:space="preserve">
-    <value>야자 묘목</value>
+    <value>Palm Sapling</value>
   </data>
   <data name="frame_text_palm_trees" xml:space="preserve">
-    <value>야자수</value>
+    <value>Palm Trees</value>
   </data>
   <data name="frame_text_party_presents" xml:space="preserve">
-    <value>파티 선물</value>
+    <value>Party Presents</value>
   </data>
   <data name="frame_text_pearlstone_stalactite_1x1" xml:space="preserve">
-    <value>진주석 종유석 1x1</value>
+    <value>Pearlstone Stalactite 1×1</value>
   </data>
   <data name="frame_text_pearlstone_stalactite_1x2" xml:space="preserve">
-    <value>진주석 종유석 1x2</value>
+    <value>Pearlstone Stalactite 1x2</value>
   </data>
   <data name="frame_text_pearlstone_stalagmite_1x1" xml:space="preserve">
-    <value>진주석 종유석 1x1</value>
+    <value>Pearlstone Stalagmite 1x1</value>
   </data>
   <data name="frame_text_pearlstone_stalagmite_1x2" xml:space="preserve">
-    <value>진주석 종유석 1x2</value>
+    <value>Pearlstone Stalagmite 1x2</value>
   </data>
   <data name="frame_text_pianos" xml:space="preserve">
-    <value>피아노들</value>
+    <value>Pianos</value>
   </data>
   <data name="frame_text_picnic_tables" xml:space="preserve">
-    <value>피크닉 테이블</value>
+    <value>Picnic Tables</value>
   </data>
   <data name="frame_text_pin_flags" xml:space="preserve">
-    <value>핀 플래그</value>
+    <value>Pin Flags</value>
   </data>
   <data name="frame_text_pink_icicle_1x1" xml:space="preserve">
-    <value>분홍색 고드름 1x1</value>
+    <value>Pink Icicle 1x1</value>
   </data>
   <data name="frame_text_pink_icicle_1x2" xml:space="preserve">
-    <value>분홍색 고드름 1x2</value>
+    <value>Pink Icicle 1x2</value>
   </data>
   <data name="frame_text_pirahna_statue" xml:space="preserve">
-    <value>피라냐 조각상</value>
+    <value>Piranha Statue</value>
   </data>
   <data name="frame_text_placed_bottles" xml:space="preserve">
-    <value>배치된 병</value>
+    <value>Placed Bottles</value>
   </data>
   <data name="frame_text_planter_boxes" xml:space="preserve">
-    <value>화분 상자</value>
+    <value>Planter Boxes</value>
   </data>
   <data name="frame_text_plantera_thorns" xml:space="preserve">
-    <value>플랜테라 가시大小规律</value>
+    <value>Plantera Thorns</value>
   </data>
   <data name="frame_text_platforms" xml:space="preserve">
-    <value>플랫폼</value>
+    <value>Platforms</value>
   </data>
   <data name="frame_text_platinum_coin_pile" xml:space="preserve">
-    <value>백금화 더미</value>
+    <value>Platinum Coin Pile</value>
   </data>
   <data name="frame_text_pots_rubblemaker" xml:space="preserve">
-    <value>항아리 (잔해 생성기)</value>
+    <value>Pots (Rubblemaker)</value>
   </data>
   <data name="frame_text_potted_crystal_plants" xml:space="preserve">
-    <value>화분에 심은 수정 식물들</value>
+    <value>Potted Crystal Plants</value>
   </data>
   <data name="frame_text_potted_lava_plants" xml:space="preserve">
-    <value>화분에 심은 용암 식물들</value>
+    <value>Potted Lava Plants</value>
   </data>
   <data name="frame_text_potted_trees" xml:space="preserve">
-    <value>화분에 심은 나무</value>
+    <value>Potted Trees</value>
   </data>
   <data name="frame_text_potted_trees_group_2" xml:space="preserve">
-    <value>화분에 심은 나무 (그룹 2)</value>
+    <value>Potted Trees (Group 2)</value>
   </data>
   <data name="frame_text_presents" xml:space="preserve">
-    <value>선물</value>
+    <value>Presents</value>
   </data>
   <data name="frame_text_pressure_plates" xml:space="preserve">
-    <value>압력판</value>
+    <value>Pressure Plates</value>
   </data>
   <data name="frame_text_pumpkin_block" xml:space="preserve">
-    <value>호박 블록</value>
+    <value>Pumpkin Block</value>
   </data>
   <data name="frame_text_purple_icicle_1x1" xml:space="preserve">
-    <value>보라색 고드름 1x1</value>
+    <value>Purple Icicle 1x1</value>
   </data>
   <data name="frame_text_purple_icicle_1x2" xml:space="preserve">
-    <value>보라색 고드름 1x2</value>
+    <value>Purple Icicle 1×2</value>
   </data>
   <data name="frame_text_purple_moss_block" xml:space="preserve">
-    <value>보라색 이끼 블록</value>
+    <value>Purple Moss Block</value>
   </data>
   <data name="frame_text_purple_moss_brick" xml:space="preserve">
-    <value>보라색 이끼 벽돌</value>
+    <value>Purple Moss Brick</value>
   </data>
   <data name="frame_text_pylons" xml:space="preserve">
-    <value>순간이동석</value>
+    <value>Pylons</value>
   </data>
   <data name="frame_text_pyramid_banner" xml:space="preserve">
-    <value>피라미드 배너</value>
+    <value>Pyramid Banner</value>
   </data>
   <data name="frame_text_pyramid_pot" xml:space="preserve">
-    <value>피라미드 항아리</value>
+    <value>Pyramid Pot</value>
   </data>
   <data name="frame_text_rack" xml:space="preserve">
-    <value>선반</value>
+    <value>Rack</value>
   </data>
   <data name="frame_text_rain_cloud_block" xml:space="preserve">
-    <value>비구름 블록</value>
+    <value>Rain Cloud Block</value>
   </data>
   <data name="frame_text_red_candy_cane_block" xml:space="preserve">
-    <value>빨간 사탕 지팡이 블록</value>
+    <value>Red Candy Cane Block</value>
   </data>
   <data name="frame_text_red_icicle_1x1" xml:space="preserve">
-    <value>빨간 고드름 1x1</value>
+    <value>Red Icicle 1x1</value>
   </data>
   <data name="frame_text_red_icicle_1x2" xml:space="preserve">
-    <value>붉은 고드름 1x2</value>
+    <value>Red Icicle 1x2</value>
   </data>
   <data name="frame_text_red_moss_block" xml:space="preserve">
-    <value>붉은 이끼 블록</value>
+    <value>Red Moss Block</value>
   </data>
   <data name="frame_text_red_moss_brick" xml:space="preserve">
-    <value>붉은 이끼 벽돌</value>
+    <value>Red Moss Brick</value>
   </data>
   <data name="frame_text_relic_base" xml:space="preserve">
-    <value>유물 기지</value>
+    <value>Relic Base</value>
   </data>
   <data name="frame_text_right_off" xml:space="preserve">
-    <value>오른쪽 끄기</value>
+    <value>Right Off</value>
   </data>
   <data name="frame_text_right_on" xml:space="preserve">
-    <value>오른쪽에 맞춤</value>
+    <value>Right On</value>
   </data>
   <data name="frame_text_right_side" xml:space="preserve">
-    <value>오른쪽 면</value>
+    <value>Right Side</value>
   </data>
   <data name="frame_text_rockets" xml:space="preserve">
-    <value>로켓</value>
+    <value>Rockets</value>
   </data>
   <data name="frame_text_ruby_gemspark_block_offline" xml:space="preserve">
-    <value>루비 보석 발광 블록(비활성화)</value>
+    <value>Ruby Gemspark Block (Offline)</value>
   </data>
   <data name="frame_text_ruby_sapling" xml:space="preserve">
-    <value>루비 묘목</value>
+    <value>Ruby Sapling</value>
   </data>
   <data name="frame_text_sand_drip" xml:space="preserve">
-    <value>모래 떨어뜨리기</value>
+    <value>Sand Drip</value>
   </data>
   <data name="frame_text_sandstone_stalactite_1x1" xml:space="preserve">
-    <value>사암 종유석 1x1</value>
+    <value>Sandstone Stalactite 1x1</value>
   </data>
   <data name="frame_text_sandstone_stalactite_1x2" xml:space="preserve">
-    <value>사암 종유석 1x2</value>
+    <value>Sandstone Stalactite 1x2</value>
   </data>
   <data name="frame_text_sandstone_stalagmite_1x1" xml:space="preserve">
-    <value>사암 종유석 1x1</value>
+    <value>Sandstone Stalagmite 1x1</value>
   </data>
   <data name="frame_text_sandstone_stalagmite_1x2" xml:space="preserve">
-    <value>사암 석순 1x2</value>
+    <value>Sandstone Stalagmite 1x2</value>
   </data>
   <data name="frame_text_sapphire_gemspark_block_offline" xml:space="preserve">
-    <value>사파이어 보석 광원 블록 (비활성)</value>
+    <value>Sapphire Gemspark Block (Offline)</value>
   </data>
   <data name="frame_text_sapphire_sapling" xml:space="preserve">
-    <value>사파이어 묘목</value>
+    <value>Sapphire Sapling</value>
   </data>
   <data name="frame_text_sea_oats" xml:space="preserve">
-    <value>해변 귀리</value>
+    <value>Sea Oats</value>
   </data>
   <data name="frame_text_seashells" xml:space="preserve">
-    <value>조개껍데기</value>
+    <value>Seashells</value>
   </data>
   <data name="frame_text_setting_one" xml:space="preserve">
-    <value>설정 1</value>
+    <value>Setting One</value>
   </data>
   <data name="frame_text_setting_two" xml:space="preserve">
-    <value>설정 2</value>
+    <value>Setting Two</value>
   </data>
   <data name="frame_text_shell_pile_block" xml:space="preserve">
-    <value>조개껍데기 더미 블록</value>
+    <value>Shell Pile Block</value>
   </data>
   <data name="frame_text_shiverthorn_planter" xml:space="preserve">
-    <value>서리꽃 재배 화분</value>
+    <value>Shiverthorn Planter</value>
   </data>
   <data name="frame_text_silly_green_balloon_block" xml:space="preserve">
-    <value>바보 같은 녹색 풍선 블록</value>
+    <value>Silly Green Balloon Block</value>
   </data>
   <data name="frame_text_silly_pink_balloon_block" xml:space="preserve">
-    <value>우스꽝스러운 분홍색 풍선 블록</value>
+    <value>Silly Pink Balloon Block</value>
   </data>
   <data name="frame_text_silly_purple_balloon_block" xml:space="preserve">
-    <value>엉뚱한 보라색 풍선 블록</value>
+    <value>Silly Purple Balloon Block</value>
   </data>
   <data name="frame_text_silly_tied_balloon" xml:space="preserve">
-    <value>엉뚱한 묶인 풍선</value>
+    <value>Silly Tied Balloon</value>
   </data>
   <data name="frame_text_silver_coin_pile" xml:space="preserve">
-    <value>은화 더미</value>
+    <value>Silver Coin Pile</value>
   </data>
   <data name="frame_text_single_a" xml:space="preserve">
-    <value>단일 A</value>
+    <value>Single A</value>
   </data>
   <data name="frame_text_single_b" xml:space="preserve">
-    <value>단일 B</value>
+    <value>Single B</value>
   </data>
   <data name="frame_text_sky_banner" xml:space="preserve">
-    <value>하늘 배너</value>
+    <value>Sky Banner</value>
   </data>
   <data name="frame_text_sleeping_digtoise" xml:space="preserve">
-    <value>잠자는 디그토이스</value>
+    <value>Sleeping Digtoise</value>
   </data>
   <data name="frame_text_smooth_sandstone_block" xml:space="preserve">
-    <value>매끄러운 사암 블록</value>
+    <value>Smooth Sandstone Block</value>
   </data>
   <data name="frame_text_snow_cloud_block" xml:space="preserve">
-    <value>눈구름 블록</value>
+    <value>Snow Cloud Block</value>
   </data>
   <data name="frame_text_souls_in_a_bottle" xml:space="preserve">
-    <value>병 속의 영혼들</value>
+    <value>Souls in a Bottle</value>
   </data>
   <data name="frame_text_spider_cave_pot" xml:space="preserve">
-    <value>거미 동굴 항아리</value>
+    <value>Spider Cave Pot</value>
   </data>
   <data name="frame_text_spider_web_1x2" xml:space="preserve">
-    <value>거미줄 1x2</value>
+    <value>Spider Web 1x2</value>
   </data>
   <data name="frame_text_stair_bottom_landing_l_a" xml:space="preserve">
-    <value>계단 하단 착지부 L A</value>
+    <value>Stair Bottom Landing L A</value>
   </data>
   <data name="frame_text_stair_bottom_landing_l_b" xml:space="preserve">
-    <value>계단 하단 착지부 왼쪽 아래</value>
+    <value>Stair Bottom Landing L B</value>
   </data>
   <data name="frame_text_stair_bottom_landing_r_a" xml:space="preserve">
-    <value>계단 하단 참 R A</value>
+    <value>Stair Bottom Landing R A</value>
   </data>
   <data name="frame_text_stair_bottom_landing_r_b" xml:space="preserve">
-    <value>계단 하단 플랫폼 R B</value>
+    <value>Stair Bottom Landing R B</value>
   </data>
   <data name="frame_text_stair_inset_up_left_1_a" xml:space="preserve">
-    <value>계단 안쪽 위-왼쪽 1 A</value>
+    <value>Stair Inset Up-Left 1 A</value>
   </data>
   <data name="frame_text_stair_inset_up_left_1_b" xml:space="preserve">
-    <value>계단 안쪽 삽입 위-왼쪽 1 B</value>
+    <value>Stair Inset Up-Left 1 B</value>
   </data>
   <data name="frame_text_stair_inset_up_left_2_a" xml:space="preserve">
-    <value>계단 오목형 위쪽 왼쪽 2 A</value>
+    <value>Stair Inset Up-Left 2 A</value>
   </data>
   <data name="frame_text_stair_inset_up_left_2_b" xml:space="preserve">
-    <value>계단 안쪽 왼쪽 위 2 B</value>
+    <value>Stair Inset Up-Left 2 B</value>
   </data>
   <data name="frame_text_stair_inset_up_left_3_a" xml:space="preserve">
-    <value>계단 오목 배치 위쪽-왼쪽 3 A</value>
+    <value>Stair Inset Up-Left 3 A</value>
   </data>
   <data name="frame_text_stair_inset_up_left_3_b" xml:space="preserve">
-    <value>계단 안쪽 위-왼쪽 3 B</value>
+    <value>Stair Inset Up-Left 3 B</value>
   </data>
   <data name="frame_text_stair_inset_up_right_1_a" xml:space="preserve">
-    <value>계단 안쪽 우측 위 1 A</value>
+    <value>Stair Inset Up-Right 1 A</value>
   </data>
   <data name="frame_text_stair_inset_up_right_1_b" xml:space="preserve">
-    <value>계단 오목무늬 우측 상단 1 B</value>
+    <value>Stair Inset Up-Right 1 B</value>
   </data>
   <data name="frame_text_stair_inset_up_right_2_a" xml:space="preserve">
-    <value>계단 삽입 위쪽-오른쪽 2 A</value>
+    <value>Stair Inset Up-Right 2 A</value>
   </data>
   <data name="frame_text_stair_inset_up_right_2_b" xml:space="preserve">
-    <value>계단 안쪽 삽입 우측 위 2 B</value>
+    <value>Stair Inset Up-Right 2 B</value>
   </data>
   <data name="frame_text_stair_inset_up_right_3_a" xml:space="preserve">
-    <value>계단 홈 파기 우측 위 3 A</value>
+    <value>Stair Inset Up-Right 3 A</value>
   </data>
   <data name="frame_text_stair_inset_up_right_3_b" xml:space="preserve">
-    <value>계단 삽입 우측 위 3 B</value>
+    <value>Stair Inset Up-Right 3 B</value>
   </data>
   <data name="frame_text_stair_inverted_left_a" xml:space="preserve">
-    <value>계단 뒤집기 왼쪽 A</value>
+    <value>Inverted Stair, Left A</value>
   </data>
   <data name="frame_text_stair_inverted_left_b" xml:space="preserve">
-    <value>계단 좌우 반전 왼쪽 B</value>
+    <value>Inverted Left Stair B</value>
   </data>
   <data name="frame_text_stair_inverted_right_a" xml:space="preserve">
-    <value>계단 반전형 오른쪽 A</value>
+    <value>Inverted Stair Right A</value>
   </data>
   <data name="frame_text_stair_inverted_right_b" xml:space="preserve">
-    <value>역방향 오른쪽 계단 B</value>
+    <value>Inverted Right Stair B</value>
   </data>
   <data name="frame_text_stair_top_landing_l_a" xml:space="preserve">
-    <value>계단 상단참 L A</value>
+    <value>Stair Top Landing L A</value>
   </data>
   <data name="frame_text_stair_top_landing_l_b" xml:space="preserve">
-    <value>계단 상단참 L B</value>
+    <value>Stair Top Landing L B</value>
   </data>
   <data name="frame_text_stair_top_landing_l_endcap_a" xml:space="preserve">
-    <value>계단 상단 참 L 엔드캡 A</value>
+    <value>Stair Top Landing L Endcap A</value>
   </data>
   <data name="frame_text_stair_top_landing_l_endcap_b" xml:space="preserve">
-    <value>계단 상단참 L 끝마개 B</value>
+    <value>Stair Top Landing L Endcap B</value>
   </data>
   <data name="frame_text_stair_top_landing_l_r_a" xml:space="preserve">
-    <value>계단 상단 참 L-R A</value>
+    <value>Stair Top Landing L-R A</value>
   </data>
   <data name="frame_text_stair_top_landing_l_r_b" xml:space="preserve">
-    <value>계단 상단참 좌-우 아래</value>
+    <value>Stair Top Landing L-R B</value>
   </data>
   <data name="frame_text_stair_top_landing_r_a" xml:space="preserve">
-    <value>계단 상단참 R A</value>
+    <value>Stair Top Landing R A</value>
   </data>
   <data name="frame_text_stair_top_landing_r_b" xml:space="preserve">
-    <value>계단 상단 참 R B</value>
+    <value>Stair Top Landing R B</value>
   </data>
   <data name="frame_text_stair_top_landing_r_endcap_a" xml:space="preserve">
-    <value>계단 상단 참 R 끝마개 A</value>
+    <value>Stair Top Landing R Endcap A</value>
   </data>
   <data name="frame_text_stair_top_landing_r_endcap_b" xml:space="preserve">
-    <value>계단 상단 평참 R 끝마감 B</value>
+    <value>Stair Top Landing R Endcap B</value>
   </data>
   <data name="frame_text_stair_up_left_riser_a" xml:space="preserve">
-    <value>왼쪽 위 계단 디딤판 A</value>
+    <value>Stair Up-Left Riser A</value>
   </data>
   <data name="frame_text_stair_up_left_riser_b" xml:space="preserve">
-    <value>왼쪽 위 계단 단 B</value>
+    <value>Stair Up-Left Riser B</value>
   </data>
   <data name="frame_text_stair_up_left_stringer_a" xml:space="preserve">
-    <value>왼쪽 위 계단 측면재 A</value>
+    <value>Stair Up-Left Stringer A</value>
   </data>
   <data name="frame_text_stair_up_left_stringer_b" xml:space="preserve">
-    <value>계단 왼쪽 위 스트링거 B</value>
+    <value>Stair Up-Left Stringer B</value>
   </data>
   <data name="frame_text_stair_up_right_riser_a" xml:space="preserve">
-    <value>오른쪽 위 계단 디딤판 A</value>
+    <value>Stair Up-Right Riser A</value>
   </data>
   <data name="frame_text_stair_up_right_riser_b" xml:space="preserve">
-    <value>오른쪽 위 계단 디딤판 B</value>
+    <value>Stair Up-Right Riser B</value>
   </data>
   <data name="frame_text_stair_up_right_stringer_a" xml:space="preserve">
-    <value>오른쪽 위 계단 측면판 A</value>
+    <value>Stair Up-Right Stringer A</value>
   </data>
   <data name="frame_text_stair_up_right_stringer_b" xml:space="preserve">
-    <value>오른쪽 위 계단 디딤판 받침대 B</value>
+    <value>Stair Up-Right Stringer B</value>
   </data>
   <data name="frame_text_stalactite_1x2_echo" xml:space="preserve">
-    <value>종유석 1x2 에코</value>
+    <value>Stalactite 1x2 Echo</value>
   </data>
   <data name="frame_text_stone_stalactite_1x1" xml:space="preserve">
-    <value>돌 고드름 1×1</value>
+    <value>Stone Stalactite 1x1</value>
   </data>
   <data name="frame_text_stone_stalactite_1x2" xml:space="preserve">
-    <value>돌 종유석 1x2</value>
+    <value>Stone Stalactite 1×2</value>
   </data>
   <data name="frame_text_stone_stalagmite_1x1" xml:space="preserve">
-    <value>돌 석순 1x1</value>
+    <value>Stone Stalagmite 1x1</value>
   </data>
   <data name="frame_text_stone_stalagmite_1x2" xml:space="preserve">
-    <value>돌 종유석 1x2</value>
+    <value>Stone Stalagmite 1x2</value>
   </data>
   <data name="frame_text_sturdy_fossil_block" xml:space="preserve">
-    <value>견고한 화석 블록</value>
+    <value>Sturdy Fossil Block</value>
   </data>
   <data name="frame_text_tables_group_2" xml:space="preserve">
-    <value>테이블(그룹 2)</value>
+    <value>Tables (Group 2)</value>
   </data>
   <data name="frame_text_tall_gate_closed" xml:space="preserve">
-    <value>높은 문 (닫힘)</value>
+    <value>Tall Gate (Closed)</value>
   </data>
   <data name="frame_text_tall_gate_open" xml:space="preserve">
-    <value>높은 문 (열림)</value>
+    <value>Tall Gate (Open)</value>
   </data>
   <data name="frame_text_terragrim_shrine_echo" xml:space="preserve">
-    <value>테라그림 신전 (메아리)</value>
+    <value>Terragrim Shrine (Echo)</value>
   </data>
   <data name="frame_text_thin_ice_block" xml:space="preserve">
-    <value>얇은 얼음 블록</value>
+    <value>Thin Ice Block</value>
   </data>
   <data name="frame_text_tombstones" xml:space="preserve">
-    <value>묘비</value>
+    <value>Tombstones</value>
   </data>
   <data name="frame_text_topaz_gemspark_block_offline" xml:space="preserve">
-    <value>토파즈 젬스파크 블록(오프라인)</value>
+    <value>Topaz Gemspark Block (Offline)</value>
   </data>
   <data name="frame_text_topaz_sapling" xml:space="preserve">
-    <value>토파즈 묘목</value>
+    <value>Topaz Sapling</value>
   </data>
   <data name="frame_text_torches" xml:space="preserve">
-    <value>횃불</value>
+    <value>Torches</value>
   </data>
   <data name="frame_text_trap_door_closed" xml:space="preserve">
-    <value>닫힌 함정문</value>
+    <value>Trap Door (Closed)</value>
   </data>
   <data name="frame_text_trap_door_open" xml:space="preserve">
-    <value>열린 함정문</value>
+    <value>Trapdoor (Open)</value>
   </data>
   <data name="frame_text_trapped_barrel_unused_do_not_use" xml:space="preserve">
-    <value>함정 통 (미사용 - 사용하지 마세요)</value>
+    <value>Trapped Barrel (unused—DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_blue_dungeon_chest_unused_do_not_use" xml:space="preserve">
-    <value>갇힌 파란색 던전 상자(미사용 - 사용하지 마세요)</value>
+    <value>Trapped Blue Dungeon Chest (unused—DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_chests" xml:space="preserve">
-    <value>함정 상자</value>
+    <value>Trapped Chests</value>
   </data>
   <data name="frame_text_trapped_chests_group_2" xml:space="preserve">
-    <value>함정 상자 (그룹 2)</value>
+    <value>Trapped Chests (Group 2)</value>
   </data>
   <data name="frame_text_trapped_corruption_chest_unused_do_not_use" xml:space="preserve">
-    <value>함정 오염 상자 (미사용 - 사용 금지)</value>
+    <value>Trapped Corruption Chest (unused—DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_crimson_chest_unused_do_not_use" xml:space="preserve">
-    <value>함정이 설치된 진홍색 상자(미사용 - 사용 금지)</value>
+    <value>Trapped Crimson Chest (unused — DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_crystal_chest_unused_do_not_use" xml:space="preserve">
-    <value>함정 수정 상자 (미사용 - 사용 금지)</value>
+    <value>Trapped Crystal Chest (unused — DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_dead_man_s_chest_unused_do_not_use" xml:space="preserve">
-    <value>함정이 설치된 죽은 자의 상자 (미사용 - 사용하지 마세요)</value>
+    <value>Trapped Dead Man's Chest (unused - DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_desert_chest_unused_do_not_use" xml:space="preserve">
-    <value>함정이 설치된 사막 상자 (미사용 - 사용하지 마세요)</value>
+    <value>Trapped Desert Chest (unused - DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_frozen_chest_unused_do_not_use" xml:space="preserve">
-    <value>갇힌 얼어붙은 상자(미사용 - 사용 금지)</value>
+    <value>Trapped Frozen Chest (Unused — Do Not Use)</value>
   </data>
   <data name="frame_text_trapped_gold_chest_unused_do_not_use" xml:space="preserve">
-    <value>함정이 설치된 금 상자 (미사용 - 사용 금지)</value>
+    <value>Trapped Gold Chest (Unused — Do Not Use)</value>
   </data>
   <data name="frame_text_trapped_golden_chest_unused_do_not_use" xml:space="preserve">
-    <value>함정이 설치된 황금 상자(미사용 - 사용 금지)</value>
+    <value>Trapped Golden Chest (unused - DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_green_dungeon_chest_unused_do_not_use" xml:space="preserve">
-    <value>함정이 설치된 녹색 던전 상자(미사용 - 사용 금지)</value>
+    <value>Trapped Green Dungeon Chest (unused - DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_hallowed_chest_unused_do_not_use" xml:space="preserve">
-    <value>갇힌 신성한 상자 (미사용 - 사용하지 마세요)</value>
+    <value>Trapped Hallowed Chest (unused — DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_jungle_chest_unused_do_not_use" xml:space="preserve">
-    <value>덫이 설치된 정글 상자 (미사용 - 사용 금지)</value>
+    <value>Trapped Jungle Chest (unused — DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_pink_dungeon_chest_unused_do_not_use" xml:space="preserve">
-    <value>갇힌 분홍색 던전 상자 (미사용 - 사용하지 마세요)</value>
+    <value>Trapped Pink Dungeon Chest (Unused — Do Not Use)</value>
   </data>
   <data name="frame_text_trapped_shadow_chest_unused_do_not_use" xml:space="preserve">
-    <value>함정 그림자 상자 (미사용 - 사용 금지)</value>
+    <value>Trapped Shadow Chest (unused — DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_trash_can_unused_do_not_use" xml:space="preserve">
-    <value>갇힌 쓰레기통 (미사용 - 사용 금지)</value>
+    <value>Trapped Trash Can (unused - DO NOT USE)</value>
   </data>
   <data name="frame_text_trapped_web_coverd_chest" xml:space="preserve">
-    <value>거미줄에 덮인 함정 상자</value>
+    <value>Trapped Web-Covered Chest</value>
   </data>
   <data name="frame_text_trigger_down" xml:space="preserve">
-    <value>아래쪽 트리거</value>
+    <value>Trigger Down</value>
   </data>
   <data name="frame_text_trigger_up" xml:space="preserve">
-    <value>위쪽 트리거</value>
+    <value>Trigger Up</value>
   </data>
   <data name="frame_text_tundra_pot" xml:space="preserve">
-    <value>툰드라 항아리</value>
+    <value>Tundra Pot</value>
   </data>
   <data name="frame_text_underground_desert_pot" xml:space="preserve">
-    <value>지하 사막 항아리</value>
+    <value>Underground Desert Pot</value>
   </data>
   <data name="frame_text_underworld_banner" xml:space="preserve">
-    <value>지하세계 배너</value>
+    <value>Underworld Banner</value>
   </data>
   <data name="frame_text_underworld_pot" xml:space="preserve">
-    <value>지하세계 항아리</value>
+    <value>Underworld Pot</value>
   </data>
   <data name="frame_text_up" xml:space="preserve">
-    <value>위</value>
+    <value>Up</value>
   </data>
   <data name="frame_text_up_left" xml:space="preserve">
-    <value>왼쪽 위</value>
+    <value>Up-Left</value>
   </data>
   <data name="frame_text_up_right" xml:space="preserve">
-    <value>오른쪽 위</value>
+    <value>Up-Right</value>
   </data>
   <data name="frame_text_vines" xml:space="preserve">
-    <value>덩굴 vines</value>
+    <value>Vines</value>
   </data>
   <data name="frame_text_wall_hangings_3x3" xml:space="preserve">
-    <value>벽 장식 3x3</value>
+    <value>Wall Hangings 3x3</value>
   </data>
   <data name="frame_text_water_drip" xml:space="preserve">
-    <value>물방울</value>
+    <value>Water Drip</value>
   </data>
   <data name="frame_text_water_fountains" xml:space="preserve">
-    <value>물 분수</value>
+    <value>Water Fountains</value>
   </data>
   <data name="frame_text_waterleaf_planter" xml:space="preserve">
-    <value>물잎 화분</value>
+    <value>Waterleaf Planter</value>
   </data>
   <data name="frame_text_weapon_rack_legacy_do_not_use" xml:space="preserve">
-    <value>무기 거치대(구버전 - 사용하지 마세요)</value>
+    <value>Weapon Rack (Legacy - DO NOT USE)</value>
   </data>
   <data name="frame_text_web_coverd_chest" xml:space="preserve">
-    <value>웹 덮개 상자</value>
+    <value>Web-Covered Chest</value>
   </data>
   <data name="frame_text_weighted_pressure_plates" xml:space="preserve">
-    <value>가중치 압력판</value>
+    <value>Weighted Pressure Plates</value>
   </data>
   <data name="frame_text_womannequin_legacy" xml:space="preserve">
-    <value>여성 마네킹(구형)</value>
+    <value>Womannequin (Legacy)</value>
   </data>
   <data name="frame_text_wooden_bed" xml:space="preserve">
-    <value>나무 침대</value>
+    <value>Wooden Bed</value>
   </data>
   <data name="frame_text_wooden_bench" xml:space="preserve">
-    <value>나무 벤치</value>
+    <value>Wooden Bench</value>
   </data>
   <data name="frame_text_wooden_bookcase" xml:space="preserve">
-    <value>나무 책장</value>
+    <value>Wooden Bookcase</value>
   </data>
   <data name="frame_text_wooden_chest" xml:space="preserve">
-    <value>나무 상자</value>
+    <value>Wooden Chest</value>
   </data>
   <data name="frame_text_wooden_dresser" xml:space="preserve">
-    <value>나무 서랍장</value>
+    <value>Wooden Dresser</value>
   </data>
   <data name="frame_text_wooden_piano" xml:space="preserve">
-    <value>나무 피아노</value>
+    <value>Wooden Piano</value>
   </data>
   <data name="frame_text_wooden_sofa" xml:space="preserve">
-    <value>나무 소파</value>
+    <value>Wooden Sofa</value>
   </data>
   <data name="frame_text_wooden_work_bench" xml:space="preserve">
-    <value>나무 작업대</value>
+    <value>Wooden Work Bench</value>
   </data>
   <data name="frame_text_work_benches" xml:space="preserve">
-    <value>작업대</value>
+    <value>Work Benches</value>
   </data>
   <data name="frame_text_xenon_moss_block" xml:space="preserve">
-    <value>제논 이끼 블록</value>
+    <value>Xenon Moss Block</value>
   </data>
   <data name="frame_text_yellow_moss_block" xml:space="preserve">
-    <value>노란 이끼 블록</value>
+    <value>Yellow Moss Block</value>
   </data>
   <data name="frame_text_0_deg_left" xml:space="preserve">
     <value>0 deg Left</value>
@@ -7692,7 +7694,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Base Plain</value>
   </data>
   <data name="frame_text_blue" xml:space="preserve">
-    <value>Blue</value>
+    <value>파란색</value>
   </data>
   <data name="frame_text_blue_flower" xml:space="preserve">
     <value>Blue Flower</value>
@@ -7800,7 +7802,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Gore Skull Up</value>
   </data>
   <data name="frame_text_grass" xml:space="preserve">
-    <value>Grass</value>
+    <value>잔디</value>
   </data>
   <data name="frame_text_grass_double_blade" xml:space="preserve">
     <value>Grass Double Blade</value>
@@ -7824,7 +7826,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Grass Three Small</value>
   </data>
   <data name="frame_text_green" xml:space="preserve">
-    <value>Green</value>
+    <value>그린</value>
   </data>
   <data name="frame_text_green_blue" xml:space="preserve">
     <value>Green Blue</value>
@@ -7863,7 +7865,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Immature</value>
   </data>
   <data name="frame_text_inactive" xml:space="preserve">
-    <value>Inactive</value>
+    <value>비활성</value>
   </data>
   <data name="frame_text_jungle_seeds" xml:space="preserve">
     <value>Jungle Seeds</value>
@@ -7914,7 +7916,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Orange Portal</value>
   </data>
   <data name="frame_text_pink" xml:space="preserve">
-    <value>Pink</value>
+    <value>핑크</value>
   </data>
   <data name="frame_text_pink_flower" xml:space="preserve">
     <value>Pink Flower</value>
@@ -7923,7 +7925,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Purple Blue</value>
   </data>
   <data name="frame_text_red" xml:space="preserve">
-    <value>Red</value>
+    <value>빨간색</value>
   </data>
   <data name="frame_text_red_blue" xml:space="preserve">
     <value>Red Blue</value>
@@ -7974,7 +7976,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Sliver Pile</value>
   </data>
   <data name="frame_text_small" xml:space="preserve">
-    <value>Small</value>
+    <value>작게</value>
   </data>
   <data name="frame_text_small_dirt" xml:space="preserve">
     <value>Small Dirt</value>
@@ -7992,7 +7994,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Small Stone</value>
   </data>
   <data name="frame_text_snow" xml:space="preserve">
-    <value>Snow</value>
+    <value>눈</value>
   </data>
   <data name="frame_text_snowy" xml:space="preserve">
     <value>Snowy</value>
@@ -8016,7 +8018,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Stem</value>
   </data>
   <data name="frame_text_stone" xml:space="preserve">
-    <value>Stone</value>
+    <value>돌</value>
   </data>
   <data name="frame_text_stony_moss" xml:space="preserve">
     <value>Stony Moss</value>
@@ -8028,7 +8030,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Thin</value>
   </data>
   <data name="frame_text_top" xml:space="preserve">
-    <value>Top</value>
+    <value>위쪽</value>
   </data>
   <data name="frame_text_top_huge" xml:space="preserve">
     <value>Top Huge</value>
@@ -8103,7 +8105,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Violet Flower</value>
   </data>
   <data name="frame_text_wall" xml:space="preserve">
-    <value>Wall</value>
+    <value>벽</value>
   </data>
   <data name="frame_text_webbed_stone" xml:space="preserve">
     <value>Webbed Stone</value>
@@ -8112,7 +8114,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>White Flower</value>
   </data>
   <data name="frame_text_yellow" xml:space="preserve">
-    <value>Yellow</value>
+    <value>노란색</value>
   </data>
   <data name="frame_text_yellow_flower" xml:space="preserve">
     <value>Yellow Flower</value>
