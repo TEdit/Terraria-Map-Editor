@@ -349,9 +349,11 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
                 DepthStencilState.None, RasterizerState.CullNone);
             _batch.Draw(_filterTarget!, Microsoft.Xna.Framework.Vector2.Zero, Color.White);
             _batch.End();
+#if !TEDIT_BROWSER
             // Uploading new mask chunks can change the active GL texture. Rebind the world
             // sampler even when the same render target was used on the previous frame.
             device.Textures[1] = null;
+#endif
             var parameters = _darken.Parameters;
             parameters["MatrixTransform"].SetValue(Microsoft.Xna.Framework.Matrix.CreateOrthographicOffCenter(
                 0, vp.Width, vp.Height, 0, 0, -1));
