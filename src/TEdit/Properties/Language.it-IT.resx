@@ -1278,8 +1278,11 @@ Premi riprova per scegliere una nuova cartella o annulla per usare {0} come perc
   <data name="palette_eyedropper_hint" xml:space="preserve">
     <value>Spento mantiene le maschere. Un clic destro con il contagocce passa da Spento alla corrispondenza personalizzata. Usa Cancella tutto per rimuovere le maschere.</value>
   </data>
+  <data name="palette_tile_hint" xml:space="preserve">
+    <value>La maschera delle tessere può limitare le modifiche ai muri. Scegli «Disabilita la Maschera» per ignorarla.</value>
+  </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>Disabilita la Maschera ignora il tipo di muro nella ricerca. Per conservare i muri, disattiva Muro in Selettore blocchi. Vernice e rivestimenti hanno interruttori separati.</value>
+    <value>La maschera dei muri può limitare le modifiche alle tessere. Scegli «Disabilita la Maschera» per ignorarla.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>Tavolozza</value>
@@ -2916,6 +2919,12 @@ Vuoi abilitare la segnalazione degli errori?</value>
   </data>
   <data name="tool_clipboard_ispastewire" xml:space="preserve">
     <value>Fili di Pasta</value>
+  </data>
+  <data name="tool_clipboard_missing_items" xml:space="preserve">
+    <value>Alcuni oggetti negli appunti richiedono mod mancanti in questo mondo.</value>
+  </data>
+  <data name="tool_clipboard_missing_mods" xml:space="preserve">
+    <value>Incollando, i blocchi e i muri non disponibili in questo mondo vengono ignorati.</value>
   </data>
   <data name="tool_clipboard_paste" xml:space="preserve">
     <value>Pasta</value>

@@ -1278,8 +1278,11 @@
   <data name="palette_eyedropper_hint" xml:space="preserve">
     <value>إيقاف الإعداد المسبق يُبقي الأقنعة الحالية. النقر بالزر الأيمن بالقطّارة يفعّل المطابقة المخصصة. استخدم «مسح الكل» لإزالة الأقنعة.</value>
   </data>
+  <data name="palette_tile_hint" xml:space="preserve">
+    <value>قد يقيّد قناع البلاط تعديل الجدران. اختر «تعطيل القناع» لتجاهله.</value>
+  </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>يتجاهل «تعطيل القناع» نوع الجدار عند المطابقة. للحفاظ على الجدران عطّل «جدار» في منتقي البلاطات. للون الجدار وطلاءاته مفاتيح مستقلة.</value>
+    <value>قد يقيّد قناع الجدار تعديل البلاط. اختر «تعطيل القناع» لتجاهله.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>لوحة الألوان</value>
@@ -2916,6 +2919,12 @@
   </data>
   <data name="tool_clipboard_ispastewire" xml:space="preserve">
     <value>لصق الأسلاك</value>
+  </data>
+  <data name="tool_clipboard_missing_items" xml:space="preserve">
+    <value>تتطلب بعض عناصر الحافظة تعديلات غير متوفرة في هذا العالم.</value>
+  </data>
+  <data name="tool_clipboard_missing_mods" xml:space="preserve">
+    <value>يتخطى اللصق البلاطات والجدران غير المتوفرة في هذا العالم.</value>
   </data>
   <data name="tool_clipboard_paste" xml:space="preserve">
     <value>معجون</value>

@@ -84,7 +84,8 @@ public static class ModDataSerializer
         IList<TileEntity> entities,
         out List<ModTileOverlayEntry> modTiles,
         out List<ModWallOverlayEntry> modWalls,
-        TwldData targetTwldData = null)
+        TwldData targetTwldData = null,
+        Action<Dictionary<ushort, string>, Dictionary<ushort, string>> readSourceIds = null)
     {
         modTiles = null;
         modWalls = null;
@@ -104,24 +105,26 @@ public static class ModDataSerializer
         }
 
         // v3+: read ID maps and remap overlay entries if target world has different IDs
-        if (version >= 3 && targetTwldData != null)
+        if (version >= 3 && (targetTwldData != null || readSourceIds != null))
         {
             var sourceTileMap = ReadIdMap(payload, "tileIdMap");
             var sourceWallMap = ReadIdMap(payload, "wallIdMap");
-
-            if (sourceTileMap.Count > 0 && modTiles != null)
+            if (targetTwldData != null && sourceTileMap.Count > 0 && modTiles != null)
             {
                 var tileRemap = BuildRemap(sourceTileMap, targetTwldData, isTile: true);
-                if (tileRemap.Count > 0)
+                if (tileRemap.Count > 0 && (readSourceIds == null ||
+                    TryRemapNames(modTiles.Select(t => t.Type), tileRemap, ref sourceTileMap)))
                     modTiles = RemapTileOverlays(modTiles, tileRemap);
             }
 
-            if (sourceWallMap.Count > 0 && modWalls != null)
+            if (targetTwldData != null && sourceWallMap.Count > 0 && modWalls != null)
             {
                 var wallRemap = BuildRemap(sourceWallMap, targetTwldData, isTile: false);
-                if (wallRemap.Count > 0)
+                if (wallRemap.Count > 0 && (readSourceIds == null ||
+                    TryRemapNames(modWalls.Select(w => w.Wall), wallRemap, ref sourceWallMap)))
                     modWalls = RemapWallOverlays(modWalls, wallRemap);
             }
+            readSourceIds?.Invoke(sourceTileMap, sourceWallMap);
         }
 
         return true;
@@ -323,6 +326,21 @@ public static class ModDataSerializer
         }
 
         return remap;
+    }
+
+    // When a mapped ID collides with a missing material, keep the original IDs for
+    // this layer. The clipboard will resolve them individually at paste time.
+    private static bool TryRemapNames(IEnumerable<ushort> ids, Dictionary<ushort, ushort> remap,
+        ref Dictionary<ushort, string> names)
+    {
+        var result = new Dictionary<ushort, string>();
+        foreach (var id in ids.Distinct())
+        {
+            if (!names.TryGetValue(id, out var name) ||
+                !result.TryAdd(remap.GetValueOrDefault(id, id), name)) return false;
+        }
+        names = result;
+        return true;
     }
 
     /// <summary>

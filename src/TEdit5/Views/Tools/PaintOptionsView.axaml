@@ -47,7 +47,7 @@
         <Border Classes="section" IsVisible="{Binding ShowTargets}">
             <StackPanel Width="246">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <CheckBox Content="{x:Static p:Language.tool_paint_tile_title}" IsChecked="{Binding TilePicker.TileStyleActive, Mode=TwoWay}" />
+                    <CheckBox Content="{x:Static p:Language.tool_paint_tile_title}" IsChecked="{Binding TilePicker.TileStyleActive, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.palette_tile_hint}" />
                     <Button Command="{Binding SwapTile}" IsEnabled="{Binding CanSwapTile}"
                             ToolTip.Tip="{x:Static p:Language.palette_swap_tile_target_mask}"
                             AutomationProperties.Name="{x:Static p:Language.palette_swap_tile_target_mask}">
@@ -57,7 +57,7 @@
                 <tools:MaterialPicker Kind="Tile" SelectedId="{Binding TilePicker.Tile, Mode=TwoWay}" />
                 <Grid Classes="inlineMask" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="3" ColumnSpacing="6">
                     <TextBlock VerticalAlignment="Center" Text="{x:Static p:Language.tool_paint_maskmode}" />
-                    <tools:ToolOptions Grid.Column="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.TileMaskMode, Mode=TwoWay}" />
+                    <tools:ToolOptions Grid.Column="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.TileMaskMode, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.palette_tile_hint}" />
                     <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{x:Static p:Language.tool_paint_mask}" />
                     <tools:MaterialPicker Grid.Row="1" Grid.Column="1" Kind="TileMask" SelectedId="{Binding MaskSettings.TileMaskValue, Mode=TwoWay}" />
                 </Grid>
@@ -66,7 +66,7 @@
         <Border Classes="section" IsVisible="{Binding ShowTargets}">
             <StackPanel Width="246">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <CheckBox Content="{x:Static p:Language.tool_paint_wall_title}" IsChecked="{Binding TilePicker.WallStyleActive, Mode=TwoWay}" />
+                    <CheckBox Content="{x:Static p:Language.tool_paint_wall_title}" IsChecked="{Binding TilePicker.WallStyleActive, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.palette_wall_hint}" />
                     <Button Command="{Binding SwapWall}" IsEnabled="{Binding CanSwapWall}"
                             ToolTip.Tip="{x:Static p:Language.palette_swap_wall_target_mask}"
                             AutomationProperties.Name="{x:Static p:Language.palette_swap_wall_target_mask}">
@@ -76,7 +76,7 @@
                 <tools:MaterialPicker Kind="Wall" SelectedId="{Binding TilePicker.Wall, Mode=TwoWay}" />
                 <Grid Classes="inlineMask" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="3" ColumnSpacing="6">
                     <TextBlock VerticalAlignment="Center" Text="{x:Static p:Language.tool_paint_maskmode}" />
-                    <tools:ToolOptions Grid.Column="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WallMaskMode, Mode=TwoWay}" />
+                    <tools:ToolOptions Grid.Column="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.WallMaskMode, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.palette_wall_hint}" />
                     <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{x:Static p:Language.tool_paint_mask}" />
                     <tools:MaterialPicker Grid.Row="1" Grid.Column="1" Kind="WallMask" SelectedId="{Binding MaskSettings.WallMaskValue, Mode=TwoWay}" />
                 </Grid>

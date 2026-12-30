@@ -14,6 +14,10 @@
     <Setter Property="Background" Value="#262626" />
     <Setter Property="BorderBrush" Value="#383838" />
   </Style>
+  <Style Selector="ComboBox.activeMask">
+    <Setter Property="BorderBrush" Value="#3CC83C" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
   <Style Selector="NumericUpDown">
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>

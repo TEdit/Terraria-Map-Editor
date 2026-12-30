@@ -1278,8 +1278,11 @@
   <data name="palette_eyedropper_hint" xml:space="preserve">
     <value>オフでも現在のマスクは有効です。オフのときにスポイトで右クリックするとカスタムに切り替わります。マスクの解除には「すべて消去」を使います。</value>
   </data>
+  <data name="palette_tile_hint" xml:space="preserve">
+    <value>タイルのマスクは壁の編集にも影響します。無視するには「マスクを無効化」を選びます。</value>
+  </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>「マスクを無効化」は照合時に壁の種類を無視します。壁を残すにはブロックピッカーで「壁」をオフにしてください。壁の塗料とコーティングは個別に切り替えます。</value>
+    <value>壁のマスクはタイルの編集にも影響します。無視するには「マスクを無効化」を選びます。</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>パレット</value>
@@ -2916,6 +2919,12 @@
   </data>
   <data name="tool_clipboard_ispastewire" xml:space="preserve">
     <value>ワイヤーを貼り付け</value>
+  </data>
+  <data name="tool_clipboard_missing_items" xml:space="preserve">
+    <value>クリップボードの一部のアイテムには、このワールドにないModが必要です。</value>
+  </data>
+  <data name="tool_clipboard_missing_mods" xml:space="preserve">
+    <value>貼り付け時にこのワールドで使えないタイルと壁はスキップされます。</value>
   </data>
   <data name="tool_clipboard_paste" xml:space="preserve">
     <value>貼り付け</value>

@@ -8089,6 +8089,15 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The tile mask can limit wall edits. Choose Disable Mask to ignore it.
+        /// </summary>
+        public static string palette_tile_hint {
+            get {
+                return ResourceManager.GetString("palette_tile_hint", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Tile Picker.
         /// </summary>
         public static string palette_tile_section {
@@ -8107,7 +8116,7 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Disable Mask ignores wall type when matching. To preserve walls, turn off Wall in Tile Picker. Wall paint and coatings have separate switches..
+        ///   Looks up a localized string similar to The wall mask can limit tile edits. Choose Disable Mask to ignore it.
         /// </summary>
         public static string palette_wall_hint {
             get {
@@ -14937,6 +14946,24 @@ namespace TEdit.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Some clipboard items require mods missing from this world.
+        /// </summary>
+        public static string tool_clipboard_missing_items {
+            get {
+                return ResourceManager.GetString("tool_clipboard_missing_items", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Paste skips tiles and walls unavailable in this world.
+        /// </summary>
+        public static string tool_clipboard_missing_mods {
+            get {
+                return ResourceManager.GetString("tool_clipboard_missing_mods", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Paste.
         /// </summary>

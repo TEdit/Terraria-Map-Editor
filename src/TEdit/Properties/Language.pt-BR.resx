@@ -1278,8 +1278,11 @@ Clique em tentar novamente para escolher uma nova pasta ou cancelar para usar {0
   <data name="palette_eyedropper_hint" xml:space="preserve">
     <value>Desligar mantém as máscaras atuais. Um clique com o botão direito do conta-gotas ativa a correspondência personalizada se estiver desligada. Use Limpar tudo para remover as máscaras.</value>
   </data>
+  <data name="palette_tile_hint" xml:space="preserve">
+    <value>A máscara de peças pode limitar a edição de paredes. Escolha “Desabilitar máscara” para ignorá-la.</value>
+  </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>Desabilitar máscara ignora o tipo de parede na comparação. Para preservar as paredes, desligue Parede no Seletor de blocos. A pintura e os revestimentos têm controles separados.</value>
+    <value>A máscara de paredes pode limitar a edição de peças. Escolha “Desabilitar máscara” para ignorá-la.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>Paleta</value>
@@ -2916,6 +2919,12 @@ Você gostaria de ativar o relatório de erros?</value>
   </data>
   <data name="tool_clipboard_ispastewire" xml:space="preserve">
     <value>Colar fios</value>
+  </data>
+  <data name="tool_clipboard_missing_items" xml:space="preserve">
+    <value>Alguns itens da área de transferência exigem mods que faltam neste mundo.</value>
+  </data>
+  <data name="tool_clipboard_missing_mods" xml:space="preserve">
+    <value>Ao colar, blocos e paredes indisponíveis neste mundo são ignorados.</value>
   </data>
   <data name="tool_clipboard_paste" xml:space="preserve">
     <value>Colar</value>
