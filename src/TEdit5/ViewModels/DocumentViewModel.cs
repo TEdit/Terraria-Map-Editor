@@ -77,6 +77,12 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
     public DocumentViewModel(World world, ToolSelectionViewModel toolSelection, TilePicker tilePicker)
     {
         ToolSelection = toolSelection;
+        Schematics.CollectionChanged += (_, change) =>
+        {
+            if (change.NewItems == null) return;
+            foreach (ClipboardBuffer item in change.NewItems)
+                item.Materials ??= new ClipboardMaterials(item, world.TwldData);
+        };
         Session = new EditorSession(world, toolSelection.Operations, new TemporaryUndoStorage(),
             tilePicker, toolSelection.MaskSettings, toolSelection.Brush, toolSelection.Settings,
             GetSpriteCatalog)

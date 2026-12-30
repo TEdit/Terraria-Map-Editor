@@ -47,7 +47,7 @@
             <StackPanel Grid.Column="0">
                 <DockPanel Margin="0,0,0,2">
                     <ui:ToggleSwitch DockPanel.Dock="Left" IsChecked="{Binding TilePicker.TileStyleActive}"
-                                     ToolTip="{x:Static p:Language.tool_paint_tile_title}"
+                                     ToolTip="{x:Static p:Language.palette_tile_hint}"
                                      OffContent="" OnContent="" Margin="0,0,4,0" />
                     <TextBlock Text="{x:Static p:Language.tool_paint_tile_title}" FontWeight="SemiBold"
                                VerticalAlignment="Center"

@@ -1278,8 +1278,11 @@ Klicke auf „Wiederholen“, um einen neuen Ordner auszuwählen, oder auf „Ab
   <data name="palette_eyedropper_hint" xml:space="preserve">
     <value>„Aus“ behält die Masken bei. Ein Rechtsklick mit der Pipette wechselt von „Aus“ zu „Benutzerdefiniert“. „Alles löschen“ entfernt die Masken.</value>
   </data>
+  <data name="palette_tile_hint" xml:space="preserve">
+    <value>Die Feldmaske kann Wandänderungen einschränken. „Ohne Maske“ hebt die Einschränkung auf.</value>
+  </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>Ohne Maske ignoriert den Wandtyp beim Vergleich. Zum Beibehalten der Wände in der Blockauswahl Wand ausschalten. Wandfarbe und Beschichtungen werden separat geschaltet.</value>
+    <value>Die Wandmaske kann Feldänderungen einschränken. „Ohne Maske“ hebt die Einschränkung auf.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>Palette</value>
@@ -2916,6 +2919,12 @@ Möchten Sie die Fehlerberichterstattung aktivieren?</value>
   </data>
   <data name="tool_clipboard_ispastewire" xml:space="preserve">
     <value>Kabel einfügen</value>
+  </data>
+  <data name="tool_clipboard_missing_items" xml:space="preserve">
+    <value>Einige Gegenstände in der Zwischenablage benötigen Mods, die in dieser Welt fehlen.</value>
+  </data>
+  <data name="tool_clipboard_missing_mods" xml:space="preserve">
+    <value>Beim Einfügen werden in dieser Welt nicht verfügbare Blöcke und Wände übersprungen.</value>
   </data>
   <data name="tool_clipboard_paste" xml:space="preserve">
     <value>Einfügen</value>

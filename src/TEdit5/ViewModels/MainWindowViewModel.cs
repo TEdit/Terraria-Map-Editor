@@ -136,6 +136,14 @@ public partial class MainWindowViewModel : ReactiveObject, IDisposable
         if (change == null) throw new InvalidOperationException(Language.scripting_busy);
         ToolSelection.FinishGesture();
         var previous = DocumentService.Documents.ToArray();
+        // WPF carries clipboard buffers across loads. Paste previews and undo belong to the world.
+        if (SelectedDocument is { } current && current != next)
+        {
+            foreach (var buffer in current.Schematics)
+                next.Schematics.Add(buffer);
+            if (current.SelectedSchematic is { } selected && current.Schematics.Contains(selected))
+                next.SelectedSchematic = selected;
+        }
         SelectedDocument = null;
         DocumentService.Documents.Clear();
         DocumentService.Documents.Add(next);

@@ -11,6 +11,7 @@ namespace TEdit.Editor.Clipboard;
 
 public partial class ClipboardBuffer : ITileData
 {
+    internal ClipboardMaterials Materials { get; set; }
     private Vector2Int32 _size;
 
     public ClipboardBuffer(
@@ -217,6 +218,7 @@ public partial class ClipboardBuffer : ITileData
         string? undoLabel = null)
     {
         if (pasteOptions?.HasAction != true) { return; } // nothing to do
+        var mapping = Materials?.Resolve(world.TwldData);
 
         for (int x = 0; x < Size.X; x++)
         {
@@ -242,10 +244,29 @@ public partial class ClipboardBuffer : ITileData
                     continue;
                 }
 
-                // save undo, checks above passed
+                bool tileAvailable = mapping == null || mapping.MapTile(ref pasteTile);
+                bool wallAvailable = mapping == null || mapping.MapWall(ref pasteTile);
+                bool partial = !tileAvailable || !wallAvailable;
+                bool foreground = tileAvailable && CanPasteForeground(pasteOptions, pasteTile);
+                bool wall = wallAvailable && pasteOptions.PasteWalls;
+                bool liquids = pasteOptions.PasteLiquids;
+                bool wires = pasteOptions.PasteWires;
+                bool actuator = pasteOptions.PasteWires && tileAvailable;
+                if (partial)
+                {
+                    // A skipped layer is not air. Preserve unrelated content in partially compatible cells.
+                    foreground &= pasteTile.IsActive;
+                    wall &= pasteTile.Wall != 0;
+                    liquids &= pasteTile.HasLiquid;
+                    wires &= pasteTile.HasWire;
+                    actuator &= pasteTile.Actuator || pasteTile.InActive;
+                    if (!foreground && !wall && !liquids && !wires && !actuator) continue;
+                }
+
                 undo?.SaveTile(world, worldX, worldY);
 
-                UpdateWorldTileFromBuffer(pasteOptions, ref worldTile, pasteTile);
+                UpdateWorldTileFromBuffer(ref worldTile, pasteTile, foreground, wall, liquids, wires, actuator);
+                if (partial && !foreground) continue;
 
                 // Remove orphaned container entries after tile update
                 // (tile type has changed, so orphaned entries can be detected)
@@ -319,7 +340,7 @@ public partial class ClipboardBuffer : ITileData
         }
     }
 
-    private static void UpdateWorldTileFromBuffer(PasteOptions pasteOptions, ref Tile worldTile, Tile pasteTile)
+    private static bool CanPasteForeground(PasteOptions pasteOptions, Tile pasteTile)
     {
         // paste regular tiles or sprites if pasteSprites active
         // For mod tiles (beyond vanilla SettingsTileFrameImportant range), check TileProperties
@@ -337,14 +358,18 @@ public partial class ClipboardBuffer : ITileData
             isFrameImportant = false; // unknown tile — treat as solid
         }
 
-        if ((pasteOptions.PasteTiles && !isFrameImportant) ||
-            (pasteOptions.PasteSprites && isFrameImportant))
+        return isFrameImportant ? pasteOptions.PasteSprites : pasteOptions.PasteTiles;
+    }
+
+    private static void UpdateWorldTileFromBuffer(ref Tile worldTile, Tile pasteTile,
+        bool foreground, bool wall, bool liquids, bool wires, bool actuator)
+    {
+        if (foreground)
         {
             worldTile.CopyForegroundFrom(pasteTile);
         }
 
-        // paste over walls only if pasteOverTiles is true
-        if (pasteOptions.PasteWalls)
+        if (wall)
         {
             worldTile.Wall            = pasteTile.Wall;
             worldTile.WallColor       = pasteTile.WallColor;
@@ -352,20 +377,21 @@ public partial class ClipboardBuffer : ITileData
             worldTile.InvisibleWall   = pasteTile.InvisibleWall;
         }
 
-        // paste over liquids only if pasteOverTiles is true
-        if (pasteOptions.PasteLiquids)
+        if (liquids)
         {
             worldTile.LiquidAmount    = pasteTile.LiquidAmount;
             worldTile.LiquidType      = pasteTile.LiquidType;
         }
 
-        if (pasteOptions.PasteWires)
+        if (wires)
         {
-            // if pasting wires is disabled, use any existing wire
             worldTile.WireRed         = pasteTile.WireRed;
             worldTile.WireGreen       = pasteTile.WireGreen;
             worldTile.WireBlue        = pasteTile.WireBlue;
             worldTile.WireYellow      = pasteTile.WireYellow;
+        }
+        if (actuator)
+        {
             worldTile.Actuator        = pasteTile.Actuator;
             worldTile.InActive        = pasteTile.InActive;
         }
@@ -374,6 +400,7 @@ public partial class ClipboardBuffer : ITileData
     public ClipboardBuffer Clone()
     {
         var clone = new ClipboardBuffer(Size, tileFrameImportant: TileFrameImportant);
+        clone.Materials = Materials;
         clone.Name = Name;
         clone.RenderScale = RenderScale;
         for (int x = 0; x < Size.X; x++)
@@ -417,6 +444,7 @@ public partial class ClipboardBuffer : ITileData
             }
         }
         // Chests/Signs/TileEntities are position-dependent — don't copy them (same as Rotate)
+        if (Materials != null) resized.Materials = new ClipboardMaterials(resized, Materials.Source);
         return resized;
     }
 
@@ -657,6 +685,8 @@ public partial class ClipboardBuffer : ITileData
             }
 
             // Replace Buffers
+            if (buffer.Materials != null)
+                rotatedBuffer.Materials = new ClipboardMaterials(rotatedBuffer, buffer.Materials.Source);
             return rotatedBuffer;
         }
 
@@ -698,6 +728,7 @@ public partial class ClipboardBuffer : ITileData
             copy.PosY = (short)origin.Y;
             flippedBuffer.TileEntities.Add(copy);
         }
+        flippedBuffer.Materials = buffer.Materials;
         return flippedBuffer;
     }
 

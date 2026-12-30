@@ -1278,8 +1278,11 @@
   <data name="palette_eyedropper_hint" xml:space="preserve">
     <value>При выключении маски сохраняются. Щелчок правой кнопкой мыши с пипеткой в этом режиме включает настраиваемое совпадение. Чтобы снять маски, нажмите «Очистить всё».</value>
   </data>
+  <data name="palette_tile_hint" xml:space="preserve">
+    <value>Маска тайлов может ограничить изменение стен. Чтобы игнорировать её, выберите «Выключить маску».</value>
+  </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>«Выключить маску» исключает тип стены из условий поиска. Чтобы сохранить стены, отключите «Стена» на панели «Выбор плитки». Краска и покрытия стен включаются отдельно.</value>
+    <value>Маска стен может ограничить изменение тайлов. Чтобы игнорировать её, выберите «Выключить маску».</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>Палитра</value>
@@ -2916,6 +2919,12 @@
   </data>
   <data name="tool_clipboard_ispastewire" xml:space="preserve">
     <value>Вставить провода</value>
+  </data>
+  <data name="tool_clipboard_missing_items" xml:space="preserve">
+    <value>Для некоторых предметов в буфере обмена нужны моды, которых нет в этом мире.</value>
+  </data>
+  <data name="tool_clipboard_missing_mods" xml:space="preserve">
+    <value>При вставке недоступные в этом мире блоки и стены пропускаются.</value>
   </data>
   <data name="tool_clipboard_paste" xml:space="preserve">
     <value>Вставить</value>

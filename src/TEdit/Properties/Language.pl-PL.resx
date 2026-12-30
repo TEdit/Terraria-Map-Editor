@@ -1278,8 +1278,11 @@ Naciśnij spróbuj ponownie aby wybrać nowy folder lub anuluj aby użyć {0} ja
   <data name="palette_eyedropper_hint" xml:space="preserve">
     <value>Wyłączenie nie usuwa masek. Kliknięcie prawym przyciskiem pipety włącza wtedy dopasowanie niestandardowe. Aby usunąć maski, wybierz Wyczyść wszystko.</value>
   </data>
+  <data name="palette_tile_hint" xml:space="preserve">
+    <value>Maska płytek może ograniczać edycję ścian. Wybierz „Wyłącz Maskę”, aby ją pominąć.</value>
+  </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>Wyłącz maskę pomija typ ściany przy dopasowaniu. Aby zachować ściany, wyłącz opcję Ściana w panelu Wybór płytek. Farba i powłoki ścian mają osobne przełączniki.</value>
+    <value>Maska ścian może ograniczać edycję płytek. Wybierz „Wyłącz Maskę”, aby ją pominąć.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>Paleta kolorów</value>
@@ -2916,6 +2919,12 @@ Czy chcesz włączyć raportowanie błędów?</value>
   </data>
   <data name="tool_clipboard_ispastewire" xml:space="preserve">
     <value>Wklej Kable</value>
+  </data>
+  <data name="tool_clipboard_missing_items" xml:space="preserve">
+    <value>Niektóre przedmioty w schowku wymagają modów, których brakuje w tym świecie.</value>
+  </data>
+  <data name="tool_clipboard_missing_mods" xml:space="preserve">
+    <value>Wklejanie pomija bloki i ściany niedostępne w tym świecie.</value>
   </data>
   <data name="tool_clipboard_paste" xml:space="preserve">
     <value>Wklej</value>

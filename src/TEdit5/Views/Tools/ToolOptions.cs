@@ -41,9 +41,17 @@ public sealed class ToolOptions : ComboBox
                 : text;
             if (option is MaskMode)
                 content.SizeChanged += (_, e) => text.IsVisible = e.NewSize.Width > 36;
-            ToolTip.SetTip(content, label);
+            ToolTip.SetTip(content, option is MaskMode && ToolTip.GetTip(this) is string hint && !IsDropDownOpen
+                ? $"{label}{Environment.NewLine}{hint}" : label);
             return content;
         });
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == SelectedItemProperty)
+            Classes.Set("activeMask", SelectedItem is MaskMode mode && mode != MaskMode.Off);
     }
 
     private static Control MaskIcon(MaskMode mode)

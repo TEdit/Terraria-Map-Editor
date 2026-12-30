@@ -1278,8 +1278,11 @@
   <data name="palette_eyedropper_hint" xml:space="preserve">
     <value>關閉預設會保留目前的遮罩。關閉時用滴管按右鍵取樣會切換到自訂比對。使用「全部清除」移除遮罩。</value>
   </data>
+  <data name="palette_tile_hint" xml:space="preserve">
+    <value>瓷磚遮罩也會限制牆的編輯。選擇「解除遮罩」即可忽略此限制。</value>
+  </data>
   <data name="palette_wall_hint" xml:space="preserve">
-    <value>停用遮罩會在比對時忽略牆壁類型。若要保留牆壁，請在圖格選擇器中關閉牆壁。牆壁油漆與塗層分別控制。</value>
+    <value>牆的遮罩也會限制瓷磚的編輯。選擇「解除遮罩」即可忽略此限制。</value>
   </data>
   <data name="palette_title" xml:space="preserve">
     <value>調色板</value>
@@ -2916,6 +2919,12 @@
   </data>
   <data name="tool_clipboard_ispastewire" xml:space="preserve">
     <value>黏貼線</value>
+  </data>
+  <data name="tool_clipboard_missing_items" xml:space="preserve">
+    <value>剪貼簿中的部分物品需要此世界缺少的模組。</value>
+  </data>
+  <data name="tool_clipboard_missing_mods" xml:space="preserve">
+    <value>貼上時會略過此世界中無法使用的物塊和牆。</value>
   </data>
   <data name="tool_clipboard_paste" xml:space="preserve">
     <value>黏貼</value>

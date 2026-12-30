@@ -21,6 +21,36 @@ namespace TEdit5.Tests.Tools;
 public class PaletteTests
 {
     [Test, TestExecutor<HeadlessExecutor>]
+    public void ActiveWallMaskRemainsVisibleWhenOnlyTilesAreEnabled()
+    {
+        var tools = new ToolSelectionViewModel([]);
+        tools.TilePicker.PaintMode = PaintMode.TileAndWall;
+        tools.TilePicker.TileStyleActive = true;
+        tools.TilePicker.Tile = 40;
+        tools.TilePicker.WallStyleActive = false;
+        tools.TilePicker.Wall = 2;
+        tools.MaskSettings.TileMaskMode = MaskMode.Off;
+        tools.MaskSettings.WallMaskMode = MaskMode.Match;
+        tools.MaskSettings.WallMaskValue = 2;
+        var strip = new PaintOptionsView { DataContext = tools };
+        var window = new Window { Content = strip, Width = 1350, Height = 150 };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var masks = strip.GetVisualDescendants().OfType<ToolOptions>().Where(c => c.SelectedItem is MaskMode).ToArray();
+            var wall = masks.Single(c => Equals(ToolTip.GetTip(c), Language.palette_wall_hint));
+            var tile = masks.Single(c => Equals(ToolTip.GetTip(c), Language.palette_tile_hint));
+            tile.Classes.Contains("activeMask").ShouldBeFalse();
+            wall.BorderThickness.ShouldBe(new Thickness(2));
+            wall.SelectedItem = MaskMode.Off;
+            wall.Classes.Contains("activeMask").ShouldBeFalse();
+            tools.MaskSettings.WallMaskMode.ShouldBe(MaskMode.Off);
+        }
+        finally { window.Close(); }
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
     [Arguments(1.0)]
     [Arguments(1.25)]
     public async Task CompactListsShowEveryMaterialAndKeepTheParentAtRest(double scale)

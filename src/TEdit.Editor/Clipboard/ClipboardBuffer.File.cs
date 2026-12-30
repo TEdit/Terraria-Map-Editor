@@ -166,7 +166,7 @@ public partial class ClipboardBuffer
         World.SaveChests(Chests, bw, (int)version);
         World.SaveSigns(Signs, bw, (int)version);
         World.SaveTileEntities(TileEntities, bw, version);
-        ModDataSerializer.SaveModPayload(bw, Chests, TileEntities, modTiles, modWalls, twldData);
+        ModDataSerializer.SaveModPayload(bw, Chests, TileEntities, modTiles, modWalls, Materials?.Source ?? twldData);
 
         bw.Write(Name);
         bw.Write(version);
@@ -186,11 +186,15 @@ public partial class ClipboardBuffer
         buffer.Chests.AddRange(World.LoadChestData(b, (uint)version));
         buffer.Signs.AddRange(World.LoadSignData(b));
         buffer.TileEntities.AddRange(World.LoadTileEntityData(b, (uint)version));
+        Dictionary<ushort, string> tiles = null, walls = null;
         ModDataSerializer.LoadModPayload(b, buffer.Chests, buffer.TileEntities,
-            out var modTiles, out var modWalls, targetTwldData);
+            out var modTiles, out var modWalls, targetTwldData,
+            (t, w) => (tiles, walls) = (t, w));
 
         // Apply mod tile/wall overlay from NBT (restores mod identity stripped by vanilla serializer)
         ModDataSerializer.ApplyOverlays(buffer.Tiles, sizeX, sizeY, modTiles, modWalls);
+        if (modTiles?.Count > 0 || modWalls?.Count > 0)
+            buffer.Materials = new ClipboardMaterials(buffer, null, tiles, walls);
 
         string verifyName = b.ReadString();
         int verifyVersion = b.ReadInt32();

@@ -72,6 +72,11 @@ internal sealed class PastePreview : IDisposable
             return Color.Transparent;
         var size = paste.Buffer.Size;
         var tile = paste.Buffer.Tiles[(int)((long)x * size.X / paste.Width), (int)((long)y * size.Y / paste.Height)];
+        if (paste.Materials is { } mapping)
+        {
+            if (!mapping.MapTile(ref tile)) tile.ClearTile();
+            if (!mapping.MapWall(ref tile)) tile.Wall = 0;
+        }
         bool framed = WorldConfiguration.GetTileProperties(tile.Type).IsFramed;
         if (framed && (size.X != paste.Width || size.Y != paste.Height)) tile.ClearTile();
         if (tile.IsEmpty && !options.PasteEmpty) return Color.Transparent;

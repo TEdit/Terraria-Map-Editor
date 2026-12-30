@@ -8,6 +8,8 @@ public sealed class PasteViewModel(DocumentViewModel document, ClipboardBuffer b
     : PasteState(document.Session, buffer, document.PasteOptions,
         new((int)document.CursorTileCoordinate.X, (int)document.CursorTileCoordinate.Y))
 {
+    internal ClipboardMapping? Materials { get; } = buffer.Materials?.Resolve(document.World.TwldData);
+
     protected override bool IsCurrent => document.Paste == this;
 
     public void Cancel()

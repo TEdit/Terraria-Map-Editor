@@ -49,7 +49,7 @@
                             </ToggleButton>
                         </Grid>
                         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="5">
-                            <ToggleSwitch Grid.Column="0" OnContent="{x:Static p:Language.tool_paint_tile_title}" OffContent="{x:Static p:Language.tool_paint_tile_title}" IsChecked="{Binding TilePicker.TileStyleActive, Mode=TwoWay}" />
+                            <ToggleSwitch Grid.Column="0" OnContent="{x:Static p:Language.tool_paint_tile_title}" OffContent="{x:Static p:Language.tool_paint_tile_title}" IsChecked="{Binding TilePicker.TileStyleActive, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.palette_tile_hint}" />
                             <tools:TabbedMaterialPicker Grid.Column="0" Grid.Row="1" Kind="Tile" SelectedId="{Binding TilePicker.Tile, Mode=TwoWay}" />
                             <ToggleSwitch Grid.Column="1" OnContent="{x:Static p:Language.tool_paint_wall_title}" OffContent="{x:Static p:Language.tool_paint_wall_title}" IsChecked="{Binding TilePicker.WallStyleActive, Mode=TwoWay}"
                                           ToolTip.Tip="{x:Static p:Language.palette_wall_hint}" />
@@ -118,9 +118,9 @@
                                             ToolTip.Tip="{x:Static p:Language.palette_swap_tile_target_mask}" AutomationProperties.Name="{x:Static p:Language.palette_swap_tile_target_mask}">
                                         <PathIcon Width="16" Height="16" Data="{StaticResource ArrowSwap20}" />
                                     </Button>
-                                    <TextBlock Classes="section" Text="{x:Static p:Language.mask_section_tile}" />
+                                    <TextBlock Classes="section" Text="{x:Static p:Language.mask_section_tile}" ToolTip.Tip="{x:Static p:Language.palette_tile_hint}" />
                                 </DockPanel>
-                                <tools:ToolOptions Grid.Column="0" Grid.Row="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.TileMaskMode, Mode=TwoWay}" />
+                                <tools:ToolOptions Grid.Column="0" Grid.Row="1" Options="{x:Type editor:MaskMode}" SelectedItem="{Binding MaskSettings.TileMaskMode, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.palette_tile_hint}" />
                                 <tools:TabbedMaterialPicker Grid.Column="0" Grid.Row="2" Kind="TileMask" SelectedId="{Binding MaskSettings.TileMaskValue, Mode=TwoWay}" />
                                 <DockPanel Grid.Column="1">
                                     <Button DockPanel.Dock="Right" Command="{Binding SwapWall}" IsEnabled="{Binding CanSwapWall}" ToolTip.ShowOnDisabled="True"

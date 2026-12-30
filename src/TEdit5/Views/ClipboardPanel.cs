@@ -129,9 +129,24 @@ internal sealed class ClipboardPanel : DockPanel
 
         var name = new TextBlock { Text = item.Name, TextTrimming = TextTrimming.CharacterEllipsis };
         ToolTip.SetTip(name, item.Name);
+        var title = new DockPanel();
+        if (item.Materials?.Resolve(_document.World.TwldData) is { Missing: true } mapping)
+        {
+            var message = mapping.MissingMaterials ? Language.tool_clipboard_missing_mods : Language.tool_clipboard_missing_items;
+            if (mapping.MissingMaterials && mapping.MissingItems)
+                message += Environment.NewLine + Language.tool_clipboard_missing_items;
+            var warning = EditorIcons.Create("Warning20", 16);
+            warning.Foreground = Brushes.Orange;
+            warning.Margin = new Thickness(0, 0, 4, 0);
+            ToolTip.SetTip(warning, message);
+            AutomationProperties.SetName(warning, message);
+            DockPanel.SetDock(warning, Dock.Left);
+            title.Children.Add(warning);
+        }
+        title.Children.Add(name);
         return new StackPanel { Spacing = 4, Margin = new Thickness(0, 2, 6, 2), Children =
         {
-            Inspect.InspectPanelFactory.Row("*,Auto", name, new TextBlock { Text = $"{item.Size.X} × {item.Size.Y}" }),
+            Inspect.InspectPanelFactory.Row("*,Auto", title, new TextBlock { Text = $"{item.Size.X} × {item.Size.Y}" }),
             Inspect.InspectPanelFactory.Row("*,120", new SchematicPreview(), buttons)
         } };
     }
@@ -140,14 +155,12 @@ internal sealed class ClipboardPanel : DockPanel
     {
         using var operation = _document.TryBeginOperation(Language.dialog_import_schematic);
         if (operation == null) return;
-        var modData = _document.World.TwldData;
-        // The loader merges sidecar data into this document. Preserve picker order
-        // and process files serially so they use the same mod ID assignments.
+        // Keep the file's original material IDs. Resolve them against each destination at paste time.
         foreach (var path in paths)
         {
             try
             {
-                var item = await Task.Run(() => ClipboardBuffer.Load(path, modData));
+                var item = await Task.Run(() => ClipboardBuffer.Load(path));
                 if (item == null) throw new InvalidDataException();
                 item.Name = Path.GetFileNameWithoutExtension(path);
                 _document.Schematics.Add(item);
