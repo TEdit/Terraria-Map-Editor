@@ -34,10 +34,10 @@
             <ToggleButton x:Name="MaskPreview" IsChecked="{Binding Document.ShowMaskPreview, Mode=TwoWay, FallbackValue=False}"
                               IsEnabled="{Binding CanPreviewMask}" ToolTip.ShowOnDisabled="True"
                               ToolTip.Tip="{x:Static p:Language.palette_mask_preview_hint}"
-                              Content="{x:Static p:Language.palette_mask_preview}" Margin="3" Padding="8,4" />
-            <Button Classes="accent" Click="ReplaceAll" Margin="3" Padding="10,4" Content="{x:Static p:Language.palette_replace_all}"
+                              Content="{x:Static p:Language.palette_mask_preview}" Margin="2,3" Padding="5,4" />
+            <Button Classes="accent" Click="ReplaceAll" Margin="2,3" Padding="5,4" Content="{x:Static p:Language.palette_replace_all}"
                     ToolTip.Tip="{x:Static p:Language.palette_replace_all_tooltip}" />
-            <Button Click="ReplaceSelection" Margin="3" Padding="10,4" Content="{x:Static p:Language.palette_replace_selection}"
+            <Button Click="ReplaceSelection" Margin="2,3" Padding="5,4" Content="{x:Static p:Language.palette_replace_selection}"
                     ToolTip.Tip="{x:Static p:Language.palette_replace_selection_tooltip}"
                     IsEnabled="{Binding Selection.IsActive, FallbackValue=False}" />
         </WrapPanel>
