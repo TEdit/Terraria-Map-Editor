@@ -1245,6 +1245,12 @@
   <data name="PaintMode_Wire" xml:space="preserve">
     <value>鋼索</value>
   </data>
+  <data name="palette_mask_preview" xml:space="preserve">
+    <value>遮罩預覽</value>
+  </data>
+  <data name="palette_mask_preview_hint" xml:space="preserve">
+    <value>啟用遮罩可查看選取範圍內符合條件的圖格。「全部取代」會檢查整個世界。</value>
+  </data>
   <data name="palette_mask_section" xml:space="preserve">
     <value>篩選選項</value>
   </data>

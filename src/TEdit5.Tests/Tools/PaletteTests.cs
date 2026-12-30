@@ -8,7 +8,10 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using TEdit.Editor;
+using TEdit.Editor.Search;
 using TEdit.Properties;
+using TEdit5.Controls.WorldRenderEngine;
+using TEdit5.ViewModels.Inspect;
 using TEdit.Terraria;
 using TEdit.ViewModel;
 using TEdit5.Services;
@@ -20,6 +23,77 @@ namespace TEdit5.Tests.Tools;
 
 public class PaletteTests
 {
+    [Test, TestExecutor<HeadlessExecutor>]
+    public void ReattachingAfterMasksAreClearedDoesNotResumePreview()
+    {
+        var tools = new ToolSelectionViewModel([]);
+        using var doc = new DocumentViewModel(new World(32, 32, "Test") { Tiles = new Tile[32, 32] }, tools, tools.TilePicker);
+        tools.Document = doc;
+        tools.MaskSettings.TileMaskMode = MaskMode.Match;
+        doc.ShowMaskPreview = true;
+        tools.Document = null;
+        tools.ClearMasks();
+        tools.Document = doc;
+        doc.ShowMaskPreview.ShouldBeFalse();
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public void MaskPreviewTracksLiveTilesAndSelectionAndRestoresTheFilter()
+    {
+        var world = new World(32, 32, "Test") { Tiles = new Tile[32, 32], Version = WorldConfiguration.CompatibleVersion };
+        var tools = new ToolSelectionViewModel([]);
+        using var doc = new DocumentViewModel(world, tools, tools.TilePicker);
+        tools.Document = doc;
+        tools.TilePicker.WallStyleActive = false;
+        doc.Inspection.Filter = new(new([new(QueryCategory.Walls, 3, "wall")]), true, .6, .75, FilterBackground.Normal, 0, false);
+        doc.Inspection.IsFilterEnabled = true;
+        var original = ViewportMask.From(doc);
+        var palette = new PaletteView { DataContext = tools };
+        var strip = new PaintOptionsView { DataContext = tools };
+        var window = new Window { Width = 1350, Height = 770, Content = new StackPanel
+        {
+            Children = { strip, new Border { Width = 358, Height = 610, Child = palette } }
+        } };
+        try
+        {
+            window.Show();
+            palette.GetVisualDescendants().OfType<TabControl>().Single().SelectedIndex = 1;
+            window.UpdateLayout();
+            var button = palette.FindControl<ToggleButton>("MaskPreview")!;
+            var inline = strip.FindControl<ToggleButton>("MaskPreview")!;
+            button.IsEnabled.ShouldBeFalse();
+            tools.MaskSettings.WallMaskValue = 2;
+            tools.MaskSettings.WallMaskMode = MaskMode.Match;
+            button.IsEnabled.ShouldBeTrue();
+            doc.ShowMaskPreview.ShouldBeFalse();
+            var point = button.TranslatePoint(new Point(10, 10), window)!.Value;
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            window.UpdateLayout();
+            inline.IsChecked.ShouldBe(true);
+            var preview = ViewportMask.From(doc);
+            preview.IsDarken.ShouldBeTrue();
+            preview.Filter.ShouldBeNull();
+            preview.IsMasked(world, 4, 4).ShouldBeTrue();
+            world.Tiles[4, 4].Wall = 2;
+            preview.IsMasked(world, 4, 4).ShouldBeFalse();
+            doc.Selection.SetRectangle(new(1, 1), new(3, 3));
+            preview.IsMasked(world, 4, 4).ShouldBeTrue();
+            doc.Selection.IsActive = false;
+            tools.MaskSettings.WallMaskValue = 4;
+            preview.IsMasked(world, 4, 4).ShouldBeTrue();
+            inline.IsChecked = false;
+            ViewportMask.From(doc).ShouldBe(original);
+            button.IsChecked = true;
+            tools.ClearMasks();
+            doc.ShowMaskPreview.ShouldBeFalse();
+            ViewportMask.From(doc).ShouldBe(original);
+            doc.UndoManager.History.ShouldBeEmpty();
+            doc.IsModified.ShouldBeFalse();
+        }
+        finally { window.Close(); }
+    }
+
     [Test, TestExecutor<HeadlessExecutor>]
     public void ActiveWallMaskRemainsVisibleWhenOnlyTilesAreEnabled()
     {

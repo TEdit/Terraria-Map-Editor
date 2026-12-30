@@ -164,6 +164,14 @@ Use [popups](../../src/TEdit/View/Popups), [sidebar views](../../src/TEdit/View/
 
 Use world tile coordinates across the boundary. Attach once per active world, release subscriptions on replacement and ignore stale results. Route captured input once and end gestures on capture loss. Text fields, script editor and modal dialogs take priority over editor shortcuts. The test host can emit tile events and record requests without a GPU. Verify real minimap clicks, overlays, resizing and exports with the integrated control.
 
+## Mask preview
+
+In Avalonia, enable a mask and toggle **Mask preview** in the paint toolbar or at the bottom of the Palette. Both buttons control the same per-world view, initially off. Matching tiles stay bright. Tiles outside the selection or failing the current mask are dimmed. Matching cells can already contain the target material. Replace All still checks the entire world.
+
+Compare the [normal view](../images/mask-preview-off.png) with [Stone Block matches highlighted](../images/mask-preview-on.png).
+
+Preview takes priority over Find and Filter. Turning it off or disabling the last condition restores the previous view. The viewport evaluates `TileMaskSettings.Passes` and `Selection.IsValid` as it fills visible chunks. A mask or selection change invalidates the display cache. Edits, undo and redo use the existing dirty region accumulated per frame. Preview leaves history, clipboard data, exports and saved worlds unchanged.
+
 ## Desktop packaging
 
 Use PowerShell 7.3 or later and the latest stable .NET 11 SDK for local self-contained Release ZIPs. The Windows WPF build uses `build.ps1` and the same Velopack CLI as the Avalonia installer.

@@ -1245,6 +1245,12 @@ Premi riprova per scegliere una nuova cartella o annulla per usare {0} come perc
   <data name="PaintMode_Wire" xml:space="preserve">
     <value>Filo</value>
   </data>
+  <data name="palette_mask_preview" xml:space="preserve">
+    <value>Anteprima maschera</value>
+  </data>
+  <data name="palette_mask_preview_hint" xml:space="preserve">
+    <value>Attiva una maschera per vedere le corrispondenze nella selezione. Sostituisci tutto controlla il mondo intero.</value>
+  </data>
   <data name="palette_mask_section" xml:space="preserve">
     <value>Opzioni maschera</value>
   </data>

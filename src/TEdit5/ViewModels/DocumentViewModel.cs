@@ -18,6 +18,7 @@ namespace TEdit5.ViewModels;
 
 public partial class DocumentViewModel : ReactiveObject, IDisposable
 {
+    [Reactive] private bool _showMaskPreview;
     [Reactive] private int _zoom = 100;
     [Reactive] private int _minZoom = 7;
     [Reactive] private int _maxZoom = 6400;

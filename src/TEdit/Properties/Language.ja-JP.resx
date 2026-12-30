@@ -1245,6 +1245,12 @@
   <data name="PaintMode_Wire" xml:space="preserve">
     <value>ワイヤー</value>
   </data>
+  <data name="palette_mask_preview" xml:space="preserve">
+    <value>マスクのプレビュー</value>
+  </data>
+  <data name="palette_mask_preview_hint" xml:space="preserve">
+    <value>マスクを有効にすると、選択範囲内で条件に合うタイルが表示されます。「すべて置換」はワールド全体が対象です。</value>
+  </data>
   <data name="palette_mask_section" xml:space="preserve">
     <value>マスクのオプション</value>
   </data>

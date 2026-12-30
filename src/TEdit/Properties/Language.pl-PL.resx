@@ -1245,6 +1245,12 @@ Naciśnij spróbuj ponownie aby wybrać nowy folder lub anuluj aby użyć {0} ja
   <data name="PaintMode_Wire" xml:space="preserve">
     <value>Kabel</value>
   </data>
+  <data name="palette_mask_preview" xml:space="preserve">
+    <value>Podgląd maski</value>
+  </data>
+  <data name="palette_mask_preview_hint" xml:space="preserve">
+    <value>Włącz maskę, aby zobaczyć pasujące kafelki w zaznaczeniu. Zamień wszystko sprawdza cały świat.</value>
+  </data>
   <data name="palette_mask_section" xml:space="preserve">
     <value>Opcje maski</value>
   </data>

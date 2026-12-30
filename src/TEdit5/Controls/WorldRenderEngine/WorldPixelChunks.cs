@@ -11,11 +11,15 @@ using TEdit5.ViewModels.Inspect;
 
 namespace TEdit5.Controls.WorldRenderEngine;
 
-// Find overrides the display filter until its hit mask is cleared. Exports use an empty mask.
-internal readonly record struct ViewportMask(FilterOptions? Filter, SearchResults? Find, float Darken, float Desaturate)
+// Preview takes precedence over Find and Filter without changing either. Exports use an empty mask.
+internal readonly record struct ViewportMask(FilterOptions? Filter, SearchResults? Find, float Darken, float Desaturate,
+    DocumentViewModel? Preview = null)
 {
     public static ViewportMask From(DocumentViewModel doc)
     {
+        if (doc.ShowMaskPreview && !doc.ToolSelection.MaskSettings.AllMasksOff)
+            return new(null, null, doc.Layers.FilterDarkenAmount / 100f, .75f, doc);
+
         var filter = doc.Inspection.IsFilterEnabled ? doc.Inspection.Filter : null;
         var find = doc.Inspection.Results.HasOverlay ? doc.Inspection.Results : null;
         return new(find == null ? filter : null, find,
@@ -23,10 +27,13 @@ internal readonly record struct ViewportMask(FilterOptions? Filter, SearchResult
             (float)(filter?.Desaturate ?? .75));
     }
 
-    public bool IsDarken => Find != null || Filter is { Hide: false };
-    public bool IsMasked(World world, int x, int y) => Find != null
-        ? !Find.IsHighlighted(x, y)
-        : Filter != null && !Filter.Query.Matches(world, x, y);
+    public bool IsDarken => Preview != null || Find != null || Filter is { Hide: false };
+    public bool IsMasked(World world, int x, int y)
+    {
+        if (Preview != null)
+            return !Preview.Selection.IsValid(x, y) || !Preview.ToolSelection.MaskSettings.Passes(world.Tiles[x, y]);
+        return Find != null ? !Find.IsHighlighted(x, y) : Filter != null && !Filter.Query.Matches(world, x, y);
+    }
 }
 
 // The low-zoom layer is a MonoGame texture per visible chunk. Keep one reusable
@@ -53,7 +60,7 @@ internal sealed class WorldPixelChunks(GraphicsDevice device, DocumentViewModel 
     public void Draw(SpriteBatch batch, float left, float top, float zoom, bool overlay, ViewportMask mask)
     {
         var world = doc.World;
-        if (overlay && mask.Filter == null && mask.Find == null) return;
+        if (overlay && mask.Filter == null && !mask.IsDarken) return;
         var palette = overlay ? null : WorldPalettes.Get(doc.Layers.ColorMode);
         if (_overlay != overlay || !ReferenceEquals(_palette, palette))
         {
