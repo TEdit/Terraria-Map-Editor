@@ -11,11 +11,14 @@ namespace TEdit5.ViewModels.Tools;
 internal sealed record ShortcutDefinition(string Id, string NameKey, string CategoryKey, string[] Defaults)
 {
     public bool Editable => true;
-    internal bool IsEditorGesture => Id is "selection.adjust.startpoint" or "selection.adjust.endpoint"
+    internal bool IsSelectionMode => Id is "selection.replace" or "selection.add" or "selection.subtract"
+        or "selection.intersect" or "selection.xor";
+    internal bool IsEditorGesture => IsSelectionMode || Id is "selection.adjust.startpoint" or "selection.adjust.endpoint"
         or "editor.wire.trace" or "editor.draw" or "editor.secondary" or "editor.draw.constrain" or "editor.draw.line" or "editor.pan";
 
     public string Label => Language.ResourceManager.GetString(NameKey, Language.Culture)!;
-    public string Description => Language.ResourceManager.GetString(NameKey + "_desc", Language.Culture) ?? string.Empty;
+    public string Description => Id is "selection.adjust.startpoint" or "selection.adjust.endpoint"
+        ? Label : Language.ResourceManager.GetString(NameKey + "_desc", Language.Culture) ?? string.Empty;
     public string Category => Language.ResourceManager.GetString(CategoryKey, Language.Culture)!;
 }
 
@@ -81,7 +84,12 @@ public static class ShortcutBindings
         new("selection.resize.left.fast", nameof(Language.input_selection_resize_left_fast), nameof(Language.input_category_selection), ["Ctrl+Shift+Left"]),
         new("selection.resize.right.fast", nameof(Language.input_selection_resize_right_fast), nameof(Language.input_category_selection), ["Ctrl+Shift+Right"]),
         new("selection.adjust.startpoint", nameof(Language.input_selection_adjust_startpoint), nameof(Language.input_category_selection), ["Ctrl+LeftClick"]),
-        new("selection.adjust.endpoint", nameof(Language.input_selection_adjust_endpoint), nameof(Language.input_category_selection), ["Shift+LeftClick"]),
+        new("selection.adjust.endpoint", nameof(Language.input_selection_adjust_endpoint), nameof(Language.input_category_selection), ["Ctrl+Shift+Alt+LeftClick"]),
+        new("selection.replace", nameof(Language.SelectionCombine_Replace), nameof(Language.input_category_selection), ["Ctrl+Shift+LeftClick"]),
+        new("selection.add", nameof(Language.SelectionCombine_Add), nameof(Language.input_category_selection), ["Shift+LeftClick"]),
+        new("selection.subtract", nameof(Language.SelectionCombine_Subtract), nameof(Language.input_category_selection), ["Alt+LeftClick"]),
+        new("selection.intersect", nameof(Language.SelectionCombine_Intersect), nameof(Language.input_category_selection), ["Shift+Alt+LeftClick"]),
+        new("selection.xor", nameof(Language.SelectionCombine_Xor), nameof(Language.input_category_selection), ["Ctrl+Alt+LeftClick"]),
         // Toggles
         new("toggle.eraser", nameof(Language.input_toggle_eraser), nameof(Language.input_category_toggles), ["Z"]),
         new("toggle.swap", nameof(Language.input_toggle_swap), nameof(Language.input_category_toggles), ["X"]),
@@ -103,6 +111,7 @@ public static class ShortcutBindings
         // Tools
         new("tool.arrow", nameof(Language.input_tool_arrow), nameof(Language.input_category_tools), ["A"]),
         new("tool.brush", nameof(Language.input_tool_brush), nameof(Language.input_category_tools), ["B"]),
+        new("tool.shape", nameof(Language.tool_brush_shape_label), nameof(Language.input_category_tools), []),
         new("tool.pencil", nameof(Language.input_tool_pencil), nameof(Language.input_category_tools), ["E"]),
         new("tool.fill", nameof(Language.input_tool_fill), nameof(Language.input_category_tools), ["F"]),
         new("tool.picker", nameof(Language.input_tool_picker), nameof(Language.input_category_tools), ["R"]),
@@ -124,6 +133,19 @@ public static class ShortcutBindings
     public static IReadOnlyList<ShortcutGesture> GetBindings(EditorPreferences preferences, string actionId)
     {
         if (!ById.TryGetValue(actionId, out var definition)) return [];
+        if (SavedBindings(preferences, actionId) is { } bindings) return bindings;
+        var defaults = definition.Defaults.Select(ShortcutGesture.Parse);
+        // Existing profiles may already use a new selection shortcut. Filter here so the
+        // router, cursor, settings and tooltip all agree, regardless of definition order.
+        if (definition.IsSelectionMode || actionId == "selection.adjust.endpoint")
+            defaults = defaults.Where(key => !preferences.Shortcuts.Keys.Any(id =>
+                ById.ContainsKey(id) && EditorPointerBindings.Applicable(id, "Selection") &&
+                SavedBindings(preferences, id)?.Contains(key) == true));
+        return defaults.ToArray();
+    }
+
+    private static ShortcutGesture[]? SavedBindings(EditorPreferences preferences, string actionId)
+    {
         if (preferences.Shortcuts.TryGetValue(actionId, out var saved) && saved != null)
         {
             // An empty override unbinds the action. A malformed preference must not break startup.
@@ -135,7 +157,7 @@ public static class ShortcutBindings
             }
             catch (Exception error) when (error is FormatException or ArgumentException or OverflowException) { }
         }
-        return definition.Defaults.Select(ShortcutGesture.Parse).ToArray();
+        return null;
     }
 
     internal static bool IsValid(KeyGesture gesture) => Enum.IsDefined(gesture.Key) && gesture.Key is not
@@ -188,7 +210,7 @@ public sealed class ShortcutDraft
     }
 
     // WPF shares arrows between a live selection and scrolling, and modified clicks
-    // between selection corners and drawing. Restoring either default must stay possible.
+    // between selection gestures and drawing. Restoring either default must stay possible.
     private static bool SharedDefault(ShortcutDefinition first, ShortcutDefinition second, ShortcutGesture gesture) =>
         first.Defaults.Any(value => ShortcutGesture.Parse(value) == gesture)
         && second.Defaults.Any(value => ShortcutGesture.Parse(value) == gesture);

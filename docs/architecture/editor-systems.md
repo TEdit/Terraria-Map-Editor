@@ -371,6 +371,22 @@ Tile edits use `undo_temp_{index}` and `redo_temp_{index}` files. Selection chan
 
 **Entity handling:** `SaveTile` also captures associated chests, signs, and tile entities at anchor positions. `ValidateAndRemoveChests` synchronizes entity collections when tiles change underneath them.
 
+### Selection regions
+
+[SelectionRegion](../../src/TEdit.Editor/SelectionRegion.cs) stores a solid rectangle as bounds or an irregular region as one bit per tile inside its tight bounds. `SelectionArea` gives the bounds for navigation. Use `IsValid` for editing and clipped horizontal runs for rendering. When no selection is active, `IsValid` allows drawing everywhere. Commands that require a selection must check `IsActive` first. A selection freezes coordinates. Paint masks evaluate the current tile each time it is edited.
+
+Add, Subtract and XOR copy the packed base and update the changed runs. Mask preview rechecks cached chunks against the previous selection once per frame. For irregular selections with unchanged bounds, it compares only the packed bytes touching each chunk. The high-quality brush preview clips its stamp to selected runs. The animated outline falls back to the fill alone above 65,536 visible segments or below one pixel per tile for irregular selections larger than 65,536 tiles.
+
+A completed gesture contributes one immutable before/after pair to history, labeled with its mode and shape or action. Repeating the same shape preserves redo. Selection entries leave the saved tile checkpoint unchanged. A paste that clears the selection attaches the change to its tile entry, so one Undo restores the prior region. Replay handles entity metadata at the anchor, including when a wall stroke touches only one corner of a chest.
+
+Rectangular toolbar and script copies preserve raw tile frames, including partial sprites. Irregular copies, cuts and selection deletes skip partial vanilla sprites. Avalonia copies coverage relative to the schematic origin and transforms it with the tiles. For a clipped paste, test the source and destination footprints against the same writable cells until no partial vanilla sprite remains. The preview uses the same calculation. Unknown mod footprints cannot be inferred from vanilla frame metadata.
+
+V5 schematics with holes append the four ASCII bytes `TSEL` after the existing footer and then a row-major bit plane, least significant bit first. A set bit includes the cell, including selected air. The reader rejects incomplete extensions. Files without the extension keep rectangular coverage. Older editors stop at the footer and treat holes as air. Disable Paste Empty Tiles in those editors to avoid clearing the destination through a hole. World files contain no selection data.
+
+### Shape drafts
+
+[ShapeDraft](../../src/TEdit5/Editor/ShapeDraft.cs) holds a transform across multiple pointer gestures. Handle hit testing uses viewport units. Inverse rotation and shear recover local resize distances. Preview and Apply reuse the same world-clipped region until geometry or brush settings change. [Figures](../../src/TEdit5/Editor/Figures.cs) maps normalized contours into the frame. Closed regions subtract holes, and open paths omit the return segment. QR codes use QRCoder's module matrix with its quiet zone. [BrushLibrary](../../src/TEdit5/ViewModels/BrushLibrary.cs) stores independent brush and mask snapshots in editor preferences. Virtual material IDs must match the current world's mod names. Secondary painting subtracts the complete primary stroke from the filled interior, or the dark QR modules from the full code square. Both regions are computed before the first write and use the same selection, masks and undo buffer. Perimeter strokes union translated tip offsets. Each subsequent stamp adds only the offsets outside the preceding stamp. Apply uses one WorldEditor operation, bounded batches, one region notification and one undo entry.
+
 ### UndoBuffer
 
 **File:** `src/TEdit.Editor/Undo/UndoBuffer.cs`

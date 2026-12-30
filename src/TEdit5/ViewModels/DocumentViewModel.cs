@@ -150,7 +150,9 @@ public partial class DocumentViewModel : ReactiveObject, IDisposable
 
     public void NavigateHistory(int target)
     {
-        if (Operation == null && Paste == null) ReplayHistory(target);
+        if (Operation != null || Paste != null) return;
+        if (ToolSelection.Document == this) ToolSelection.Drawing.Cancel();
+        ReplayHistory(target);
     }
 
     internal int ReplayHistory(int target) => Session.ReplayHistory(target);

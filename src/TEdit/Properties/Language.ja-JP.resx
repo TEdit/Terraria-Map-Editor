@@ -8141,4 +8141,187 @@ Open a world with the system file picker (SAF) instead?</value>
   <data name="frame_text_yellow_with_white_ribbon" xml:space="preserve">
     <value>Yellow with White Ribbon</value>
   </data>
+  <data name="SelectionShape_Rectangle" xml:space="preserve">
+    <value>長方形</value>
+  </data>
+  <data name="SelectionShape_Ellipse" xml:space="preserve">
+    <value>楕円</value>
+  </data>
+  <data name="SelectionShape_Lasso" xml:space="preserve">
+    <value>投げなわ</value>
+  </data>
+  <data name="SelectionShape_Polygon" xml:space="preserve">
+    <value>多角形</value>
+  </data>
+  <data name="SelectionShape_Wand" xml:space="preserve">
+    <value>自動選択</value>
+  </data>
+  <data name="SelectionShape_Move" xml:space="preserve">
+    <value>選択範囲を移動</value>
+  </data>
+  <data name="SelectionCombine_Replace" xml:space="preserve">
+    <value>置き換え</value>
+  </data>
+  <data name="SelectionCombine_Add" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="SelectionCombine_Subtract" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="SelectionCombine_Intersect" xml:space="preserve">
+    <value>共通部分</value>
+  </data>
+  <data name="SelectionCombine_Xor" xml:space="preserve">
+    <value>差分</value>
+  </data>
+  <data name="SelectionAction_Invert" xml:space="preserve">
+    <value>反転</value>
+  </data>
+  <data name="SelectionAction_Grow" xml:space="preserve">
+    <value>拡張</value>
+  </data>
+  <data name="SelectionAction_Shrink" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="SelectionAction_Border" xml:space="preserve">
+    <value>境界</value>
+  </data>
+  <data name="SelectionAction_FromMask" xml:space="preserve">
+    <value>マスクから選択</value>
+  </data>
+  <data name="selection_contiguous" xml:space="preserve">
+    <value>隣接のみ</value>
+  </data>
+  <data name="selection_radius" xml:space="preserve">
+    <value>半径</value>
+  </data>
+  <data name="selection_combine" xml:space="preserve">
+    <value>選択範囲の組み合わせ</value>
+  </data>
+  <data name="selection_polygon_hint" xml:space="preserve">
+    <value>クリックで頂点を追加。右クリックで閉じます。Escでキャンセル。</value>
+  </data>
+  <data name="Figure_RoundedRectangle" xml:space="preserve">
+    <value>角丸長方形</value>
+  </data>
+  <data name="Figure_Diamond" xml:space="preserve">
+    <value>ひし形</value>
+  </data>
+  <data name="Figure_Trapezoid" xml:space="preserve">
+    <value>台形</value>
+  </data>
+  <data name="Figure_DoubleStar" xml:space="preserve">
+    <value>二重星</value>
+  </data>
+  <data name="Figure_SquareStar" xml:space="preserve">
+    <value>角形の星</value>
+  </data>
+  <data name="Figure_Pie" xml:space="preserve">
+    <value>扇形</value>
+  </data>
+  <data name="Figure_Segment" xml:space="preserve">
+    <value>弓形</value>
+  </data>
+  <data name="Figure_Cog" xml:space="preserve">
+    <value>歯車</value>
+  </data>
+  <data name="Figure_Cloud" xml:space="preserve">
+    <value>雲</value>
+  </data>
+  <data name="Figure_BoxCallout" xml:space="preserve">
+    <value>角丸吹き出し</value>
+  </data>
+  <data name="Figure_OvalCallout" xml:space="preserve">
+    <value>楕円吹き出し</value>
+  </data>
+  <data name="Figure_Tear" xml:space="preserve">
+    <value>しずく</value>
+  </data>
+  <data name="Figure_Heart" xml:space="preserve">
+    <value>ハート</value>
+  </data>
+  <data name="Figure_Spiral" xml:space="preserve">
+    <value>渦巻き</value>
+  </data>
+  <data name="Figure_QrCode" xml:space="preserve">
+    <value>QR コード</value>
+  </data>
+  <data name="shape_points" xml:space="preserve">
+    <value>頂点数</value>
+  </data>
+  <data name="shape_turns" xml:space="preserve">
+    <value>巻き数</value>
+  </data>
+  <data name="shape_teeth" xml:space="preserve">
+    <value>歯数</value>
+  </data>
+  <data name="shape_bubbles" xml:space="preserve">
+    <value>山の数</value>
+  </data>
+  <data name="shape_angle" xml:space="preserve">
+    <value>弧 °</value>
+  </data>
+  <data name="shape_hole" xml:space="preserve">
+    <value>穴 %</value>
+  </data>
+  <data name="shape_corner" xml:space="preserve">
+    <value>角丸 %</value>
+  </data>
+  <data name="shape_qr_text" xml:space="preserve">
+    <value>テキストまたは URL を入力</value>
+  </data>
+  <data name="shape_qr_size" xml:space="preserve">
+    <value>最低 {0} × {0} タイル。背景は色の差が大きい無地にしてください。</value>
+  </data>
+  <data name="palette_library" xml:space="preserve">
+    <value>プリセット</value>
+  </data>
+  <data name="palette_primary" xml:space="preserve">
+    <value>メイン</value>
+  </data>
+  <data name="palette_secondary" xml:space="preserve">
+    <value>サブ</value>
+  </data>
+  <data name="palette_assign" xml:space="preserve">
+    <value>メインをサブにコピー</value>
+  </data>
+  <data name="palette_swap" xml:space="preserve">
+    <value>ブラシを入れ替え</value>
+  </data>
+  <data name="palette_name" xml:space="preserve">
+    <value>プリセット名</value>
+  </data>
+  <data name="palette_save_brush" xml:space="preserve">
+    <value>ブラシを保存</value>
+  </data>
+  <data name="palette_save_mask" xml:space="preserve">
+    <value>マスクを保存</value>
+  </data>
+  <data name="palette_saved" xml:space="preserve">
+    <value>保存済み</value>
+  </data>
+  <data name="palette_recent" xml:space="preserve">
+    <value>最近使用</value>
+  </data>
+  <data name="palette_unavailable" xml:space="preserve">
+    <value>このワールドまたは描画モードでは使用できません。</value>
+  </data>
+  <data name="palette_use_secondary" xml:space="preserve">
+    <value>塗りつぶしと QR 背景にサブを使う</value>
+  </data>
+  <data name="shape_sides" xml:space="preserve">
+    <value>辺の数</value>
+  </data>
+  <data name="shape_skew" xml:space="preserve">
+    <value>傾斜</value>
+  </data>
+  <data name="selection_adjust_hint" xml:space="preserve">
+    <value>選択範囲を拡大・縮小するタイル数。</value>
+  </data>
+  <data name="shape_drag_hint" xml:space="preserve">
+    <value>ドラッグで描画。緑で回転、金色で傾斜。Enter で適用、Esc でキャンセル。</value>
+  </data>
+  <data name="shape_paint_hint" xml:space="preserve">
+    <value>タイル/壁、ワイヤー、液体のいずれかを選択してください。</value>
+  </data>
 </root>

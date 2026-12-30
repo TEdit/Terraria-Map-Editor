@@ -16,7 +16,8 @@ internal sealed class PastePreview : IDisposable
     private readonly Dictionary<Point, Texture2D> _tiles = new();
     private readonly Color[] _pixels = new Color[Size * Size];
     private int _step;
-    private bool _dirty;
+    private bool _dirty = true;
+    private TEdit.Editor.SelectionRegion? _region;
 
     public void Invalidate() => _dirty = true;
 
@@ -27,6 +28,7 @@ internal sealed class PastePreview : IDisposable
         if (_dirty || step != _step)
         {
             Dispose();
+            _region = paste.PreviewRegion();
             _step = step;
             _dirty = false;
         }
@@ -64,14 +66,17 @@ internal sealed class PastePreview : IDisposable
         }
     }
 
-    private static Color Sample(World world, PasteViewModel paste, int x, int y)
+    private Color Sample(World world, PasteViewModel paste, int x, int y)
     {
         var options = paste.Options;
         int wx = paste.X + x, wy = paste.Y + y;
+        if (_region?.Contains(x, y) == false) return Color.Transparent;
         if (!options.PasteOverTiles && (!world.ValidTileLocation(wx, wy) || !world.Tiles[wx, wy].IsEmpty))
             return Color.Transparent;
         var size = paste.Buffer.Size;
-        var tile = paste.Buffer.Tiles[(int)((long)x * size.X / paste.Width), (int)((long)y * size.Y / paste.Height)];
+        int sx = (int)((long)x * size.X / paste.Width), sy = (int)((long)y * size.Y / paste.Height);
+        if (paste.Buffer.Coverage?.Contains(sx, sy) == false) return Color.Transparent;
+        var tile = paste.Buffer.Tiles[sx, sy];
         if (paste.Materials is { } mapping)
         {
             if (!mapping.MapTile(ref tile)) tile.ClearTile();

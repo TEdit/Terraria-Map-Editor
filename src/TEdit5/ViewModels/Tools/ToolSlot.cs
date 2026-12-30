@@ -10,6 +10,7 @@ namespace TEdit5.ViewModels.Tools;
 public sealed record ToolSlot(string Name, string Title, IMouseTool? Tool)
 {
     public bool IsAvailable => Tool != null;
+    public bool HasFlyout => Name is "Shape" or "Selection";
     public string ToolTip { get; init; } = Title;
 
     // The prototype calls Selection "Select". Use the WPF name for shortcuts and views.
@@ -40,6 +41,7 @@ public sealed record ToolSlot(string Name, string Title, IMouseTool? Tool)
             Slot("Picker", Language.tool_picker_title),
             Slot("Pencil", Language.tool_pencil_title),
             Slot("Brush", Language.tool_brush_title),
+            Slot("Shape", Language.tool_brush_shape_label),
             Slot("Hammer", Language.tool_hammer_title),
             Slot("Fill", Language.tool_fill_title),
             Slot("Point", Language.tool_point_title),

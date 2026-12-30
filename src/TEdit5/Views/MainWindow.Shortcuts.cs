@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using Avalonia;
@@ -7,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using TEdit.Editor.Interaction;
 using TEdit.Editor.Undo;
 using TEdit5.Editor;
 using TEdit5.ViewModels;
@@ -18,6 +20,8 @@ public partial class MainWindow
 {
     private readonly List<(ShortcutGesture Gesture, string Id, Func<Task> Run, Func<bool> Enabled)> _keys = [];
     private readonly EditorPointerBindings _pointerBindings = new();
+    private readonly SelectionCursors _selectionCursors = new();
+    private KeyModifiers _cursorModifiers;
     private ShortcutGesture? _panHold, _pickerHold;
     private string? _previousTool;
     private long _pickerStarted;
@@ -35,7 +39,51 @@ public partial class MainWindow
         GameHost.AddHandler(PointerWheelChangedEvent, ShortcutWheel, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, ShortcutReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(KeyUpEvent, ShortcutKeyUp, RoutingStrategies.Tunnel, handledEventsToo: true);
-        Deactivated += (_, _) => EndHolds();
+        GameHost.PointerEntered += TrackCursor;
+        GameHost.AddHandler(PointerMovedEvent, TrackCursor, RoutingStrategies.Tunnel, handledEventsToo: true);
+        GameHost.AddHandler(PointerPressedEvent, TrackCursor, RoutingStrategies.Tunnel, handledEventsToo: true);
+        GameHost.AddHandler(PointerReleasedEvent, TrackCursor, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(KeyDownEvent, (_, e) => SetCursorModifiers(e.KeyModifiers), RoutingStrategies.Tunnel, handledEventsToo: true);
+        Deactivated += (_, _) =>
+        {
+            EndHolds();
+            _cursorModifiers = KeyModifiers.None;
+            RefreshSelectionCursor();
+        };
+        Closed += (_, _) =>
+        {
+            GameHost.Cursor = null;
+            _selectionCursors.Dispose();
+        };
+    }
+
+    private void TrackCursor(object? sender, PointerEventArgs e) => SetCursorModifiers(e.KeyModifiers);
+
+    private void SetCursorModifiers(KeyModifiers modifiers)
+    {
+        if (_cursorModifiers == modifiers) return;
+        _cursorModifiers = modifiers;
+        RefreshSelectionCursor();
+    }
+
+    private void SelectionCursorChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ToolSelectionViewModel.ActiveTool) or nameof(SelectionOptions.Shape)
+            or nameof(SelectionOptions.Combine) or nameof(SelectionOptions.GestureCombine))
+            RefreshSelectionCursor();
+    }
+
+    private void RefreshSelectionCursor()
+    {
+        if (DataContext is not MainWindowViewModel { CanEdit: true, SelectedDocument.Paste: null } model ||
+            !model.ToolSelection.ShowSelection || IsPanHeld)
+        {
+            GameHost.Cursor = null;
+            return;
+        }
+        var options = model.ToolSelection.Settings.Selection;
+        var keys = DocumentTool.ToToolModifiers(_pointerBindings.SelectionModifiers(_cursorModifiers));
+        GameHost.Cursor = options.CanCombine ? _selectionCursors.For(options.EffectiveCombine(keys)) : _selectionCursors.Move;
     }
 
     private void RefreshShortcuts()
@@ -44,6 +92,7 @@ public partial class MainWindow
         _keys.Clear();
         _pointerBindings.Reload(Model.Preferences);
         Model.ToolSelection.RefreshToolTips(Model.Preferences);
+        RefreshSelectionCursor();
         void Register(string id, Action run, Func<bool> enabled)
         {
             foreach (var gesture in ShortcutBindings.GetBindings(Model.Preferences, id))
@@ -103,7 +152,10 @@ public partial class MainWindow
             area.X = Math.Max(0, Math.Min(area.X + dx, doc.World.TilesWide - area.Width));
             area.Y = Math.Max(0, Math.Min(area.Y + dy, doc.World.TilesHigh - area.Height));
         }
-        doc.Selection.SelectionArea = area;
+        if (before.Shape is { } shape)
+            doc.Selection.SetRegion(resize ? shape.Resize(area) :
+                shape.Translate(area.X - before.Area.X, area.Y - before.Area.Y, area));
+        else doc.Selection.SelectionArea = area;
         doc.UndoManager.RecordSelectionChange(doc.Selection, before, TimeSpan.Zero);
     }
 
@@ -129,6 +181,20 @@ public partial class MainWindow
         base.OnKeyDown(e);
         if (e.Handled || DataContext is not MainWindowViewModel { IsIdle: true } || e.Source is TextBox ||
             (e.Source as Visual)?.FindAncestorOfType<TextBox>() != null) return;
+        if (_current is { Operation: null, Paste: null } doc && Model.ToolSelection is { ShowShape: true, Drawing.Active: true } tools &&
+            e.KeyModifiers == KeyModifiers.None && e.Key is Key.Enter or Key.Escape)
+        {
+            if (e.Key == Key.Enter) tools.Drawing.Apply(doc);
+            else tools.Drawing.Cancel();
+            e.Handled = true;
+            return;
+        }
+        if (e.Key == Key.Escape && Model.ToolSelection.Settings.Selection.Path.Count > 0)
+        {
+            Model.ToolSelection.Settings.Selection.CancelPolygon();
+            e.Handled = true;
+            return;
+        }
         foreach (var (gesture, id, run, enabled) in _keys)
         {
             if (!gesture.Matches(e) || !enabled()) continue;
@@ -180,6 +246,7 @@ public partial class MainWindow
         {
             case "nav.pan" or "editor.pan":
                 _panHold ??= gesture;
+                RefreshSelectionCursor();
                 return;
             case "tool.picker":
                 if (_pickerHold != null) return; // Ignore OS key repeats.
@@ -193,7 +260,12 @@ public partial class MainWindow
 
     private void ShortcutKeyUp(object? sender, KeyEventArgs e)
     {
-        if (_panHold?.Keyboard?.Key == e.Key) _panHold = null;
+        SetCursorModifiers(e.KeyModifiers);
+        if (_panHold?.Keyboard?.Key == e.Key)
+        {
+            _panHold = null;
+            RefreshSelectionCursor();
+        }
         if (_pickerHold?.Keyboard?.Key == e.Key) EndPicker();
     }
 
@@ -201,7 +273,11 @@ public partial class MainWindow
     {
         if (_panHold == null && _pickerHold == null) return;
         if (ShortcutGesture.FromPointer(e.GetCurrentPoint(this), e.KeyModifiers) is not { } gesture) return;
-        if (_panHold?.Pointer == gesture.Pointer) _panHold = null;
+        if (_panHold?.Pointer == gesture.Pointer)
+        {
+            _panHold = null;
+            RefreshSelectionCursor();
+        }
         if (_pickerHold?.Pointer == gesture.Pointer) EndPicker();
     }
 

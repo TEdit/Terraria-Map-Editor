@@ -144,6 +144,7 @@ public sealed class EditorSession : ReactiveObject, IDisposable
 
     private void SelectionChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (args.PropertyName == nameof(Selection.Count)) return;
         using var operation = EnterMutation();
         Operations.NotifyMutation(World);
     }
@@ -176,20 +177,26 @@ public sealed class EditorSession : ReactiveObject, IDisposable
     {
         if (!Selection.IsActive) return;
         using var operation = EnterMutation();
-        World.ClearArea(Selection.SelectionArea, UndoManager, (x, y) => NotifyRegion(x, y));
+        var region = SelectionFootprints.Complete(World, Selection.Region);
+        World.ClearArea(Selection.SelectionArea, UndoManager, (x, y) => NotifyRegion(x, y), region);
         UndoManager.SaveUndo(label);
     }
 
-    public ClipboardBuffer CopySelection(RectangleInt32 area, ClipboardFilter? filter = null)
+    public ClipboardBuffer CopySelection(RectangleInt32 area, ClipboardFilter? filter = null, SelectionRegion? region = null, bool cut = false)
     {
         Operations.TryAcquire(false, null, out var read, "Copy", allowReentry: true, publishState: false);
         if (read == null) throw new InvalidOperationException(EditorText.Get("scripting_busy"));
         using var lease = read;
         using var scope = lease.Enter();
-        return filter == null ? ClipboardBuffer.GetSelectionBuffer(World, area)
+        if (region == null && Selection.IsActive && area == Selection.SelectionArea) region = Selection.Region;
+        // Plain rectangular copies preserve raw frames. Cut must match the cells Delete will remove.
+        var shape = !cut && region is { IsRectangle: true } && region.Bounds == area
+            ? null : SelectionFootprints.Complete(World, region);
+        if (shape is { IsRectangle: true } && shape.Bounds == area) shape = null;
+        return filter == null ? ClipboardBuffer.GetSelectionBuffer(World, area, region: shape)
             : ClipboardBuffer.GetSelectionBuffer(World, area, true,
                 wallFilter: filter.ExcludeWall, liquidFilter: filter.ExcludeLiquid,
-                wireFilter: filter.ExcludeWire, tilePositionFilter: filter.ExcludeTile);
+                wireFilter: filter.ExcludeWire, tilePositionFilter: filter.ExcludeTile, region: shape);
     }
 
     private UndoHistoryEntry? CurrentEdit => UndoManager.CurrentEdit;

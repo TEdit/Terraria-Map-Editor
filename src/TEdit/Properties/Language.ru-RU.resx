@@ -8141,4 +8141,187 @@ Open a world with the system file picker (SAF) instead?</value>
   <data name="frame_text_yellow_with_white_ribbon" xml:space="preserve">
     <value>Yellow with White Ribbon</value>
   </data>
+  <data name="SelectionShape_Rectangle" xml:space="preserve">
+    <value>Прямоугольник</value>
+  </data>
+  <data name="SelectionShape_Ellipse" xml:space="preserve">
+    <value>Эллипс</value>
+  </data>
+  <data name="SelectionShape_Lasso" xml:space="preserve">
+    <value>Лассо</value>
+  </data>
+  <data name="SelectionShape_Polygon" xml:space="preserve">
+    <value>Многоугольник</value>
+  </data>
+  <data name="SelectionShape_Wand" xml:space="preserve">
+    <value>Волшебная палочка</value>
+  </data>
+  <data name="SelectionShape_Move" xml:space="preserve">
+    <value>Сдвиг выделения</value>
+  </data>
+  <data name="SelectionCombine_Replace" xml:space="preserve">
+    <value>Заменить</value>
+  </data>
+  <data name="SelectionCombine_Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="SelectionCombine_Subtract" xml:space="preserve">
+    <value>Вычесть</value>
+  </data>
+  <data name="SelectionCombine_Intersect" xml:space="preserve">
+    <value>Пересечение</value>
+  </data>
+  <data name="SelectionCombine_Xor" xml:space="preserve">
+    <value>Разность</value>
+  </data>
+  <data name="SelectionAction_Invert" xml:space="preserve">
+    <value>Инверсия</value>
+  </data>
+  <data name="SelectionAction_Grow" xml:space="preserve">
+    <value>Расширить</value>
+  </data>
+  <data name="SelectionAction_Shrink" xml:space="preserve">
+    <value>Сузить</value>
+  </data>
+  <data name="SelectionAction_Border" xml:space="preserve">
+    <value>Граница</value>
+  </data>
+  <data name="SelectionAction_FromMask" xml:space="preserve">
+    <value>Из масок</value>
+  </data>
+  <data name="selection_contiguous" xml:space="preserve">
+    <value>Смежные</value>
+  </data>
+  <data name="selection_radius" xml:space="preserve">
+    <value>Радиус</value>
+  </data>
+  <data name="selection_combine" xml:space="preserve">
+    <value>Объединение выделений</value>
+  </data>
+  <data name="selection_polygon_hint" xml:space="preserve">
+    <value>Щелчок добавляет точку. Правая кнопка замыкает контур. Esc отменяет.</value>
+  </data>
+  <data name="Figure_RoundedRectangle" xml:space="preserve">
+    <value>Скруглённый прямоугольник</value>
+  </data>
+  <data name="Figure_Diamond" xml:space="preserve">
+    <value>Ромб</value>
+  </data>
+  <data name="Figure_Trapezoid" xml:space="preserve">
+    <value>Трапеция</value>
+  </data>
+  <data name="Figure_DoubleStar" xml:space="preserve">
+    <value>Двойная звезда</value>
+  </data>
+  <data name="Figure_SquareStar" xml:space="preserve">
+    <value>Квадратная звезда</value>
+  </data>
+  <data name="Figure_Pie" xml:space="preserve">
+    <value>Сектор</value>
+  </data>
+  <data name="Figure_Segment" xml:space="preserve">
+    <value>Сегмент</value>
+  </data>
+  <data name="Figure_Cog" xml:space="preserve">
+    <value>Шестерня</value>
+  </data>
+  <data name="Figure_Cloud" xml:space="preserve">
+    <value>Облако</value>
+  </data>
+  <data name="Figure_BoxCallout" xml:space="preserve">
+    <value>Прямоугольная выноска</value>
+  </data>
+  <data name="Figure_OvalCallout" xml:space="preserve">
+    <value>Овальная выноска</value>
+  </data>
+  <data name="Figure_Tear" xml:space="preserve">
+    <value>Капля</value>
+  </data>
+  <data name="Figure_Heart" xml:space="preserve">
+    <value>Сердце</value>
+  </data>
+  <data name="Figure_Spiral" xml:space="preserve">
+    <value>Спираль</value>
+  </data>
+  <data name="Figure_QrCode" xml:space="preserve">
+    <value>QR-код</value>
+  </data>
+  <data name="shape_points" xml:space="preserve">
+    <value>Лучи</value>
+  </data>
+  <data name="shape_turns" xml:space="preserve">
+    <value>Витки</value>
+  </data>
+  <data name="shape_teeth" xml:space="preserve">
+    <value>Зубья</value>
+  </data>
+  <data name="shape_bubbles" xml:space="preserve">
+    <value>Дуги</value>
+  </data>
+  <data name="shape_angle" xml:space="preserve">
+    <value>Угол °</value>
+  </data>
+  <data name="shape_hole" xml:space="preserve">
+    <value>Отв. %</value>
+  </data>
+  <data name="shape_corner" xml:space="preserve">
+    <value>Угол %</value>
+  </data>
+  <data name="shape_qr_text" xml:space="preserve">
+    <value>Введите текст или URL</value>
+  </data>
+  <data name="shape_qr_size" xml:space="preserve">
+    <value>Минимум {0} × {0} блоков. Нужен однотонный контрастный фон.</value>
+  </data>
+  <data name="palette_library" xml:space="preserve">
+    <value>Наборы</value>
+  </data>
+  <data name="palette_primary" xml:space="preserve">
+    <value>Основная</value>
+  </data>
+  <data name="palette_secondary" xml:space="preserve">
+    <value>Вторая</value>
+  </data>
+  <data name="palette_assign" xml:space="preserve">
+    <value>Копировать основную во вторую</value>
+  </data>
+  <data name="palette_swap" xml:space="preserve">
+    <value>Поменять кисти</value>
+  </data>
+  <data name="palette_name" xml:space="preserve">
+    <value>Имя набора</value>
+  </data>
+  <data name="palette_save_brush" xml:space="preserve">
+    <value>Сохранить кисть</value>
+  </data>
+  <data name="palette_save_mask" xml:space="preserve">
+    <value>Сохранить маску</value>
+  </data>
+  <data name="palette_saved" xml:space="preserve">
+    <value>Сохранённые</value>
+  </data>
+  <data name="palette_recent" xml:space="preserve">
+    <value>Недавние</value>
+  </data>
+  <data name="palette_unavailable" xml:space="preserve">
+    <value>Недоступно для этого мира или режима рисования.</value>
+  </data>
+  <data name="palette_use_secondary" xml:space="preserve">
+    <value>Вторая кисть для заливки и фона QR-кода</value>
+  </data>
+  <data name="shape_sides" xml:space="preserve">
+    <value>Стороны</value>
+  </data>
+  <data name="shape_skew" xml:space="preserve">
+    <value>Наклон</value>
+  </data>
+  <data name="selection_adjust_hint" xml:space="preserve">
+    <value>На сколько блоков расширить или сузить выделение.</value>
+  </data>
+  <data name="shape_drag_hint" xml:space="preserve">
+    <value>Тяните для рисования. Зелёный маркер вращает, золотой наклоняет. Enter применяет, Esc отменяет.</value>
+  </data>
+  <data name="shape_paint_hint" xml:space="preserve">
+    <value>Выберите блок/стену, провод или жидкость.</value>
+  </data>
 </root>

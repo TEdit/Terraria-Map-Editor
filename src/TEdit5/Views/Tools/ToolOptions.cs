@@ -8,6 +8,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using TEdit.Editor;
 using TEdit.Properties;
+using TEdit.Editor.Interaction;
 using TEdit.Terraria;
 using TEdit.Terraria.DataModel;
 
@@ -41,6 +42,7 @@ public sealed class ToolOptions : ComboBox
                 : text;
             if (option is MaskMode)
                 content.SizeChanged += (_, e) => text.IsVisible = e.NewSize.Width > 36;
+            if (option is SelectionCombine) return content; // The picker shows the current shortcuts.
             ToolTip.SetTip(content, option is MaskMode && ToolTip.GetTip(this) is string hint && !IsDropDownOpen
                 ? $"{label}{Environment.NewLine}{hint}" : label);
             return content;
@@ -93,6 +95,19 @@ public sealed class ToolOptions : ComboBox
 
     public static string Label(Enum option) => option switch
     {
+        TEdit5.Editor.Figure.Rectangle => Language.SelectionShape_Rectangle,
+        TEdit5.Editor.Figure.Ellipse => Language.SelectionShape_Ellipse,
+        TEdit5.Editor.Figure.Polygon => Language.SelectionShape_Polygon,
+        TEdit5.Editor.Figure.Arrow => Language.tool_arrow_title,
+        TEdit5.Editor.Figure.Cross or BrushShape.Cross => Language.tileentity_x,
+        TEdit5.Editor.Figure figure when Enum.TryParse<BrushShape>(figure.ToString(), out var tip) => Label(tip),
+        SelectionShape.Brush => Language.tool_brush_title,
+        WandMatch.Tile => Language.mask_section_tile,
+        WandMatch.Wall => Language.mask_section_wall,
+        WandMatch.TilePaint => Language.mask_section_tile_paint,
+        WandMatch.WallPaint => Language.mask_section_wall_paint,
+        WandMatch.Liquid => Language.mask_section_liquid_type,
+        WandMatch.Exact => Language.mask_preset_exact,
         MorphMode.SafeConvert => Language.MorphBiome_SafeConversion,
         MorphMode.GenerateBiome => Language.MorphBiome_DestructiveConversion,
         _ => Language.ResourceManager.GetString($"{option.GetType().Name}_{option}", Language.Culture)

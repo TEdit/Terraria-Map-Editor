@@ -38,7 +38,7 @@ internal sealed class DrawingHost(IMcpEditorHost vm)
             RectangleInt32? selection = vm.Selection.IsActive ? vm.Selection.SelectionArea : null;
             IReadOnlyList<SpriteSheet>? sheets = null;
             if (spec.Shape == "sprite") sheets = vm.SpriteSheets;
-            if (spec.Validate(world, selection, out var sprite, sheets) is string error) return new("failed", error, 0);
+            if (spec.Validate(world, selection, out var sprite, sheets, vm.Selection) is string error) return new("failed", error, 0);
             int changed = 0, visited = 0;
             string status = "succeeded";
             string? code = null;
@@ -59,7 +59,7 @@ internal sealed class DrawingHost(IMcpEditorHost vm)
                 else foreach (var point in spec.Points())
                 {
                     stop.Token.ThrowIfCancellationRequested();
-                    if (spec.Paint(world, vm.UndoManager, selection, point)) changed++;
+                    if (spec.Paint(world, vm.UndoManager, selection, point, vm.Selection)) changed++;
                     if (++visited % 256 == 0) await vm.YieldAsync();
                 }
             }

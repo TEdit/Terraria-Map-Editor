@@ -26,6 +26,7 @@
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageReference Include="Avalonia.Wayland" Version="12.2.2" />
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+    <PackageReference Include="QRCoder" Version="1.10.0" />
     <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.9" />
     <!-- ReactiveUI.Avalonia 12.1.9 floors Binding.Avalonia at 12.1.0, which is not binary compatible with the

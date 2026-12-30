@@ -58,6 +58,7 @@ public class BatchApi
             for (int y = area.Top; y < area.Bottom; y++)
             {
                 _context.CancellationToken.ThrowIfCancellationRequested();
+                if (!_selection.IsValid(x, y)) continue;
                 if (_world.ValidTileLocation(x, y))
                     callback(x, y);
 
@@ -259,6 +260,7 @@ public class BatchApi
             for (int y = area.Top; y < area.Bottom; y++)
             {
                 _context.CancellationToken.ThrowIfCancellationRequested();
+                if (!_selection.IsValid(x, y)) continue;
 
                 if (_world.ValidTileLocation(x, y))
                 {

@@ -8141,4 +8141,187 @@ Open a world with the system file picker (SAF) instead?</value>
   <data name="frame_text_yellow_with_white_ribbon" xml:space="preserve">
     <value>Yellow with White Ribbon</value>
   </data>
+  <data name="SelectionShape_Rectangle" xml:space="preserve">
+    <value>مستطيل</value>
+  </data>
+  <data name="SelectionShape_Ellipse" xml:space="preserve">
+    <value>قطع ناقص</value>
+  </data>
+  <data name="SelectionShape_Lasso" xml:space="preserve">
+    <value>تحديد حر</value>
+  </data>
+  <data name="SelectionShape_Polygon" xml:space="preserve">
+    <value>مضلع</value>
+  </data>
+  <data name="SelectionShape_Wand" xml:space="preserve">
+    <value>العصا السحرية</value>
+  </data>
+  <data name="SelectionShape_Move" xml:space="preserve">
+    <value>نقل التحديد</value>
+  </data>
+  <data name="SelectionCombine_Replace" xml:space="preserve">
+    <value>استبدال</value>
+  </data>
+  <data name="SelectionCombine_Add" xml:space="preserve">
+    <value>إضافة</value>
+  </data>
+  <data name="SelectionCombine_Subtract" xml:space="preserve">
+    <value>طرح</value>
+  </data>
+  <data name="SelectionCombine_Intersect" xml:space="preserve">
+    <value>تقاطع</value>
+  </data>
+  <data name="SelectionCombine_Xor" xml:space="preserve">
+    <value>الاختلاف</value>
+  </data>
+  <data name="SelectionAction_Invert" xml:space="preserve">
+    <value>عكس</value>
+  </data>
+  <data name="SelectionAction_Grow" xml:space="preserve">
+    <value>توسيع</value>
+  </data>
+  <data name="SelectionAction_Shrink" xml:space="preserve">
+    <value>تقليص</value>
+  </data>
+  <data name="SelectionAction_Border" xml:space="preserve">
+    <value>حدود</value>
+  </data>
+  <data name="SelectionAction_FromMask" xml:space="preserve">
+    <value>من الأقنعة</value>
+  </data>
+  <data name="selection_contiguous" xml:space="preserve">
+    <value>متجاور</value>
+  </data>
+  <data name="selection_radius" xml:space="preserve">
+    <value>نصف القطر</value>
+  </data>
+  <data name="selection_combine" xml:space="preserve">
+    <value>دمج التحديدات</value>
+  </data>
+  <data name="selection_polygon_hint" xml:space="preserve">
+    <value>انقر لإضافة نقاط. انقر بالزر الأيمن للإغلاق. اضغط Esc للإلغاء.</value>
+  </data>
+  <data name="Figure_RoundedRectangle" xml:space="preserve">
+    <value>مستطيل مستدير</value>
+  </data>
+  <data name="Figure_Diamond" xml:space="preserve">
+    <value>معيّن</value>
+  </data>
+  <data name="Figure_Trapezoid" xml:space="preserve">
+    <value>شبه منحرف</value>
+  </data>
+  <data name="Figure_DoubleStar" xml:space="preserve">
+    <value>نجمة مزدوجة</value>
+  </data>
+  <data name="Figure_SquareStar" xml:space="preserve">
+    <value>نجمة مربعة</value>
+  </data>
+  <data name="Figure_Pie" xml:space="preserve">
+    <value>قطاع دائري</value>
+  </data>
+  <data name="Figure_Segment" xml:space="preserve">
+    <value>قطعة دائرية</value>
+  </data>
+  <data name="Figure_Cog" xml:space="preserve">
+    <value>ترس</value>
+  </data>
+  <data name="Figure_Cloud" xml:space="preserve">
+    <value>سحابة</value>
+  </data>
+  <data name="Figure_BoxCallout" xml:space="preserve">
+    <value>فقاعة مستطيلة</value>
+  </data>
+  <data name="Figure_OvalCallout" xml:space="preserve">
+    <value>فقاعة بيضاوية</value>
+  </data>
+  <data name="Figure_Tear" xml:space="preserve">
+    <value>قطرة</value>
+  </data>
+  <data name="Figure_Heart" xml:space="preserve">
+    <value>قلب</value>
+  </data>
+  <data name="Figure_Spiral" xml:space="preserve">
+    <value>لولب</value>
+  </data>
+  <data name="Figure_QrCode" xml:space="preserve">
+    <value>رمز QR</value>
+  </data>
+  <data name="shape_points" xml:space="preserve">
+    <value>رؤوس</value>
+  </data>
+  <data name="shape_turns" xml:space="preserve">
+    <value>لفات</value>
+  </data>
+  <data name="shape_teeth" xml:space="preserve">
+    <value>أسنان</value>
+  </data>
+  <data name="shape_bubbles" xml:space="preserve">
+    <value>فقاعات</value>
+  </data>
+  <data name="shape_angle" xml:space="preserve">
+    <value>قوس °</value>
+  </data>
+  <data name="shape_hole" xml:space="preserve">
+    <value>فتحة %</value>
+  </data>
+  <data name="shape_corner" xml:space="preserve">
+    <value>زاوية %</value>
+  </data>
+  <data name="shape_qr_text" xml:space="preserve">
+    <value>أدخل نصًا أو رابطًا</value>
+  </data>
+  <data name="shape_qr_size" xml:space="preserve">
+    <value>الحد الأدنى {0} × {0} بلاطة. استخدم خلفية فارغة ومتباينة.</value>
+  </data>
+  <data name="palette_library" xml:space="preserve">
+    <value>إعدادات مسبقة</value>
+  </data>
+  <data name="palette_primary" xml:space="preserve">
+    <value>أساسي</value>
+  </data>
+  <data name="palette_secondary" xml:space="preserve">
+    <value>ثانوي</value>
+  </data>
+  <data name="palette_assign" xml:space="preserve">
+    <value>نسخ الأساسي إلى الثانوي</value>
+  </data>
+  <data name="palette_swap" xml:space="preserve">
+    <value>تبديل الفرش</value>
+  </data>
+  <data name="palette_name" xml:space="preserve">
+    <value>اسم الإعداد</value>
+  </data>
+  <data name="palette_save_brush" xml:space="preserve">
+    <value>حفظ الفرشاة</value>
+  </data>
+  <data name="palette_save_mask" xml:space="preserve">
+    <value>حفظ القناع</value>
+  </data>
+  <data name="palette_saved" xml:space="preserve">
+    <value>محفوظة</value>
+  </data>
+  <data name="palette_recent" xml:space="preserve">
+    <value>حديثة</value>
+  </data>
+  <data name="palette_unavailable" xml:space="preserve">
+    <value>غير متاح لهذا العالم أو لوضع الرسم.</value>
+  </data>
+  <data name="palette_use_secondary" xml:space="preserve">
+    <value>استخدام الثانوي للتعبئة وخلفية رمز QR</value>
+  </data>
+  <data name="shape_sides" xml:space="preserve">
+    <value>الأضلاع</value>
+  </data>
+  <data name="shape_skew" xml:space="preserve">
+    <value>الإمالة</value>
+  </data>
+  <data name="selection_adjust_hint" xml:space="preserve">
+    <value>عدد المربعات للتوسيع أو التقليص.</value>
+  </data>
+  <data name="shape_drag_hint" xml:space="preserve">
+    <value>اسحب للرسم. الأخضر للتدوير والذهبي للإمالة. Enter للتطبيق وEsc للإلغاء.</value>
+  </data>
+  <data name="shape_paint_hint" xml:space="preserve">
+    <value>اختر البلاط/الجدار أو الأسلاك أو السوائل.</value>
+  </data>
 </root>

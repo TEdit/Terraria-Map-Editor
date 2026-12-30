@@ -21,7 +21,8 @@ internal sealed class EditorPointerBindings
 
     internal static bool Applicable(string id, string tool) => id switch
     {
-        "selection.adjust.startpoint" or "selection.adjust.endpoint" => tool == "Selection",
+        "selection.adjust.startpoint" or "selection.adjust.endpoint" or "selection.replace" or "selection.add"
+            or "selection.subtract" or "selection.intersect" or "selection.xor" => tool == "Selection",
         "editor.draw.constrain" or "editor.draw.line" => tool != "Selection",
         "editor.wire.trace" => tool is "Brush" or "Pencil" or "Morph" or "Hammer",
         _ => true
@@ -30,10 +31,18 @@ internal sealed class EditorPointerBindings
     internal static KeyModifiers LogicalModifiers(string id) => id switch
     {
         "selection.adjust.startpoint" or "editor.draw.constrain" => KeyModifiers.Control,
-        "selection.adjust.endpoint" or "editor.draw.line" => KeyModifiers.Shift,
-        "editor.wire.trace" => KeyModifiers.Alt,
+        "selection.adjust.endpoint" => KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Alt,
+        "selection.add" or "editor.draw.line" => KeyModifiers.Shift,
+        "selection.subtract" or "editor.wire.trace" => KeyModifiers.Alt,
+        "selection.intersect" => KeyModifiers.Shift | KeyModifiers.Alt,
+        "selection.xor" => KeyModifiers.Control | KeyModifiers.Alt,
+        "selection.replace" => KeyModifiers.Control | KeyModifiers.Shift,
         _ => KeyModifiers.None
     };
+
+    internal KeyModifiers SelectionModifiers(KeyModifiers modifiers) =>
+        ResolveButton(ShortcutPointer.LeftClick, modifiers, "Selection") is { } id
+            ? LogicalModifiers(id) : KeyModifiers.None;
 
     private string? ResolveButton(ShortcutPointer pointer, KeyModifiers modifiers, string tool)
     {

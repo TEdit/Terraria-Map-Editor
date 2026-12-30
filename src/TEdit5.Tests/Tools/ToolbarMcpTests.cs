@@ -29,7 +29,7 @@ public class ToolbarMcpTests
 {
     // Active registrations, in order, from TEdit/ViewModel/ViewModelLocator.cs.
     private static readonly string[] WpfTools =
-        ["Paste", "Arrow", "Selection", "Picker", "Pencil", "Brush", "Hammer", "Fill", "Point", "Sprite2", "Morph"];
+        ["Paste", "Arrow", "Selection", "Picker", "Pencil", "Brush", "Shape", "Hammer", "Fill", "Point", "Sprite2", "Morph"];
 
     [Test, TestExecutor<HeadlessExecutor>]
     public async Task RegisteredToolbarEditsAreVisibleToAnInspectOnlyClient()
@@ -78,7 +78,7 @@ public class ToolbarMcpTests
             foreach (var b in buttons)
             {
                 (b.IsEffectivelyEnabled && b.IsEffectivelyVisible).ShouldBeTrue();
-                b.Content.ShouldBeOfType<PathIcon>().Data.ShouldNotBeNull();
+                b.GetVisualDescendants().OfType<PathIcon>().First().Data.ShouldNotBeNull();
                 string.IsNullOrWhiteSpace(AutomationProperties.GetName(b)).ShouldBeFalse();
             }
             void Click(Control control)
@@ -158,6 +158,12 @@ public class ToolbarMcpTests
             Stroke(20, 20);
             foreach (var item in await Region(19, 19, 3, 3)) Stone(item);
             Empty((await Region(22, 20))[0]);
+            Choose("Shape");
+            Stroke(65, 12, 72, 19);
+            Empty((await Region(65, 12))[0]);
+            tools.Drawing.Apply(doc);
+            Stone((await Region(65, 12))[0]);
+            Empty((await Region(68, 15))[0]);
 
             await Assert.That((await Snapshot("get_selection")).GetProperty("isActive").GetBoolean()).IsFalse();
             Choose("Selection");

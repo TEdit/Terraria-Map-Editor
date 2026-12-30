@@ -22,15 +22,19 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="models:ToolSlot">
-                <Button Width="32" Height="32" Margin="1" Padding="3"
+                <tools:ToolRailButton Width="32" Height="32" Margin="1" Padding="3"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                         Classes.active="{Binding Tool.IsActive, FallbackValue=False}"
                         IsEnabled="{Binding IsAvailable}"
                         Command="{Binding $parent[ItemsControl].((vm:ToolSelectionViewModel)DataContext).SetToolCommand}"
                         CommandParameter="{Binding Tool}"
                         ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ToolTip}" AutomationProperties.Name="{Binding Title}">
-                    <PathIcon Width="20" Height="20" Data="{Binding Name, Converter={x:Static tools:ToolSelectorView.Icon}}" />
-                </Button>
+                    <Grid Width="24" Height="24">
+                        <PathIcon Width="20" Height="20" Data="{Binding Name, Converter={x:Static tools:ToolSelectorView.Icon}}" />
+                        <PathIcon Width="7" Height="7" Data="M0,7 L7,0 7,7 Z" IsVisible="{Binding HasFlyout}"
+                                  HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-2,-2" />
+                    </Grid>
+                </tools:ToolRailButton>
             </DataTemplate>
         </ItemsControl.ItemTemplate>
     </ItemsControl>

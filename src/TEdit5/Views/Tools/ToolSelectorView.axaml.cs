@@ -14,6 +14,7 @@ public partial class ToolSelectorView : UserControl
         "Selection" => EditorIcons.Get("SelectObject24"),
         "Pencil" => EditorIcons.Get("Edit24"),
         "Brush" => EditorIcons.Get("PaintBrush24"),
+        "Shape" => EditorIcons.Get("SelectObject24"),
         "Paste" => EditorIcons.Get("ClipboardPaste24"),
         "Picker" => EditorIcons.Get("Eyedropper24"),
         "Hammer" => EditorIcons.Get("HammerIcon"),

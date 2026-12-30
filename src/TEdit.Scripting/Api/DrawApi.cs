@@ -55,7 +55,7 @@ public class DrawApi
     {
         RectangleInt32? selection = _selection.IsActive ? _selection.SelectionArea : null;
         _cancellation.ThrowIfCancellationRequested();
-        if (spec.Validate(_world, selection, out var sprite, _sprites.Sheets) is string error)
+        if (spec.Validate(_world, selection, out var sprite, _sprites.Sheets, _selection) is string error)
             throw new ArgumentException(string.Format(Editor.EditorText.Get("scripting_drawing_rejected"), error));
         if (sprite != null)
         {
@@ -66,7 +66,7 @@ public class DrawApi
         foreach (var point in spec.Points())
         {
             _cancellation.ThrowIfCancellationRequested();
-            if (spec.Paint(_world, _undo, selection, point)) changed++;
+            if (spec.Paint(_world, _undo, selection, point, _selection)) changed++;
         }
         return changed;
     }

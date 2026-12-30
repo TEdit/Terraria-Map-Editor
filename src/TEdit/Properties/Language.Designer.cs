@@ -15676,6 +15676,207 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Rectangle
+        /// </summary>
+        public static string SelectionShape_Rectangle {
+            get {
+                return ResourceManager.GetString("SelectionShape_Rectangle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ellipse
+        /// </summary>
+        public static string SelectionShape_Ellipse {
+            get {
+                return ResourceManager.GetString("SelectionShape_Ellipse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Lasso
+        /// </summary>
+        public static string SelectionShape_Lasso {
+            get {
+                return ResourceManager.GetString("SelectionShape_Lasso", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Polygon
+        /// </summary>
+        public static string SelectionShape_Polygon {
+            get {
+                return ResourceManager.GetString("SelectionShape_Polygon", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Magic wand
+        /// </summary>
+        public static string SelectionShape_Wand {
+            get {
+                return ResourceManager.GetString("SelectionShape_Wand", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Move selection
+        /// </summary>
+        public static string SelectionShape_Move {
+            get {
+                return ResourceManager.GetString("SelectionShape_Move", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Replace
+        /// </summary>
+        public static string SelectionCombine_Replace {
+            get {
+                return ResourceManager.GetString("SelectionCombine_Replace", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Add
+        /// </summary>
+        public static string SelectionCombine_Add {
+            get {
+                return ResourceManager.GetString("SelectionCombine_Add", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Subtract
+        /// </summary>
+        public static string SelectionCombine_Subtract {
+            get {
+                return ResourceManager.GetString("SelectionCombine_Subtract", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Intersect
+        /// </summary>
+        public static string SelectionCombine_Intersect {
+            get {
+                return ResourceManager.GetString("SelectionCombine_Intersect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Difference
+        /// </summary>
+        public static string SelectionCombine_Xor {
+            get {
+                return ResourceManager.GetString("SelectionCombine_Xor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Invert
+        /// </summary>
+        public static string SelectionAction_Invert {
+            get {
+                return ResourceManager.GetString("SelectionAction_Invert", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Grow
+        /// </summary>
+        public static string SelectionAction_Grow {
+            get {
+                return ResourceManager.GetString("SelectionAction_Grow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Shrink
+        /// </summary>
+        public static string SelectionAction_Shrink {
+            get {
+                return ResourceManager.GetString("SelectionAction_Shrink", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Border
+        /// </summary>
+        public static string SelectionAction_Border {
+            get {
+                return ResourceManager.GetString("SelectionAction_Border", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to From masks
+        /// </summary>
+        public static string SelectionAction_FromMask {
+            get {
+                return ResourceManager.GetString("SelectionAction_FromMask", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Contiguous
+        /// </summary>
+        public static string selection_contiguous {
+            get {
+                return ResourceManager.GetString("selection_contiguous", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Radius
+        /// </summary>
+        public static string selection_radius {
+            get {
+                return ResourceManager.GetString("selection_radius", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Combine selections
+        /// </summary>
+        public static string selection_combine {
+            get {
+                return ResourceManager.GetString("selection_combine", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Click to add points. Right-click to close. Esc cancels.
+        /// </summary>
+        public static string selection_polygon_hint {
+            get {
+                return ResourceManager.GetString("selection_polygon_hint", resourceCulture);
+            }
+        }
+
+        public static string frame_text_filled => ResourceManager.GetString("frame_text_filled", resourceCulture);
+        public static string shape_qr_text => ResourceManager.GetString("shape_qr_text", resourceCulture);
+        public static string shape_qr_size => ResourceManager.GetString("shape_qr_size", resourceCulture);
+        public static string palette_library => ResourceManager.GetString("palette_library", resourceCulture);
+        public static string palette_primary => ResourceManager.GetString("palette_primary", resourceCulture);
+        public static string palette_secondary => ResourceManager.GetString("palette_secondary", resourceCulture);
+        public static string palette_assign => ResourceManager.GetString("palette_assign", resourceCulture);
+        public static string palette_swap => ResourceManager.GetString("palette_swap", resourceCulture);
+        public static string palette_name => ResourceManager.GetString("palette_name", resourceCulture);
+        public static string palette_save_brush => ResourceManager.GetString("palette_save_brush", resourceCulture);
+        public static string palette_save_mask => ResourceManager.GetString("palette_save_mask", resourceCulture);
+        public static string palette_saved => ResourceManager.GetString("palette_saved", resourceCulture);
+        public static string palette_recent => ResourceManager.GetString("palette_recent", resourceCulture);
+        public static string palette_unavailable => ResourceManager.GetString("palette_unavailable", resourceCulture);
+        public static string palette_use_secondary => ResourceManager.GetString("palette_use_secondary", resourceCulture);
+        public static string shape_sides => ResourceManager.GetString("shape_sides", resourceCulture);
+        public static string shape_skew => ResourceManager.GetString("shape_skew", resourceCulture);
+        public static string selection_adjust_hint => ResourceManager.GetString("selection_adjust_hint", resourceCulture);
+        public static string shape_drag_hint => ResourceManager.GetString("shape_drag_hint", resourceCulture);
+        public static string shape_paint_hint => ResourceManager.GetString("shape_paint_hint", resourceCulture);
+
+        /// <summary>
         ///   Looks up a localized string similar to Selection.
         /// </summary>
         public static string tool_selection_title {

@@ -160,7 +160,8 @@ internal static class QueryPanels
                 var query = picker.Snapshot();
                 bool sort = distance.IsChecked == true;
                 RectangleInt32? area = selection.IsChecked == true ? document.Selection.SelectionArea : null;
-                var results = await Task.Run(() => query.Find(document.World, sort, area));
+                var shape = area.HasValue ? document.Selection.Shape : null;
+                var results = await Task.Run(() => query.Find(document.World, sort, area, shape));
                 if (query.ForContentVersion() == query) state.Results = results;
             }
             catch (Exception error) { summary.Text = error.Message; }

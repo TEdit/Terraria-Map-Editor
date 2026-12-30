@@ -33,18 +33,23 @@ public abstract partial class DocumentTool(string name, string tooltip, EditorTo
     [Reactive] private bool _isActive;
     internal DocumentViewModel? Document { get; set; }
     private bool _pressed;
+    private int _historyStart;
+    private PaletteEntry? _stroke;
     internal bool IsPressed => _pressed;
     internal EditorTool? Tool => tool;
     private KeyModifiers _modifiers;
 
-    private ToolInput Input(Point point, bool left, bool right)
+    private ToolInput Input(Point point, bool left, bool right) =>
+        new(new((int)point.X, (int)point.Y), left, right, ToToolModifiers(_modifiers));
+
+    internal static ToolModifiers ToToolModifiers(KeyModifiers modifiers)
     {
         ToolModifiers keys = ToolModifiers.None;
-        if (_modifiers.HasFlag(KeyModifiers.Shift)) keys |= ToolModifiers.Shift;
-        if (_modifiers.HasFlag(KeyModifiers.Control)) keys |= ToolModifiers.Control;
-        if (_modifiers.HasFlag(KeyModifiers.Alt)) keys |= ToolModifiers.Alt;
-        if (_modifiers.HasFlag(KeyModifiers.Meta)) keys |= ToolModifiers.Meta;
-        return new(new((int)point.X, (int)point.Y), left, right, keys);
+        if (modifiers.HasFlag(KeyModifiers.Shift)) keys |= ToolModifiers.Shift;
+        if (modifiers.HasFlag(KeyModifiers.Control)) keys |= ToolModifiers.Control;
+        if (modifiers.HasFlag(KeyModifiers.Alt)) keys |= ToolModifiers.Alt;
+        if (modifiers.HasFlag(KeyModifiers.Meta)) keys |= ToolModifiers.Meta;
+        return keys;
     }
 
     public void Press(WorldEditor editor, PointerPoint buttons, Point point, KeyModifiers modifiers = KeyModifiers.None) =>
@@ -53,17 +58,24 @@ public abstract partial class DocumentTool(string name, string tooltip, EditorTo
     internal void Start(WorldEditor editor, Point point, bool left, bool right, KeyModifiers modifiers = KeyModifiers.None)
     {
         if (Document is not { Operation: null, Paste: null } doc || !IsActive || editor != doc.WorldEditor ||
-            !(left || right) || point.X < 0 || point.Y < 0 || !doc.World.ValidTileLocation((int)point.X, (int)point.Y)) return;
+            !(left || right)) return;
+        if ((point.X < 0 || point.Y < 0 || !doc.World.ValidTileLocation((int)point.X, (int)point.Y)) &&
+            !(this is ShapeTool && doc.ToolSelection.Drawing.Active)) return;
         if (left && modifiers.HasFlag(KeyModifiers.Alt) && this is PencilTool or AreaTool)
         {
             doc.ToolSelection.TraceWire(new((int)point.X, (int)point.Y));
             return;
         }
+        if (!_pressed && this is BrushTool or PencilTool or FillTool)
+        {
+            _historyStart = doc.UndoManager.CurrentIndex;
+            _stroke = doc.ToolSelection.Library.Current();
+        }
         _pressed = true;
         _modifiers = modifiers;
         if (Tool is Core.PointTool) doc.Session.Tools.PointName = doc.ToolSelection.SelectedPoint?.Name;
         Tool?.Start(doc.Session, Input(point, left, right));
-        OnPress(right);
+        OnPress(doc, point, right);
     }
 
     public void Move(WorldEditor editor, PointerPoint buttons, Point point, KeyModifiers modifiers = KeyModifiers.None) =>
@@ -74,6 +86,7 @@ public abstract partial class DocumentTool(string name, string tooltip, EditorTo
         if (!_pressed || Document is not { Operation: null } doc || editor != doc.WorldEditor) return;
         if (!left && !right) { Finish(); return; }
         if (modifiers.HasValue) _modifiers = modifiers.Value;
+        if (left) OnDrag(doc, point, _modifiers);
         if (point.X >= 0 && point.Y >= 0 && doc.World.ValidTileLocation((int)point.X, (int)point.Y))
             Tool?.Drag(doc.Session, Input(point, left, right));
     }
@@ -96,13 +109,17 @@ public abstract partial class DocumentTool(string name, string tooltip, EditorTo
         _pressed = false;
         Tool?.Finish();
         if (Document is not { } doc) return;
+        if (_stroke != null && doc.UndoManager.CurrentIndex > _historyStart)
+            doc.ToolSelection.Library.RecordEdit(_stroke);
+        _stroke = null;
         if (releasedEditor == doc.WorldEditor && IsActive && doc.Operation == null && doc.Paste == null &&
             point.X >= 0 && point.Y >= 0 && doc.World.ValidTileLocation((int)point.X, (int)point.Y))
             OnRelease(doc, new((int)point.X, (int)point.Y));
     }
 
     protected virtual void OnRelease(DocumentViewModel doc, Vector2Int32 tile) { }
-    protected virtual void OnPress(bool right) { }
+    protected virtual void OnPress(DocumentViewModel doc, Point point, bool right) { }
+    protected virtual void OnDrag(DocumentViewModel doc, Point point, KeyModifiers modifiers) { }
 }
 
 public sealed class PasteTool() : DocumentTool("Paste", Language.tool_paste_title);
@@ -111,7 +128,7 @@ public sealed class ArrowTool() : DocumentTool("Arrow", Language.tool_arrow_titl
 {
     private bool _inspect;
 
-    protected override void OnPress(bool right) => _inspect = right;
+    protected override void OnPress(DocumentViewModel doc, Point point, bool right) => _inspect = right;
 
     protected override void OnRelease(DocumentViewModel doc, Vector2Int32 tile)
     {

@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using ReactiveUI;
 using TEdit.Editor.Clipboard;
 using TEdit.Editor.Session;
+using TEdit.Editor.Undo;
 using TEdit.Geometry;
 
 namespace TEdit.Editor.Interaction;
@@ -26,6 +27,15 @@ public class PasteState : ReactiveObject
     }
 
     public ClipboardBuffer Buffer => _buffer;
+    public Selection Selection => _document.Selection;
+    private bool _limitToSelection;
+    public bool LimitToSelection
+    {
+        get => _limitToSelection;
+        set => this.RaiseAndSetIfChanged(ref _limitToSelection, value);
+    }
+    public SelectionRegion? PreviewRegion() => Buffer.WritableRegion(_document.World, new(X, Y), Options,
+        LimitToSelection ? _document.Selection.Region : null, Width, Height);
     public PasteOptions Options { get; }
     public int Width
     {
@@ -85,8 +95,16 @@ public class PasteState : ReactiveObject
         int height = Math.Min(Height, _document.World.TilesHigh - y);
         int width = Math.Min(Width, _document.World.TilesWide - x);
         var buffer = SizedBuffer;
-        _document.Selection.IsActive = false;
-        buffer.Paste(_document.World, new(x, y), _document.UndoManager, Options, label);
+        var selection = _document.Selection;
+        var before = SelectionHistoryState.Capture(selection);
+        int index = _document.UndoManager.CurrentIndex;
+        buffer.Paste(_document.World, new(x, y), _document.UndoManager, Options, label,
+            LimitToSelection ? selection.Region : null);
+        if (!LimitToSelection && before.IsActive && _document.UndoManager.CurrentIndex > index)
+        {
+            selection.IsActive = false;
+            _document.UndoManager.History[index].PasteSelection = new(selection, before, SelectionHistoryState.Capture(selection));
+        }
         // ClipboardBuffer starts the undo commit. Wait for the queued write before releasing the operation.
         await _document.UndoManager.SaveUndoAsync(label);
         _document.NotifyRegion(x, y, height, width);

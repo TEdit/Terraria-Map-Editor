@@ -25,9 +25,11 @@ public static class TerrainTools
                 ? RectangleInt32.Intersect(doc.Selection.SelectionArea, bounds) : bounds;
         }
 
+        public bool Includes(int x, int y) => !selection || document.Selection.IsValid(x, y);
+
         public void Set(int x, int y, Tile tile)
         {
-            if (document.World.Tiles[x, y] == tile) return;
+            if (!Includes(x, y) || document.World.Tiles[x, y] == tile) return;
             if (undo) document.UndoManager.SaveTile(x, y);
             document.World.Tiles[x, y] = tile;
             _changed = true;
@@ -91,7 +93,7 @@ public static class TerrainTools
             for (int y = area.Top; y < area.Bottom; y++)
             {
                 var tile = world.Tiles[x, y];
-                if (Blocked(x, y) || options.ProtectSupports && (!options.TilesOnly || tile.IsActive) && Support(x, y)) continue;
+                if (!edit.Includes(x, y) || Blocked(x, y) || options.ProtectSupports && (!options.TilesOnly || tile.IsActive) && Support(x, y)) continue;
                 bool empty = !tile.IsActive && (options.CountLiquids || !tile.HasLiquid) &&
                     (options.CountWalls || tile.Wall == 0 && !tile.HasWire);
                 if (options.Percent < 100 && (options.ChanceForAll || empty) && rng.Next(100) >= options.Percent) continue;
@@ -254,6 +256,7 @@ public static class TerrainTools
             if ((x - area.Left) % 32 == 31) await doc.ReportProgressAsync(x - area.Left, area.Width);
             for (int y = area.Top; y < area.Bottom; y++)
             {
+                if (!edit.Includes(x, y)) continue;
                 bool removeWall = walls.Contains(tiles[x, y].Wall);
                 if (wallsOnly && !removeWall) continue;
                 var tile = tiles[x, y];
@@ -304,7 +307,7 @@ public static class TerrainTools
         bool Eligible(int x, int y)
         {
             if (x < area.Left || x >= area.Right || y < area.Top || y >= area.Bottom) return false;
-            if (visited[x - area.Left, y - area.Top]) return false;
+            if (!edit.Includes(x, y) || visited[x - area.Left, y - area.Top]) return false;
             visited[x - area.Left, y - area.Top] = true;
             var tile = doc.World.Tiles[x, y];
             if (!tile.IsActive || !(tile.Type is 0 or 1 or 25 or 53 or 59 or 112 or 116 or 117 or

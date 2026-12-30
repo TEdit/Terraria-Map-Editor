@@ -8,6 +8,7 @@ namespace TEdit.Editor.Interaction;
 
 public sealed class ToolSettings(TilePicker picker, BrushSettings brush) : ReactiveObject
 {
+    public SelectionOptions Selection { get; } = new();
     public MorphToolOptions Morph { get; } = new();
     public string? PointName { get; set; }
     public Func<long> TickCount { get; init; } = () => Environment.TickCount64;
@@ -22,6 +23,7 @@ public sealed class ToolSettings(TilePicker picker, BrushSettings brush) : React
     public void Select(EditorTool? tool)
     {
         if (ReferenceEquals(_selected, tool)) return;
+        Selection.CancelPolygon();
         _selected = tool;
         CancelRoute();
         IsBrush = tool is BrushTool;

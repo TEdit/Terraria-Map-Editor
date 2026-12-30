@@ -8141,4 +8141,187 @@ Open a world with the system file picker (SAF) instead?</value>
   <data name="frame_text_yellow_with_white_ribbon" xml:space="preserve">
     <value>Yellow with White Ribbon</value>
   </data>
+  <data name="SelectionShape_Rectangle" xml:space="preserve">
+    <value>Rettangolo</value>
+  </data>
+  <data name="SelectionShape_Ellipse" xml:space="preserve">
+    <value>Ellisse</value>
+  </data>
+  <data name="SelectionShape_Lasso" xml:space="preserve">
+    <value>Lazo</value>
+  </data>
+  <data name="SelectionShape_Polygon" xml:space="preserve">
+    <value>Poligono</value>
+  </data>
+  <data name="SelectionShape_Wand" xml:space="preserve">
+    <value>Bacchetta magica</value>
+  </data>
+  <data name="SelectionShape_Move" xml:space="preserve">
+    <value>Sposta selezione</value>
+  </data>
+  <data name="SelectionCombine_Replace" xml:space="preserve">
+    <value>Sostituisci</value>
+  </data>
+  <data name="SelectionCombine_Add" xml:space="preserve">
+    <value>Aggiungi</value>
+  </data>
+  <data name="SelectionCombine_Subtract" xml:space="preserve">
+    <value>Sottrai</value>
+  </data>
+  <data name="SelectionCombine_Intersect" xml:space="preserve">
+    <value>Interseca</value>
+  </data>
+  <data name="SelectionCombine_Xor" xml:space="preserve">
+    <value>Differenza</value>
+  </data>
+  <data name="SelectionAction_Invert" xml:space="preserve">
+    <value>Inverti</value>
+  </data>
+  <data name="SelectionAction_Grow" xml:space="preserve">
+    <value>Espandi</value>
+  </data>
+  <data name="SelectionAction_Shrink" xml:space="preserve">
+    <value>Riduci</value>
+  </data>
+  <data name="SelectionAction_Border" xml:space="preserve">
+    <value>Bordo</value>
+  </data>
+  <data name="SelectionAction_FromMask" xml:space="preserve">
+    <value>Da maschere</value>
+  </data>
+  <data name="selection_contiguous" xml:space="preserve">
+    <value>Contiguo</value>
+  </data>
+  <data name="selection_radius" xml:space="preserve">
+    <value>Raggio</value>
+  </data>
+  <data name="selection_combine" xml:space="preserve">
+    <value>Combina selezioni</value>
+  </data>
+  <data name="selection_polygon_hint" xml:space="preserve">
+    <value>Clic per aggiungere punti. Clic destro per chiudere. Esc per annullare.</value>
+  </data>
+  <data name="Figure_RoundedRectangle" xml:space="preserve">
+    <value>Rettangolo arrotondato</value>
+  </data>
+  <data name="Figure_Diamond" xml:space="preserve">
+    <value>Rombo</value>
+  </data>
+  <data name="Figure_Trapezoid" xml:space="preserve">
+    <value>Trapezio</value>
+  </data>
+  <data name="Figure_DoubleStar" xml:space="preserve">
+    <value>Stella doppia</value>
+  </data>
+  <data name="Figure_SquareStar" xml:space="preserve">
+    <value>Stella quadrata</value>
+  </data>
+  <data name="Figure_Pie" xml:space="preserve">
+    <value>Settore</value>
+  </data>
+  <data name="Figure_Segment" xml:space="preserve">
+    <value>Segmento</value>
+  </data>
+  <data name="Figure_Cog" xml:space="preserve">
+    <value>Ingranaggio</value>
+  </data>
+  <data name="Figure_Cloud" xml:space="preserve">
+    <value>Nuvola</value>
+  </data>
+  <data name="Figure_BoxCallout" xml:space="preserve">
+    <value>Fumetto rettangolare</value>
+  </data>
+  <data name="Figure_OvalCallout" xml:space="preserve">
+    <value>Fumetto ovale</value>
+  </data>
+  <data name="Figure_Tear" xml:space="preserve">
+    <value>Goccia</value>
+  </data>
+  <data name="Figure_Heart" xml:space="preserve">
+    <value>Cuore</value>
+  </data>
+  <data name="Figure_Spiral" xml:space="preserve">
+    <value>Spirale</value>
+  </data>
+  <data name="Figure_QrCode" xml:space="preserve">
+    <value>Codice QR</value>
+  </data>
+  <data name="shape_points" xml:space="preserve">
+    <value>Punte</value>
+  </data>
+  <data name="shape_turns" xml:space="preserve">
+    <value>Giri</value>
+  </data>
+  <data name="shape_teeth" xml:space="preserve">
+    <value>Denti</value>
+  </data>
+  <data name="shape_bubbles" xml:space="preserve">
+    <value>Bolle</value>
+  </data>
+  <data name="shape_angle" xml:space="preserve">
+    <value>Arco °</value>
+  </data>
+  <data name="shape_hole" xml:space="preserve">
+    <value>Foro %</value>
+  </data>
+  <data name="shape_corner" xml:space="preserve">
+    <value>Angolo %</value>
+  </data>
+  <data name="shape_qr_text" xml:space="preserve">
+    <value>Inserisci testo o URL</value>
+  </data>
+  <data name="shape_qr_size" xml:space="preserve">
+    <value>Almeno {0} × {0} blocchi. Usa uno sfondo uniforme e a contrasto.</value>
+  </data>
+  <data name="palette_library" xml:space="preserve">
+    <value>Predefiniti</value>
+  </data>
+  <data name="palette_primary" xml:space="preserve">
+    <value>Primario</value>
+  </data>
+  <data name="palette_secondary" xml:space="preserve">
+    <value>Secondario</value>
+  </data>
+  <data name="palette_assign" xml:space="preserve">
+    <value>Copia primario in secondario</value>
+  </data>
+  <data name="palette_swap" xml:space="preserve">
+    <value>Scambia pennelli</value>
+  </data>
+  <data name="palette_name" xml:space="preserve">
+    <value>Nome predefinito</value>
+  </data>
+  <data name="palette_save_brush" xml:space="preserve">
+    <value>Salva pennello</value>
+  </data>
+  <data name="palette_save_mask" xml:space="preserve">
+    <value>Salva maschera</value>
+  </data>
+  <data name="palette_saved" xml:space="preserve">
+    <value>Salvati</value>
+  </data>
+  <data name="palette_recent" xml:space="preserve">
+    <value>Recenti</value>
+  </data>
+  <data name="palette_unavailable" xml:space="preserve">
+    <value>Non disponibile in questo mondo o in questa modalità.</value>
+  </data>
+  <data name="palette_use_secondary" xml:space="preserve">
+    <value>Usa il secondario per riempimenti e sfondi QR</value>
+  </data>
+  <data name="shape_sides" xml:space="preserve">
+    <value>Lati</value>
+  </data>
+  <data name="shape_skew" xml:space="preserve">
+    <value>Inclinazione</value>
+  </data>
+  <data name="selection_adjust_hint" xml:space="preserve">
+    <value>Numero di blocchi da aggiungere o togliere al bordo.</value>
+  </data>
+  <data name="shape_drag_hint" xml:space="preserve">
+    <value>Trascina per disegnare. Verde per ruotare, oro per inclinare. Invio applica, Esc annulla.</value>
+  </data>
+  <data name="shape_paint_hint" xml:space="preserve">
+    <value>Scegli blocco/parete, filo o liquido.</value>
+  </data>
 </root>

@@ -159,7 +159,8 @@ public partial class GenerateApi
     /// </summary>
     public int ForestInSelection(string[] types, double density = 0.15)
     {
-        if (!_selection.IsActive)
+        // Forest operates on a rectangle and can place branching trees across holes.
+        if (!_selection.IsActive || _selection is Selection { Region.IsRectangle: false })
             return 0;
 
         var area = _selection.SelectionArea;

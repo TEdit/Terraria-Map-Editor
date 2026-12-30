@@ -265,7 +265,9 @@ public static class Fill
         }
     }
 
-    public static IEnumerable<Vector2Int32> FillPolygon(IList<Vector2Int32> points)
+    public static IEnumerable<Vector2Int32> FillPolygon(IList<Vector2Int32> points) => FillPolygon(points, null);
+
+    public static IEnumerable<Vector2Int32> FillPolygon(IList<Vector2Int32> points, RectangleInt32? clip)
     {
         if (points == null || points.Count < 3)
             yield break;
@@ -281,6 +283,12 @@ public static class Fill
             int py = points[i].Y;
             if (py < yMin) yMin = py;
             if (py > yMax) yMax = py;
+        }
+
+        if (clip is { } bounds)
+        {
+            yMin = Math.Max(yMin, bounds.Top);
+            yMax = Math.Min(yMax, bounds.Bottom - 1);
         }
 
         // Scan line from min to max
@@ -321,7 +329,9 @@ public static class Fill
             // Fill between pairs of intersections
             for (int i = 0; i < intersectionCount - 1; i += 2)
             {
-                for (int x = intersectionsX[i]; x <= intersectionsX[i + 1]; x++)
+                int start = Math.Max(intersectionsX[i], clip?.Left ?? int.MinValue);
+                int end = Math.Min(intersectionsX[i + 1], clip?.Right - 1 ?? int.MaxValue);
+                for (int x = start; x <= end; x++)
                 {
                     yield return new Vector2Int32(x, y);
                 }

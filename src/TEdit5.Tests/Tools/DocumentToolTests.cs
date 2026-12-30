@@ -369,7 +369,7 @@ public class DocumentToolTests
     }
 
     [Test, TestExecutor<HeadlessExecutor>]
-    public async Task ControlAndShiftAdjustSelectionCornersWithUndo()
+    public async Task SelectionCornerShortcutsAdjustWithUndo()
     {
         using var model = WindowModel();
         var doc = model.SelectedDocument!;
@@ -385,7 +385,8 @@ public class DocumentToolTests
         select.Finish();
         await Assert.That(doc.Selection.SelectionArea.Width).IsEqualTo(5);
         await Assert.That(doc.Selection.SelectionArea.Height).IsEqualTo(4);
-        select.Start(doc.WorldEditor, new(10, 10), true, false, KeyModifiers.Shift);
+        select.Start(doc.WorldEditor, new(10, 10), true, false,
+            KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Alt);
         select.Finish();
         await Assert.That(doc.Selection.SelectionArea.Width).IsEqualTo(7);
         await Assert.That(doc.Selection.SelectionArea.Height).IsEqualTo(6);

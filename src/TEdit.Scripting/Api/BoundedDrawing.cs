@@ -15,7 +15,7 @@ internal sealed record DrawingSpec(string Shape, int X, int Y, int EndX, int End
 {
     internal const int PixelBudget = 65536;
     internal string? Validate(World world, RectangleInt32? selection, out SpriteItem? sprite,
-        IReadOnlyList<SpriteSheet>? sheets = null)
+        IReadOnlyList<SpriteSheet>? sheets = null, ISelection? cells = null)
     {
         sprite = null;
         if (SelectionOnly && selection == null) return "no_selection";
@@ -24,7 +24,7 @@ internal sealed record DrawingSpec(string Shape, int X, int Y, int EndX, int End
         if (Layer == "wall" && Material > version.MaxWallId ||
             Layer == "tile" && (Material > version.MaxTileId || Material == (int)TileType.IceByRod))
             return "unsupported_material";
-        if (Shape == "sprite") return ValidateSprite(world, selection, out sprite, sheets);
+        if (Shape == "sprite") return ValidateSprite(world, selection, out sprite, sheets, cells);
         if (!world.ValidTileLocation(EndX, EndY)) return "invalid_bounds";
         if (Thickness is < 1 or > 32) return "drawing_limit";
         if (Shape == "line")
@@ -53,7 +53,7 @@ internal sealed record DrawingSpec(string Shape, int X, int Y, int EndX, int End
     }
 
     private string? ValidateSprite(World world, RectangleInt32? selection, out SpriteItem? sprite,
-        IReadOnlyList<SpriteSheet>? sheets)
+        IReadOnlyList<SpriteSheet>? sheets, ISelection? cells)
     {
         sprite = SpriteApi.FindStyle(sheets, Material, Style);
         if (sprite == null) return "unknown_sprite";
@@ -63,7 +63,7 @@ internal sealed record DrawingSpec(string Shape, int X, int Y, int EndX, int End
         for (int y = Y; y < Y + height; y++)
         for (int x = X; x < X + width; x++)
         {
-            if (SelectionOnly && !selection!.Value.Contains(x, y)) return "outside_selection";
+            if (SelectionOnly && (!selection!.Value.Contains(x, y) || cells?.IsValid(x, y) == false)) return "outside_selection";
             if (world.Tiles[x, y].IsActive) return "occupied";
         }
         return null;
@@ -107,9 +107,9 @@ internal sealed record DrawingSpec(string Shape, int X, int Y, int EndX, int End
         return dx * dx + dy * dy <= area * area;
     }
 
-    internal bool Paint(World world, IUndoManager undo, RectangleInt32? selection, Vector2Int32 point)
+    internal bool Paint(World world, IUndoManager undo, RectangleInt32? selection, Vector2Int32 point, ISelection? cells = null)
     {
-        if (SelectionOnly && !selection!.Value.Contains(point.X, point.Y)) return false;
+        if (SelectionOnly && (!selection!.Value.Contains(point.X, point.Y) || cells?.IsValid(point) == false)) return false;
         ref var tile = ref world.Tiles[point.X, point.Y];
         if (Layer == "tile" && tile.IsActive && IsFramed(world, tile.Type)) return false;
         if (MatchId != -1 && (Layer == "tile" ? !tile.IsActive || tile.Type != MatchId : tile.Wall != MatchId)) return false;

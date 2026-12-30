@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:TEdit.Properties"
+             xmlns:vm="using:TEdit5.ViewModels"
+             x:Class="TEdit5.Views.Tools.BrushLibraryView"
+             x:DataType="vm:ToolSelectionViewModel" Width="368">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Entry" x:DataType="vm:PaletteEntry">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="0,2">
+                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="LoadEntry"
+                        ToolTip.Tip="{Binding Label}" Padding="5,3">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <PathIcon IsVisible="{Binding IsBrush}" Data="{StaticResource PaintBrush24}" Width="15" Height="15" />
+                        <TextBlock IsVisible="{Binding !IsBrush}" Text="{x:Static p:Language.tool_paint_mask}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </Button>
+                <Button Grid.Column="1" IsVisible="{Binding IsBrush}" Click="AssignEntry" Content="{x:Static p:Language.palette_secondary}" />
+                <Button Grid.Column="2" IsVisible="{Binding HasRecentMask}" Click="LoadRecentMask" Content="{x:Static p:Language.tool_paint_mask}" />
+                <Button Grid.Column="2" IsVisible="{Binding IsSaved}" Click="RemoveEntry"
+                        AutomationProperties.Name="{x:Static p:Language.common_remove}" ToolTip.Tip="{x:Static p:Language.common_remove}">
+                    <PathIcon Data="{StaticResource Delete20}" Width="15" Height="15" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="5" ColumnSpacing="9">
+            <TextBlock FontWeight="SemiBold" Text="{x:Static p:Language.palette_primary}" />
+            <TextBlock Grid.Column="1" Name="Primary" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            <TextBlock Grid.Row="1" FontWeight="SemiBold" Text="{x:Static p:Language.palette_secondary}" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Library.SecondaryLabel}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Library.SecondaryLabel}" />
+            <Button Name="Swap" Grid.Column="2" Grid.RowSpan="2" Click="SwapBrushes" IsEnabled="{Binding Library.CanSwap}"
+                    ToolTip.Tip="{x:Static p:Language.palette_swap}" AutomationProperties.Name="{x:Static p:Language.palette_swap}">
+                <PathIcon Data="{StaticResource ArrowSwap20}" Width="16" Height="16" />
+            </Button>
+        </Grid>
+        <Button Name="Assign" Click="CopyPrimary" Content="{x:Static p:Language.palette_assign}" HorizontalAlignment="Stretch" />
+        <Panel IsVisible="{Binding ShowShape}">
+            <CheckBox IsVisible="{Binding Drawing.CanUseSecondary}" IsChecked="{Binding Drawing.UseSecondary, Mode=TwoWay}" IsEnabled="{Binding Library.CanToggleSecondary}">
+                <TextBlock Text="{x:Static p:Language.palette_use_secondary}" TextWrapping="Wrap" />
+            </CheckBox>
+        </Panel>
+        <Separator />
+        <TextBox Name="PresetName" PlaceholderText="{x:Static p:Language.palette_name}" MaxLength="64"
+                 AutomationProperties.Name="{x:Static p:Language.palette_name}" />
+        <WrapPanel>
+            <Button Name="SaveBrush" Click="SaveBrushClick" Content="{x:Static p:Language.palette_save_brush}" Margin="0,0,5,0" />
+            <Button Click="SaveMaskClick" Content="{x:Static p:Language.palette_save_mask}" />
+        </WrapPanel>
+        <TextBlock Name="Unavailable" IsVisible="False" Text="{x:Static p:Language.palette_unavailable}" TextWrapping="Wrap" />
+        <TabControl Name="Lists" Padding="0">
+            <TabItem Header="{x:Static p:Language.palette_saved}">
+                <ScrollViewer MaxHeight="172">
+                    <ItemsControl ItemsSource="{Binding Library.Saved}" ItemTemplate="{StaticResource Entry}" />
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{x:Static p:Language.palette_recent}">
+                <ScrollViewer MaxHeight="172">
+                    <ItemsControl ItemsSource="{Binding Library.Recent}" ItemTemplate="{StaticResource Entry}" />
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </StackPanel>
+</UserControl>

@@ -53,47 +53,6 @@ public abstract class EditorTool(string label)
     protected abstract void OnTile(EditorSession doc, Vector2Int32 tile, bool left, bool right, bool start);
 }
 
-public sealed class SelectTool() : EditorTool(EditorText.Get("tool_selection_title"))
-{
-    private SelectionHistoryState _before;
-    private Vector2Int32 _anchor;
-    private bool _adjustStart;
-    private bool _adjustEnd;
-
-    protected override void OnTile(EditorSession doc, Vector2Int32 tile, bool left, bool right, bool start)
-    {
-        if (start)
-        {
-            _before = SelectionHistoryState.Capture(doc.Selection);
-            _adjustStart = doc.Selection.IsActive && Modifiers.HasFlag(ToolModifiers.Control);
-            _adjustEnd = doc.Selection.IsActive && Modifiers.HasFlag(ToolModifiers.Shift);
-            var area = doc.Selection.SelectionArea;
-            _anchor = _adjustStart ? new(area.Right - 1, area.Bottom - 1)
-                : _adjustEnd ? new(area.Left, area.Top) : tile;
-        }
-        if (right)
-        {
-            doc.Selection.IsActive = false;
-            return;
-        }
-        if (_adjustStart)
-            tile = new(Math.Min(tile.X, _anchor.X), Math.Min(tile.Y, _anchor.Y));
-        else if (_adjustEnd)
-            tile = new(Math.Max(tile.X, _anchor.X), Math.Max(tile.Y, _anchor.Y));
-        else if (Modifiers.HasFlag(ToolModifiers.Control))
-        {
-            int dx = tile.X - _anchor.X, dy = tile.Y - _anchor.Y;
-            int side = Math.Max(Math.Abs(dx), Math.Abs(dy));
-            tile = new(Math.Clamp(_anchor.X + Math.Sign(dx) * side, 0, doc.World.TilesWide - 1),
-                Math.Clamp(_anchor.Y + Math.Sign(dy) * side, 0, doc.World.TilesHigh - 1));
-        }
-        doc.Selection.SetRectangle(_anchor, tile);
-    }
-
-    protected override void OnEnd(EditorSession doc) =>
-        doc.UndoManager.RecordSelectionChange(doc.Selection, _before, TimeSpan.Zero);
-}
-
 public abstract class StrokeTool(string label) : EditorTool(label)
 {
     private Vector2Int32 _last;

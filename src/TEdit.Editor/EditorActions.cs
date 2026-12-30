@@ -93,7 +93,7 @@ public static class EditorActions
         if (mask.WallMaskMode == MaskMode.Off) mask.WallMaskMode = MaskMode.Match;
     }
 
-    public static void ClearArea(this World world, RectangleInt32 area, IUndoManager undo, Action<int, int> changed)
+    public static void ClearArea(this World world, RectangleInt32 area, IUndoManager undo, Action<int, int> changed, SelectionRegion? region = null)
     {
         if (area.Width <= 0 || area.Height <= 0 || area.Left < 0 || area.Top < 0 ||
             area.Right > world.TilesWide || area.Bottom > world.TilesHigh) return;
@@ -101,15 +101,17 @@ public static class EditorActions
         for (int x = area.Left; x < area.Right; x++)
         for (int y = area.Top; y < area.Bottom; y++)
         {
+            if (region != null && !region.Contains(x, y)) continue;
             undo.SaveTile(world, x, y);
             world.Tiles[x, y].Reset();
             changed(x, y);
         }
-        foreach (var entity in world.TileEntities.Where(t => area.Contains(t.PosX, t.PosY)).ToList())
+        bool Included(int x, int y) => area.Contains(x, y) && (region == null || region.Contains(x, y));
+        foreach (var entity in world.TileEntities.Where(t => Included(t.PosX, t.PosY)).ToList())
             world.TileEntities.Remove(entity);
-        foreach (var chest in world.Chests.Where(c => area.Contains(c.X, c.Y)).ToList())
+        foreach (var chest in world.Chests.Where(c => Included(c.X, c.Y)).ToList())
             world.Chests.Remove(chest);
-        foreach (var sign in world.Signs.Where(s => area.Contains(s.X, s.Y)).ToList())
+        foreach (var sign in world.Signs.Where(s => Included(s.X, s.Y)).ToList())
             world.Signs.Remove(sign);
     }
 }

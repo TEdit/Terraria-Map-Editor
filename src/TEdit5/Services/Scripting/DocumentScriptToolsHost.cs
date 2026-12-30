@@ -77,7 +77,7 @@ internal sealed class DocumentScriptToolsHost : IScriptToolsHost
         var area = _selection.SelectionArea;
         if (!_selection.IsActive || area.Width <= 0 || area.Height <= 0 || area.X < 0 || area.Y < 0 ||
             area.Width > world.TilesWide - area.X || area.Height > world.TilesHigh - area.Y) return;
-        var buffer = ClipboardPanel.CopySelection(document, area);
+        var buffer = ClipboardPanel.CopySelection(document, area, (_selection as Selection)?.Region ?? SelectionRegion.Rectangle(area));
         buffer.Name = world.Title;
         Dispatcher.UIThread.Invoke(() =>
         {

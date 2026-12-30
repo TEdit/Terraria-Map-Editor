@@ -24,6 +24,8 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
 {
     internal static readonly Color ClearColor = new(32, 32, 32);
     internal event Action<bool, int, GlInterface, PixelSize, WorldTextures>? FrameDrawn;
+    internal SelectionOutline? Outline { get; set; }
+    internal ShapeHandles? Handles { get; set; }
     private DocumentViewModel? _document, _rendered;
     private PasteViewModel? _paste;
     private PasteDrag? _drag;
@@ -88,11 +90,15 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
             old.Layers.PropertyChanged -= Changed;
             old.Selection.PropertyChanged -= Changed;
             old.ToolSelection.MaskSettings.PropertyChanged -= Changed;
+            old.ToolSelection.Settings.Selection.PropertyChanged -= Changed;
             old.Inspection.PropertyChanged -= Changed;
             old.ToolSelection.PropertyChanged -= Changed;
             old.ToolSelection.Brush.PropertyChanged -= Changed;
+            old.ToolSelection.Drawing.PropertyChanged -= Changed;
             old.ToolSelection.Brush.BrushChanged -= BrushChanged;
         }
+        Outline?.Clear();
+        Handles?.Update(null, default, 1);
         _document = doc;
         _cameraPath = doc?.FilePath;
         _pendingOrigin = null;
@@ -115,9 +121,11 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         doc.Layers.PropertyChanged += Changed;
         doc.Selection.PropertyChanged += Changed;
         doc.ToolSelection.MaskSettings.PropertyChanged += Changed;
+        doc.ToolSelection.Settings.Selection.PropertyChanged += Changed;
         doc.Inspection.PropertyChanged += Changed;
         doc.ToolSelection.PropertyChanged += Changed;
         doc.ToolSelection.Brush.PropertyChanged += Changed;
+        doc.ToolSelection.Drawing.PropertyChanged += Changed;
         doc.ToolSelection.Brush.BrushChanged += BrushChanged;
         _textures?.InvalidateBrush();
         doc.SetFocusHandler(CenterAt);
@@ -192,7 +200,7 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         }
         if (_document is not { } doc) return;
         if (_paste != null && (sender == _paste.Options || sender == _paste &&
-            (!_paste.Options.PasteOverTiles || e.PropertyName is not (nameof(_paste.X) or nameof(_paste.Y)))))
+            (_paste.LimitToSelection || _paste.Buffer.Coverage != null || !_paste.Options.PasteOverTiles || e.PropertyName is not (nameof(_paste.X) or nameof(_paste.Y)))))
             _textures?.Paste.Invalidate();
         if (sender == doc)
         {
@@ -207,7 +215,8 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
             if (e.PropertyName is null or "" or nameof(doc.Paste)) ObservePaste(doc.Paste);
             else if (e.PropertyName is not (nameof(doc.Zoom) or nameof(doc.CursorTileCoordinate) or nameof(doc.InstantPaste))) return;
         }
-        if (doc.ShowMaskPreview && (sender == doc.Selection || sender == doc.ToolSelection.MaskSettings))
+        if (sender == doc.Selection && _paste is { LimitToSelection: true }) _textures?.Paste.Invalidate();
+        if (doc.ShowMaskPreview && sender == doc.ToolSelection.MaskSettings)
             _settingsDirty = true;
         if (sender == doc.Layers && e.PropertyName is (null or "" or nameof(LayerSettings.ShowWalls)
             or nameof(LayerSettings.ShowTiles) or nameof(LayerSettings.ShowLiquid) or nameof(LayerSettings.ShowCoatings)
@@ -308,7 +317,8 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
             BlendRules.ResetUVCache(doc.World, doc.TilePicker, region.X, region.Y, region.Width, region.Height);
             _chunks!.Invalidate(region);
             _layers!.Invalidate(region);
-            if (_paste is { Options.PasteOverTiles: false }) _textures!.Paste.Invalidate();
+            if (_paste is { Options.PasteOverTiles: false } or { LimitToSelection: true } or { Buffer.Coverage: not null })
+                _textures!.Paste.Invalidate();
         }
         if (_settingsDirty)
         {
@@ -369,8 +379,10 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
             DepthStencilState.None, RasterizerState.CullNone);
         if (!darken) _chunks!.Draw(_batch, (float)origin.X, (float)origin.Y, zoom, textured, mask);
         _layers!.DrawOverlays((float)origin.X, (float)origin.Y, zoom);
-        WorldOverlays.Draw(doc, _batch, _textures, (float)origin.X, (float)origin.Y, zoom, _hover);
+        WorldOverlays.Draw(doc, _batch, _textures, (float)origin.X, (float)origin.Y, zoom, _hover, textured: textured);
         _batch.End();
+        Outline?.Update(doc.Selection, origin, Zoom, Bounds.Size);
+        Handles?.Update(doc.ToolSelection.ShowShape && doc.ToolSelection.Drawing.Active ? doc.ToolSelection.Drawing : null, origin, Zoom);
         FrameDrawn?.Invoke(textured, (int)(device.Metrics.SpriteCount - before), gl,
             new PixelSize(device.Viewport.Width, device.Viewport.Height), _textures);
     }
@@ -411,6 +423,11 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         }
         // CursorTileCoordinate already schedules a draw when the tile changes.
         if (_hover != wasHovering || _pan != null) RequestNextFrameRendering();
+        if (doc.ToolSelection.ActiveTool is ShapeTool shape && doc.Paste == null)
+        {
+            shape.Zoom = Zoom;
+            return new(origin.X + point.Position.X / Zoom, origin.Y + point.Position.Y / Zoom);
+        }
         return doc.CursorTileCoordinate;
     }
 
@@ -471,7 +488,7 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
                 }
                 _drag = new PasteDrag(paste.X, paste.Y, paste.Width, paste.Height, (int)tile.X, (int)tile.Y, edge.X, edge.Y);
             }
-            else if (_hover)
+            else if (_hover || doc.ToolSelection is { ShowShape: true, Drawing.Active: true })
             {
                 _pressedTool = doc.ToolSelection.ActiveTool;
                 _pressedTool?.Press(doc.WorldEditor, point, tile, modifiers);

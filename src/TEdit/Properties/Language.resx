@@ -8143,4 +8143,187 @@ Open a world with the system file picker (SAF) instead?</value>
   <data name="frame_text_yellow_with_white_ribbon" xml:space="preserve">
     <value>Yellow with White Ribbon</value>
   </data>
+  <data name="SelectionShape_Rectangle" xml:space="preserve">
+    <value>Rectangle</value>
+  </data>
+  <data name="SelectionShape_Ellipse" xml:space="preserve">
+    <value>Ellipse</value>
+  </data>
+  <data name="SelectionShape_Lasso" xml:space="preserve">
+    <value>Lasso</value>
+  </data>
+  <data name="SelectionShape_Polygon" xml:space="preserve">
+    <value>Polygon</value>
+  </data>
+  <data name="SelectionShape_Wand" xml:space="preserve">
+    <value>Magic wand</value>
+  </data>
+  <data name="SelectionShape_Move" xml:space="preserve">
+    <value>Move selection</value>
+  </data>
+  <data name="SelectionCombine_Replace" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="SelectionCombine_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="SelectionCombine_Subtract" xml:space="preserve">
+    <value>Subtract</value>
+  </data>
+  <data name="SelectionCombine_Intersect" xml:space="preserve">
+    <value>Intersect</value>
+  </data>
+  <data name="SelectionCombine_Xor" xml:space="preserve">
+    <value>Difference</value>
+  </data>
+  <data name="SelectionAction_Invert" xml:space="preserve">
+    <value>Invert</value>
+  </data>
+  <data name="SelectionAction_Grow" xml:space="preserve">
+    <value>Grow</value>
+  </data>
+  <data name="SelectionAction_Shrink" xml:space="preserve">
+    <value>Shrink</value>
+  </data>
+  <data name="SelectionAction_Border" xml:space="preserve">
+    <value>Border</value>
+  </data>
+  <data name="SelectionAction_FromMask" xml:space="preserve">
+    <value>From masks</value>
+  </data>
+  <data name="selection_contiguous" xml:space="preserve">
+    <value>Contiguous</value>
+  </data>
+  <data name="selection_radius" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="selection_combine" xml:space="preserve">
+    <value>Combine selections</value>
+  </data>
+  <data name="selection_polygon_hint" xml:space="preserve">
+    <value>Click to add points. Right-click to close. Esc cancels.</value>
+  </data>
+  <data name="Figure_RoundedRectangle" xml:space="preserve">
+    <value>Rounded rectangle</value>
+  </data>
+  <data name="Figure_Diamond" xml:space="preserve">
+    <value>Diamond</value>
+  </data>
+  <data name="Figure_Trapezoid" xml:space="preserve">
+    <value>Trapezoid</value>
+  </data>
+  <data name="Figure_DoubleStar" xml:space="preserve">
+    <value>Double star</value>
+  </data>
+  <data name="Figure_SquareStar" xml:space="preserve">
+    <value>Square star</value>
+  </data>
+  <data name="Figure_Pie" xml:space="preserve">
+    <value>Pie</value>
+  </data>
+  <data name="Figure_Segment" xml:space="preserve">
+    <value>Segment</value>
+  </data>
+  <data name="Figure_Cog" xml:space="preserve">
+    <value>Cog</value>
+  </data>
+  <data name="Figure_Cloud" xml:space="preserve">
+    <value>Cloud</value>
+  </data>
+  <data name="Figure_BoxCallout" xml:space="preserve">
+    <value>Box callout</value>
+  </data>
+  <data name="Figure_OvalCallout" xml:space="preserve">
+    <value>Oval callout</value>
+  </data>
+  <data name="Figure_Tear" xml:space="preserve">
+    <value>Teardrop</value>
+  </data>
+  <data name="Figure_Heart" xml:space="preserve">
+    <value>Heart</value>
+  </data>
+  <data name="Figure_Spiral" xml:space="preserve">
+    <value>Spiral</value>
+  </data>
+  <data name="Figure_QrCode" xml:space="preserve">
+    <value>QR code</value>
+  </data>
+  <data name="shape_points" xml:space="preserve">
+    <value>Points</value>
+  </data>
+  <data name="shape_turns" xml:space="preserve">
+    <value>Turns</value>
+  </data>
+  <data name="shape_teeth" xml:space="preserve">
+    <value>Teeth</value>
+  </data>
+  <data name="shape_bubbles" xml:space="preserve">
+    <value>Bubbles</value>
+  </data>
+  <data name="shape_angle" xml:space="preserve">
+    <value>Arc °</value>
+  </data>
+  <data name="shape_hole" xml:space="preserve">
+    <value>Hole %</value>
+  </data>
+  <data name="shape_corner" xml:space="preserve">
+    <value>Corner %</value>
+  </data>
+  <data name="shape_qr_text" xml:space="preserve">
+    <value>Enter text or a URL</value>
+  </data>
+  <data name="shape_qr_size" xml:space="preserve">
+    <value>At least {0} × {0} tiles. Use a clear, contrasting background.</value>
+  </data>
+  <data name="palette_library" xml:space="preserve">
+    <value>Presets</value>
+  </data>
+  <data name="palette_primary" xml:space="preserve">
+    <value>Primary</value>
+  </data>
+  <data name="palette_secondary" xml:space="preserve">
+    <value>Secondary</value>
+  </data>
+  <data name="palette_assign" xml:space="preserve">
+    <value>Copy primary to secondary</value>
+  </data>
+  <data name="palette_swap" xml:space="preserve">
+    <value>Swap brushes</value>
+  </data>
+  <data name="palette_name" xml:space="preserve">
+    <value>Preset name</value>
+  </data>
+  <data name="palette_save_brush" xml:space="preserve">
+    <value>Save brush</value>
+  </data>
+  <data name="palette_save_mask" xml:space="preserve">
+    <value>Save mask</value>
+  </data>
+  <data name="palette_saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="palette_recent" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="palette_unavailable" xml:space="preserve">
+    <value>Unavailable for this world or paint mode.</value>
+  </data>
+  <data name="palette_use_secondary" xml:space="preserve">
+    <value>Use secondary for fills and QR backgrounds</value>
+  </data>
+  <data name="shape_sides" xml:space="preserve">
+    <value>Sides</value>
+  </data>
+  <data name="shape_skew" xml:space="preserve">
+    <value>Skew</value>
+  </data>
+  <data name="selection_adjust_hint" xml:space="preserve">
+    <value>Grow or shrink by this many tiles.</value>
+  </data>
+  <data name="shape_drag_hint" xml:space="preserve">
+    <value>Drag to draw. Green rotates. Gold skews. Enter applies. Esc cancels.</value>
+  </data>
+  <data name="shape_paint_hint" xml:space="preserve">
+    <value>Choose Tile/Wall, Wire or Liquid.</value>
+  </data>
 </root>
