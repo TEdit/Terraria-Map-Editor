@@ -1245,6 +1245,12 @@
   <data name="PaintMode_Wire" xml:space="preserve">
     <value>电线</value>
   </data>
+  <data name="palette_mask_preview" xml:space="preserve">
+    <value>蒙版预览</value>
+  </data>
+  <data name="palette_mask_preview_hint" xml:space="preserve">
+    <value>启用蒙版可查看选区内匹配的图格。“全部替换”会检查整个世界。</value>
+  </data>
   <data name="palette_mask_section" xml:space="preserve">
     <value>筛选选项</value>
   </data>

@@ -55,7 +55,9 @@ public partial class ToolSelectionViewModel : ReactiveObject
                 _document.World.NPCs.CollectionChanged -= NpcsChanged;
                 _document.World.PropertyChanged -= WorldChanged;
             }
+            if (value != null && MaskSettings.AllMasksOff) value.ShowMaskPreview = false;
             this.RaiseAndSetIfChanged(ref _document, value);
+            this.RaisePropertyChanged(nameof(CanPreviewMask));
             if (value != null)
             {
                 value.World.NPCs.CollectionChanged += NpcsChanged;
@@ -213,6 +215,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
     public bool ShowTrack => TilePicker.PaintMode == PaintMode.Track;
     public bool ShowPlatform => TilePicker.PaintMode == PaintMode.Platform;
     public bool ShowTunnel => TilePicker.TrackMode == TrackMode.Track;
+    public bool CanPreviewMask => Document != null && !MaskSettings.AllMasksOff;
     public bool CanSwapTile => TilePicker.CanSwapTargetAndMask(MaskSettings, false);
     public bool CanSwapWall => TilePicker.CanSwapTargetAndMask(MaskSettings, true);
 
@@ -252,6 +255,8 @@ public partial class ToolSelectionViewModel : ReactiveObject
 
         MaskSettings.PropertyChanged += (_, args) =>
         {
+            if (MaskSettings.AllMasksOff && Document != null) Document.ShowMaskPreview = false;
+            this.RaisePropertyChanged(nameof(CanPreviewMask));
             if (args.PropertyName is nameof(MaskSettings.TileMaskMode) or nameof(MaskSettings.WallMaskMode)
                 or nameof(MaskSettings.TileMaskValue) or nameof(MaskSettings.WallMaskValue))
                 RefreshSwaps();

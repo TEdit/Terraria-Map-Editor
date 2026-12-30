@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using TEdit5.Services;
 using TEdit.Editor;
 using TEdit.Editor.Clipboard;
+using TEdit.Editor.Search;
 using TEdit5.ViewModels.Tools;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
@@ -114,6 +115,8 @@ internal static class Checks
                         await VerifyExports(doc);
                         await VerifyCatalog(view, doc);
                         Console.WriteLine("Editor viewport, zoom, focus, filter and layer redraw checks passed.");
+                        // The check uses an in-memory fixture. Discard its edits without a save prompt.
+                        if (doc.IsModified) doc.Session.MarkSaved(doc.FilePath!);
                         window.Close();
                     }
                 });
@@ -320,11 +323,47 @@ internal static class Checks
             var restored = await Snapshot();
             if (hidden[hit] == normal[hit] || overrideFrame[hit] != normal[hit] || !hidden.AsSpan().SequenceEqual(restored))
                 throw new InvalidOperationException($"Find failed to override and restore Hide, textured={textured}.");
+            var masks = tools.MaskSettings;
+            masks.TileMaskValue = doc.World.Tiles[x, y].IsActive ? doc.World.Tiles[x, y].Type : -1;
+            masks.TileMaskMode = MaskMode.Match;
+            doc.ShowMaskPreview = true;
+            var matching = await Snapshot();
+            if (matching[hit] != normal[hit])
+                throw new InvalidOperationException($"Mask preview dimmed a match, textured={textured}.");
+            masks.TileMaskMode = MaskMode.NotMatching;
+            var excluded = await Snapshot();
+            var repeated = await Snapshot();
+            if (!excluded.AsSpan().SequenceEqual(repeated))
+                throw new InvalidOperationException($"Changing a mask corrupted the first frame, textured={textured}.");
+            if (excluded[hit] == normal[hit])
+                throw new InvalidOperationException($"Mask preview kept stale settings, textured={textured}.");
+            // Change an invisible layer so the brightness at the center depends only on the mask.
+            masks.TileMaskMode = MaskMode.Match;
+            var red = doc.World.Tiles[x, y].WireRed;
+            masks.WireRedMaskMode = red ? MaskMode.Match : MaskMode.Empty;
+            var wires = doc.Layers.ShowRedWires;
+            doc.Layers.ShowRedWires = false;
+            var beforeEdit = await Snapshot();
+            var history = doc.UndoManager.CurrentIndex;
+            doc.UndoManager.SaveTile(x, y);
+            doc.World.Tiles[x, y].WireRed = !red;
+            doc.NotifyRegion(x, y);
+            doc.UndoManager.SaveUndo();
+            var edited = await Snapshot();
+            doc.NavigateHistory(history);
+            var undone = await Snapshot();
+            if (edited[hit] == beforeEdit[hit] || undone[hit] != beforeEdit[hit])
+                throw new InvalidOperationException($"Mask preview missed an edit or undo, textured={textured}.");
+            doc.Layers.ShowRedWires = wires;
+            masks.ClearAll();
+            var afterPreview = await Snapshot();
+            if (doc.ShowMaskPreview || !hidden.AsSpan().SequenceEqual(afterPreview))
+                throw new InvalidOperationException($"Mask preview failed to restore Hide, textured={textured}.");
             inspection.IsFilterEnabled = false;
             inspection.Filter = null;
         }
         doc.Layers.ShowTextures = false;
-        Console.WriteLine("Pixel and textured Find hit, replacement, clear and Hide precedence passed.");
+        Console.WriteLine("Pixel and textured Find, mask preview, edit, undo and Hide precedence passed.");
 
         await VerifySpritePreviews(doc, Snapshot);
         tools.SelectTool("Brush");
@@ -348,7 +387,9 @@ internal static class Checks
         tools.SelectTool("Pencil");
         tools.TilePicker.PaintMode = PaintMode.Wire;
         tools.SetWireMode90();
-        tools.RouteAnchor = new(x - 12, y - 8);
+        var pencil = (TEdit5.Editor.PencilTool)tools.ActiveTool!;
+        pencil.Start(doc.WorldEditor, new(x - 12, y - 8), true, false);
+        pencil.Finish();
         var elbow = await Snapshot();
         tools.SetWireMode45();
         var diagonal = await Snapshot();

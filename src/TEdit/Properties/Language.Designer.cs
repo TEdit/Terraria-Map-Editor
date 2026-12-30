@@ -8026,6 +8026,24 @@ namespace TEdit.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Mask preview.
+        /// </summary>
+        public static string palette_mask_preview {
+            get {
+                return ResourceManager.GetString("palette_mask_preview", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Enable a mask to see matching tiles within the selection. Replace All checks the whole world.
+        /// </summary>
+        public static string palette_mask_preview_hint {
+            get {
+                return ResourceManager.GetString("palette_mask_preview_hint", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Mask Options.
         /// </summary>
         public static string palette_mask_section {

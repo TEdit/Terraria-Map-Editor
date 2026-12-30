@@ -31,6 +31,10 @@
                        TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ReplacementTargets}" />
         </Grid>
         <WrapPanel x:Name="ReplaceActions" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6">
+            <ToggleButton x:Name="MaskPreview" IsChecked="{Binding Document.ShowMaskPreview, Mode=TwoWay, FallbackValue=False}"
+                              IsEnabled="{Binding CanPreviewMask}" ToolTip.ShowOnDisabled="True"
+                              ToolTip.Tip="{x:Static p:Language.palette_mask_preview_hint}"
+                              Content="{x:Static p:Language.palette_mask_preview}" Margin="3" Padding="8,4" />
             <Button Classes="accent" Click="ReplaceAll" Margin="3" Padding="10,4" Content="{x:Static p:Language.palette_replace_all}"
                     ToolTip.Tip="{x:Static p:Language.palette_replace_all_tooltip}" />
             <Button Click="ReplaceSelection" Margin="3" Padding="10,4" Content="{x:Static p:Language.palette_replace_selection}"

@@ -87,6 +87,7 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
             old.World.PropertyChanged -= Changed;
             old.Layers.PropertyChanged -= Changed;
             old.Selection.PropertyChanged -= Changed;
+            old.ToolSelection.MaskSettings.PropertyChanged -= Changed;
             old.Inspection.PropertyChanged -= Changed;
             old.ToolSelection.PropertyChanged -= Changed;
             old.ToolSelection.Brush.PropertyChanged -= Changed;
@@ -113,6 +114,7 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
         doc.World.PropertyChanged += Changed;
         doc.Layers.PropertyChanged += Changed;
         doc.Selection.PropertyChanged += Changed;
+        doc.ToolSelection.MaskSettings.PropertyChanged += Changed;
         doc.Inspection.PropertyChanged += Changed;
         doc.ToolSelection.PropertyChanged += Changed;
         doc.ToolSelection.Brush.PropertyChanged += Changed;
@@ -194,11 +196,19 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
             _textures?.Paste.Invalidate();
         if (sender == doc)
         {
+            if (e.PropertyName == nameof(doc.ShowMaskPreview))
+            {
+                _settingsDirty = true;
+                RequestNextFrameRendering();
+                return;
+            }
             if (e.PropertyName == nameof(doc.FilePath)) SaveCamera();
             if (e.PropertyName == nameof(doc.Zoom)) _mapZoom = null;
             if (e.PropertyName is null or "" or nameof(doc.Paste)) ObservePaste(doc.Paste);
             else if (e.PropertyName is not (nameof(doc.Zoom) or nameof(doc.CursorTileCoordinate) or nameof(doc.InstantPaste))) return;
         }
+        if (doc.ShowMaskPreview && (sender == doc.Selection || sender == doc.ToolSelection.MaskSettings))
+            _settingsDirty = true;
         if (sender == doc.Layers && e.PropertyName is (null or "" or nameof(LayerSettings.ShowWalls)
             or nameof(LayerSettings.ShowTiles) or nameof(LayerSettings.ShowLiquid) or nameof(LayerSettings.ShowCoatings)
             or nameof(LayerSettings.ShowRedWires) or nameof(LayerSettings.ShowBlueWires)
@@ -339,6 +349,9 @@ public sealed partial class DesktopGlWorldRenderBox : DesktopGlSurface
                 DepthStencilState.None, RasterizerState.CullNone);
             _batch.Draw(_filterTarget!, Microsoft.Xna.Framework.Vector2.Zero, Color.White);
             _batch.End();
+            // Uploading new mask chunks can change the active GL texture. Rebind the world
+            // sampler even when the same render target was used on the previous frame.
+            device.Textures[1] = null;
             var parameters = _darken.Parameters;
             parameters["MatrixTransform"].SetValue(Microsoft.Xna.Framework.Matrix.CreateOrthographicOffCenter(
                 0, vp.Width, vp.Height, 0, 0, -1));

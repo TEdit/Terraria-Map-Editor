@@ -1245,6 +1245,12 @@ Clique em tentar novamente para escolher uma nova pasta ou cancelar para usar {0
   <data name="PaintMode_Wire" xml:space="preserve">
     <value>Fio</value>
   </data>
+  <data name="palette_mask_preview" xml:space="preserve">
+    <value>Prévia da máscara</value>
+  </data>
+  <data name="palette_mask_preview_hint" xml:space="preserve">
+    <value>Ative uma máscara para ver os blocos correspondentes na seleção. Substituir tudo verifica o mundo inteiro.</value>
+  </data>
   <data name="palette_mask_section" xml:space="preserve">
     <value>Opções da máscara</value>
   </data>

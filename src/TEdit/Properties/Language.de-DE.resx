@@ -1245,6 +1245,12 @@ Klicke auf „Wiederholen“, um einen neuen Ordner auszuwählen, oder auf „Ab
   <data name="PaintMode_Wire" xml:space="preserve">
     <value>Kabel</value>
   </data>
+  <data name="palette_mask_preview" xml:space="preserve">
+    <value>Maskenvorschau</value>
+  </data>
+  <data name="palette_mask_preview_hint" xml:space="preserve">
+    <value>Aktiviere eine Maske, um Treffer in der Auswahl zu sehen. „Alle ersetzen“ prüft die ganze Welt.</value>
+  </data>
   <data name="palette_mask_section" xml:space="preserve">
     <value>Maskenoptionen</value>
   </data>

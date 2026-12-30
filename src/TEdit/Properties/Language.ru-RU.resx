@@ -1245,6 +1245,12 @@
   <data name="PaintMode_Wire" xml:space="preserve">
     <value>Провода</value>
   </data>
+  <data name="palette_mask_preview" xml:space="preserve">
+    <value>Просмотр маски</value>
+  </data>
+  <data name="palette_mask_preview_hint" xml:space="preserve">
+    <value>Включите маску, чтобы увидеть совпадения в выделенной области. «Заменить всё» проверяет весь мир.</value>
+  </data>
   <data name="palette_mask_section" xml:space="preserve">
     <value>Параметры маски</value>
   </data>

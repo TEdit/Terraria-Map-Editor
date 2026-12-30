@@ -2700,6 +2700,12 @@ Please check that this folder exists and TEdit has read access.
   <data name="PaintMode_Wire" xml:space="preserve">
     <value>Wire</value>
   </data>
+  <data name="palette_mask_preview" xml:space="preserve">
+    <value>Mask preview</value>
+  </data>
+  <data name="palette_mask_preview_hint" xml:space="preserve">
+    <value>Enable a mask to see matching tiles within the selection. Replace All checks the whole world.</value>
+  </data>
   <data name="palette_mask_section" xml:space="preserve">
     <value>Mask Options</value>
   </data>
