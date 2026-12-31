@@ -28,6 +28,7 @@ public sealed class UndoHistoryEntry : ReactiveObject
     public string Label { get; }
     public TimeSpan Elapsed { get; }
     internal SelectionHistoryChange? Selection { get; }
+    internal SelectionHistoryChange? PasteSelection { get; set; }
     public string ElapsedText => FormatElapsed(Elapsed, CultureInfo.CurrentCulture);
 
     internal static string FormatElapsed(TimeSpan elapsed, CultureInfo culture)
@@ -45,14 +46,13 @@ public sealed class UndoHistoryEntry : ReactiveObject
     }
 }
 
-public readonly record struct SelectionHistoryState(RectangleInt32 Area, bool IsActive)
+public readonly record struct SelectionHistoryState(RectangleInt32 Area, bool IsActive, SelectionRegion? Shape = null)
 {
-    public static SelectionHistoryState Capture(Selection selection) => new(selection.SelectionArea, selection.IsActive);
+    public static SelectionHistoryState Capture(Selection selection) => new(selection.SelectionArea, selection.IsActive, selection.Shape);
 
     internal void Apply(Selection selection)
     {
-        selection.SelectionArea = Area;
-        selection.IsActive = IsActive;
+        selection.Restore(Area, Shape, IsActive);
     }
 }
 

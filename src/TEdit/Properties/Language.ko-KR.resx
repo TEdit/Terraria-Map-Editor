@@ -8141,4 +8141,187 @@ Open a world with the system file picker (SAF) instead?</value>
   <data name="frame_text_yellow_with_white_ribbon" xml:space="preserve">
     <value>Yellow with White Ribbon</value>
   </data>
+  <data name="SelectionShape_Rectangle" xml:space="preserve">
+    <value>사각형</value>
+  </data>
+  <data name="SelectionShape_Ellipse" xml:space="preserve">
+    <value>타원</value>
+  </data>
+  <data name="SelectionShape_Lasso" xml:space="preserve">
+    <value>올가미</value>
+  </data>
+  <data name="SelectionShape_Polygon" xml:space="preserve">
+    <value>다각형</value>
+  </data>
+  <data name="SelectionShape_Wand" xml:space="preserve">
+    <value>마술봉</value>
+  </data>
+  <data name="SelectionShape_Move" xml:space="preserve">
+    <value>선택 영역 이동</value>
+  </data>
+  <data name="SelectionCombine_Replace" xml:space="preserve">
+    <value>바꾸기</value>
+  </data>
+  <data name="SelectionCombine_Add" xml:space="preserve">
+    <value>더하기</value>
+  </data>
+  <data name="SelectionCombine_Subtract" xml:space="preserve">
+    <value>빼기</value>
+  </data>
+  <data name="SelectionCombine_Intersect" xml:space="preserve">
+    <value>교차 영역</value>
+  </data>
+  <data name="SelectionCombine_Xor" xml:space="preserve">
+    <value>차이</value>
+  </data>
+  <data name="SelectionAction_Invert" xml:space="preserve">
+    <value>반전</value>
+  </data>
+  <data name="SelectionAction_Grow" xml:space="preserve">
+    <value>확장</value>
+  </data>
+  <data name="SelectionAction_Shrink" xml:space="preserve">
+    <value>축소</value>
+  </data>
+  <data name="SelectionAction_Border" xml:space="preserve">
+    <value>테두리</value>
+  </data>
+  <data name="SelectionAction_FromMask" xml:space="preserve">
+    <value>마스크에서 선택</value>
+  </data>
+  <data name="selection_contiguous" xml:space="preserve">
+    <value>인접한 영역만</value>
+  </data>
+  <data name="selection_radius" xml:space="preserve">
+    <value>반경</value>
+  </data>
+  <data name="selection_combine" xml:space="preserve">
+    <value>선택 영역 결합</value>
+  </data>
+  <data name="selection_polygon_hint" xml:space="preserve">
+    <value>클릭하여 점을 추가합니다. 우클릭으로 닫고 Esc로 취소합니다.</value>
+  </data>
+  <data name="Figure_RoundedRectangle" xml:space="preserve">
+    <value>둥근 사각형</value>
+  </data>
+  <data name="Figure_Diamond" xml:space="preserve">
+    <value>마름모</value>
+  </data>
+  <data name="Figure_Trapezoid" xml:space="preserve">
+    <value>사다리꼴</value>
+  </data>
+  <data name="Figure_DoubleStar" xml:space="preserve">
+    <value>이중 별</value>
+  </data>
+  <data name="Figure_SquareStar" xml:space="preserve">
+    <value>사각 별</value>
+  </data>
+  <data name="Figure_Pie" xml:space="preserve">
+    <value>부채꼴</value>
+  </data>
+  <data name="Figure_Segment" xml:space="preserve">
+    <value>활꼴</value>
+  </data>
+  <data name="Figure_Cog" xml:space="preserve">
+    <value>톱니바퀴</value>
+  </data>
+  <data name="Figure_Cloud" xml:space="preserve">
+    <value>구름</value>
+  </data>
+  <data name="Figure_BoxCallout" xml:space="preserve">
+    <value>사각 말풍선</value>
+  </data>
+  <data name="Figure_OvalCallout" xml:space="preserve">
+    <value>타원 말풍선</value>
+  </data>
+  <data name="Figure_Tear" xml:space="preserve">
+    <value>물방울</value>
+  </data>
+  <data name="Figure_Heart" xml:space="preserve">
+    <value>하트</value>
+  </data>
+  <data name="Figure_Spiral" xml:space="preserve">
+    <value>나선</value>
+  </data>
+  <data name="Figure_QrCode" xml:space="preserve">
+    <value>QR 코드</value>
+  </data>
+  <data name="shape_points" xml:space="preserve">
+    <value>꼭짓점</value>
+  </data>
+  <data name="shape_turns" xml:space="preserve">
+    <value>회전 수</value>
+  </data>
+  <data name="shape_teeth" xml:space="preserve">
+    <value>톱니 수</value>
+  </data>
+  <data name="shape_bubbles" xml:space="preserve">
+    <value>방울 수</value>
+  </data>
+  <data name="shape_angle" xml:space="preserve">
+    <value>호 °</value>
+  </data>
+  <data name="shape_hole" xml:space="preserve">
+    <value>구멍 %</value>
+  </data>
+  <data name="shape_corner" xml:space="preserve">
+    <value>모서리 %</value>
+  </data>
+  <data name="shape_qr_text" xml:space="preserve">
+    <value>텍스트 또는 URL 입력</value>
+  </data>
+  <data name="shape_qr_size" xml:space="preserve">
+    <value>최소 {0} × {0} 타일. 대비가 뚜렷한 단색 배경을 사용하세요.</value>
+  </data>
+  <data name="palette_library" xml:space="preserve">
+    <value>프리셋</value>
+  </data>
+  <data name="palette_primary" xml:space="preserve">
+    <value>기본</value>
+  </data>
+  <data name="palette_secondary" xml:space="preserve">
+    <value>보조</value>
+  </data>
+  <data name="palette_assign" xml:space="preserve">
+    <value>기본 브러시를 보조로 복사</value>
+  </data>
+  <data name="palette_swap" xml:space="preserve">
+    <value>브러시 교환</value>
+  </data>
+  <data name="palette_name" xml:space="preserve">
+    <value>프리셋 이름</value>
+  </data>
+  <data name="palette_save_brush" xml:space="preserve">
+    <value>브러시 저장</value>
+  </data>
+  <data name="palette_save_mask" xml:space="preserve">
+    <value>마스크 저장</value>
+  </data>
+  <data name="palette_saved" xml:space="preserve">
+    <value>저장됨</value>
+  </data>
+  <data name="palette_recent" xml:space="preserve">
+    <value>최근 사용</value>
+  </data>
+  <data name="palette_unavailable" xml:space="preserve">
+    <value>이 월드 또는 그리기 모드에서 사용할 수 없습니다.</value>
+  </data>
+  <data name="palette_use_secondary" xml:space="preserve">
+    <value>채우기와 QR 배경에 보조 브러시 사용</value>
+  </data>
+  <data name="shape_sides" xml:space="preserve">
+    <value>변 수</value>
+  </data>
+  <data name="shape_skew" xml:space="preserve">
+    <value>기울기</value>
+  </data>
+  <data name="selection_adjust_hint" xml:space="preserve">
+    <value>선택 영역을 늘리거나 줄일 타일 수입니다.</value>
+  </data>
+  <data name="shape_drag_hint" xml:space="preserve">
+    <value>드래그하여 그립니다. 녹색으로 회전하고 금색으로 기울입니다. Enter로 적용하고 Esc로 취소합니다.</value>
+  </data>
+  <data name="shape_paint_hint" xml:space="preserve">
+    <value>타일/벽, 전선 또는 액체를 선택하세요.</value>
+  </data>
 </root>

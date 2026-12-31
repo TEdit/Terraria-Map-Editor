@@ -170,7 +170,7 @@ public sealed class WorldQuery
         return count;
     }
 
-    public SearchResults Find(World world, bool distance, RectangleInt32? selection = null)
+    public SearchResults Find(World world, bool distance, RectangleInt32? selection = null, SelectionRegion? shape = null)
     {
         var rows = new List<WorldMatch>();
         int total = 0;
@@ -187,7 +187,7 @@ public sealed class WorldQuery
             var size = WorldConfiguration.TileProperties[tile.Type].GetFrameSize(tile.V);
             for (int py = y; py < y + size.Y && py < height; py++)
             for (int px = x; px < x + size.X && px < width; px++)
-                hits[py * width + px] = true;
+                if (shape?.Contains(px, py) != false) hits[py * width + px] = true;
         }
 
         void Add(string name, string kind, int x, int y, int id, object? source = null,
@@ -204,14 +204,14 @@ public sealed class WorldQuery
         {
             foreach (var chest in world.Chests)
             {
-                if (selection is { } area && !area.Contains(chest.X, chest.Y)) continue;
+                if (selection is { } area && !area.Contains(chest.X, chest.Y) || shape?.Contains(chest.X, chest.Y) == false) continue;
                 foreach (var item in chest.Items)
                     if (item != null && _items.TryGetValue(item.NetId, out var name))
                         Add(name, EditorText.Get("find_result_type_chest"), chest.X, chest.Y, item.NetId, chest);
             }
             foreach (var entity in world.TileEntities)
             {
-                if (selection is { } area && !area.Contains(entity.PosX, entity.PosY)) continue;
+                if (selection is { } area && !area.Contains(entity.PosX, entity.PosY) || shape?.Contains(entity.PosX, entity.PosY) == false) continue;
                 if (_items.TryGetValue(entity.NetId, out var single))
                     Add(single, EditorText.Get("find_result_type_tile_entity"), entity.PosX, entity.PosY, entity.NetId, entity);
                 foreach (var item in entity.Items.Concat(entity.Dyes).Concat(entity.Misc))
@@ -229,6 +229,7 @@ public sealed class WorldQuery
             for (int x = left; x < right; x++)
             for (int y = top; y < bottom; y++)
             {
+                if (shape?.Contains(x, y) == false) continue;
                 ref readonly var t = ref world.Tiles[x, y];
                 if (_tiles.TryGetValue(t.IsActive ? t.Type : -1, out var tile))
                     Add(tile, EditorText.Get("find_result_type_tile"), x, y, t.IsActive ? t.Type : -1, category: QueryCategory.Tiles);
@@ -236,7 +237,7 @@ public sealed class WorldQuery
                     Add(wall, EditorText.Get("find_result_type_wall"), x, y, t.Wall, category: QueryCategory.Walls);
                 if (!t.IsActive || !_spriteIds.Contains(t.Type)) continue;
                 var anchor = world.GetAnchor(x, y);
-                if (SpriteName(world, t.Type, anchor) is not { } name) continue;
+                if (shape?.Contains(anchor.X, anchor.Y) == false || SpriteName(world, t.Type, anchor) is not { } name) continue;
                 // Some animated or edited sheets have cells outside the catalog's
                 // nominal footprint. Record the hit before collapsing rows by anchor.
                 Highlight(x, y, false);

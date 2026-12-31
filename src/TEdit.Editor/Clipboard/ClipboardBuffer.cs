@@ -11,6 +11,7 @@ namespace TEdit.Editor.Clipboard;
 
 public partial class ClipboardBuffer : ITileData
 {
+    public SelectionRegion? Coverage { get; private set; }
     internal ClipboardMaterials Materials { get; set; }
     private Vector2Int32 _size;
 
@@ -78,16 +79,19 @@ public partial class ClipboardBuffer : ITileData
         Func<int, bool> wallFilter   = null,
         Func<int, bool> liquidFilter = null,
         Func<int, bool> wireFilter   = null,
-        Func<World, int, int, bool> tilePositionFilter = null)
+        Func<World, int, int, bool> tilePositionFilter = null,
+        SelectionRegion? region = null)
     {
         var buffer = new ClipboardBuffer(
             new Vector2Int32(area.Width, area.Height),
             tileFrameImportant: world.TileFrameImportant);
+        buffer.Coverage = region?.Translate(-area.X, -area.Y, new(0, 0, area.Width, area.Height));
 
         for (int x = 0; x < area.Width; x++)
         {
             for (int y = 0; y < area.Height; y++)
             {
+                if (buffer.Coverage?.Contains(x, y) == false) continue;
                 Tile curTile = world.Tiles[x + area.X, y + area.Y];
 
                 // ---- FILTERING ----
@@ -157,7 +161,7 @@ public partial class ClipboardBuffer : ITileData
                         int bufChestX = isModTile ? data.X - area.X : x;
                         int bufChestY = isModTile ? data.Y - area.Y : y;
 
-                        if ((isAnchorTile || isModTile) && buffer.GetChestAtTile(bufChestX, bufChestY) == null)
+                        if ((isAnchorTile || isModTile) && buffer.Coverage?.Contains(bufChestX, bufChestY) != false && buffer.GetChestAtTile(bufChestX, bufChestY) == null)
                         {
                             var newChest = data.Copy();
                             newChest.X = bufChestX;
@@ -175,7 +179,7 @@ public partial class ClipboardBuffer : ITileData
                         int bufSignX = isModTile ? data.X - area.X : x;
                         int bufSignY = isModTile ? data.Y - area.Y : y;
 
-                        if ((isAnchorTile || isModTile) && buffer.GetSignAtTile(bufSignX, bufSignY) == null)
+                        if ((isAnchorTile || isModTile) && buffer.Coverage?.Contains(bufSignX, bufSignY) != false && buffer.GetSignAtTile(bufSignX, bufSignY) == null)
                         {
                             var newSign = data.Copy();
                             newSign.X = bufSignX;
@@ -193,7 +197,7 @@ public partial class ClipboardBuffer : ITileData
                         int bufTeX = isModTile ? data.PosX - area.X : x;
                         int bufTeY = isModTile ? data.PosY - area.Y : y;
 
-                        if ((isAnchorTile || isModTile) && buffer.GetTileEntityAtTile(bufTeX, bufTeY) == null)
+                        if ((isAnchorTile || isModTile) && buffer.Coverage?.Contains(bufTeX, bufTeY) != false && buffer.GetTileEntityAtTile(bufTeX, bufTeY) == null)
                         {
                             var newEntity = data.Copy();
                             newEntity.PosX = (short)bufTeX;
@@ -210,20 +214,71 @@ public partial class ClipboardBuffer : ITileData
         return buffer;
     }
 
+    // Source and destination sprites can overlap. Removing half of one footprint
+    // can invalidate its neighbor, so only stop once neither layer loses cells.
+    internal SelectionRegion? WritableRegion(World world, Vector2Int32 anchor, PasteOptions options,
+        SelectionRegion? destination, int width, int height)
+    {
+        if (Coverage == null && destination == null) return null;
+        bool resized = Size.X != width || Size.Y != height;
+        var box = RectangleInt32.Intersect(new(0, 0, width, height),
+            new(-anchor.X, -anchor.Y, world.TilesWide, world.TilesHigh));
+        if (!resized && Coverage != null) box = RectangleInt32.Intersect(box, Coverage.Bounds);
+        if (destination != null)
+        {
+            var clip = destination.Bounds;
+            clip.Offset(-anchor.X, -anchor.Y);
+            box = RectangleInt32.Intersect(box, clip);
+        }
+        static bool Framed(in Tile tile) => tile.IsActive && tile.Type < WorldConfiguration.TileCount &&
+            WorldConfiguration.GetTileProperties(tile.Type).IsFramed;
+        bool checkFootprints = false;
+        var allowed = SelectionRegion.FromPredicate(box, (x, y) =>
+        {
+            int wx = x + anchor.X, wy = y + anchor.Y;
+            if (destination?.Contains(wx, wy) == false) return false;
+            int sx = (int)((long)x * Size.X / width), sy = (int)((long)y * Size.Y / height);
+            if (Coverage?.Contains(sx, sy) == false) return false;
+            var tile = Tiles[sx, sy];
+            if (resized && WorldConfiguration.GetTileProperties(tile.Type).IsFramed) tile.ClearTile();
+            ref var target = ref world.Tiles[wx, wy];
+            if ((!options.PasteEmpty && tile.IsEmpty) || (!options.PasteOverTiles && !target.IsEmpty)) return false;
+            checkFootprints = checkFootprints || (!resized && options.PasteSprites && Framed(tile)) || Framed(target);
+            return true;
+        });
+        if (!checkFootprints) return allowed;
+
+        while (allowed.Count > 0)
+        {
+            var prior = allowed;
+            Func<int, int, bool> source = prior.Contains;
+            Func<int, int, bool> target = (x, y) => source(x - anchor.X, y - anchor.Y);
+            allowed = SelectionRegion.FromPredicate(prior.Bounds, (x, y) =>
+                source(x, y) &&
+                (resized || !options.PasteSprites || SelectionFootprints.Fits(Tiles, TileFrameImportant, x, y, source)) &&
+                SelectionFootprints.Fits(world.Tiles, world.TileFrameImportant, anchor.X + x, anchor.Y + y, target));
+            if (allowed.Count == prior.Count) break;
+        }
+        return allowed;
+    }
+
     public void Paste(
         World world,
         Vector2Int32 anchor,
         IUndoManager? undo,
         PasteOptions? pasteOptions = null,
-        string? undoLabel = null)
+        string? undoLabel = null,
+        SelectionRegion? destination = null)
     {
         if (pasteOptions?.HasAction != true) { return; } // nothing to do
         var mapping = Materials?.Resolve(world.TwldData);
+        var allowed = WritableRegion(world, anchor, pasteOptions, destination, Size.X, Size.Y);
 
         for (int x = 0; x < Size.X; x++)
         {
             for (int y = 0; y < Size.Y; y++)
             {
+                if (allowed?.Contains(x, y) == false) continue;
                 int worldX = x + anchor.X;
                 int worldY = y + anchor.Y;
 
@@ -401,6 +456,7 @@ public partial class ClipboardBuffer : ITileData
     {
         var clone = new ClipboardBuffer(Size, tileFrameImportant: TileFrameImportant);
         clone.Materials = Materials;
+        clone.Coverage = Coverage;
         clone.Name = Name;
         clone.RenderScale = RenderScale;
         for (int x = 0; x < Size.X; x++)
@@ -444,6 +500,9 @@ public partial class ClipboardBuffer : ITileData
             }
         }
         // Chests/Signs/TileEntities are position-dependent — don't copy them (same as Rotate)
+        if (Coverage != null)
+            resized.Coverage = SelectionRegion.FromPredicate(new(0, 0, newWidth, newHeight),
+                (x, y) => Coverage.Contains((int)((long)x * Size.X / newWidth), (int)((long)y * Size.Y / newHeight)));
         if (Materials != null) resized.Materials = new ClipboardMaterials(resized, Materials.Source);
         return resized;
     }
@@ -687,6 +746,9 @@ public partial class ClipboardBuffer : ITileData
             // Replace Buffers
             if (buffer.Materials != null)
                 rotatedBuffer.Materials = new ClipboardMaterials(rotatedBuffer, buffer.Materials.Source);
+            if (buffer.Coverage != null)
+                rotatedBuffer.Coverage = SelectionRegion.FromPredicate(new(0, 0, maxY + 1, maxX + 1),
+                    (x, y) => buffer.Coverage.Contains(y, maxY - x));
             return rotatedBuffer;
         }
 
@@ -728,6 +790,9 @@ public partial class ClipboardBuffer : ITileData
             copy.PosY = (short)origin.Y;
             flippedBuffer.TileEntities.Add(copy);
         }
+        if (buffer.Coverage != null)
+            flippedBuffer.Coverage = SelectionRegion.FromPredicate(new(0, 0, maxX + 1, maxY + 1),
+                (x, y) => buffer.Coverage.Contains(flipX ? maxX - x : x, flipX ? y : maxY - y));
         flippedBuffer.Materials = buffer.Materials;
         return flippedBuffer;
     }

@@ -58,6 +58,8 @@ public partial class MainWindow : Window
             model.HasUnsavedPanelChanges = () => SidebarView.HasUnsavedChanges || HasRecording;
             model.ConfirmRecordingAsync = ConfirmRecordingAsync;
             model.Preferences.ShortcutsChanged += RefreshShortcuts;
+            model.ToolSelection.PropertyChanged += SelectionCursorChanged;
+            model.ToolSelection.Settings.Selection.PropertyChanged += SelectionCursorChanged;
             RefreshShortcuts();
             model.PropertyChanged += ModelChanged;
             model.Sidebar.Changed += ResizePanel;
@@ -77,6 +79,8 @@ public partial class MainWindow : Window
             model.ToolSelection.CapturePreferences(model.Preferences);
             model.Preferences.Save();
             model.Preferences.ShortcutsChanged -= RefreshShortcuts;
+            model.ToolSelection.PropertyChanged -= SelectionCursorChanged;
+            model.ToolSelection.Settings.Selection.PropertyChanged -= SelectionCursorChanged;
             model.PropertyChanged -= ModelChanged;
             model.Sidebar.Changed -= ResizePanel;
             model.Dispose();
@@ -97,6 +101,7 @@ public partial class MainWindow : Window
     {
         if (args.PropertyName == nameof(Model.SelectedDocument)) BindDocument();
         if (args.PropertyName == nameof(Model.IsIdle)) RefreshActions();
+        if (args.PropertyName == nameof(Model.CanEdit)) RefreshSelectionCursor();
     }
 
     private void BindDocument()
@@ -122,6 +127,7 @@ public partial class MainWindow : Window
     private void DocumentChanged(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName == nameof(DocumentViewModel.CursorTileCoordinate)) UpdateHover();
+        if (args.PropertyName == nameof(DocumentViewModel.Paste)) RefreshSelectionCursor();
         if (args.PropertyName is nameof(DocumentViewModel.SelectedSchematic) or nameof(DocumentViewModel.Paste)
             or nameof(DocumentViewModel.ExportSelection) or nameof(DocumentViewModel.ExportMapTilesAction))
             RefreshActions();
@@ -283,8 +289,11 @@ public partial class MainWindow : Window
                 direction > 0 ? "nav.zoom.in" : "nav.zoom.out", can: HasWorld);
         }
         var edit = Menu(Language.menu_edit);
-        Add(edit, Language.menu_edit_undo, Sync(() => _current!.NavigateHistory(_current.UndoManager.CurrentIndex - 1)),
-            "edit.undo", "ArrowUndo", () => _current?.UndoManager.CurrentIndex > 0, true);
+        Add(edit, Language.menu_edit_undo, Sync(() =>
+        {
+            if (Model.ToolSelection.Drawing.Active) Model.ToolSelection.Drawing.Cancel();
+            else _current!.NavigateHistory(_current.UndoManager.CurrentIndex - 1);
+        }), "edit.undo", "ArrowUndo", () => Model.ToolSelection.Drawing.Active || _current?.UndoManager.CurrentIndex > 0, true);
         Add(edit, Language.menu_edit_redo, Sync(() => _current!.NavigateHistory(_current.UndoManager.CurrentIndex + 1)),
             "edit.redo", "ArrowRedo", () => _current?.UndoManager.RedoCount > 0, true);
         edit.Items.Add(new Separator());
@@ -292,10 +301,10 @@ public partial class MainWindow : Window
             "selection.delete", "Delete", Selected, true);
         Add(null, Language.menu_edit_crop, () => ResizeAsync(true), "edit.crop", "Crop", Selected, quick: true);
         Add(null, Language.menu_edit_expand, () => ResizeAsync(false), "edit.expand", "ArrowExpand", () => Model.CanEdit && _current?.Paste == null, quick: true);
-        Add(edit, Language.menu_edit_copy, Sync(CopySelection), "edit.copy", "Copy", Selected, true);
+        Add(edit, Language.menu_edit_copy, Sync(() => CopySelection(cut: false)), "edit.copy", "Copy", Selected, true);
         Add(edit, Language.menu_edit_cut, Sync(() =>
         {
-            CopySelection();
+            CopySelection(cut: true);
             _current!.DeleteSelection(Language.history_cut);
         }), "edit.cut", "Cut", Selected);
         bool Pasting() => _current?.Paste != null;
@@ -326,7 +335,7 @@ public partial class MainWindow : Window
         Add(null, Language.paste_tooltip_rotate_ccw, Sync(() => _current!.Paste!.RotateCCW()), "paste.rotate.ccw", can: Pasting);
         Add(edit, Language.input_selection_all, Sync(SelectAll), "selection.all", can: HasWorld);
         Add(edit, Language.toolbar_deselect, Sync(() => Model.ToolSelection.Deselect()), "selection.none", can: Selected);
-        foreach (var tool in new[] { "Arrow", "Brush", "Pencil", "Selection", "Point", "Picker", "Hammer", "Fill", "Morph", "Sprite2" })
+        foreach (var tool in new[] { "Arrow", "Brush", "Shape", "Pencil", "Selection", "Point", "Picker", "Hammer", "Fill", "Morph", "Sprite2" })
             Add(null, string.Empty, Sync(() => Model.ToolSelection.SelectTool(tool)),
                 tool == "Sprite2" ? "tool.sprite" : "tool." + tool.ToLowerInvariant(),
                 can: () => HasWorld() && Model.ToolSelection.Tools.Any(t => t.Name == tool));
@@ -375,10 +384,10 @@ public partial class MainWindow : Window
         doc.UndoManager.RecordSelectionChange(doc.Selection, before, TimeSpan.Zero);
     }
 
-    private void CopySelection()
+    private void CopySelection(bool cut)
     {
         if (_current is not { Selection.IsActive: true } doc) return;
-        var item = ClipboardPanel.CopySelection(doc);
+        var item = ClipboardPanel.CopySelection(doc, cut);
         item.Name = doc.World.Title;
         doc.Schematics.Add(item);
         doc.SelectedSchematic = item;

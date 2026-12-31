@@ -93,7 +93,17 @@ public class PasteTests
         {
             var view = strip.GetVisualDescendants().OfType<PasteStripView>().ShouldHaveSingleItem();
             var paste = view.DataContext.ShouldBeOfType<PasteViewModel>();
-            await Assert.That(view.GetVisualDescendants().OfType<CheckBox>().Count()).IsEqualTo(7);
+            int VisibleOptions() => view.GetVisualDescendants().OfType<CheckBox>().Count(c => c.IsEffectivelyVisible);
+            await Assert.That(VisibleOptions()).IsEqualTo(7);
+            doc.Selection.SetRectangle(new(8, 8), new(9, 9));
+            await Assert.That(VisibleOptions()).IsEqualTo(8);
+            paste.LimitToSelection = true;
+            doc.Selection.IsActive = false;
+            await Assert.That(paste.PreviewRegion()!.Count).IsEqualTo(0);
+            await Assert.That(VisibleOptions()).IsEqualTo(8);
+            paste.LimitToSelection = false;
+            await Assert.That(VisibleOptions()).IsEqualTo(7);
+            await Assert.That(paste.PreviewRegion()).IsNull();
             paste.FlipH();
             await Assert.That(paste.Buffer.Tiles[0, 0].Wall).IsEqualTo(4);
             await Assert.That(doc.SelectedSchematic!.Tiles[0, 0].Wall).IsEqualTo(3);

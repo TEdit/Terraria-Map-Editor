@@ -76,10 +76,10 @@ internal sealed class ClipboardPanel : DockPanel
         Children.Add(_items);
     }
 
-    internal static ClipboardBuffer CopySelection(DocumentViewModel document) =>
-        CopySelection(document, document.Selection.SelectionArea);
+    internal static ClipboardBuffer CopySelection(DocumentViewModel document, bool cut = false) =>
+        CopySelection(document, document.Selection.SelectionArea, document.Selection.Region, cut);
 
-    internal static ClipboardBuffer CopySelection(DocumentViewModel document, RectangleInt32 area)
+    internal static ClipboardBuffer CopySelection(DocumentViewModel document, RectangleInt32 area, TEdit.Editor.SelectionRegion region, bool cut = false)
     {
         // Scripts supply their own in-progress selection. Read the immutable filter on the
         // dispatcher and leave the potentially large copy on the caller's thread.
@@ -87,7 +87,7 @@ internal sealed class ClipboardPanel : DockPanel
             document.Inspection is { IsFilterEnabled: true, Filter: { FilterClipboard: true, Query: { HasClipboardCriteria: true } filter } }
                 ? filter : null);
         return document.Session.CopySelection(area, query == null ? null : new ClipboardFilter(
-            query.ExcludeWall, query.ExcludeLiquid, query.ExcludeWire, query.ExcludeTile));
+            query.ExcludeWall, query.ExcludeLiquid, query.ExcludeWire, query.ExcludeTile), region, cut);
     }
 
     private Control Row(ClipboardBuffer item)

@@ -36,8 +36,16 @@ internal sealed class ScriptHost(IMcpEditorHost vm, string executable)
         {
             bool ready = false;
             deadline.CancelAfter(ScriptProtocol.StartupMs);
+            var snapshot = new TEdit.Editor.Selection();
+            if (vm.Selection is TEdit.Editor.Selection active)
+                snapshot.SetRegion(active.Region);
+            else if (vm.Selection.IsActive)
+            {
+                snapshot.SelectionArea = vm.Selection.SelectionArea;
+                snapshot.IsActive = true;
+            }
             var session = new ScriptSession(vm.CurrentWorld, vm.UndoManager,
-                vm.Selection.IsActive ? vm.Selection.SelectionArea : null, vm.SpriteSheets, vm.YieldAsync);
+                snapshot.IsActive ? snapshot.SelectionArea : null, vm.SpriteSheets, vm.YieldAsync, snapshot);
             string status = "succeeded";
             ScriptDiagnostic? error = null;
             try
@@ -81,7 +89,7 @@ internal sealed class ScriptHost(IMcpEditorHost vm, string executable)
 }
 
 internal sealed class ScriptSession(World world, IUndoManager undo, RectangleInt32? selection,
-    IReadOnlyList<SpriteSheet>? sheets = null, Func<Task>? yieldAsync = null)
+    IReadOnlyList<SpriteSheet>? sheets = null, Func<Task>? yieldAsync = null, TEdit.Editor.ISelection? cells = null)
 {
     private readonly HashSet<Vector2Int32> _changed = [];
     private readonly WorldInfoApi _info = new(world);
@@ -160,7 +168,7 @@ internal sealed class ScriptSession(World world, IUndoManager undo, RectangleInt
 
     private async Task<JsonElement> Draw(DrawingSpec spec, CancellationToken token)
     {
-        if (spec.Validate(world, selection, out var sprite, sheets) is string error) throw new ScriptLimitException(error);
+        if (spec.Validate(world, selection, out var sprite, sheets, cells) is string error) throw new ScriptLimitException(error);
         int area = checked((int)spec.CandidateCells(sprite));
         if (area > ScriptProtocol.WorkLimit - _work) throw new ScriptLimitException("work_limit");
         _work += area;
@@ -181,7 +189,7 @@ internal sealed class ScriptSession(World world, IUndoManager undo, RectangleInt
         foreach (var point in spec.Points())
         {
             token.ThrowIfCancellationRequested();
-            if (spec.Paint(world, undo, selection, point))
+            if (spec.Paint(world, undo, selection, point, cells))
             {
                 _changed.Add(point);
                 writes++;

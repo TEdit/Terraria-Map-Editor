@@ -172,6 +172,21 @@ public partial class ClipboardBuffer
         bw.Write(version);
         bw.Write(Size.X);
         bw.Write(Size.Y);
+        // Optional bit plane after the V5 footer. Older readers stop at the footer.
+        if (Coverage == null) return;
+        bw.Write("TSEL"u8);
+        byte bits = 0;
+        int shift = 0;
+        for (int y = 0; y < Size.Y; y++)
+        for (int x = 0; x < Size.X; x++)
+        {
+            if (Coverage.Contains(x, y)) bits |= (byte)(1 << shift);
+            if (++shift < 8) continue;
+            bw.Write(bits);
+            bits = 0;
+            shift = 0;
+        }
+        if (shift > 0) bw.Write(bits);
     }
 
     private static ClipboardBuffer LoadV5(BinaryReader b, string name, int version, TwldData targetTwldData = null)
@@ -201,6 +216,15 @@ public partial class ClipboardBuffer
         int verifyX = b.ReadInt32();
         int verifyY = b.ReadInt32();
 
+        if (b.BaseStream.Position < b.BaseStream.Length)
+        {
+            if (!b.ReadBytes(4).AsSpan().SequenceEqual("TSEL"u8)) throw new InvalidDataException();
+            int length = checked(sizeX * sizeY + 7) / 8;
+            var bits = b.ReadBytes(length);
+            if (bits.Length != length) throw new EndOfStreamException();
+            buffer.Coverage = SelectionRegion.FromPredicate(new(0, 0, sizeX, sizeY),
+                (x, y) => (bits[(y * sizeX + x) >> 3] & (1 << ((y * sizeX + x) & 7))) != 0);
+        }
         b.Close();
 
         if (buffer.Name == verifyName &&

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using Avalonia.Layout;
@@ -29,7 +30,7 @@ public class ToolSelectionTests
         await Assert.That(tools.SelectTool("Paste")).IsFalse();
         await Assert.That(tools.ActiveToolName).IsEqualTo("Brush");
         await Assert.That(tools.Tools).HasSingleItem(tool => tool.IsActive);
-        await Assert.That(tools.Slots.Count).IsEqualTo(11);
+        await Assert.That(tools.Slots.Count).IsEqualTo(12);
         await Assert.That(tools.Slots.Count(slot => slot.IsAvailable)).IsEqualTo(3);
     }
 
@@ -51,6 +52,41 @@ public class ToolSelectionTests
         await Assert.That(ToolOptions.Label(PaintMode.TileAndWall)).IsEqualTo(Language.PaintMode_TileAndWall);
     }
 
+    [Test, MatrixDataSource, TestExecutor<HeadlessExecutor>]
+    public void SelectionActionsKeepBrushTargetsAdjacentWhileScrolling([Matrix(640, 1024, 1100)] int width)
+    {
+        var selection = new Selection();
+        var tools = new ToolSelectionViewModel([new BrushTool()]) { Selection = selection };
+        tools.SelectTool("Brush");
+        var context = new ContextStripView { DataContext = tools };
+        var window = new Window { Content = context, Width = width, Height = 160 };
+        window.Show();
+        try
+        {
+            var scroll = context.FindControl<ScrollViewer>("StripScroll")!;
+            var actions = context.FindControl<StackPanel>("SelectionTools")!;
+            var groups = context.FindControl<PaintOptionsView>("PaintOptions")!.Content.ShouldBeOfType<StackPanel>();
+            Border Target(MaterialKind kind) => groups.GetVisualDescendants().OfType<MaterialPicker>()
+                .Single(p => p.Kind == kind).GetVisualAncestors().OfType<Border>().First(b => b.Parent == groups);
+            var tile = Target(MaterialKind.Tile);
+            var wall = Target(MaterialKind.Wall);
+            selection.SetRectangle(new(1, 1), new(8, 8));
+            window.UpdateLayout();
+            actions.IsEffectivelyVisible.ShouldBeTrue();
+            var pinned = actions.TranslatePoint(default, context)!.Value;
+            scroll.Offset = new((scroll.Extent.Width - scroll.Viewport.Width) / 2, 0);
+            window.UpdateLayout();
+            scroll.Offset.X.ShouldBeGreaterThan(0);
+            actions.TranslatePoint(default, context)!.Value.ShouldBe(pinned);
+            (wall.Bounds.Left - tile.Bounds.Right).ShouldBe(groups.Spacing);
+            tools.Deselect();
+            window.UpdateLayout();
+            actions.IsEffectivelyVisible.ShouldBeFalse();
+            (wall.Bounds.Left - tile.Bounds.Right).ShouldBe(groups.Spacing);
+        }
+        finally { window.Close(); }
+    }
+
     [Test, TestExecutor<HeadlessExecutor>]
     public async Task ContextAndPaletteEditTheSamePickerAndSelection()
     {
@@ -69,7 +105,7 @@ public class ToolSelectionTests
         {
             window.Show();
             var buttons = rail.GetVisualDescendants().OfType<Button>().ToArray();
-            await Assert.That(buttons.Length).IsEqualTo(11);
+            await Assert.That(buttons.Length).IsEqualTo(12);
             await Assert.That(buttons[0].IsEnabled).IsFalse();
             await Assert.That(buttons[5].IsEnabled).IsTrue();
             await Assert.That(buttons[5].Command).IsNotNull();

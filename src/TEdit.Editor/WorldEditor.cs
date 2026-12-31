@@ -39,7 +39,7 @@ public partial class WorldEditor : IDisposable
 
     public int[] _checkTiles;
     public int _checkTileGeneration = 1;
-    public TilePicker TilePicker { get; }
+    public TilePicker TilePicker { get; private set; }
     public TileMaskSettings MaskSettings { get; }
 
     public WorldEditor(
@@ -271,6 +271,7 @@ public partial class WorldEditor : IDisposable
 
     private void SetTrack(int x, int y, ref Tile curTile, bool erase, bool hammer, bool check)
     {
+        if (!check && !_selection.IsValid(x, y)) return;
         if (x <= 0 || y <= 0 || x >= this._world.TilesWide - 1 || y >= this._world.TilesHigh - 1)
         {
             return; // tracks not allowed on border of map.
@@ -571,7 +572,7 @@ public partial class WorldEditor : IDisposable
             int tunnelHeight = Math.Clamp(TilePicker.TrackTunnelHeight, 1, 10);
             for (int ty = y - 1; ty >= y - tunnelHeight; ty--)
             {
-                if (ty < 0 || ty >= _world.TilesHigh) continue;
+                if (ty < 0 || ty >= _world.TilesHigh || !_selection.IsValid(x, ty)) continue;
                 ref Tile above = ref _world.Tiles[x, ty];
                 if (above.Type == 314) continue; // don't destroy parallel tracks
 
@@ -618,6 +619,7 @@ public partial class WorldEditor : IDisposable
     /// </summary>
     public void TryAutoHammer(int x, int y)
     {
+        if (!_selection.IsValid(x, y)) return;
         if (x < 1 || y < 1 || x >= _world.TilesWide - 1 || y >= _world.TilesHigh - 1) return;
 
         ref Tile t = ref _world.Tiles[x, y];
@@ -723,6 +725,7 @@ public partial class WorldEditor : IDisposable
 
     private void ReframePlatform(int x, int y)
     {
+        if (!_selection.IsValid(x, y)) return;
         if (x < 0 || y < 0 || x >= _world.TilesWide || y >= _world.TilesHigh) return;
         ref Tile t = ref _world.Tiles[x, y];
         if (!t.IsActive || t.Type != 19) return;
@@ -1008,8 +1011,23 @@ public partial class WorldEditor : IDisposable
         }
     }
 
-    public void FillSolid(IList<Vector2Int32> area)
+    // Use a second paint recipe inside the same synchronous operation and undo buffer.
+    internal bool FillSolid(IList<Vector2Int32> area, TilePicker picker)
     {
+        var original = TilePicker;
+        try
+        {
+            TilePicker = picker;
+            return FillSolidCore(area);
+        }
+        finally { TilePicker = original; }
+    }
+
+    public void FillSolid(IList<Vector2Int32> area) => FillSolidCore(area, trackChanges: false);
+
+    private bool FillSolidCore(IList<Vector2Int32> area, bool trackChanges = true)
+    {
+        bool painted = !trackChanges;
         foreach (Vector2Int32 pixel in area)
         {
             if (!_world.ValidTileLocation(pixel)) continue;
@@ -1020,13 +1038,16 @@ public partial class WorldEditor : IDisposable
                 if (_selection.IsValid(pixel) && MaskSettings.Passes(_world.Tiles[pixel.X, pixel.Y]))
                 {
                     _undo.SaveTile(_world, pixel);
+                    var before = painted ? default : _world.Tiles[pixel.X, pixel.Y];
                     SetPixel(pixel.X, pixel.Y);
+                    painted = painted || before != _world.Tiles[pixel.X, pixel.Y];
 
                     if (!SuppressNotify) _notifyTileChanged?.Invoke(pixel.X, pixel.Y, 1, 1);
                 }
                 _checkTiles[index] = _checkTileGeneration;
             }
         }
+        return painted;
     }
 
     public void FillHollow(IList<Vector2Int32> area, IList<Vector2Int32> interrior)

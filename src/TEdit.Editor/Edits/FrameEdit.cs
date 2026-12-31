@@ -10,6 +10,7 @@ namespace TEdit.Editor.Edits;
 public sealed class FrameEdit(EditorSession document)
 {
     private readonly RectangleInt32 _area = document.Selection.SelectionArea;
+    private readonly SelectionRegion? _shape = document.Selection.Shape;
     private readonly World _world = document.World;
     private bool _absolute;
     private short _u, _v;
@@ -32,7 +33,7 @@ public sealed class FrameEdit(EditorSession document)
         List<int> rows = [];
         for (int x = _area.Left; x < _area.Right; x++)
         for (int y = _area.Top; y < _area.Bottom; y++)
-            if (_world.Tiles[x, y].Type > 0) rows.Add(x * _world.TilesHigh + y);
+            if (_shape?.Contains(x, y) != false && _world.Tiles[x, y].Type > 0) rows.Add(x * _world.TilesHigh + y);
         return rows;
     }
 
@@ -47,6 +48,7 @@ public sealed class FrameEdit(EditorSession document)
         for (int x = _area.Left; x < _area.Right; x++)
         for (int y = _area.Top; y < _area.Bottom; y++)
         {
+            if (_shape?.Contains(x, y) == false) continue;
             ref var tile = ref _world.Tiles[x, y];
             var next = Transform(tile);
             if (next == (tile.U, tile.V)) continue;

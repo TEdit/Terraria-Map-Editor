@@ -92,14 +92,16 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         _undoApplied?.Invoke();
     }
 
-    public void RecordSelectionChange(Selection selection, SelectionHistoryState before, TimeSpan elapsed)
+    public void RecordSelectionChange(Selection selection, SelectionHistoryState before, TimeSpan elapsed, string? label = null)
     {
         var after = SelectionHistoryState.Capture(selection);
-        if (before == after || (!before.IsActive && !after.IsActive))
+        if (before == after || (!before.IsActive && !after.IsActive) ||
+            (before.IsActive && after.IsActive && before.Shape != null && after.Shape != null &&
+             before.Shape.SameCells(after.Shape)))
             return;
 
         var key = after.IsActive ? "history_select" : "history_deselect";
-        AppendHistory(EditorText.Get(key), elapsed,
+        AppendHistory(label ?? EditorText.Get(key), elapsed,
             new SelectionHistoryChange(selection, before, after));
         SetHistoryPosition(_currentIndex + 1);
         NotifyHistoryPosition();
@@ -267,7 +269,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
     }
 
     // A cancelled operation restores its current buffer without recording a redo.
-    private void SaveTileToBuffer(UndoBuffer? buffer, int x, int y, bool removeEntities = false)
+    private void SaveTileToBuffer(UndoBuffer? buffer, int x, int y, bool removeEntities = false, bool replay = false)
     {
         if (x < 0 || x >= _world.TilesWide || y < 0 || y >= _world.TilesHigh)
             return;
@@ -280,12 +282,12 @@ public partial class UndoManager : ReactiveObject, IUndoManager
 
         if (isVanillaFramed || isModTile)
         {
-            // Normal edits capture entities at their anchors. Replay may encounter
-            // any part of a sprite first because undo files group identical tiles.
+            // Replay only owns metadata for an anchor in its tile stream. A wall edit
+            // can touch a single non-anchor tile and have no matching entity record.
             var anchor = isModTile ? new Vector2Int32(x, y) : _world.GetAnchor(x, y);
             bool isAnchor = anchor.X == x && anchor.Y == y;
 
-            if (isAnchor || removeEntities)
+            if (isAnchor || (removeEntities && !replay))
             {
                 // Use exact coordinates, not the proximity fallback: once an entity
                 // is removed, another tile of its sprite must not find a neighbor.
@@ -421,6 +423,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
             throw;
         }
         QueueBufferClose(redo);
+        if (_history[_currentIndex - 1].PasteSelection is { } paste) paste.Before.Apply(paste.Target);
 
         _currentEditIndex--;
         SetHistoryPosition(_currentIndex - 1);
@@ -463,6 +466,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         var changedTiles = new List<Vector2Int32>();
 
         ReplayBuffer(redoFileName, Buffer, changedTiles);
+        if (_history[_currentIndex].PasteSelection is { } paste) paste.After.Apply(paste.Target);
         CommitBuffer(label: null, replaying: true);
 
         return changedTiles;
@@ -490,9 +494,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         {
             foreach (var undoTile in UndoBuffer.ReadUndoTilesFromStream(br, _world.TileFrameImportant))
             {
-                // Capture and remove entities together, even when tile grouping
-                // replays a non-anchor tile before its anchor.
-                SaveTileToBuffer(inverse, undoTile.Location.X, undoTile.Location.Y, true);
+                SaveTileToBuffer(inverse, undoTile.Location.X, undoTile.Location.Y, removeEntities: true, replay: true);
                 _world.Tiles[undoTile.Location.X, undoTile.Location.Y] = (Tile)undoTile.Tile;
                 changedTiles?.Add(undoTile.Location);
             }

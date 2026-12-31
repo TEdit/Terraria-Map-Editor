@@ -875,15 +875,15 @@ public partial class World
     }
 
     // find upper left corner of sprites
-    public Vector2Int32 GetAnchor(int x, int y)
-    {
-        Tile tile = Tiles[x, y];
+    public Vector2Int32 GetAnchor(int x, int y) => GetAnchor(Tiles[x, y], x, y, TileFrameImportant);
 
-        if (tile.Type >= TileFrameImportant.Length ||
+    public static Vector2Int32 GetAnchor(Tile tile, int x, int y, bool[] frameImportant)
+    {
+        if (tile.Type >= frameImportant.Length ||
             tile.Type >= WorldConfiguration.TileProperties.Count)
             return new Vector2Int32(x, y);
 
-        if (!TileFrameImportant[tile.Type]) { return new Vector2Int32(x, y); }
+        if (!frameImportant[tile.Type]) { return new Vector2Int32(x, y); }
 
         TileProperty tileprop = WorldConfiguration.TileProperties[tile.Type];
         var size = tileprop.FrameSize[0];

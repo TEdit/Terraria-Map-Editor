@@ -84,7 +84,7 @@ Reference [MainWindow.xaml](../../src/TEdit/MainWindow.xaml), [code-behind](../.
 
 - **Theme and geometry.** Base Avalonia Fluent styles on WPF's dark resources. Start with 12-unit type, 24-high title bar and compact text inputs, #2D2D2D controls, #181818 sidebar, #CCCCCC text and #3CC83C accents. Match custom vector icons, hover, pressed, focus and disabled states. Respect native window controls, placement and scaling.
 - **Menus.** File covers New, Open, save variants, language, Settings, map export, update indicator and Exit. Edit covers history, clipboard, delete and selection export. Layers covers texture and color modes, grid, backgrounds, walls, tiles, coatings, glow and intensity, liquids, actuators, wires and transparency, points, radii, minimap, borders and zoom thresholds. Bind Plugins to registered actions. Debug toggles NBT overlay. Help opens wiki, log, diagnostics export and About.
-- **Left rail.** Use 32 × 32 buttons with 20-unit icons and vertical wrapping. Start with New, Open, Save, Zoom In/Out, Undo/Redo, Delete, Crop, Expand and Copy. Follow the [tool registration order](../../src/TEdit/ViewModel/ViewModelLocator.cs) with Paste, Arrow (default), Selection, Picker, Pencil, Brush, Hammer, Fill, Point, Sprite2 and Morph. Reflect the active tool and configured shortcuts in buttons and tooltips.
+- **Left rail.** Use 32 × 32 buttons with 20-unit icons and vertical wrapping. Start with New, Open, Save, Zoom In/Out, Undo/Redo, Delete, Crop, Expand and Copy. Follow the [tool registration order](../../src/TEdit/ViewModel/ViewModelLocator.cs) with Paste, Arrow (default), Selection, Picker, Pencil, Brush, Shape, Hammer, Fill, Point, Sprite2 and Morph. Reflect the active tool and configured shortcuts in buttons and tooltips.
 - **Status and overlays.** Show hover details, selection dimensions, drawing mode and progress. Clicking Frame with an active selection opens the UV editor. Place notifications, owned dialogs and operation cancellation above the shell. Block conflicting commands and world edits while busy. Keep progress, cancellation when supported and viewport presentation alive.
 
 ### Context strip
@@ -93,13 +93,14 @@ Activating Sprite2 opens the Sprites sidebar. Arrow inspects the tile at seconda
 
 The [WPF tool test](../../src/TEdit.Tests/Mcp/WpfToolbarMcpTests.cs) and [Avalonia toolbar test](../../src/TEdit5.Tests/Tools/ToolbarMcpTests.cs) use isolated worlds and temporary read-only MCP profiles. They compare selection bounds, spawn coordinates, tile and wall changes, slopes and sprite frames. They inspect Picker and Arrow state directly and check the backing tiles remain unchanged. Avalonia uses headless button clicks and a unit-scale pointer surface. WPF dispatches the editor's tool and tile mouse events. The viewport tests cover camera transforms and rendering separately.
 
-Evaluate the [six views](../../src/TEdit/View/TopPanel) independently, in this order. Keep the minimap and sponsor area pinned at the right. When space runs out, scroll the controls. Test a brush with a selection and a floating paste with a selection.
+Evaluate the [six views](../../src/TEdit/View/TopPanel) independently, in this order. Keep the minimap and sponsor area pinned at the right. Keep Deselect and Export pinned while the tool controls scroll horizontally. Use the same spacing between groups when a selection appears or clears. Test a brush with a selection and a floating paste with a selection.
 
 | View | Visible when | Controls |
 |---|---|---|
 | NPC selector | Point | Point or NPC target |
 | Brush settings | Brush-type tool, including Hammer, or Morph | Dimensions, outline, shape, rotation, flip and spray |
-| Paint mode | Brush, Pencil, Picker or Fill | Tile/wall, liquids, paint, coating, extras, wire routing and replacement, track and platform options |
+| Shape | Shape | Figure, sides, fill, dimensions, rotation, skew, brush tip, Apply and Cancel |
+| Paint mode | Brush, Shape, Pencil, Picker or Fill | Tile/wall, liquids, paint, coating, extras, wire routing and replacement, track and platform options |
 | Morph biome | Morph | Safe/destructive conversion, biome, moss, affected types and excluded tiles |
 | Paste layer | Paste is floating | Position, size, flip, rotate, accept and cancel |
 | Selection toolbar | Selection is active | Deselect, PNG scale choices and map tile export |
@@ -163,6 +164,50 @@ Use [popups](../../src/TEdit/View/Popups), [sidebar views](../../src/TEdit/View/
 | UI owner | Own layout, commands, shortcut routing, dialogs, file destinations, status text, tool settings, edit dispatch and history. Host minimap and thumbnails and consume the owner's outputs |
 
 Use world tile coordinates across the boundary. Attach once per active world, release subscriptions on replacement and ignore stale results. Route captured input once and end gestures on capture loss. Text fields, script editor and modal dialogs take priority over editor shortcuts. The test host can emit tile events and record requests without a GPU. Verify real minimap clicks, overlays, resizing and exports with the integrated control.
+
+## Selection tools
+
+A moving black and white dotted line marks every exposed selection edge, including holes and disconnected islands. The outline is a separate, non-interactive viewport layer. It caches the visible edges until the selection or camera changes. Animation redraws only that layer and stops when no edge is visible. Very dense outlines and large irregular selections at subpixel zoom use the blue fill alone. Mask preview lightens that fill to keep the matching tiles visible.
+
+Brush strokes affect the selected portion of each stamp. Fill starts inside the selection and follows connected matching cells. Neither crosses a hole. Check the eraser and both masks if a tool appears to do nothing. A wall mask still limits tile edits when wall placement is off.
+
+The Avalonia selection strip offers Rectangle, Ellipse, Lasso, Polygon, Brush, Magic wand and Move selection. The five mode buttons choose Replace, Add, Subtract, Intersect or Difference. The last option keeps cells selected by exactly one shape. An unmodified click uses the toolbar mode, initially Replace. Hold a shortcut on the first press to override the mode for one gesture. The cursor keeps that operation until release or until the polygon closes or is cancelled. Mode button tooltips show current bindings. Saved shortcuts take priority over conflicting selection defaults. Rebind them in Settings.
+
+| Modifier with left click | Selection operation | Cursor mark |
+| --- | --- | --- |
+| Shift | Add | + |
+| Alt (Option on macOS) | Subtract | − |
+| Shift+Alt | Intersect | ∩ |
+| Ctrl+Alt | Difference (XOR) | × |
+| Ctrl+Shift | Replace | Plain crosshair |
+
+For an existing rectangle in Replace mode, Ctrl adjusts the top-left corner and Ctrl+Shift+Alt adjusts the bottom-right corner. Ctrl still constrains a new rectangle or ellipse. Drag the lasso to draw a closed outline. For a polygon, click the vertices, then right-click or click the first vertex. Escape discards unfinished vertices. A radius of zero gives a one-tile brush.
+
+The wand samples tile type, wall type, tile paint, wall paint, liquid type or the entire tile. Contiguous follows four neighbors. Turn it off to match anywhere in the world. Grow and Shrink use the Tiles field (1–9,999, initially 1). Each click adds one history step if the selection changes. Border keeps the one-tile inner rim and Invert uses the world bounds. From masks captures the current matches once. Subsequent edits leave those selected cells fixed. Enabled paint masks continue to filter strokes inside the selection.
+
+Move selection and the arrow shortcuts move the outline. Use Cut and Paste to move content. Copy and Cut preserve holes. Paste Empty Tiles affects selected air only. Only Use Selection clips the paste to the active destination and keeps the outline. Clearing the selection while the option is checked leaves the paste empty. Uncheck it to paste without a selection. The default paste clears the outline with the edit. Undo restores both. A world switch keeps clipboard entries and starts a new selection history. Crop and image export use rectangular bounds. The rectangle-only forest generator skips irregular selections.
+
+See the [selection menu and outline](../images/selection-tools.png) and [selection storage and undo](editor-systems.md#selection-regions) for the representation and file compatibility.
+
+### Brush and mask presets
+
+- Open Presets from Palette or Shape. Enter a name and choose Save brush or Save mask. Brush presets keep the tip and Tile/Wall, Wire or Liquid paint settings. Mask presets keep all match conditions independently.
+- Choose a saved or recent brush to make it primary. Choose Secondary beside a brush to use it for backgrounds, or copy the current primary to secondary and then configure a different primary. The swap button exchanges the two brushes without changing the mask.
+- Recent keeps the last ten distinct brush and mask combinations from committed Brush, Pencil, Fill and Shape edits. Select Mask beside a recent brush to restore its filter separately.
+- To draw with both brushes, select Shape and enable **Use secondary for fills and QR backgrounds** in Presets. The preview shows a sample of each selected tile or wall texture at close zoom and its map color at low zoom. Effects without a material use cyan for primary and gold for secondary. Erasing uses red. With the option off, QR backgrounds stay untouched. Both passes respect masks and selection and undo together.
+
+### Shape tool
+
+[Shape palette and outline controls](../images/shape-tools.png) · [Two-brush preview](../images/shape-presets.png) · [QR code preview](../images/shape-qr.png)
+
+Press and hold anywhere on Selection or Shape to open its menu. A quick click recalls the last choice in that family. You can also click the lower right corner, right-click the button or press Alt+Down while focused. The toolbar also offers the same choices.
+
+- Open the Shape corner menu for a two-column palette. Pick a brush silhouette, polygon, rounded rectangle, diamond, trapezoid, arrow, star variant, cog, cloud, pie, segment, callout, teardrop, heart, spiral or QR code. Click to place a shape at the entered size or drag to define a box. Shift constrains a new box to a square.
+- Drag inside to move. Drag a white handle to resize around the opposite side. Shift preserves proportions at corners. Drag the green circle to rotate (Shift snaps to 15°) or the gold diamond to skew. Edit dimensions and angles directly in the toolbar.
+- Adjust polygon sides, star points, teeth, cloud bubbles, turns, arc angle, corner radius or hole size in the toolbar. Diagonals, X and linear spirals are open brush strokes. Enter the outline thickness in tiles to set both brush dimensions. Open the brush button for separate width and height, tip shape, rotation and flips.
+- For QR codes, enter up to 256 characters and draw a box at least as large as the indicated minimum. The code stays upright, centered and square, with whole tiles per module. Use a contrasting background and check that masks and selections allow the complete pattern.
+- The outline stamps the current brush tip along the perimeter, including size, shape, rotation and flips. Filled paints the exact interior and its edge. Spray and room carving are separate brush gestures. Use Tile/Wall, Wire or Liquid. Masks, the eraser and the active selection still apply.
+- Enter or Apply paints a single history entry. Right-click, Escape, Cancel or switching tools or documents discards the draft. Clicking outside a draft leaves it in place. Below one pixel per tile, the viewport shows only the frame and handles.
 
 ## Mask preview
 

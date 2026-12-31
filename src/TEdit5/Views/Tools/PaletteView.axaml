@@ -25,10 +25,15 @@
         </Style>
     </UserControl.Styles>
     <DockPanel Margin="6">
-        <Grid x:Name="Heading" DockPanel.Dock="Top" Margin="2,0,0,4" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+        <Grid x:Name="Heading" DockPanel.Dock="Top" Margin="2,0,0,4" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
             <TextBlock FontWeight="SemiBold" FontSize="14" Text="{x:Static p:Language.palette_title}" />
             <TextBlock x:Name="Targets" Grid.Column="1" Text="{Binding ReplacementTargets}" VerticalAlignment="Center"
                        TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ReplacementTargets}" />
+            <Button Name="PalettePresets" Grid.Column="2" Content="{x:Static p:Language.palette_library}" Height="17" MinHeight="0" FontSize="12" Padding="6,0">
+                <Button.Flyout>
+                    <Flyout><tools:BrushLibraryView /></Flyout>
+                </Button.Flyout>
+            </Button>
         </Grid>
         <WrapPanel x:Name="ReplaceActions" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6">
             <ToggleButton x:Name="MaskPreview" IsChecked="{Binding Document.ShowMaskPreview, Mode=TwoWay, FallbackValue=False}"

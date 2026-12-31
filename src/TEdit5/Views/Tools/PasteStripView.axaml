@@ -46,5 +46,14 @@
             </Button>
         </Grid>
         <tools:PasteOptionsView DataContext="{Binding Options}"/>
+        <CheckBox VerticalAlignment="Center" IsChecked="{Binding LimitToSelection, Mode=TwoWay}"
+                  Content="{x:Static p:Language.plugin_ore_only_selection}">
+            <CheckBox.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                    <Binding Path="Selection.IsActive" />
+                    <Binding Path="LimitToSelection" />
+                </MultiBinding>
+            </CheckBox.IsVisible>
+        </CheckBox>
     </StackPanel>
 </UserControl>

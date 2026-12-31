@@ -1,4 +1,6 @@
 using TEdit.Editor.Search;
+using TEdit.Editor.Undo;
+using TEdit.Geometry;
 using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
@@ -44,6 +46,33 @@ internal sealed class WorldPixelChunks(GraphicsDevice device, DocumentViewModel 
     private readonly Dictionary<(int X, int Y), Texture2D> _cache = new();
     private readonly Color[] _pixels = new Color[Size * Size];
     private bool _overlay;
+    private SelectionHistoryState _previewSelection;
+
+    internal static bool SelectionChangedIn(RectangleInt32 chunk, SelectionHistoryState previous, SelectionHistoryState current)
+    {
+        // Inactive means every cell is eligible. Starting or clearing a selection changes the exterior.
+        if (previous.IsActive != current.IsActive) return true;
+        if (!current.IsActive || previous == current) return false;
+        var before = RectangleInt32.Intersect(previous.Area, chunk);
+        var after = RectangleInt32.Intersect(current.Area, chunk);
+        if (before.Width <= 0 && after.Width <= 0) return false;
+        if (before != after) return true;
+        if (previous.Shape == current.Shape) return false;
+        return previous.Shape == null || current.Shape == null || previous.Shape.MayDifferIn(current.Shape, chunk);
+    }
+
+    private void UpdateSelection(SelectionHistoryState next)
+    {
+        if (_previewSelection == next) return;
+        foreach (var pair in _cache)
+        {
+            var area = new RectangleInt32(pair.Key.X * Size, pair.Key.Y * Size, Size, Size);
+            if (!SelectionChangedIn(area, _previewSelection, next)) continue;
+            pair.Value.Dispose();
+            _cache.Remove(pair.Key);
+        }
+        _previewSelection = next;
+    }
     private PixelMap.Palette? _palette;
 
     public void Invalidate(Rectangle dirty)
@@ -68,6 +97,8 @@ internal sealed class WorldPixelChunks(GraphicsDevice device, DocumentViewModel 
             _overlay = overlay;
             _palette = palette;
         }
+        // Coalesce shape, bounds and count notifications into a single comparison per frame.
+        UpdateSelection(mask.Preview != null ? SelectionHistoryState.Capture(doc.Selection) : default);
         var vp = device.Viewport;
         int x0 = Math.Max(0, (int)MathF.Floor(left / Size));
         int y0 = Math.Max(0, (int)MathF.Floor(top / Size));
@@ -149,5 +180,6 @@ internal sealed class WorldPixelChunks(GraphicsDevice device, DocumentViewModel 
     {
         foreach (var texture in _cache.Values) texture.Dispose();
         _cache.Clear();
+        _previewSelection = default;
     }
 }

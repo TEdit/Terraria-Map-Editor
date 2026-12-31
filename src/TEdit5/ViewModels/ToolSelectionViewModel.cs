@@ -35,6 +35,22 @@ public partial class ToolSelectionViewModel : ReactiveObject
     public LayerSettings Layers { get; internal set; } = new();
     public TileMaskSettings MaskSettings { get; } = new();
     public BrushSettings Brush { get; } = new();
+    public BrushLibrary Library { get; }
+    public ShapeDraft Drawing { get; } = new();
+    public int? ShapeThickness
+    {
+        get => Brush.Width == Brush.Height ? Brush.Width : null;
+        set
+        {
+            if (value == null) return;
+            Brush.Width = value.Value;
+            if (Brush.Height != Brush.Width) Brush.Height = Brush.Width;
+        }
+    }
+    public bool ShowShape => ActiveToolName == "Shape";
+    public bool ShapePaintSupported => TilePicker.PaintMode is PaintMode.TileAndWall or PaintMode.Wire or PaintMode.Liquid;
+    public bool CanApplyShape => ShowShape && Drawing.Active && Drawing.Ready && ShapePaintSupported &&
+        (!Drawing.TwoTone || Library.HasSecondary);
     public MorphToolOptions Morph => Settings.Morph;
 
     [Reactive] private ISelection? _selection;
@@ -47,6 +63,8 @@ public partial class ToolSelectionViewModel : ReactiveObject
         {
             if (_document == value) return;
             FinishGesture();
+            Settings.Selection.CancelPolygon();
+            Drawing.Cancel();
             CancelRoute();
             ClearWireTrace();
             foreach (var tool in Tools.OfType<DocumentTool>()) tool.Document = value;
@@ -57,6 +75,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
             }
             if (value != null && MaskSettings.AllMasksOff) value.ShowMaskPreview = false;
             this.RaiseAndSetIfChanged(ref _document, value);
+            Library.Refresh();
             this.RaisePropertyChanged(nameof(CanPreviewMask));
             if (value != null)
             {
@@ -103,9 +122,10 @@ public partial class ToolSelectionViewModel : ReactiveObject
     }
 
     public string ActiveToolName => ActiveTool == null ? string.Empty : ToolSlot.ToolName(ActiveTool);
-    public bool ShowPaint => ActiveToolName is "Brush" or "Pencil" or "Picker" or "Fill";
+    public bool ShowPaint => ShowShape || ActiveToolName is "Brush" or "Pencil" or "Picker" or "Fill";
     public bool ShowBrush => ActiveToolName is "Brush" or "Hammer" or "Morph";
     public bool ShowMorph => ActiveToolName == "Morph";
+    public bool ShowSelection => ActiveToolName == "Selection";
     public bool ShowPoint => ActiveToolName == "Point";
 
     public bool ShowTargets => TilePicker.PaintMode == PaintMode.TileAndWall;
@@ -225,6 +245,21 @@ public partial class ToolSelectionViewModel : ReactiveObject
         Slots = ToolSlot.Create(Tools);
         TilePicker = tilePicker ?? new TilePicker();
         Settings = new(TilePicker, Brush);
+        Library = new(this);
+        Library.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(BrushLibrary.HasSecondary)) this.RaisePropertyChanged(nameof(CanApplyShape));
+        };
+        Brush.BrushChanged += (_, _) => Drawing.InvalidateTip();
+        Brush.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName is nameof(Brush.Width) or nameof(Brush.Height)) this.RaisePropertyChanged(nameof(ShapeThickness));
+        };
+        Drawing.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ShapeDraft.UseSecondary)) Library.Refresh();
+            if (args.PropertyName is nameof(ShapeDraft.Active) or nameof(ShapeDraft.Ready) or nameof(ShapeDraft.TwoTone)) this.RaisePropertyChanged(nameof(CanApplyShape));
+        };
         Settings.PropertyChanged += (_, e) => this.RaisePropertyChanged(e.PropertyName);
         SetToolCommand = ReactiveCommand.Create<IMouseTool>(SetTool);
         SelectTool("Arrow");
@@ -235,6 +270,9 @@ public partial class ToolSelectionViewModel : ReactiveObject
             this.RaisePropertyChanged(nameof(ReplacementTargets));
             if (args.PropertyName == nameof(TilePicker.PaintMode))
             {
+                Library.Refresh();
+                this.RaisePropertyChanged(nameof(ShapePaintSupported));
+                this.RaisePropertyChanged(nameof(CanApplyShape));
                 CancelRoute();
                 this.RaisePropertyChanged(nameof(IsRouting));
                 this.RaisePropertyChanged(nameof(ShowRoute));
@@ -269,14 +307,30 @@ public partial class ToolSelectionViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(CanSwapWall));
     }
 
+    public string SelectionShortcutHint { get; private set; } = string.Empty;
+    public IReadOnlyDictionary<SelectionCombine, string> SelectionHints { get; private set; } =
+        new Dictionary<SelectionCombine, string>();
+
     internal void RefreshToolTips(EditorPreferences preferences)
     {
         Slots = ToolSlot.Create(Tools, preferences);
         this.RaisePropertyChanged(nameof(Slots));
+        SelectionShortcutHint = string.Join(Environment.NewLine, ShortcutBindings.Definitions
+            .Where(action => action.IsSelectionMode)
+            .SelectMany(action => ShortcutBindings.GetBindings(preferences, action.Id)
+                .Select(gesture => $"{action.Label}  {gesture}")));
+        this.RaisePropertyChanged(nameof(SelectionShortcutHint));
+        SelectionHints = Enum.GetValues<SelectionCombine>().ToDictionary(mode => mode, mode =>
+        {
+            var bindings = ShortcutBindings.GetBindings(preferences, "selection." + mode.ToString().ToLowerInvariant());
+            return string.Join(", ", bindings);
+        });
+        this.RaisePropertyChanged(nameof(SelectionHints));
     }
 
     internal void RestorePreferences(EditorPreferences preferences)
     {
+        Library.Restore(preferences.Palette);
         var saved = preferences.PaintTools;
         saved?.Brush?.Restore(Brush);
         saved?.Paint?.Restore(TilePicker, MaskSettings);
@@ -291,6 +345,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
 
     internal void CapturePreferences(EditorPreferences preferences)
     {
+        preferences.Palette = Library.Capture();
         preferences.PaintTools = new PaintToolPreferences
         {
             Brush = BrushPreferences.Capture(Brush),
@@ -349,6 +404,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
         doc.Selection.SetRectangle(
             new Vector2Int32(drag.EdgeX == -1 ? x : area.Left, drag.EdgeY == -1 ? y : area.Top),
             new Vector2Int32(drag.EdgeX == 1 ? x : area.Right - 1, drag.EdgeY == 1 ? y : area.Bottom - 1));
+        if (drag.Before.Shape is { } shape) doc.Selection.SetRegion(shape.Resize(doc.Selection.SelectionArea));
     }
 
     internal void FinishSelectionResize()
@@ -376,6 +432,7 @@ public partial class ToolSelectionViewModel : ReactiveObject
         Document?.Paste?.Cancel();
         if (!Tools.Contains(tool) || ReferenceEquals(_activeTool, tool)) return;
         FinishGesture();
+        Drawing.Cancel();
         CancelRoute();
         ClearWireTrace();
         if (_activeTool != null) _activeTool.IsActive = false;
@@ -387,8 +444,11 @@ public partial class ToolSelectionViewModel : ReactiveObject
         NotifyRouting();
         this.RaisePropertyChanged(nameof(ShowPaint));
         this.RaisePropertyChanged(nameof(ShowBrush));
+        this.RaisePropertyChanged(nameof(ShowShape));
+        this.RaisePropertyChanged(nameof(CanApplyShape));
         this.RaisePropertyChanged(nameof(ShowMorph));
         this.RaisePropertyChanged(nameof(ShowPoint));
+        this.RaisePropertyChanged(nameof(ShowSelection));
         if (tool is SpriteTool) Document?.OpenPanel(SidebarTab.Sprites);
     }
 }

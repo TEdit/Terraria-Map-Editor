@@ -7,6 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Input;
+using TEdit.Editor;
 using TEdit.Properties;
 using TEdit.Terraria;
 using TEdit5.Editor;
@@ -213,6 +214,111 @@ public class SettingsShortcutTests
             await Assert.That(await result).IsEqualTo(ShortcutGesture.Parse("Ctrl+RightClick"));
         }
         finally { owner.Close(); }
+    }
+
+    [Test]
+    public void SelectionModifiersAreScopedToTheToolAndFollowRebinding()
+    {
+        var bindings = new EditorPointerBindings();
+        var preferences = new EditorPreferences();
+        bindings.Reload(preferences);
+        var left = new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.Other, 0, 0, 0, 0, default);
+        foreach (var action in ShortcutBindings.Definitions.Where(action => action.IsSelectionMode))
+        {
+            var modifiers = ShortcutGesture.Parse(action.Defaults.Single()).Modifiers;
+            var press = bindings.Resolve(left, modifiers, "Selection");
+            press.Left.ShouldBeTrue();
+            press.Modifiers.ShouldBe(modifiers);
+            bindings.SelectionModifiers(modifiers).ShouldBe(press.Modifiers);
+            EditorPointerBindings.Applicable(action.Id, "Arrow").ShouldBeFalse();
+        }
+        bindings.Resolve(left, KeyModifiers.Shift, "Pencil").Modifiers.ShouldBe(KeyModifiers.Shift);
+        bindings.Resolve(left, KeyModifiers.Alt, "Pencil").Modifiers.ShouldBe(KeyModifiers.Alt);
+        preferences.Shortcuts["selection.add"] = ["Meta+LeftClick"];
+        bindings.Reload(preferences);
+        bindings.SelectionModifiers(KeyModifiers.Shift).ShouldBe(KeyModifiers.None);
+        bindings.SelectionModifiers(KeyModifiers.Meta).ShouldBe(KeyModifiers.Shift);
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public void SavedClicksOverrideNewSelectionDefaultsInTheRouterSettingsAndTooltip()
+    {
+        var preferences = new EditorPreferences();
+        preferences.Shortcuts["selection.adjust.endpoint"] = ["Ctrl+Alt+LeftClick"];
+        preferences.Shortcuts["editor.pan"] = ["Ctrl+Shift+LeftClick"];
+        preferences.Shortcuts["editor.draw.line"] = ["Shift+LeftClick", "Shift+Mouse4"];
+        var tools = new ToolSelectionViewModel([]);
+        tools.RefreshToolTips(preferences);
+        var bindings = new EditorPointerBindings();
+        bindings.Reload(preferences);
+        var left = new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.Other, 0, 0, 0, 0, default);
+        bindings.Resolve(left, KeyModifiers.Control | KeyModifiers.Alt, "Selection").Modifiers
+            .ShouldBe(EditorPointerBindings.LogicalModifiers("selection.adjust.endpoint"));
+        tools.SelectionShortcutHint.ShouldNotContain("Ctrl+Alt+LeftClick");
+        bindings.Resolve(left, KeyModifiers.Control | KeyModifiers.Shift, "Selection").Pan.ShouldBeTrue();
+        var draft = new ShortcutDraft(preferences);
+        draft.Keys("selection.xor").ShouldBeEmpty();
+        draft.Keys("selection.replace").ShouldBeEmpty();
+        draft.Keys("selection.add").ShouldHaveSingleItem();
+    }
+
+    [Test, TestExecutor<HeadlessExecutor>]
+    public void SelectionCursorTracksToolbarKeysAndGestureWithoutPointerMovement()
+    {
+        var (window, doc, tools) = CreateWindow();
+        try
+        {
+            var host = window.FindControl<ContentControl>("GameHost")!;
+            var normal = host.Cursor;
+            tools.SelectTool("Selection");
+            var select = tools.ActiveTool.ShouldBeOfType<SelectTool>();
+            var options = tools.Settings.Selection;
+            var replace = host.Cursor.ShouldNotBeNull();
+            Press(window, Key.Space, KeyModifiers.None);
+            host.Cursor.ShouldBe(normal);
+            window.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyUpEvent, Key = Key.Space });
+            host.Cursor.ShouldBeSameAs(replace);
+            var picker = window.GetVisualDescendants().OfType<SelectionModeStrip>().Single(c => c.Name == "SelectionModePicker");
+            ToolTip.GetTip(picker).ShouldBeOfType<string>().ShouldContain(Language.SelectionCombine_Add);
+            ToolTip.GetTip(picker).ShouldBeOfType<string>().ShouldContain("Shift+LeftClick");
+            Press(window, Key.LeftShift, KeyModifiers.Shift);
+            var add = host.Cursor.ShouldNotBeNull();
+            add.ShouldNotBeSameAs(replace);
+            select.Start(doc.WorldEditor, new(2, 2), true, false, KeyModifiers.Shift);
+            window.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyUpEvent, Key = Key.LeftShift });
+            host.Cursor.ShouldBeSameAs(add);
+            select.Finish();
+            host.Cursor.ShouldBeSameAs(replace);
+            options.Combine = SelectionCombine.Add;
+            host.Cursor.ShouldBeSameAs(add);
+            var cursors = new HashSet<Cursor> { replace, add };
+            foreach (var mode in new[] { SelectionCombine.Subtract, SelectionCombine.Intersect, SelectionCombine.Xor })
+            {
+                options.Combine = mode;
+                cursors.Add(host.Cursor.ShouldNotBeNull()).ShouldBeTrue();
+            }
+            options.Shape = TEdit.Editor.Interaction.SelectionShape.Move;
+            cursors.Contains(host.Cursor.ShouldNotBeNull()).ShouldBeFalse();
+            options.Shape = TEdit.Editor.Interaction.SelectionShape.Polygon;
+            select.Start(doc.WorldEditor, new(2, 2), true, false, KeyModifiers.Shift);
+            select.Finish();
+            host.Cursor.ShouldBeSameAs(add);
+            Press(window, Key.Escape, KeyModifiers.None);
+            host.Cursor.ShouldNotBeSameAs(add);
+            var model = (MainWindowViewModel)window.DataContext!;
+            var draft = new ShortcutDraft(model.Preferences);
+            draft.Remove(Command("selection.add"), ShortcutGesture.Parse("Shift+LeftClick"));
+            draft.Add(Command("selection.add"), ShortcutGesture.Parse("Meta+LeftClick")).ShouldBeNull();
+            draft.Apply(model.Preferences);
+            ToolTip.GetTip(picker).ShouldBeOfType<string>().ShouldContain("Meta+LeftClick");
+            Press(window, Key.LeftShift, KeyModifiers.Shift);
+            host.Cursor.ShouldNotBeSameAs(add);
+            Press(window, Key.LWin, KeyModifiers.Meta);
+            host.Cursor.ShouldBeSameAs(add);
+            tools.SelectTool("Arrow");
+            host.Cursor.ShouldBe(normal);
+        }
+        finally { window.Close(); }
     }
 
     private static (MainWindow Window, DocumentViewModel Doc, ToolSelectionViewModel Tools) CreateWindow()

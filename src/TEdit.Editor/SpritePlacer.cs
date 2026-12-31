@@ -43,6 +43,11 @@ public static class SpritePlacer
             x > world.TilesWide - width || y > world.TilesHigh - height ||
             !selection.IsValid(x, y) || !selection.IsValid(x + width - 1, y + height - 1)) return false;
 
+        if (selection.IsActive)
+            for (int tx = x; tx < x + width; tx++)
+            for (int ty = y; ty < y + height; ty++)
+                if (!selection.IsValid(tx, ty)) return false;
+
         for (int tx = x; tx < x + width; tx++)
         for (int ty = y; ty < y + height; ty++)
         {

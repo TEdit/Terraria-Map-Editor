@@ -51,6 +51,7 @@ public partial class App : Application
 
         services.AddSingleton<IMouseTool, ArrowTool>();
         services.AddSingleton<IMouseTool, BrushTool>();
+        services.AddSingleton<IMouseTool, ShapeTool>();
         services.AddSingleton<IMouseTool, HammerTool>();
         services.AddSingleton<IMouseTool, FillTool>();
         services.AddSingleton<IMouseTool, MorphTool>();

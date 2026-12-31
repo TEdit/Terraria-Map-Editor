@@ -8141,4 +8141,187 @@ TEdit 发送的内容
   <data name="frame_text_yellow_with_white_ribbon" xml:space="preserve">
     <value>黄底白丝带</value>
   </data>
+  <data name="SelectionShape_Rectangle" xml:space="preserve">
+    <value>矩形</value>
+  </data>
+  <data name="SelectionShape_Ellipse" xml:space="preserve">
+    <value>椭圆</value>
+  </data>
+  <data name="SelectionShape_Lasso" xml:space="preserve">
+    <value>套索</value>
+  </data>
+  <data name="SelectionShape_Polygon" xml:space="preserve">
+    <value>多边形</value>
+  </data>
+  <data name="SelectionShape_Wand" xml:space="preserve">
+    <value>魔棒</value>
+  </data>
+  <data name="SelectionShape_Move" xml:space="preserve">
+    <value>移动选区</value>
+  </data>
+  <data name="SelectionCombine_Replace" xml:space="preserve">
+    <value>替换</value>
+  </data>
+  <data name="SelectionCombine_Add" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="SelectionCombine_Subtract" xml:space="preserve">
+    <value>减去</value>
+  </data>
+  <data name="SelectionCombine_Intersect" xml:space="preserve">
+    <value>相交</value>
+  </data>
+  <data name="SelectionCombine_Xor" xml:space="preserve">
+    <value>差异</value>
+  </data>
+  <data name="SelectionAction_Invert" xml:space="preserve">
+    <value>反选</value>
+  </data>
+  <data name="SelectionAction_Grow" xml:space="preserve">
+    <value>扩展</value>
+  </data>
+  <data name="SelectionAction_Shrink" xml:space="preserve">
+    <value>收缩</value>
+  </data>
+  <data name="SelectionAction_Border" xml:space="preserve">
+    <value>边界</value>
+  </data>
+  <data name="SelectionAction_FromMask" xml:space="preserve">
+    <value>从蒙版选择</value>
+  </data>
+  <data name="selection_contiguous" xml:space="preserve">
+    <value>连续</value>
+  </data>
+  <data name="selection_radius" xml:space="preserve">
+    <value>半径</value>
+  </data>
+  <data name="selection_combine" xml:space="preserve">
+    <value>组合选区</value>
+  </data>
+  <data name="selection_polygon_hint" xml:space="preserve">
+    <value>单击添加顶点，右键闭合，按 Esc 取消。</value>
+  </data>
+  <data name="Figure_RoundedRectangle" xml:space="preserve">
+    <value>圆角矩形</value>
+  </data>
+  <data name="Figure_Diamond" xml:space="preserve">
+    <value>菱形</value>
+  </data>
+  <data name="Figure_Trapezoid" xml:space="preserve">
+    <value>梯形</value>
+  </data>
+  <data name="Figure_DoubleStar" xml:space="preserve">
+    <value>双星形</value>
+  </data>
+  <data name="Figure_SquareStar" xml:space="preserve">
+    <value>方角星形</value>
+  </data>
+  <data name="Figure_Pie" xml:space="preserve">
+    <value>扇形</value>
+  </data>
+  <data name="Figure_Segment" xml:space="preserve">
+    <value>弓形</value>
+  </data>
+  <data name="Figure_Cog" xml:space="preserve">
+    <value>齿轮</value>
+  </data>
+  <data name="Figure_Cloud" xml:space="preserve">
+    <value>云朵</value>
+  </data>
+  <data name="Figure_BoxCallout" xml:space="preserve">
+    <value>矩形对话框</value>
+  </data>
+  <data name="Figure_OvalCallout" xml:space="preserve">
+    <value>椭圆对话框</value>
+  </data>
+  <data name="Figure_Tear" xml:space="preserve">
+    <value>水滴</value>
+  </data>
+  <data name="Figure_Heart" xml:space="preserve">
+    <value>心形</value>
+  </data>
+  <data name="Figure_Spiral" xml:space="preserve">
+    <value>螺旋线</value>
+  </data>
+  <data name="Figure_QrCode" xml:space="preserve">
+    <value>二维码</value>
+  </data>
+  <data name="shape_points" xml:space="preserve">
+    <value>角数</value>
+  </data>
+  <data name="shape_turns" xml:space="preserve">
+    <value>圈数</value>
+  </data>
+  <data name="shape_teeth" xml:space="preserve">
+    <value>齿数</value>
+  </data>
+  <data name="shape_bubbles" xml:space="preserve">
+    <value>云瓣数</value>
+  </data>
+  <data name="shape_angle" xml:space="preserve">
+    <value>弧度 °</value>
+  </data>
+  <data name="shape_hole" xml:space="preserve">
+    <value>孔径 %</value>
+  </data>
+  <data name="shape_corner" xml:space="preserve">
+    <value>圆角 %</value>
+  </data>
+  <data name="shape_qr_text" xml:space="preserve">
+    <value>输入文本或网址</value>
+  </data>
+  <data name="shape_qr_size" xml:space="preserve">
+    <value>至少需要 {0} × {0} 格。请使用对比鲜明的纯色背景。</value>
+  </data>
+  <data name="palette_library" xml:space="preserve">
+    <value>预设</value>
+  </data>
+  <data name="palette_primary" xml:space="preserve">
+    <value>主笔刷</value>
+  </data>
+  <data name="palette_secondary" xml:space="preserve">
+    <value>副笔刷</value>
+  </data>
+  <data name="palette_assign" xml:space="preserve">
+    <value>复制主笔刷到副笔刷</value>
+  </data>
+  <data name="palette_swap" xml:space="preserve">
+    <value>交换笔刷</value>
+  </data>
+  <data name="palette_name" xml:space="preserve">
+    <value>预设名称</value>
+  </data>
+  <data name="palette_save_brush" xml:space="preserve">
+    <value>保存笔刷</value>
+  </data>
+  <data name="palette_save_mask" xml:space="preserve">
+    <value>保存蒙版</value>
+  </data>
+  <data name="palette_saved" xml:space="preserve">
+    <value>已保存</value>
+  </data>
+  <data name="palette_recent" xml:space="preserve">
+    <value>最近使用</value>
+  </data>
+  <data name="palette_unavailable" xml:space="preserve">
+    <value>此世界或绘制模式下不可用。</value>
+  </data>
+  <data name="palette_use_secondary" xml:space="preserve">
+    <value>使用副笔刷填充形状和二维码背景</value>
+  </data>
+  <data name="shape_sides" xml:space="preserve">
+    <value>边数</value>
+  </data>
+  <data name="shape_skew" xml:space="preserve">
+    <value>倾斜</value>
+  </data>
+  <data name="selection_adjust_hint" xml:space="preserve">
+    <value>扩大或缩小选区的格数。</value>
+  </data>
+  <data name="shape_drag_hint" xml:space="preserve">
+    <value>拖动绘制。绿色手柄旋转，金色手柄倾斜。按 Enter 应用，按 Esc 取消。</value>
+  </data>
+  <data name="shape_paint_hint" xml:space="preserve">
+    <value>请选择方块/墙、导线或液体。</value>
+  </data>
 </root>

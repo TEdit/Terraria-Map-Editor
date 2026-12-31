@@ -13,7 +13,7 @@ namespace TEdit5.Controls.WorldRenderEngine;
 internal static class WorldOverlays
 {
     public static void Draw(DocumentViewModel doc, SpriteBatch batch, WorldTextures textures,
-        float left, float top, float zoom, bool hover, bool capture = false)
+        float left, float top, float zoom, bool hover, bool capture = false, bool textured = false)
     {
         var pixel = textures.WhitePixelTexture;
         var viewport = batch.GraphicsDevice.Viewport;
@@ -103,8 +103,88 @@ internal static class WorldOverlays
         if (doc.Selection.IsActive)
         {
             var s = doc.Selection.SelectionArea;
-            batch.Draw(pixel, new Rectangle((int)((s.X - left) * zoom), (int)((s.Y - top) * zoom),
-                (int)(s.Width * zoom), (int)(s.Height * zoom)), Color.FromNonPremultiplied(0, 128, 255, 128));
+            var tint = Color.FromNonPremultiplied(0, 128, 255, doc.ShowMaskPreview ? 40 : 128);
+            if (doc.Selection.Shape is { } region)
+            {
+                foreach (var (x, y, width) in region.Runs(new(x0, y0, x1 - x0, y1 - y0)))
+                    batch.Draw(pixel, new Rectangle(X(x), Y(y), Math.Max(1, X(x + width) - X(x)),
+                        Math.Max(1, Y(y + 1) - Y(y))), tint);
+            }
+            else batch.Draw(pixel, new Rectangle(X(s.X), Y(s.Y), Math.Max(1, X(s.Right) - X(s.X)),
+                Math.Max(1, Y(s.Bottom) - Y(s.Y))), tint);
+        }
+        if (doc.ToolSelection.ShowSelection && doc.ToolSelection.Settings.Selection.Path is { Count: > 0 } path)
+        {
+            Vector2 Center(int x, int y) => new(X(x) + zoom / 2, Y(y) + zoom / 2);
+            void Edge(Vector2 start, Vector2 end)
+            {
+                var d = end - start;
+                batch.Draw(pixel, start, null, Color.White, MathF.Atan2(d.Y, d.X), Vector2.Zero,
+                    new Vector2(d.Length(), 1.5f), SpriteEffects.None, 0);
+            }
+            for (int i = 0; i < path.Count; i++)
+            {
+                var v = Center(path[i].X, path[i].Y);
+                if (i > 0) Edge(Center(path[i - 1].X, path[i - 1].Y), v);
+                batch.Draw(pixel, new Rectangle((int)v.X - 2, (int)v.Y - 2, 5, 5), Color.Cyan);
+            }
+            if (hover)
+            {
+                var cursor = Center((int)doc.CursorTileCoordinate.X, (int)doc.CursorTileCoordinate.Y);
+                Edge(Center(path[^1].X, path[^1].Y), cursor);
+                if (path.Count >= 2) Edge(cursor, Center(path[0].X, path[0].Y));
+            }
+        }
+        if (doc.ToolSelection is { CanApplyShape: true } drawing && zoom >= 1)
+        {
+            var palette = WorldPalettes.Get(doc.Layers.ColorMode);
+            var primary = TEdit.Configuration.PaintModePreferences.Capture(drawing.TilePicker, drawing.MaskSettings);
+            Preview(drawing.Drawing.Footprint(doc), primary, Color.Cyan);
+            if (drawing.Drawing.TwoTone && drawing.Library.Secondary is { } secondary)
+                Preview(drawing.Drawing.Background(doc), secondary.Paint, Color.Gold);
+
+            void Preview(TEdit.Editor.SelectionRegion region, TEdit.Configuration.PaintModePreferences paint, Color fallback)
+            {
+                if (region.Count == 0) return;
+                var sample = ShapePreview.Sample(paint);
+                Color color = sample is { } tile ? PixelMap.GetTileColor(tile, Color.Transparent, palette: palette)
+                    : paint.IsEraser ? Color.OrangeRed : fallback;
+                Texture2D? texture = null;
+                Rectangle source = default;
+                if (textured && zoom >= 4 && sample is { } material)
+                {
+                    // Use the same representative cells as the material picker. Neighbor framing
+                    // happens after Apply and never touches the world during the drag.
+                    bool wall = !material.IsActive;
+                    var sheet = wall ? textures.GetWall(material.Wall) : textures.GetTile(material.Type);
+                    source = ShapePreview.Source(wall);
+                    if (sheet != textures.DefaultTexture && sheet.Bounds.Contains(source))
+                    {
+                        texture = sheet;
+                        color = material.TileColor == 0 && material.WallColor == 0 ? Color.White :
+                            Color.Lerp(Color.White, color, .85f);
+                    }
+                }
+                var tint = color * (sample == null ? .5f : .86f);
+                foreach (var (x, y, width) in region.Runs(new(x0, y0, x1 - x0, y1 - y0)))
+                {
+                    int col = x;
+                    while (col < x + width)
+                    {
+                        while (col < x + width && !Eligible(col, y)) col++;
+                        int start = col;
+                        while (col < x + width && Eligible(col, y)) col++;
+                        if (start == col) continue;
+                        int row = Y(y), height = Math.Max(1, Y(y + 1) - row);
+                        if (texture == null)
+                            batch.Draw(pixel, new Rectangle(X(start), row, Math.Max(1, X(col) - X(start)), height), tint);
+                        else
+                            for (int i = start; i < col; i++)
+                                batch.Draw(texture, new Rectangle(X(i), row, X(i + 1) - X(i), height), source, tint);
+                    }
+                }
+            }
+            bool Eligible(int x, int y) => doc.Selection.IsValid(x, y) && drawing.MaskSettings.Passes(world.Tiles[x, y]);
         }
         if (doc.Paste is { } paste && (!doc.InstantPaste || hover))
         {
@@ -230,7 +310,13 @@ internal static class WorldOverlays
             else if (tools.ShowBrush && textures.BrushMask(tools.Brush) is { Mask: { } mask, Offset: var offset })
             {
                 var tint = tools.TilePicker.IsEraser ? Color.OrangeRed : Color.White;
-                batch.Draw(mask, Destination(cx + offset.X, cy + offset.Y, mask.Width, mask.Height), tint * .4f);
+                int leftTile = cx + offset.X, topTile = cy + offset.Y;
+                if (doc.Selection.IsActive)
+                {
+                    foreach (var (x, y, width) in doc.Selection.Region.Runs(new(leftTile, topTile, mask.Width, mask.Height)))
+                        batch.Draw(mask, Destination(x, y, width, 1), new Rectangle(x - leftTile, y - topTile, width, 1), tint * .4f);
+                }
+                else batch.Draw(mask, Destination(leftTile, topTile, mask.Width, mask.Height), tint * .4f);
                 Box(cx, cy, 1, 1, tint);
             }
             else Box(cx, cy, 1, 1, Color.White, true);

@@ -1,5 +1,4 @@
 using System.Linq;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
@@ -25,33 +24,24 @@ public partial class ContextStripView : UserControl
                 if (slider.Parent is Grid grid && grid.Classes.Contains("brush"))
                     slider.Width = args.NewSize.Width < 500 ? 42 : compact ? 48 : 90;
         };
-        StripScroll.ScrollChanged += (_, e) =>
-        {
-            if (e.ViewportDelta.X != 0 || e.ExtentDelta.X != 0) FitOptionGroups();
-        };
-        PaintOptions.SizeChanged += (_, _) => FitOptionGroups();
-        MorphOptions.SizeChanged += (_, _) => FitOptionGroups();
     }
 
-    // Keep the first page of the toolbar from ending halfway through a picker.
-    // Leave the deferred group intact in the same tab order and scroll extent.
-    private void FitOptionGroups()
+    private void ApplyShapeClick(object? sender, RoutedEventArgs e)
     {
-        var groups = MorphOptions.IsVisible ? MorphOptions : PaintOptions.Content as StackPanel;
-        if (groups == null || !groups.IsEffectivelyVisible ||
-            groups.TranslatePoint(default, StripScroll) is not { } origin) return;
-        double x = origin.X + StripScroll.Offset.X;
-        double end = StripScroll.Viewport.Width;
-        if (end <= 0 || x < 0) return;
-        foreach (var group in groups.Children)
-        {
-            if (!group.IsVisible) continue;
-            double width = group.Bounds.Width;
-            double gap = x > 0 && x < end && x + width > end && width <= end
-                ? System.Math.Ceiling(end - x) : 0;
-            group.Margin = new Thickness(gap, 0, 0, 0);
-            x += gap + width + groups.Spacing;
-        }
+        if (DataContext is ToolSelectionViewModel { Document: { } doc } tools) tools.Drawing.Apply(doc);
+    }
+
+    private void CancelShapeClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ToolSelectionViewModel tools) tools.Drawing.Cancel();
+    }
+
+    private void EditSelection(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ToolSelectionViewModel { Document: { Operation: null, Paste: null } doc } vm &&
+            sender is Button { Tag: string tag } &&
+            System.Enum.TryParse<TEdit.Editor.Interaction.SelectionAction>(tag, out var action))
+            vm.Settings.Selection.Apply(doc.Session, action);
     }
 
     private async void Export(object? sender, RoutedEventArgs args)
