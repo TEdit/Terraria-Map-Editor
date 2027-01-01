@@ -60,45 +60,45 @@
             : and then encoded with base64 encoding.
     -->
   <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
-    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
     <xsd:element name="root" msdata:IsDataSet="true">
       <xsd:complexType>
         <xsd:choice maxOccurs="unbounded">
           <xsd:element name="metadata">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0"/>
               </xsd:sequence>
-              <xsd:attribute name="name" use="required" type="xsd:string" />
-              <xsd:attribute name="type" type="xsd:string" />
-              <xsd:attribute name="mimetype" type="xsd:string" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" use="required" type="xsd:string"/>
+              <xsd:attribute name="type" type="xsd:string"/>
+              <xsd:attribute name="mimetype" type="xsd:string"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="assembly">
             <xsd:complexType>
-              <xsd:attribute name="alias" type="xsd:string" />
-              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="alias" type="xsd:string"/>
+              <xsd:attribute name="name" type="xsd:string"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="data">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
-              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
-              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="resheader">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="name" type="xsd:string" use="required"/>
             </xsd:complexType>
           </xsd:element>
         </xsd:choice>
@@ -930,7 +930,7 @@ Klicke auf „Wiederholen“, um einen neuen Ordner auszuwählen, oder auf „Ab
     <value>Russisch</value>
   </data>
   <data name="menu_language_zh" xml:space="preserve">
-    <value>中文 (简体)</value>
+    <value>中文</value>
   </data>
   <data name="menu_language_zh_hant" xml:space="preserve">
     <value>Chinesisch (Traditionell)</value>
@@ -1291,7 +1291,7 @@ Klicke auf „Wiederholen“, um einen neuen Ordner auszuwählen, oder auf „Ab
     <value>Die Wandmaske kann Feldänderungen einschränken. „Ohne Maske“ hebt die Einschränkung auf.</value>
   </data>
   <data name="palette_title" xml:space="preserve">
-    <value>Palette</value>
+    <value>Farbpalette</value>
   </data>
   <data name="paste_tooltip_accept" xml:space="preserve">
     <value>Akzeptieren (Betreten)</value>
@@ -2167,6 +2167,43 @@ Klicke auf „Wiederholen“, um einen neuen Ordner auszuwählen, oder auf „Ab
   <data name="settings_enable_player_editor_desc" xml:space="preserve">
     <value>Zeigen Sie den Reiter Player Editor in der Seitenleiste zum Bearbeiten von .plr-Player-Dateien an (experimentell)</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>Beim Speichern der Einstellungen erneut nach Texturen von Terraria und Mods suchen</value>
+  </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>Fehlerberichte helfen, die Stabilität von TEdit zu verbessern.</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>Was ein Bericht enthält
+  • Kategorie des unbehandelten Fehlers, TEdit-Version, Betriebssystemfamilie und Uhrzeit in UTC
+
+Was ein Bericht auslässt
+  • Fehlermeldungen, Stacktraces, Dateien, Pfade und Kontodaten
+
+Microsoft Application Insights erhält den Bericht. Beim Verbindungsaufbau sieht Microsoft Ihre IP-Adresse. Sie können Ihre Auswahl in den Einstellungen unter „Datenschutz“ ändern.
+
+Möchten Sie die Fehlerberichterstattung aktivieren?</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>Bei unbehandelten Fehlern erhält Microsoft Application Insights die Fehlerkategorie, die TEdit-Version, die Betriebssystemfamilie und den Zeitpunkt des Fehlers. Beim Verbindungsaufbau erhält Microsoft deine IP-Adresse. Die Berichte enthalten keine Fehlermeldungen, Stapelüberwachungen, Dateien oder Kontodaten. Das Senden von Berichten ist freiwillig. Du kannst deine Entscheidung in den Einstellungen unter „Datenschutz“ ändern.</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>Interesse an anonymen Fehlerberichten</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>Was TEdit auf diesem Gerät speichert
+  • Mit „Ja“ oder „Nein“ geben Sie an, ob Sie Interesse haben.
+  • Wenn Sie dieses Fenster schließen, bleibt die Frage offen.
+
+Was TEdit sendet
+  • Diese Version sendet keine Fehlerberichte.
+  • Keine Antwort erlaubt den Versand von Berichten, auch künftig nicht.
+
+Haben Sie Interesse an anonymen Fehlerberichten?</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>Diese Version speichert nur deine Auswahl. Sie sendet keine Berichte.</value>
+  </data>
   <data name="settings_error_reporting" xml:space="preserve">
     <value>Fehlermeldungen aktivieren</value>
   </data>
@@ -2356,6 +2393,57 @@ Klicke auf „Wiederholen“, um einen neuen Ordner auszuwählen, oder auf „Ab
   <data name="settings_terraria_path" xml:space="preserve">
     <value>Terraria-Inhaltsverzeichnis</value>
   </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>Ordner für lokale Mods</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>Ordner mit lokalen tModLoader-Mods.</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>PNG-Bild</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>Männlich (Standard)</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>Männlich (Aufkleber)</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>Männlich (Gangster)</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>Männlich (Mantel)</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>Weiblich (Standard)</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>Weiblich (Aufkleber)</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>Weiblich (Gangster)</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>Weiblich (Mantel)</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>Kleid</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>Weiblich (Kleid)</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>{0} überschreiben? Eine Sicherung wird im selben Ordner wie die Weltdatei aufbewahrt.</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Windows Phone-Welt v1.2.4.3</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>{0} Texturen nach {1} exportiert</value>
+  </data>
   <data name="settings_terraria_path_desc" xml:space="preserve">
     <value>Pfad zum Inhaltsordner von Terraria für das Laden von Texturen</value>
   </data>
@@ -2415,7 +2503,7 @@ Klicke auf „Wiederholen“, um einen neuen Ordner auszuwählen, oder auf „Ab
     <value>Masken</value>
   </data>
   <data name="sidebar_palette_tooltip" xml:space="preserve">
-    <value>Palette</value>
+    <value>Farbpalette</value>
   </data>
   <data name="sidebar_scripting_tooltip" xml:space="preserve">
     <value>Skripting</value>
@@ -4079,6 +4167,9 @@ Möchten Sie die Fehlerberichterstattung aktivieren?</value>
     <value>Sicherungskopie löschen?
 {0}</value>
   </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>{0:N0} zwischengespeicherte Dateien ({1}) löschen? Dabei werden Sicherungen und automatische Speicherstände von TEdit gelöscht. Terraria-Welten und .bak-Dateien bleiben erhalten.</value>
+  </data>
   <data name="dialog_clear_cache_title" xml:space="preserve">
     <value>TEdit-Cache leeren</value>
   </data>
@@ -4164,6 +4255,30 @@ Bitte überprüfe, ob dieser Ordner existiert und TEdit Lesezugriff darauf hat.
   </data>
   <data name="settings_filter_mode_desc" xml:space="preserve">
     <value>Standardfiltermodus beim Anwenden von Filtern für Kacheln, Wände, Flüssigkeiten und Drähte</value>
+  </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>Inhaltsversion</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>Filtert Auswahllisten und Suchergebnisse für diese Welt. Die Welt und ihre Speicherversion bleiben unverändert.</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>Neueste</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>An Weltversion binden</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>Bestimmte Version</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>Kacheln in Vanilla-Welten nach Weltversion filtern</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>Kacheln in tModLoader-Welten nach Weltversion filtern</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>Bindet Auswahllisten und Suchergebnisse automatisch an die geladene Weltversion, sofern für diese Welt keine eigene Einstellung festgelegt ist.</value>
   </data>
   <data name="settings_darken_amount" xml:space="preserve">
     <value>Abdunkelungsstärke</value>
@@ -4986,7 +5101,7 @@ Der Fehler lautet:
     <value>Arabisch</value>
   </data>
   <data name="enum_LanguageSelection_Chinese" xml:space="preserve">
-    <value>中文 (简体)</value>
+    <value>中文</value>
   </data>
   <data name="enum_LanguageSelection_ChineseTraditional" xml:space="preserve">
     <value>Chinesisch (Traditionell)</value>
@@ -5942,53 +6057,56 @@ Der Fehler lautet:
   <data name="graphics_failure_message" xml:space="preserve">
     <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
   </data>
-  <data name="settings_content_version" xml:space="preserve">
-    <value>Inhaltsversion</value>
+  <data name="wind_speed_mph_format" xml:space="preserve">
+    <value>{0} mph</value>
   </data>
-  <data name="settings_content_version_desc" xml:space="preserve">
-    <value>Filtert Auswahllisten und Suchergebnisse für diese Welt. Die Welt und ihre Speicherversion bleiben unverändert.</value>
+  <data name="scripting_javascript" xml:space="preserve">
+    <value>JavaScript</value>
   </data>
-  <data name="settings_content_version_latest" xml:space="preserve">
-    <value>Neueste</value>
+  <data name="scripting_lua" xml:space="preserve">
+    <value>Lua</value>
   </data>
-  <data name="settings_content_version_world" xml:space="preserve">
-    <value>An Weltversion binden</value>
+  <data name="player_editor_discard_changes" xml:space="preserve">
+    <value>Ungespeicherte Änderungen an diesem Spieler verwerfen?</value>
   </data>
-  <data name="settings_content_version_specific" xml:space="preserve">
-    <value>Bestimmte Version</value>
+  <data name="player_editor_file_exists" xml:space="preserve">
+    <value>Wähle einen neuen Dateinamen, um eine Kopie des Spielers zu speichern.</value>
   </data>
-  <data name="settings_filter_vanilla_world" xml:space="preserve">
-    <value>Kacheln in Vanilla-Welten nach Weltversion filtern</value>
+  <data name="player_editor_confirm_save" xml:space="preserve">
+    <value>{0} überschreiben? Eine Sicherung wird im selben Ordner wie die Spielerdatei aufbewahrt.</value>
   </data>
-  <data name="settings_filter_tmodloader_world" xml:space="preserve">
-    <value>Kacheln in tModLoader-Welten nach Weltversion filtern</value>
+  <data name="player_color_hue" xml:space="preserve">
+    <value>F</value>
   </data>
-  <data name="settings_filter_world_desc" xml:space="preserve">
-    <value>Bindet Auswahllisten und Suchergebnisse automatisch an die geladene Weltversion, sofern für diese Welt keine eigene Einstellung festgelegt ist.</value>
+  <data name="player_color_saturation" xml:space="preserve">
+    <value>S</value>
   </data>
-  <data name="about_os" xml:space="preserve">
-    <value>Betriebssystem</value>
+  <data name="player_color_lightness" xml:space="preserve">
+    <value>H</value>
   </data>
-  <data name="about_runtime" xml:space="preserve">
-    <value>.NET</value>
+  <data name="player_slot_vanity" xml:space="preserve">
+    <value>Kos. {0}</value>
   </data>
-  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
-    <value>{0:N0} zwischengespeicherte Dateien ({1}) löschen? Dabei werden Sicherungen und automatische Speicherstände von TEdit gelöscht. Terraria-Welten und .bak-Dateien bleiben erhalten.</value>
+  <data name="player_slot_accessory" xml:space="preserve">
+    <value>Zub. {0}</value>
   </data>
-  <data name="dialog_export_textures_completed" xml:space="preserve">
-    <value>{0} Texturen nach {1} exportiert</value>
+  <data name="player_slot_pet" xml:space="preserve">
+    <value>Haustier</value>
+  </data>
+  <data name="player_slot_light_pet" xml:space="preserve">
+    <value>Leuchthaustier</value>
+  </data>
+  <data name="player_slot_minecart" xml:space="preserve">
+    <value>Lore</value>
+  </data>
+  <data name="player_slot_hook" xml:space="preserve">
+    <value>Greifhaken</value>
+  </data>
+  <data name="player_buff_format" xml:space="preserve">
+    <value>Statuseffekt Nr. {0}</value>
   </data>
   <data name="dialog_resize_format_unsupported" xml:space="preserve">
     <value>Die Größe von Welten mit Mods und von Windows Phone-Welten kann nicht geändert werden.</value>
-  </data>
-  <data name="dialog_versioned_world" xml:space="preserve">
-    <value>Terraria v{0}</value>
-  </data>
-  <data name="dialog_windows_phone_world" xml:space="preserve">
-    <value>Windows Phone-Welt v1.2.4.3</value>
-  </data>
-  <data name="export_png_filter" xml:space="preserve">
-    <value>PNG-Bild</value>
   </data>
   <data name="frame_coordinate_u" xml:space="preserve">
     <value>U</value>
@@ -6002,95 +6120,48 @@ Der Fehler lautet:
   <data name="keybind_conflict" xml:space="preserve">
     <value>{0} ist bereits der Aktion „{1}“ zugewiesen. Entferne zuerst diese Zuweisung.</value>
   </data>
-  <data name="player_buff_format" xml:space="preserve">
-    <value>Statuseffekt Nr. {0}</value>
+  <data name="about_os" xml:space="preserve">
+    <value>Betriebssystem</value>
   </data>
-  <data name="player_color_hue" xml:space="preserve">
-    <value>F</value>
+  <data name="about_runtime" xml:space="preserve">
+    <value>.NET</value>
   </data>
-  <data name="player_color_lightness" xml:space="preserve">
-    <value>H</value>
+  <data name="settings_mcp" xml:space="preserve">
+    <value>MCP</value>
   </data>
-  <data name="player_color_saturation" xml:space="preserve">
-    <value>S</value>
+  <data name="tileentity_net_id" xml:space="preserve">
+    <value>Netzwerk-ID</value>
   </data>
-  <data name="player_editor_confirm_save" xml:space="preserve">
-    <value>{0} überschreiben? Eine Sicherung wird im selben Ordner wie die Spielerdatei aufbewahrt.</value>
+  <data name="tileentity_id" xml:space="preserve">
+    <value>ID</value>
   </data>
-  <data name="player_editor_discard_changes" xml:space="preserve">
-    <value>Ungespeicherte Änderungen an diesem Spieler verwerfen?</value>
+  <data name="tileentity_x" xml:space="preserve">
+    <value>X</value>
   </data>
-  <data name="player_editor_file_exists" xml:space="preserve">
-    <value>Wähle einen neuen Dateinamen, um eine Kopie des Spielers zu speichern.</value>
+  <data name="tileentity_y" xml:space="preserve">
+    <value>Y</value>
   </data>
-  <data name="player_skin_0" xml:space="preserve">
-    <value>Männlich (Standard)</value>
+  <data name="sidebar_npc_id" xml:space="preserve">
+    <value>ID</value>
   </data>
-  <data name="player_skin_1" xml:space="preserve">
-    <value>Männlich (Aufkleber)</value>
+  <data name="sidebar_bestiary_id" xml:space="preserve">
+    <value>BID</value>
   </data>
-  <data name="player_skin_2" xml:space="preserve">
-    <value>Männlich (Gangster)</value>
+  <data name="sponsor_patreon" xml:space="preserve">
+    <value>Patreon</value>
   </data>
-  <data name="player_skin_3" xml:space="preserve">
-    <value>Männlich (Mantel)</value>
+  <data name="sponsor_github" xml:space="preserve">
+    <value>GitHub</value>
   </data>
-  <data name="player_skin_4" xml:space="preserve">
-    <value>Weiblich (Standard)</value>
+  <data name="sponsor_discord" xml:space="preserve">
+    <value>Discord</value>
   </data>
-  <data name="player_skin_5" xml:space="preserve">
-    <value>Weiblich (Aufkleber)</value>
+  <data name="renderer_skia_unavailable" xml:space="preserve">
+    <value>Der aktuelle Renderer unterstützt Skia nicht.</value>
   </data>
-  <data name="player_skin_6" xml:space="preserve">
-    <value>Weiblich (Gangster)</value>
-  </data>
-  <data name="player_skin_7" xml:space="preserve">
-    <value>Weiblich (Mantel)</value>
-  </data>
-  <data name="player_skin_8" xml:space="preserve">
-    <value>Kleid</value>
-  </data>
-  <data name="player_skin_9" xml:space="preserve">
-    <value>Weiblich (Kleid)</value>
-  </data>
-  <data name="player_slot_accessory" xml:space="preserve">
-    <value>Zub. {0}</value>
-  </data>
-  <data name="player_slot_hook" xml:space="preserve">
-    <value>Greifhaken</value>
-  </data>
-  <data name="player_slot_light_pet" xml:space="preserve">
-    <value>Leuchthaustier</value>
-  </data>
-  <data name="player_slot_minecart" xml:space="preserve">
-    <value>Lore</value>
-  </data>
-  <data name="player_slot_pet" xml:space="preserve">
-    <value>Haustier</value>
-  </data>
-  <data name="player_slot_vanity" xml:space="preserve">
-    <value>Kos. {0}</value>
-  </data>
-  <data name="plugin_replay_back" xml:space="preserve">
-    <value>Einen Schritt zurück</value>
-  </data>
-  <data name="plugin_replay_forward" xml:space="preserve">
-    <value>Einen Schritt vor</value>
-  </data>
-  <data name="plugin_replay_pause" xml:space="preserve">
-    <value>Pause</value>
-  </data>
-  <data name="plugin_replay_play" xml:space="preserve">
-    <value>Wiedergeben</value>
-  </data>
-  <data name="plugin_replay_record" xml:space="preserve">
-    <value>Aufnehmen</value>
-  </data>
-  <data name="plugin_replay_saved" xml:space="preserve">
-    <value>Aufzeichnung unter {0} gespeichert</value>
-  </data>
-  <data name="plugin_replay_unsaved" xml:space="preserve">
-    <value>Aktuelle Aufzeichnung vor dem Schließen speichern?</value>
+  <data name="renderer_wayland_start_failed" xml:space="preserve">
+    <value>Wayland konnte nicht gestartet werden. Wenn X11 oder XWayland verfügbar ist, starte TEdit erneut ohne --wayland. Prüfe andernfalls die unten aufgeführten Anforderungen an den Compositor.</value>
+    <comment>Keep the command-line flag --wayland untranslated. The compositor error follows this message.</comment>
   </data>
   <data name="renderer_benchmark_title" xml:space="preserve">
     <value>TEdit • Avalonia-Benchmark</value>
@@ -6100,97 +6171,28 @@ Der Fehler lautet:
   </data>
   <data name="renderer_reference_title" xml:space="preserve">
     <value>TEdit • MonoGame-Referenz {0}</value>
+    <comment>{0} is the graphics backend name, for example DesktopGL.</comment>
   </data>
-  <data name="renderer_skia_unavailable" xml:space="preserve">
-    <value>Der aktuelle Renderer unterstützt Skia nicht.</value>
+  <data name="plugin_replay_unsaved" xml:space="preserve">
+    <value>Aktuelle Aufzeichnung vor dem Schließen speichern?</value>
   </data>
-  <data name="renderer_wayland_start_failed" xml:space="preserve">
-    <value>Wayland konnte nicht gestartet werden. Wenn X11 oder XWayland verfügbar ist, starte TEdit erneut ohne --wayland. Prüfe andernfalls die unten aufgeführten Anforderungen an den Compositor.</value>
+  <data name="plugin_replay_pause" xml:space="preserve">
+    <value>Pause</value>
   </data>
-  <data name="scripting_javascript" xml:space="preserve">
-    <value>JavaScript</value>
+  <data name="plugin_replay_play" xml:space="preserve">
+    <value>Wiedergeben</value>
   </data>
-  <data name="scripting_lua" xml:space="preserve">
-    <value>Lua</value>
+  <data name="plugin_replay_back" xml:space="preserve">
+    <value>Einen Schritt zurück</value>
   </data>
-  <data name="scripting_overwrite_world" xml:space="preserve">
-    <value>{0} überschreiben? Eine Sicherung wird im selben Ordner wie die Weltdatei aufbewahrt.</value>
+  <data name="plugin_replay_forward" xml:space="preserve">
+    <value>Einen Schritt vor</value>
   </data>
-  <data name="settings_mcp" xml:space="preserve">
-    <value>MCP</value>
+  <data name="plugin_replay_record" xml:space="preserve">
+    <value>Aufnehmen</value>
   </data>
-  <data name="settings_mod_folder" xml:space="preserve">
-    <value>Ordner für lokale Mods</value>
-  </data>
-  <data name="settings_mod_folder_desc" xml:space="preserve">
-    <value>Ordner mit lokalen tModLoader-Mods.</value>
-  </data>
-  <data name="settings_rescan_textures" xml:space="preserve">
-    <value>Beim Speichern der Einstellungen erneut nach Texturen von Terraria und Mods suchen</value>
-  </data>
-  <data name="sidebar_bestiary_id" xml:space="preserve">
-    <value>BID</value>
-  </data>
-  <data name="sidebar_npc_id" xml:space="preserve">
-    <value>ID</value>
-  </data>
-  <data name="sponsor_discord" xml:space="preserve">
-    <value>Discord</value>
-  </data>
-  <data name="sponsor_github" xml:space="preserve">
-    <value>GitHub</value>
-  </data>
-  <data name="sponsor_patreon" xml:space="preserve">
-    <value>Patreon</value>
-  </data>
-  <data name="telemetry_avalonia_details" xml:space="preserve">
-    <value>Bei unbehandelten Fehlern erhält Microsoft Application Insights die Fehlerkategorie, die TEdit-Version, die Betriebssystemfamilie und den Zeitpunkt des Fehlers. Beim Verbindungsaufbau erhält Microsoft deine IP-Adresse. Die Berichte enthalten keine Fehlermeldungen, Stapelüberwachungen, Dateien oder Kontodaten. Das Senden von Berichten ist freiwillig. Du kannst deine Entscheidung in den Einstellungen unter „Datenschutz“ ändern.</value>
-  </data>
-  <data name="telemetry_avalonia_intro" xml:space="preserve">
-    <value>Fehlerberichte helfen, die Stabilität von TEdit zu verbessern.</value>
-  </data>
-  <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>Was ein Bericht enthält
-  • Kategorie des unbehandelten Fehlers, TEdit-Version, Betriebssystemfamilie und Uhrzeit in UTC
-
-Was ein Bericht auslässt
-  • Fehlermeldungen, Stacktraces, Dateien, Pfade und Kontodaten
-
-Microsoft Application Insights erhält den Bericht. Beim Verbindungsaufbau sieht Microsoft Ihre IP-Adresse. Sie können Ihre Auswahl in den Einstellungen unter „Datenschutz“ ändern.
-
-Möchten Sie die Fehlerberichterstattung aktivieren?</value>
-  </data>
-  <data name="telemetry_local_interest" xml:space="preserve">
-    <value>Interesse an anonymen Fehlerberichten</value>
-  </data>
-  <data name="telemetry_local_only" xml:space="preserve">
-    <value>Diese Version speichert nur deine Auswahl. Sie sendet keine Berichte.</value>
-  </data>
-  <data name="telemetry_local_question" xml:space="preserve">
-    <value>Was TEdit auf diesem Gerät speichert
-  • Mit „Ja“ oder „Nein“ geben Sie an, ob Sie Interesse haben.
-  • Wenn Sie dieses Fenster schließen, bleibt die Frage offen.
-
-Was TEdit sendet
-  • Diese Version sendet keine Fehlerberichte.
-  • Keine Antwort erlaubt den Versand von Berichten, auch künftig nicht.
-
-Haben Sie Interesse an anonymen Fehlerberichten?</value>
-  </data>
-  <data name="tileentity_id" xml:space="preserve">
-    <value>ID</value>
-  </data>
-  <data name="tileentity_net_id" xml:space="preserve">
-    <value>Netzwerk-ID</value>
-  </data>
-  <data name="tileentity_x" xml:space="preserve">
-    <value>X</value>
-  </data>
-  <data name="tileentity_y" xml:space="preserve">
-    <value>Y</value>
-  </data>
-  <data name="wind_speed_mph_format" xml:space="preserve">
-    <value>{0} mph</value>
+  <data name="plugin_replay_saved" xml:space="preserve">
+    <value>Aufzeichnung unter {0} gespeichert</value>
   </data>
   <data name="world_explorer_cloud" xml:space="preserve">
     <value>Steam Cloud</value>
@@ -6250,7 +6252,7 @@ Haben Sie Interesse an anonymen Fehlerberichten?</value>
     <value>Local Docs</value>
   </data>
   <data name="android_minimap" xml:space="preserve">
-    <value>Minimap</value>
+    <value>Minikarte</value>
   </data>
   <data name="android_press_back_to_exit" xml:space="preserve">
     <value>Press Back again to exit TEdit</value>
@@ -6306,22 +6308,22 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Shizuku service or permission is required to read/write Terraria Players folders on Android.</value>
   </data>
   <data name="frame_text_forest" xml:space="preserve">
-    <value>Forest</value>
+    <value>Wald</value>
   </data>
   <data name="frame_text_corrupt" xml:space="preserve">
     <value>Corrupt</value>
   </data>
   <data name="frame_text_jungle" xml:space="preserve">
-    <value>Jungle</value>
+    <value>Dschungel</value>
   </data>
   <data name="frame_text_hallow" xml:space="preserve">
-    <value>Hallow</value>
+    <value>Heiligtum</value>
   </data>
   <data name="frame_text_boreal" xml:space="preserve">
-    <value>Boreal</value>
+    <value>Boreal-Region</value>
   </data>
   <data name="frame_text_crimson" xml:space="preserve">
-    <value>Crimson</value>
+    <value>Purpur</value>
   </data>
   <data name="frame_text_underground_jungle" xml:space="preserve">
     <value>Underground Jungle</value>
@@ -7707,7 +7709,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Base Plain</value>
   </data>
   <data name="frame_text_blue" xml:space="preserve">
-    <value>Blue</value>
+    <value>Blau</value>
   </data>
   <data name="frame_text_blue_flower" xml:space="preserve">
     <value>Blue Flower</value>
@@ -7815,7 +7817,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Gore Skull Up</value>
   </data>
   <data name="frame_text_grass" xml:space="preserve">
-    <value>Grass</value>
+    <value>Gras</value>
   </data>
   <data name="frame_text_grass_double_blade" xml:space="preserve">
     <value>Grass Double Blade</value>
@@ -7839,7 +7841,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Grass Three Small</value>
   </data>
   <data name="frame_text_green" xml:space="preserve">
-    <value>Green</value>
+    <value>Grün</value>
   </data>
   <data name="frame_text_green_blue" xml:space="preserve">
     <value>Green Blue</value>
@@ -7878,7 +7880,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Immature</value>
   </data>
   <data name="frame_text_inactive" xml:space="preserve">
-    <value>Inactive</value>
+    <value>Inaktiv</value>
   </data>
   <data name="frame_text_jungle_seeds" xml:space="preserve">
     <value>Jungle Seeds</value>
@@ -7929,7 +7931,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Orange Portal</value>
   </data>
   <data name="frame_text_pink" xml:space="preserve">
-    <value>Pink</value>
+    <value>Rosa</value>
   </data>
   <data name="frame_text_pink_flower" xml:space="preserve">
     <value>Pink Flower</value>
@@ -7938,7 +7940,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Purple Blue</value>
   </data>
   <data name="frame_text_red" xml:space="preserve">
-    <value>Red</value>
+    <value>Rot</value>
   </data>
   <data name="frame_text_red_blue" xml:space="preserve">
     <value>Red Blue</value>
@@ -7989,7 +7991,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Sliver Pile</value>
   </data>
   <data name="frame_text_small" xml:space="preserve">
-    <value>Small</value>
+    <value>Klein</value>
   </data>
   <data name="frame_text_small_dirt" xml:space="preserve">
     <value>Small Dirt</value>
@@ -8007,7 +8009,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Small Stone</value>
   </data>
   <data name="frame_text_snow" xml:space="preserve">
-    <value>Snow</value>
+    <value>Schnee</value>
   </data>
   <data name="frame_text_snowy" xml:space="preserve">
     <value>Snowy</value>
@@ -8031,7 +8033,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Stem</value>
   </data>
   <data name="frame_text_stone" xml:space="preserve">
-    <value>Stone</value>
+    <value>Stein</value>
   </data>
   <data name="frame_text_stony_moss" xml:space="preserve">
     <value>Stony Moss</value>
@@ -8043,7 +8045,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Thin</value>
   </data>
   <data name="frame_text_top" xml:space="preserve">
-    <value>Top</value>
+    <value>Oben</value>
   </data>
   <data name="frame_text_top_huge" xml:space="preserve">
     <value>Top Huge</value>
@@ -8118,7 +8120,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Violet Flower</value>
   </data>
   <data name="frame_text_wall" xml:space="preserve">
-    <value>Wall</value>
+    <value>Wand</value>
   </data>
   <data name="frame_text_webbed_stone" xml:space="preserve">
     <value>Webbed Stone</value>
@@ -8127,7 +8129,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>White Flower</value>
   </data>
   <data name="frame_text_yellow" xml:space="preserve">
-    <value>Yellow</value>
+    <value>Gelb</value>
   </data>
   <data name="frame_text_yellow_flower" xml:space="preserve">
     <value>Yellow Flower</value>
