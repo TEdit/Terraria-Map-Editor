@@ -20,10 +20,10 @@
     <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
-    <PackageReference Include="ReactiveUI" Version="28.1.0" />
+    <PackageReference Include="ReactiveUI" Version="29.0.1" />
     <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.9" />
-    <PackageReference Include="ReactiveUI.Binding.Avalonia" Version="12.2.0" />
-    <PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0" PrivateAssets="all" />
+    <PackageReference Include="ReactiveUI.Binding.Avalonia" Version="13.0.1" />
+    <PackageReference Include="ReactiveUI.SourceGenerators" Version="8.0.1" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
   </ItemGroup>
