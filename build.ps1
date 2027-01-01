@@ -1,7 +1,9 @@
 param(
     [string] $ReleasePath = ".\release",
     [string] $Version = "",
-    [string] $Channel = ""
+    [string] $Channel = "",
+    [ValidateSet("win-x64", "win-arm64")]
+    [string] $Platform = "win-x64"
 )
 
 # Derive version from git tags if not explicitly provided
@@ -53,5 +55,5 @@ if ($versionSplit.Length -gt 1) {
 if (Test-Path -Path ".\$ReleasePath") { Remove-Item -Path ".\$ReleasePath" -Force -Recurse }
 New-Item -Path ".\$ReleasePath\" -Force -ItemType "directory"
 
-.\build-legacy.ps1 -ReleasePath $ReleasePath -VersionPrefix $VersionPrefix -VersionSuffix $VersionSuffix -Channel $Channel
+.\build-legacy.ps1 -ReleasePath $ReleasePath -VersionPrefix $VersionPrefix -VersionSuffix $VersionSuffix -Channel $Channel -Platform $Platform
 # .\build-avalonia.ps1 -ReleasePath $ReleasePath -VersionPrefix $VersionPrefix -VersionSuffix $VersionSuffix
