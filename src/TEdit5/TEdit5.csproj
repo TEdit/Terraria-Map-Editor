@@ -31,14 +31,14 @@
     <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.9" />
     <!-- ReactiveUI.Avalonia 12.1.9 floors Binding.Avalonia at 12.1.0, which is not binary compatible with the
          ReactiveUI.Binding 12.2.0 that ReactiveUI 28.1.0 requires. Pin the matching companion. -->
-    <PackageReference Include="ReactiveUI.Binding.Avalonia" Version="12.2.0" />
+    <PackageReference Include="ReactiveUI.Binding.Avalonia" Version="13.0.1" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
     <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
     <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.24" />
 
-	<PackageReference Include="ReactiveUI" Version="28.1.0" />
-	<PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0" PrivateAssets="all" />
+	<PackageReference Include="ReactiveUI" Version="29.0.1" />
+	<PackageReference Include="ReactiveUI.SourceGenerators" Version="8.0.1" PrivateAssets="all" />
 
 
     <PackageReference Include="SkiaSharp" Version="4.159.0" />

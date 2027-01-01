@@ -22,8 +22,8 @@
     <InternalsVisibleTo Include="TEdit.Tests" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="ReactiveUI.WPF" Version="28.1.0" />
-    <PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0" PrivateAssets="all" />
+    <PackageReference Include="ReactiveUI.WPF" Version="29.0.1" />
+    <PackageReference Include="ReactiveUI.SourceGenerators" Version="8.0.1" PrivateAssets="all" />
     <PackageReference Include="System.Reactive" Version="7.0.0" />
     <PackageReference Include="Microsoft.ApplicationInsights" Version="3.2.0" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
