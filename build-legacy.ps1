@@ -2,7 +2,9 @@ param(
     [string] $ReleasePath = ".\release",
     [string] $VersionPrefix = "5.1.0",
     [string] $VersionSuffix = $null,
-    [string] $Channel = "stable"
+    [string] $Channel = "stable",
+    [ValidateSet("win-x64", "win-arm64")]
+    [string] $Platform = "win-x64"
 )
 
 $velopackPublishPath = "publish\velopack"
@@ -15,8 +17,7 @@ $platforms = $(
     # "linux-x64",
     # "linux-musl-arm64",
     ## windows ##
-    "win-x64"
-    #"win-arm64",
+    $Platform
     ## mac ##
     # "osx-x64",
     # "osx-arm64"
@@ -85,7 +86,8 @@ $platforms | ForEach-Object {
     if (Test-Path -Path ".\schematics") { Copy-Item -Path ".\schematics" -Destination ".\$zipPublishPath\$_\" -Recurse }
 
     # 3. Create ZIP release (portable)
-    $filename = ".\$ReleasePath\TEdit-$archiveVersion.zip"
+    $archiveSuffix = if ($_ -eq "win-arm64") { "-arm64" } else { "" }
+    $filename = ".\$ReleasePath\TEdit-$archiveVersion$archiveSuffix.zip"
 
     Compress-Archive -Path ".\$zipPublishPath\$_\*" -DestinationPath $filename
 
@@ -104,6 +106,9 @@ $platforms | ForEach-Object {
             }
         }
     } finally { $archive.Dispose() }
+
+    # The update channels contain only x64 packages, so Arm64 is a portable zip without updates.
+    if ($_ -eq "win-arm64") { return }
 
     # 4. Pack with Velopack
     Write-Host "Packing with Velopack (channel: $Channel)..."

@@ -61,6 +61,16 @@ jobs:
         env:
           CHANNEL: ${{ steps.tag.outputs.channel }}
         run: ./build.ps1 -Version $env:GITHUB_REF_NAME -Channel $env:CHANNEL
+      # A failure here leaves the release without the Arm64 ZIP.
+      - name: Package WPF for Arm64
+        continue-on-error: true
+        timeout-minutes: 20
+        shell: pwsh
+        env:
+          CHANNEL: ${{ steps.tag.outputs.channel }}
+        run: |
+          ./build.ps1 -Version $env:GITHUB_REF_NAME -Channel $env:CHANNEL -Platform win-arm64 -ReleasePath release-arm64
+          Move-Item "release-arm64/TEdit-$env:GITHUB_REF_NAME-arm64.zip" release
       - name: Generate API reference
         run: dotnet run --project tools/DocExport -- release/API_REFERENCE.md
       - name: Generate release notes
@@ -236,6 +246,8 @@ jobs:
           Add-Asset "wpf/TEdit-$tag.zip"
           Add-Asset "wpf/TEdit-$env:CHANNEL-Portable.zip"
           Add-Installer wpf TEdit $env:CHANNEL
+          $arm64 = "wpf/TEdit-$tag-arm64.zip"
+          if (Test-Path -LiteralPath "artifacts/$arm64") { Add-Asset $arm64 }
           if ($env:AVALONIA -eq 'true') {
             foreach ($rid in 'linux-x64','win-x64','osx-x64','osx-arm64') {
               Add-Asset "portable-$rid/TEditAvalonia-$tag-$rid.zip"
