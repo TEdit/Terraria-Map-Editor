@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\TEdit.Editor\TEdit.Editor.csproj" />
-    <PackageReference Include="Jint" Version="4.20.0" />
+    <PackageReference Include="Jint" Version="4.20.1" />
     <PackageReference Include="LuaCSharp" Version="0.5.8" />
     <EmbeddedResource Include="Examples\*.js;Examples\*.lua" />
     <InternalsVisibleTo Include="TEdit.Cli" />
