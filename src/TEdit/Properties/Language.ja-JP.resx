@@ -60,45 +60,45 @@
             : and then encoded with base64 encoding.
     -->
   <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
-    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
     <xsd:element name="root" msdata:IsDataSet="true">
       <xsd:complexType>
         <xsd:choice maxOccurs="unbounded">
           <xsd:element name="metadata">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0"/>
               </xsd:sequence>
-              <xsd:attribute name="name" use="required" type="xsd:string" />
-              <xsd:attribute name="type" type="xsd:string" />
-              <xsd:attribute name="mimetype" type="xsd:string" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" use="required" type="xsd:string"/>
+              <xsd:attribute name="type" type="xsd:string"/>
+              <xsd:attribute name="mimetype" type="xsd:string"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="assembly">
             <xsd:complexType>
-              <xsd:attribute name="alias" type="xsd:string" />
-              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="alias" type="xsd:string"/>
+              <xsd:attribute name="name" type="xsd:string"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="data">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
-              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
-              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="resheader">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="name" type="xsd:string" use="required"/>
             </xsd:complexType>
           </xsd:element>
         </xsd:choice>
@@ -136,7 +136,7 @@
     <value>リンク</value>
   </data>
   <data name="about_patreon" xml:space="preserve">
-    <value>Patreonでのサポート</value>
+    <value>Patreon でのサポート</value>
   </data>
   <data name="about_terraria_not_found" xml:space="preserve">
     <value>見つかりませんでした</value>
@@ -151,7 +151,7 @@
     <value>ブロック</value>
   </data>
   <data name="about_title" xml:space="preserve">
-    <value>TEditについて</value>
+    <value>TEdit について</value>
   </data>
   <data name="about_version" xml:space="preserve">
     <value>バージョン</value>
@@ -160,7 +160,7 @@
     <value>壁</value>
   </data>
   <data name="about_wiki" xml:space="preserve">
-    <value>ウィキ</value>
+    <value>Wiki</value>
   </data>
   <data name="backup_type_autosave" xml:space="preserve">
     <value>自動保存</value>
@@ -320,7 +320,7 @@
     <value>左</value>
   </data>
   <data name="common_none" xml:space="preserve">
-    <value>全くありません</value>
+    <value>なし</value>
   </data>
   <data name="common_ok" xml:space="preserve">
     <value>OK</value>
@@ -450,7 +450,7 @@
     <value>エクスポートはキャンセルされました。</value>
   </data>
   <data name="export_tiles_complete" xml:space="preserve">
-    <value>マップタイルが {0} にエクスポートされました</value>
+    <value>マップのブロックが {0} にエクスポートされました</value>
   </data>
   <data name="export_tiles_progress" xml:space="preserve">
     <value>ブロックをエクスポート中: ズーム {0}、ブロック {1}/{2}…</value>
@@ -459,7 +459,7 @@
     <value>これは {0} ブロックを拡大率 {1} でエクスポートします。続行しますか？</value>
   </data>
   <data name="export_tiles_warning_title" xml:space="preserve">
-    <value>マップタイルエクスポート</value>
+    <value>マップのブロックをエクスポート</value>
   </data>
   <data name="find_auto_zoom" xml:space="preserve">
     <value>自動ズーム</value>
@@ -507,7 +507,7 @@
     <value>ブロック</value>
   </data>
   <data name="find_result_type_tile_entity" xml:space="preserve">
-    <value>ブロックエンティティ</value>
+    <value>ブロック・エンティティ</value>
   </data>
   <data name="find_result_type_wall" xml:space="preserve">
     <value>壁</value>
@@ -687,16 +687,16 @@
     <value>液体の種類</value>
   </data>
   <data name="mask_section_tile" xml:space="preserve">
-    <value>タイルの種類</value>
+    <value>ブロックの種類</value>
   </data>
   <data name="mask_section_tile_coatings" xml:space="preserve">
-    <value>タイルのコーティング</value>
+    <value>ブロックの塗装</value>
   </data>
   <data name="mask_section_tile_Duplicate[1]" xml:space="preserve">
-    <value>タイルの種類</value>
+    <value>ブロックの種類</value>
   </data>
   <data name="mask_section_tile_paint" xml:space="preserve">
-    <value>タイルのペイント</value>
+    <value>ブロックのペイント</value>
   </data>
   <data name="mask_section_wall" xml:space="preserve">
     <value>壁の種類</value>
@@ -741,19 +741,19 @@
     <value>ワールドを拡大</value>
   </data>
   <data name="menu_edit_export_full_texture" xml:space="preserve">
-    <value>フルテクスチャ（タイルあたり16px）</value>
+    <value>フルテクスチャ（ブロックあたり16px）</value>
   </data>
   <data name="menu_edit_export_half_texture" xml:space="preserve">
-    <value>ハーフテクスチャ（タイルあたり8px）</value>
+    <value>ハーフテクスチャ（ブロックあたり8px）</value>
   </data>
   <data name="menu_edit_export_map_tiles" xml:space="preserve">
-    <value>マップタイル…</value>
+    <value>マップのブロック…</value>
   </data>
   <data name="menu_edit_export_pixel_map" xml:space="preserve">
-    <value>ピクセルマップ（タイルあたり1px）</value>
+    <value>ピクセルマップ（ブロックあたり1px）</value>
   </data>
   <data name="menu_edit_export_quarter_texture" xml:space="preserve">
-    <value>クォーターテクスチャ（タイルあたり4px）</value>
+    <value>クォーターテクスチャ（ブロックあたり4px）</value>
   </data>
   <data name="menu_edit_export_selection" xml:space="preserve">
     <value>選択範囲をエクスポート</value>
@@ -780,7 +780,7 @@
     <value>終了</value>
   </data>
   <data name="menu_file_export_map_tiles" xml:space="preserve">
-    <value>マップタイルをエクスポート…</value>
+    <value>マップのブロックをエクスポート…</value>
   </data>
   <data name="menu_file_new" xml:space="preserve">
     <value>新規作成</value>
@@ -897,43 +897,43 @@
     <value>言語</value>
   </data>
   <data name="menu_language_ar" xml:space="preserve">
-    <value>アラビア語</value>
+    <value></value>
   </data>
   <data name="menu_language_de" xml:space="preserve">
-    <value>ドイツ語</value>
+    <value></value>
   </data>
   <data name="menu_language_en" xml:space="preserve">
-    <value>英語</value>
+    <value></value>
   </data>
   <data name="menu_language_es" xml:space="preserve">
-    <value>スペイン語</value>
+    <value></value>
   </data>
   <data name="menu_language_fr" xml:space="preserve">
-    <value>フランス語</value>
+    <value></value>
   </data>
   <data name="menu_language_it" xml:space="preserve">
-    <value>イタリア語</value>
+    <value></value>
   </data>
   <data name="menu_language_ja" xml:space="preserve">
-    <value>日本語</value>
+    <value></value>
   </data>
   <data name="menu_language_ko" xml:space="preserve">
-    <value>韓国語</value>
+    <value></value>
   </data>
   <data name="menu_language_pl" xml:space="preserve">
-    <value>ポーランド語</value>
+    <value></value>
   </data>
   <data name="menu_language_pt" xml:space="preserve">
-    <value>ポルトガル語</value>
+    <value></value>
   </data>
   <data name="menu_language_ru" xml:space="preserve">
-    <value>ロシア語</value>
+    <value></value>
   </data>
   <data name="menu_language_zh" xml:space="preserve">
-    <value>中国語(簡体字)</value>
+    <value></value>
   </data>
   <data name="menu_language_zh_hant" xml:space="preserve">
-    <value>中国語(繁体字)</value>
+    <value></value>
   </data>
   <data name="menu_layers" xml:space="preserve">
     <value>レイヤー</value>
@@ -945,7 +945,7 @@
     <value>背景</value>
   </data>
   <data name="menu_layers_bg_scale" xml:space="preserve">
-    <value>BG Scale</value>
+    <value>BGスケール</value>
   </data>
   <data name="menu_layers_buff_radii" xml:space="preserve">
     <value>バフ半径</value>
@@ -963,7 +963,7 @@
     <value>リアル</value>
   </data>
   <data name="menu_layers_grid" xml:space="preserve">
-    <value>レイアウトグリッド</value>
+    <value>グリッド</value>
   </data>
   <data name="menu_layers_liquid" xml:space="preserve">
     <value>液体</value>
@@ -972,7 +972,7 @@
     <value>ミニマップの背景</value>
   </data>
   <data name="menu_layers_points" xml:space="preserve">
-    <value>見どころ</value>
+    <value>特定地点</value>
   </data>
   <data name="menu_layers_textures" xml:space="preserve">
     <value>テクスチャ</value>
@@ -1011,7 +1011,7 @@
     <value>ワールドの境界線</value>
   </data>
   <data name="menu_layers_world_border_overlay" xml:space="preserve">
-    <value>ワールド境界を重ねて表示</value>
+    <value>ワールドの境界をオーバーレイ表示</value>
   </data>
   <data name="menu_pasteall" xml:space="preserve">
     <value>選択したスロットに貼り付け</value>
@@ -1078,7 +1078,7 @@
     <value>バイオームを生成（破壊的）</value>
   </data>
   <data name="MorphBiome_DestructiveConversion_Tooltip" xml:space="preserve">
-    <value>地形を変更し、装飾を削除することがあります。元のタイルに戻すには「元に戻す」を使用してください。</value>
+    <value>地形を変更し、装飾を削除することがあります。元のブロックに戻すには「元に戻す」を使用してください。</value>
   </data>
   <data name="MorphBiome_Hallow" xml:space="preserve">
     <value>聖域</value>
@@ -1099,7 +1099,7 @@
     <value>安全な変換</value>
   </data>
   <data name="MorphBiome_SafeConversion_Tooltip" xml:space="preserve">
-    <value>一致するバイオームタイルを変換し、対応していないタイルは変更しません。</value>
+    <value>一致するバイオームのブロックを変換し、対応していないブロックは変更しません。</value>
   </data>
   <data name="nbt_explorer_title" xml:space="preserve">
     <value>NBTエクスプローラー</value>
@@ -1111,7 +1111,7 @@
     <value>タグを検索…</value>
   </data>
   <data name="nbt_zoom_to_tile_tooltip" xml:space="preserve">
-    <value>マップ上でこのタイルにズームする</value>
+    <value>マップ上でこのブロックにズームする</value>
   </data>
   <data name="newworld_add_ash" xml:space="preserve">
     <value>灰を追加</value>
@@ -1258,16 +1258,16 @@
     <value>すべて置換</value>
   </data>
   <data name="palette_replace_all_tooltip" xml:space="preserve">
-    <value>ワールド内の一致するタイルをすべて置き換える</value>
+    <value>ワールド内の一致するブロックをすべて置き換える</value>
   </data>
   <data name="palette_replace_selection" xml:space="preserve">
     <value>選択範囲を置換</value>
   </data>
   <data name="palette_replace_selection_tooltip" xml:space="preserve">
-    <value>現在の選択範囲内で一致するタイルを置き換える</value>
+    <value>現在の選択範囲内で一致するブロックを置き換える</value>
   </data>
   <data name="palette_swap_tile_target_mask" xml:space="preserve">
-    <value>タイルの対象とマスクを入れ替える</value>
+    <value>ブロックの対象とマスクを入れ替える</value>
   </data>
   <data name="palette_swap_wall_target_mask" xml:space="preserve">
     <value>壁の対象とマスクを入れ替え</value>
@@ -1588,13 +1588,13 @@
     <value>元に戻すを有効にする（低速）</value>
   </data>
   <data name="plugin_blockshuffle_include_entities" xml:space="preserve">
-    <value>タイルエンティティを含める</value>
+    <value>ブロックエンティティを含める</value>
   </data>
   <data name="plugin_blockshuffle_keep_below_entities" xml:space="preserve">
-    <value>特殊なタイルエンティティの下にブロックを保持する</value>
+    <value>特殊なブロックエンティティの下にブロックを保持する</value>
   </data>
   <data name="plugin_blockshuffle_keep_supports" xml:space="preserve">
-    <value>スプライトとタイルエンティティを支えるブロックを維持する</value>
+    <value>スプライトとブロックエンティティを支えるブロックを維持する</value>
   </data>
   <data name="plugin_blockshuffle_scope_selection" xml:space="preserve">
     <value>選択</value>
@@ -1609,10 +1609,10 @@
     <value>シャッフル：</value>
   </data>
   <data name="plugin_blockshuffle_tiles_only" xml:space="preserve">
-    <value>タイルのみをシャッフルする</value>
+    <value>ブロックのみをシャッフルする</value>
   </data>
   <data name="plugin_blockshuffle_tiles_only_tooltip" xml:space="preserve">
-    <value>地形ブロックと空きスペースをシャッフルします。壁、配線、液体、スプライト、タイルエンティティはそのまま保持します。</value>
+    <value>地形ブロックと空きスペースをシャッフルします。壁、配線、液体、スプライト、ブロックエンティティはそのまま保持します。</value>
   </data>
   <data name="plugin_blockshuffle_title" xml:space="preserve">
     <value>ブロックの配置をシャッフルする</value>
@@ -1954,7 +1954,7 @@
     <value>固有色</value>
   </data>
   <data name="plugin_pixelart_use_tiles" xml:space="preserve">
-    <value>タイルを使用する</value>
+    <value>ブロックを使用する</value>
   </data>
   <data name="plugin_pixelart_use_walls" xml:space="preserve">
     <value>壁を使用する</value>
@@ -1999,7 +1999,7 @@
     <value>削除する壁の名前を入力してください。</value>
   </data>
   <data name="plugin_removetile_title" xml:space="preserve">
-    <value>タイルを削除する</value>
+    <value>ブロックを削除する</value>
   </data>
   <data name="plugin_replay_delay" xml:space="preserve">
     <value>遅延</value>
@@ -2077,7 +2077,7 @@
     <value>保存するバージョンを選択してください：</value>
   </data>
   <data name="saveas_preserve_all" xml:space="preserve">
-    <value>新しいバージョンのタイル/壁/アイテムを保持する</value>
+    <value>新しいバージョンのブロック/壁/アイテムを保持する</value>
   </data>
   <data name="saveas_title" xml:space="preserve">
     <value>ワールドのバージョンを選択</value>
@@ -2167,6 +2167,43 @@
   <data name="settings_enable_player_editor_desc" xml:space="preserve">
     <value>.plrプレイヤーファイルを編集するためのプレイヤーエディタータブをサイドバーに表示 (実験的)</value>
   </data>
+  <data name="settings_rescan_textures" xml:space="preserve">
+    <value>設定の保存時に Terraria と Mod のテクスチャを再スキャンする</value>
+  </data>
+  <data name="telemetry_avalonia_intro" xml:space="preserve">
+    <value>エラー報告は TEdit の安定性向上に役立ちます。</value>
+  </data>
+  <data name="telemetry_avalonia_question" xml:space="preserve">
+    <value>報告に含まれる情報
+  • 未処理のエラーの分類、TEdit のバージョン、OS の種類、時刻（UTC）
+
+報告に含まれない情報
+  • エラーメッセージ、スタックトレース、ファイル、パス、アカウント情報
+
+報告の送信先は Microsoft Application Insights です。TEdit が接続すると、Microsoft に IP アドレスが伝わります。選択は設定の「プライバシー」で変更できます。
+
+エラー報告を有効にしますか？</value>
+  </data>
+  <data name="telemetry_avalonia_details" xml:space="preserve">
+    <value>未処理のエラーが発生すると、エラーの分類、TEdit のバージョン、OS の種類、発生時刻が Microsoft Application Insights に送信されます。接続時には Microsoft に IP アドレスが伝わります。レポートにはエラーメッセージ、スタックトレース、ファイル、アカウント情報は含まれません。送信は任意です。設定の「プライバシー」でいつでも変更できます。</value>
+  </data>
+  <data name="telemetry_local_interest" xml:space="preserve">
+    <value>匿名のエラーレポートに興味がある</value>
+  </data>
+  <data name="telemetry_local_question" xml:space="preserve">
+    <value>このデバイスに保存する内容
+  • 「はい」または「いいえ」で、この機能に関心があるかどうかを記録します。
+  • このウィンドウを閉じると未回答のままになります。
+
+TEdit が送信する内容
+  • このバージョンはエラー報告を送信しません。
+  • どちらの回答も、現在または将来の報告の送信を許可するものではありません。
+
+匿名のエラー報告に関心がありますか？</value>
+  </data>
+  <data name="telemetry_local_only" xml:space="preserve">
+    <value>このビルドでは選択内容のみが保存されます。レポートは送信されません。</value>
+  </data>
   <data name="settings_error_reporting" xml:space="preserve">
     <value>エラー報告を有効にする</value>
   </data>
@@ -2210,7 +2247,7 @@
     <value>現実的な色を使用</value>
   </data>
   <data name="settings_realistic_colors_desc" xml:space="preserve">
-    <value>テクスチャサンプリングカラーでタイルをレンダリングする (再起動が必要)</value>
+    <value>テクスチャサンプリングカラーでブロックをレンダリングする (再起動が必要)</value>
   </data>
   <data name="settings_save" xml:space="preserve">
     <value>設定を保存</value>
@@ -2306,7 +2343,7 @@
     <value>テクスチャを表示</value>
   </data>
   <data name="settings_show_textures_desc" xml:space="preserve">
-    <value>タイルテクスチャレンダリングのトグル</value>
+    <value>ブロックテクスチャレンダリングのトグル</value>
   </data>
   <data name="settings_show_tiles" xml:space="preserve">
     <value>ブロックを表示</value>
@@ -2336,7 +2373,7 @@
     <value>SteamユーザーID</value>
   </data>
   <data name="settings_steam_user_id_desc" xml:space="preserve">
-    <value>SteamユーザーIDをデフォルトのWorldsフォルダとしてSteamクラウドセーブに設定してください。自動検知用に空のままにしてください。再起動が必要です。</value>
+    <value>Steam ユーザー ID をデフォルトの Worlds フォルダとして Steam クラウドセーブに設定してください。自動検知用に空のままにしてください。再起動が必要です。</value>
   </data>
   <data name="settings_steam_user_id_placeholder" xml:space="preserve">
     <value>自動検知</value>
@@ -2345,16 +2382,67 @@
     <value>Steamワークショップパス</value>
   </data>
   <data name="settings_steam_workshop_path_desc" xml:space="preserve">
-    <value>tModLoaderモッド用のSteamワークショップコンテンツフォルダーへのパス。空白の場合はSteamライブラリフォルダーから自動検出されます。</value>
+    <value>tModLoader MOD用の Steam ワークショップコンテンツフォルダーへのパス。空白の場合はSteam ライブラリフォルダーから自動検出されます。</value>
   </data>
   <data name="settings_steam_worlds_path" xml:space="preserve">
     <value>Steamクラウドワールドのパス</value>
   </data>
   <data name="settings_steam_worlds_path_desc" xml:space="preserve">
-    <value>Steamから自動検出されるTerrariaワールドへのパス。空白の場合は再起動が必要です。</value>
+    <value>Steam から自動検出される Terraria ワールドへのパス。空白の場合は再起動が必要です。</value>
   </data>
   <data name="settings_terraria_path" xml:space="preserve">
     <value>テラリアのコンテンツパス</value>
+  </data>
+  <data name="settings_mod_folder" xml:space="preserve">
+    <value>ローカル Mod フォルダー</value>
+  </data>
+  <data name="settings_mod_folder_desc" xml:space="preserve">
+    <value>ローカルの tModLoader Mod が入っているフォルダーです。</value>
+  </data>
+  <data name="export_png_filter" xml:space="preserve">
+    <value>PNG 画像</value>
+  </data>
+  <data name="player_skin_0" xml:space="preserve">
+    <value>男性（標準）</value>
+  </data>
+  <data name="player_skin_1" xml:space="preserve">
+    <value>男性（ステッカー）</value>
+  </data>
+  <data name="player_skin_2" xml:space="preserve">
+    <value>男性（ギャング）</value>
+  </data>
+  <data name="player_skin_3" xml:space="preserve">
+    <value>男性（コート）</value>
+  </data>
+  <data name="player_skin_4" xml:space="preserve">
+    <value>女性（標準）</value>
+  </data>
+  <data name="player_skin_5" xml:space="preserve">
+    <value>女性（ステッカー）</value>
+  </data>
+  <data name="player_skin_6" xml:space="preserve">
+    <value>女性（ギャング）</value>
+  </data>
+  <data name="player_skin_7" xml:space="preserve">
+    <value>女性（コート）</value>
+  </data>
+  <data name="player_skin_8" xml:space="preserve">
+    <value>ドレス</value>
+  </data>
+  <data name="player_skin_9" xml:space="preserve">
+    <value>女性（ドレス）</value>
+  </data>
+  <data name="scripting_overwrite_world" xml:space="preserve">
+    <value>{0} を上書きしますか？ ワールドファイルと同じフォルダーにバックアップが保存されます。</value>
+  </data>
+  <data name="dialog_versioned_world" xml:space="preserve">
+    <value>Terraria v{0}</value>
+  </data>
+  <data name="dialog_windows_phone_world" xml:space="preserve">
+    <value>Windows Phone v1.2.4.3 のワールド</value>
+  </data>
+  <data name="dialog_export_textures_completed" xml:space="preserve">
+    <value>{0} 個のテクスチャを {1} にエクスポートしました</value>
   </data>
   <data name="settings_terraria_path_desc" xml:space="preserve">
     <value>テクスチャ読み込み用のTerrariaのコンテンツフォルダへのパス</value>
@@ -2363,13 +2451,13 @@
     <value>テクスチャ可視ズームレベル</value>
   </data>
   <data name="settings_texture_zoom_desc" xml:space="preserve">
-    <value>タイルテクスチャが見えるようになるまでの最小ズームレベル</value>
+    <value>ブロックテクスチャが見えるようになるまでの最小ズームレベル</value>
   </data>
   <data name="settings_update_channel" xml:space="preserve">
     <value>アップデートチャンネル</value>
   </data>
   <data name="settings_update_channel_desc" xml:space="preserve">
-    <value>アップデートを受け取るリリースチャネル(Stable、Beta、Alpha)を選んでください</value>
+    <value>アップデートを受け取るリリースチャネル(安定版、ベータ版、アルファ版)を選んでください</value>
   </data>
   <data name="settings_update_mode" xml:space="preserve">
     <value>アップデートモード</value>
@@ -2394,7 +2482,7 @@
     <value>ワールドのパス</value>
   </data>
   <data name="settings_worlds_path_desc" xml:space="preserve">
-    <value>ローカルのTerrariaワールドフォルダへのパス。空白の場合は自動検出されます。再起動が必要です。</value>
+    <value>ローカルの Terraria ワールドフォルダへのパス。空白の場合は自動検出されます。再起動が必要です。</value>
   </data>
   <data name="show_glow_masks" xml:space="preserve">
     <value>グロウマスク</value>
@@ -2421,7 +2509,7 @@
     <value>スクリプト</value>
   </data>
   <data name="sidebar_tileentity_title" xml:space="preserve">
-    <value>タイルエンティティ</value>
+    <value>ブロック・エンティティ</value>
   </data>
   <data name="sidebar_worldprops_title" xml:space="preserve">
     <value>ワールドのプロパティ</value>
@@ -2571,7 +2659,7 @@
     <value>選択範囲を追加</value>
   </data>
   <data name="spriteeditor_add_selection_tooltip" xml:space="preserve">
-    <value>選択したタイル領域を新しいフレームとして追加</value>
+    <value>選択したブロック領域を新しいフレームとして追加</value>
   </data>
   <data name="spriteeditor_anchor_label" xml:space="preserve">
     <value>アンカー：</value>
@@ -2583,7 +2671,7 @@
     <value>テクスチャのサイズからフレームグリッドを自動検出</value>
   </data>
   <data name="spriteeditor_edit_tooltip" xml:space="preserve">
-    <value>このタイルのスプライトシートエディターを開く</value>
+    <value>このブロックのスプライトシートエディターを開く</value>
   </data>
   <data name="spriteeditor_frames" xml:space="preserve">
     <value>フレーム</value>
@@ -2715,7 +2803,7 @@
     <value>GPS</value>
   </data>
   <data name="statusbar_extra_label" xml:space="preserve">
-    <value>特典</value>
+    <value>その他</value>
   </data>
   <data name="statusbar_frame_label" xml:space="preserve">
     <value>フレーム</value>
@@ -3020,7 +3108,7 @@
     <value>オプション</value>
   </data>
   <data name="tool_morph_title" xml:space="preserve">
-    <value>バイオームに変換</value>
+    <value>バイオーム変更</value>
   </data>
   <data name="tool_npc_add" xml:space="preserve">
     <value>NPCを追加</value>
@@ -3049,7 +3137,7 @@
     <value>消しゴム</value>
   </data>
   <data name="tool_paint_extras" xml:space="preserve">
-    <value>特典</value>
+    <value>その他</value>
   </data>
   <data name="tool_paint_illuminantcoating" xml:space="preserve">
     <value>発光</value>
@@ -3149,7 +3237,7 @@
     <value>ピッカー - ブロックの色を選択する</value>
   </data>
   <data name="tool_point_title" xml:space="preserve">
-    <value>特別関心ポイント</value>
+    <value>特定地点</value>
   </data>
   <data name="tool_point_spawn" xml:space="preserve">
     <value>スポーン地点</value>
@@ -3848,7 +3936,7 @@
     <value>キャッシュをクリアする</value>
   </data>
   <data name="world_explorer_clear_cache_tooltip" xml:space="preserve">
-    <value>TEditのバックアップ、自動保存、元に戻す／やり直しの履歴を削除する</value>
+    <value>TEdit のバックアップ、自動保存、元に戻す／やり直しの履歴を削除する</value>
   </data>
   <data name="world_explorer_col_dimensions" xml:space="preserve">
     <value>寸法</value>
@@ -3995,7 +4083,7 @@
     <value>画像の処理が完了しました。</value>
   </data>
   <data name="plugin_pixelart_none" xml:space="preserve">
-    <value>全くありません</value>
+    <value>なし</value>
   </data>
   <data name="plugin_pixelart_render_cancelled" xml:space="preserve">
     <value>レンダリングはキャンセルされました。</value>
@@ -4079,6 +4167,9 @@
     <value>バックアップを削除しますか？
 {0}</value>
   </data>
+  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
+    <value>キャッシュ内の {0:N0} 個のファイル（{1}）を削除しますか？ TEdit のバックアップと自動保存ファイルが削除されます。Terraria のワールドファイルと .bak ファイルには影響しません。</value>
+  </data>
   <data name="dialog_clear_cache_title" xml:space="preserve">
     <value>TEditのキャッシュをクリア</value>
   </data>
@@ -4100,7 +4191,7 @@ TEdit のバックアップ、自動保存データ、すべての元に戻す�
     <value>{0:N0} 個のファイルを削除できませんでした。詳細はログを確認してください。</value>
   </data>
   <data name="plugin_blockshuffle_entity_info" xml:space="preserve">
-    <value>一部の特殊なタイルエンティティ（宝箱や看板など）は保護されており、シャッフルできません。</value>
+    <value>一部の特殊なブロック/エンティティ（宝箱や看板など）は保護されており、シャッフルできません。</value>
   </data>
   <data name="plugin_blockshuffle_entity_info_title" xml:space="preserve">
     <value>情報を含める</value>
@@ -4164,6 +4255,30 @@ TEdit のバックアップ、自動保存データ、すべての元に戻す�
   </data>
   <data name="settings_filter_mode_desc" xml:space="preserve">
     <value>タイル／壁／液体／ワイヤーのフィルター適用時のデフォルトモード</value>
+  </data>
+  <data name="settings_content_version" xml:space="preserve">
+    <value>コンテンツのバージョン</value>
+  </data>
+  <data name="settings_content_version_desc" xml:space="preserve">
+    <value>このワールドの選択リストと検索結果を絞り込みます。ワールドや保存バージョンは変更されません。</value>
+  </data>
+  <data name="settings_content_version_latest" xml:space="preserve">
+    <value>最新版</value>
+  </data>
+  <data name="settings_content_version_world" xml:space="preserve">
+    <value>ワールドのバージョンに固定</value>
+  </data>
+  <data name="settings_content_version_specific" xml:space="preserve">
+    <value>バージョンを指定</value>
+  </data>
+  <data name="settings_filter_vanilla_world" xml:space="preserve">
+    <value>通常のワールドでバージョンに応じてタイルを絞り込む</value>
+  </data>
+  <data name="settings_filter_tmodloader_world" xml:space="preserve">
+    <value>tModLoader のワールドでバージョンに応じてタイルを絞り込む</value>
+  </data>
+  <data name="settings_filter_world_desc" xml:space="preserve">
+    <value>ワールドごとの設定がない場合、選択リストと検索結果を読み込んだワールドのバージョンに自動的に固定します。</value>
   </data>
   <data name="settings_darken_amount" xml:space="preserve">
     <value>暗くする量</value>
@@ -4884,7 +4999,7 @@ TEdit の最大ワールドサイズ: {1}
     <value>NPC名を保存中…</value>
   </data>
   <data name="progress_save_tile_entities_section" xml:space="preserve">
-    <value>タイルエンティティセクションを保存…</value>
+    <value>ブロックエンティティセクションを保存…</value>
   </data>
   <data name="progress_save_weighted_pressure_plates" xml:space="preserve">
     <value>重み付き感圧板を保存…</value>
@@ -4932,7 +5047,7 @@ TEdit の最大ワールドサイズ: {1}
     <value>NPC名を読み込み中…</value>
   </data>
   <data name="progress_loading_tile_entities_section" xml:space="preserve">
-    <value>タイルエンティティセクションを読み込み中…</value>
+    <value>ブロックエンティティセクションを読み込み中…</value>
   </data>
   <data name="progress_render_complete" xml:space="preserve">
     <value>レンダリング完了</value>
@@ -5004,7 +5119,7 @@ TEdit の最大ワールドサイズ: {1}
     <value>イタリア語</value>
   </data>
   <data name="enum_LanguageSelection_Japanese" xml:space="preserve">
-    <value>日本語</value>
+    <value></value>
   </data>
   <data name="enum_LanguageSelection_Korean" xml:space="preserve">
     <value>韓国語</value>
@@ -5028,13 +5143,13 @@ TEdit の最大ワールドサイズ: {1}
     <value>自動インストール</value>
   </data>
   <data name="enum_UpdateChannel_Stable" xml:space="preserve">
-    <value>厩舎</value>
+    <value>安定版</value>
   </data>
   <data name="enum_UpdateChannel_Beta" xml:space="preserve">
     <value>ベータ版</value>
   </data>
   <data name="enum_UpdateChannel_Alpha" xml:space="preserve">
-    <value>アルファ</value>
+    <value>アルファ版</value>
   </data>
   <data name="enum_WindowLaunchMode_Default" xml:space="preserve">
     <value>デフォルト</value>
@@ -5235,7 +5350,7 @@ TEdit の最大ワールドサイズ: {1}
     <value>旧式のWindows Phoneタイルを読み込み中…</value>
   </data>
   <data name="frame_anchor_none" xml:space="preserve">
-    <value>全くありません</value>
+    <value>なし</value>
   </data>
   <data name="frame_anchor_left" xml:space="preserve">
     <value>左</value>
@@ -5553,7 +5668,7 @@ TEdit の最大ワールドサイズ: {1}
     <value>アクセストークンを作成</value>
   </data>
   <data name="mcp_token_instructions" xml:space="preserve">
-    <value>MCPを有効にして保存し、設定を開き直してください。クライアント名を入力して「トークンを作成」を選択します。「エージェントを接続」を展開し、選択したクライアント用の設定をコピーしてください。この設定では、保存済みのトークンが自動的に使用されます。HTTPで直接接続する場合は、新しいトークンをコピーし、クライアントの非公開のAuthorization設定に保存してください。</value>
+    <value>MCP を有効にして保存し、設定を開き直してください。クライアント名を入力して「トークンを作成」を選択します。「エージェントを接続」を展開し、選択したクライアント用の設定をコピーしてください。この設定では、保存済みのトークンが自動的に使用されます。HTTP で直接接続する場合は、新しいトークンをコピーし、クライアントの非公開の Authorization 設定に保存してください。</value>
   </data>
   <data name="mcp_copy_token" xml:space="preserve">
     <value>新しいトークンをコピー</value>
@@ -5838,10 +5953,10 @@ TEdit の最大ワールドサイズ: {1}
     <value>スプライトを配置</value>
   </data>
   <data name="menu_help_save_diagnostics" xml:space="preserve">
-    <value>診断用ZIPを保存する</value>
+    <value>診断用 ZIP を保存する</value>
   </data>
   <data name="diagnostics_previous_prompt" xml:space="preserve">
-    <value>前回のTEditセッションが予期せず終了しました。そのセッションの診断情報を含むZIPファイルを保存しますか？</value>
+    <value>前回のTEditセッションが予期せず終了しました。そのセッションの診断情報を含む ZIP ファイルを保存しますか？</value>
   </data>
   <data name="diagnostics_never_show_again" xml:space="preserve">
     <value>今後表示しない</value>
@@ -5856,23 +5971,23 @@ TEdit の最大ワールドサイズ: {1}
     <value>クラッシュレポートの確認画面を表示する</value>
   </data>
   <data name="settings_show_crash_report_prompt_desc" xml:space="preserve">
-    <value>予期しない終了の後、次回TEditの起動時に診断用ZIPファイルを保存するか確認する。</value>
+    <value>予期しない終了の後、次回 TEdit の起動時に診断用 ZIP ファイルを保存するか確認する。</value>
   </data>
   <data name="diagnostics_zip_filter" xml:space="preserve">
-    <value>ZIPファイル (*.zip)|*.zip</value>
+    <value>ZIP ファイル (*.zip)|*.zip</value>
   </data>
   <data name="diagnostics_save_failed" xml:space="preserve">
-    <value>TEditは診断用ZIPファイルを保存できませんでした。
+    <value>TEditは診断用 ZIP ファイルを保存できませんでした。
 
 {0}</value>
   </data>
   <data name="diagnostics_share_prompt" xml:space="preserve">
     <value>診断用 ZIP を {0} に保存しました。
 
-共有する前に、ログにファイルパスやその他の個人情報が含まれていないか確認してください。TEdit の Discord フォーラムを開いて投稿を作成し、ZIP を添付しますか？</value>
+共有する前に、ログにファイルパスやその他の個人情報が含まれていないか確認してください。TEdit の Discord フォーラムを開いて投稿を作成し、ZIP  を添付しますか？</value>
   </data>
   <data name="diagnostics_forum_failed" xml:space="preserve">
-    <value>TEditはDiscordを開けませんでした。ZIPを共有するには、ブラウザーで次のアドレスを開いてください。
+    <value>TEdit は Discord を開けませんでした。ZIP を共有するには、ブラウザーで次のアドレスを開いてください。
 
 {0}</value>
   </data>
@@ -5898,16 +6013,16 @@ TEdit の最大ワールドサイズ: {1}
     <value>スクリプト</value>
   </data>
   <data name="sidebar_short_powers" xml:space="preserve">
-    <value>Powers</value>
+    <value>パワーズ</value>
   </data>
   <data name="sidebar_short_tiles" xml:space="preserve">
     <value>ブロック</value>
   </data>
   <data name="sidebar_short_history" xml:space="preserve">
-    <value>History</value>
+    <value>履歴</value>
   </data>
   <data name="sidebar_short_entities" xml:space="preserve">
-    <value>Entities</value>
+    <value>エンティティ</value>
   </data>
   <data name="sidebar_short_nbt" xml:space="preserve">
     <value>NBT</value>
@@ -5916,10 +6031,10 @@ TEdit の最大ワールドサイズ: {1}
     <value>NPC</value>
   </data>
   <data name="sidebar_short_player" xml:space="preserve">
-    <value>Player</value>
+    <value>プレイヤー</value>
   </data>
   <data name="sidebar_group_creative" xml:space="preserve">
-    <value>Creative</value>
+    <value>クリエイティブ</value>
   </data>
   <data name="sidebar_move_panel_up" xml:space="preserve">
     <value>パネルを上へ移動</value>
@@ -5931,7 +6046,7 @@ TEdit の最大ワールドサイズ: {1}
     <value>順序をリセット</value>
   </data>
   <data name="history_select" xml:space="preserve">
-    <value>Select</value>
+    <value>選択</value>
   </data>
   <data name="history_deselect" xml:space="preserve">
     <value>選択を解除</value>
@@ -5940,122 +6055,7 @@ TEdit の最大ワールドサイズ: {1}
     <value>マップの描画が一時停止しました</value>
   </data>
   <data name="graphics_failure_message" xml:space="preserve">
-    <value>TEdit lost access to the graphics device. Save your world, then reopen TEdit to resume map rendering.</value>
-  </data>
-  <data name="settings_content_version" xml:space="preserve">
-    <value>コンテンツのバージョン</value>
-  </data>
-  <data name="settings_content_version_desc" xml:space="preserve">
-    <value>このワールドの選択リストと検索結果を絞り込みます。ワールドや保存バージョンは変更されません。</value>
-  </data>
-  <data name="settings_content_version_latest" xml:space="preserve">
-    <value>最新版</value>
-  </data>
-  <data name="settings_content_version_world" xml:space="preserve">
-    <value>ワールドのバージョンに固定</value>
-  </data>
-  <data name="settings_content_version_specific" xml:space="preserve">
-    <value>バージョンを指定</value>
-  </data>
-  <data name="settings_filter_vanilla_world" xml:space="preserve">
-    <value>通常のワールドでバージョンに応じてタイルを絞り込む</value>
-  </data>
-  <data name="settings_filter_tmodloader_world" xml:space="preserve">
-    <value>tModLoader のワールドでバージョンに応じてタイルを絞り込む</value>
-  </data>
-  <data name="settings_filter_world_desc" xml:space="preserve">
-    <value>ワールドごとの設定がない場合、選択リストと検索結果を読み込んだワールドのバージョンに自動的に固定します。</value>
-  </data>
-  <data name="settings_rescan_textures" xml:space="preserve">
-    <value>設定の保存時に Terraria と Mod のテクスチャを再スキャンする</value>
-  </data>
-  <data name="telemetry_avalonia_intro" xml:space="preserve">
-    <value>エラー報告は TEdit の安定性向上に役立ちます。</value>
-  </data>
-  <data name="telemetry_avalonia_question" xml:space="preserve">
-    <value>報告に含まれる情報
-  • 未処理のエラーの分類、TEdit のバージョン、OS の種類、時刻（UTC）
-
-報告に含まれない情報
-  • エラーメッセージ、スタックトレース、ファイル、パス、アカウント情報
-
-報告の送信先は Microsoft Application Insights です。TEdit が接続すると、Microsoft に IP アドレスが伝わります。選択は設定の「プライバシー」で変更できます。
-
-エラー報告を有効にしますか？</value>
-  </data>
-  <data name="telemetry_avalonia_details" xml:space="preserve">
-    <value>未処理のエラーが発生すると、エラーの分類、TEdit のバージョン、OS の種類、発生時刻が Microsoft Application Insights に送信されます。接続時には Microsoft に IP アドレスが伝わります。レポートにはエラーメッセージ、スタックトレース、ファイル、アカウント情報は含まれません。送信は任意です。設定の「プライバシー」でいつでも変更できます。</value>
-  </data>
-  <data name="telemetry_local_interest" xml:space="preserve">
-    <value>匿名のエラーレポートに興味がある</value>
-  </data>
-  <data name="telemetry_local_question" xml:space="preserve">
-    <value>このデバイスに保存する内容
-  • 「はい」または「いいえ」で、この機能に関心があるかどうかを記録します。
-  • このウィンドウを閉じると未回答のままになります。
-
-TEdit が送信する内容
-  • このバージョンはエラー報告を送信しません。
-  • どちらの回答も、現在または将来の報告の送信を許可するものではありません。
-
-匿名のエラー報告に関心がありますか？</value>
-  </data>
-  <data name="telemetry_local_only" xml:space="preserve">
-    <value>このビルドでは選択内容のみが保存されます。レポートは送信されません。</value>
-  </data>
-  <data name="settings_mod_folder" xml:space="preserve">
-    <value>ローカル Mod フォルダー</value>
-  </data>
-  <data name="settings_mod_folder_desc" xml:space="preserve">
-    <value>ローカルの tModLoader Mod が入っているフォルダーです。</value>
-  </data>
-  <data name="export_png_filter" xml:space="preserve">
-    <value>PNG 画像</value>
-  </data>
-  <data name="player_skin_0" xml:space="preserve">
-    <value>男性（標準）</value>
-  </data>
-  <data name="player_skin_1" xml:space="preserve">
-    <value>男性（ステッカー）</value>
-  </data>
-  <data name="player_skin_2" xml:space="preserve">
-    <value>男性（ギャング）</value>
-  </data>
-  <data name="player_skin_3" xml:space="preserve">
-    <value>男性（コート）</value>
-  </data>
-  <data name="player_skin_4" xml:space="preserve">
-    <value>女性（標準）</value>
-  </data>
-  <data name="player_skin_5" xml:space="preserve">
-    <value>女性（ステッカー）</value>
-  </data>
-  <data name="player_skin_6" xml:space="preserve">
-    <value>女性（ギャング）</value>
-  </data>
-  <data name="player_skin_7" xml:space="preserve">
-    <value>女性（コート）</value>
-  </data>
-  <data name="player_skin_8" xml:space="preserve">
-    <value>ドレス</value>
-  </data>
-  <data name="player_skin_9" xml:space="preserve">
-    <value>女性（ドレス）</value>
-  </data>
-  <data name="scripting_overwrite_world" xml:space="preserve">
-    <value>{0} を上書きしますか？ ワールドファイルと同じフォルダーにバックアップが保存されます。</value>
-  </data>
-  <data name="dialog_versioned_world" xml:space="preserve">
-    <value>Terraria v{0}</value>
-  </data>
-  <data name="dialog_windows_phone_world" xml:space="preserve">
-    <value>Windows Phone v1.2.4.3 のワールド</value>
-  </data>
-  <data name="dialog_export_textures_completed" xml:space="preserve">
-    <value>{0} 個のテクスチャを {1} にエクスポートしました</value>
-  </data>
-  <data name="dialog_clear_desktop_cache_prompt" xml:space="preserve">
-    <value>キャッシュ内の {0:N0} 個のファイル（{1}）を削除しますか？ TEdit のバックアップと自動保存ファイルが削除されます。Terraria のワールドファイルと .bak ファイルには影響しません。</value>
+    <value>TEditがグラフィックスデバイスへのアクセスを失いました。ワールドを保存し、TEditを再度開いてマップの描画を再開してください。</value>
   </data>
   <data name="wind_speed_mph_format" xml:space="preserve">
     <value>{0} mph</value>
@@ -6161,6 +6161,7 @@ TEdit が送信する内容
   </data>
   <data name="renderer_wayland_start_failed" xml:space="preserve">
     <value>Wayland を起動できませんでした。X11 または XWayland が利用可能な場合は、--wayland を指定せずに再起動してください。それ以外の場合は、以下のコンポジターの要件を確認してください。</value>
+    <comment>Keep the command-line flag --wayland untranslated. The compositor error follows this message.</comment>
   </data>
   <data name="renderer_benchmark_title" xml:space="preserve">
     <value>TEdit • Avalonia ベンチマーク</value>
@@ -6170,6 +6171,7 @@ TEdit が送信する内容
   </data>
   <data name="renderer_reference_title" xml:space="preserve">
     <value>TEdit • MonoGame {0} リファレンス</value>
+    <comment>{0} is the graphics backend name, for example DesktopGL.</comment>
   </data>
   <data name="plugin_replay_unsaved" xml:space="preserve">
     <value>閉じる前に現在のリプレイ記録を保存しますか？</value>
@@ -6205,7 +6207,7 @@ TEdit が送信する内容
     <value>{0} をダウンロード</value>
   </data>
   <data name="settings_update_zip_desc" xml:space="preserve">
-    <value>ポータブル ZIP 版では更新の通知のみを行います。起動時の確認を停止するには「無効」を選択してください。</value>
+    <value>ポータブル  ZIP  版では更新の通知のみを行います。起動時の確認を停止するには「無効化」を選択してください。</value>
   </data>
   <data name="browser_save_name" xml:space="preserve">
     <value>ファイル名</value>
@@ -6250,7 +6252,7 @@ TEdit が送信する内容
     <value>Local Docs</value>
   </data>
   <data name="android_minimap" xml:space="preserve">
-    <value>Minimap</value>
+    <value>ミニマップ</value>
   </data>
   <data name="android_press_back_to_exit" xml:space="preserve">
     <value>Press Back again to exit TEdit</value>
@@ -6306,22 +6308,22 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Shizuku service or permission is required to read/write Terraria Players folders on Android.</value>
   </data>
   <data name="frame_text_forest" xml:space="preserve">
-    <value>Forest</value>
+    <value>森林</value>
   </data>
   <data name="frame_text_corrupt" xml:space="preserve">
     <value>Corrupt</value>
   </data>
   <data name="frame_text_jungle" xml:space="preserve">
-    <value>Jungle</value>
+    <value>ジャングル</value>
   </data>
   <data name="frame_text_hallow" xml:space="preserve">
-    <value>Hallow</value>
+    <value>聖域</value>
   </data>
   <data name="frame_text_boreal" xml:space="preserve">
-    <value>Boreal</value>
+    <value>ボリアル</value>
   </data>
   <data name="frame_text_crimson" xml:space="preserve">
-    <value>Crimson</value>
+    <value>真紅</value>
   </data>
   <data name="frame_text_underground_jungle" xml:space="preserve">
     <value>Underground Jungle</value>
@@ -7707,7 +7709,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Base Plain</value>
   </data>
   <data name="frame_text_blue" xml:space="preserve">
-    <value>Blue</value>
+    <value>青</value>
   </data>
   <data name="frame_text_blue_flower" xml:space="preserve">
     <value>Blue Flower</value>
@@ -7815,7 +7817,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Gore Skull Up</value>
   </data>
   <data name="frame_text_grass" xml:space="preserve">
-    <value>Grass</value>
+    <value>草地</value>
   </data>
   <data name="frame_text_grass_double_blade" xml:space="preserve">
     <value>Grass Double Blade</value>
@@ -7839,7 +7841,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Grass Three Small</value>
   </data>
   <data name="frame_text_green" xml:space="preserve">
-    <value>Green</value>
+    <value>緑</value>
   </data>
   <data name="frame_text_green_blue" xml:space="preserve">
     <value>Green Blue</value>
@@ -7878,7 +7880,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Immature</value>
   </data>
   <data name="frame_text_inactive" xml:space="preserve">
-    <value>Inactive</value>
+    <value>非アクティブ</value>
   </data>
   <data name="frame_text_jungle_seeds" xml:space="preserve">
     <value>Jungle Seeds</value>
@@ -7929,7 +7931,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Orange Portal</value>
   </data>
   <data name="frame_text_pink" xml:space="preserve">
-    <value>Pink</value>
+    <value>ピンク</value>
   </data>
   <data name="frame_text_pink_flower" xml:space="preserve">
     <value>Pink Flower</value>
@@ -7938,7 +7940,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Purple Blue</value>
   </data>
   <data name="frame_text_red" xml:space="preserve">
-    <value>Red</value>
+    <value>赤</value>
   </data>
   <data name="frame_text_red_blue" xml:space="preserve">
     <value>Red Blue</value>
@@ -7989,7 +7991,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Sliver Pile</value>
   </data>
   <data name="frame_text_small" xml:space="preserve">
-    <value>Small</value>
+    <value>小さい</value>
   </data>
   <data name="frame_text_small_dirt" xml:space="preserve">
     <value>Small Dirt</value>
@@ -8007,7 +8009,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Small Stone</value>
   </data>
   <data name="frame_text_snow" xml:space="preserve">
-    <value>Snow</value>
+    <value>雪</value>
   </data>
   <data name="frame_text_snowy" xml:space="preserve">
     <value>Snowy</value>
@@ -8031,7 +8033,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Stem</value>
   </data>
   <data name="frame_text_stone" xml:space="preserve">
-    <value>Stone</value>
+    <value>石</value>
   </data>
   <data name="frame_text_stony_moss" xml:space="preserve">
     <value>Stony Moss</value>
@@ -8043,7 +8045,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Thin</value>
   </data>
   <data name="frame_text_top" xml:space="preserve">
-    <value>Top</value>
+    <value>上部</value>
   </data>
   <data name="frame_text_top_huge" xml:space="preserve">
     <value>Top Huge</value>
@@ -8118,7 +8120,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>Violet Flower</value>
   </data>
   <data name="frame_text_wall" xml:space="preserve">
-    <value>Wall</value>
+    <value>壁</value>
   </data>
   <data name="frame_text_webbed_stone" xml:space="preserve">
     <value>Webbed Stone</value>
@@ -8127,7 +8129,7 @@ Open a world with the system file picker (SAF) instead?</value>
     <value>White Flower</value>
   </data>
   <data name="frame_text_yellow" xml:space="preserve">
-    <value>Yellow</value>
+    <value>黄</value>
   </data>
   <data name="frame_text_yellow_flower" xml:space="preserve">
     <value>Yellow Flower</value>
