@@ -11,8 +11,8 @@ public partial class Vector2FloatObservable : ReactiveObject
 
     public Vector2FloatObservable(float x, float y)
     {
-        _x = x;
-        _y = y;
+        X = x;
+        Y = y;
     }
 
     public Vector2Float ToVector2Float() => new Vector2Float(X, Y);

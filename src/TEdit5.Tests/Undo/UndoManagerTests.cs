@@ -6,6 +6,50 @@ namespace TEdit5.Tests.Undo;
 
 public sealed class UndoManagerTests
 {
+    [Test]
+    public async Task UndoPublishesOnlyTheReplacementBuffer()
+    {
+        var world = CreateWorld();
+        using var undo = new UndoManager(world, new TemporaryUndoStorage(), null, () => { });
+        undo.SaveTile(1, 1);
+        world.Tiles[1, 1].Wall = 1;
+        await undo.SaveUndoAsync("Pencil");
+        var buffers = new List<UndoBuffer?>();
+        undo.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(undo.Buffer)) buffers.Add(undo.Buffer);
+        };
+
+        undo.Undo();
+
+        buffers.ShouldHaveSingleItem().ShouldBeSameAs(undo.Buffer);
+        undo.Buffer.ShouldNotBeNull();
+    }
+
+    [Test]
+    public void ClearingHistoryNotifiesWhenTheActiveBufferIsReleased()
+    {
+        using var undo = new UndoManager(CreateWorld(), new TemporaryUndoStorage(), null, () => { });
+        var changes = 0;
+        var path = undo.GetUndoFileName();
+        bool? fileExistsAtRelease = null;
+        undo.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName != nameof(undo.Buffer)) return;
+            changes++;
+            if (undo.Buffer == null) fileExistsAtRelease = File.Exists(path);
+        };
+
+        undo.ClearHistory();
+        undo.Buffer.ShouldBeNull();
+        fileExistsAtRelease.ShouldBe(false);
+        changes.ShouldBe(1);
+
+        undo.SaveTile(1, 1);
+        undo.Buffer.ShouldNotBeNull();
+        changes.ShouldBe(2);
+    }
+
     private static World CreateWorld() => new(100, 100, nameof(UndoManagerTests), 42)
     {
         Version = WorldConfiguration.CompatibleVersion,
@@ -15,6 +59,9 @@ public sealed class UndoManagerTests
     private sealed class FailingStorage : IUndoStorage
     {
         public string CacheDirectory { get; } = Directory.CreateTempSubdirectory().FullName;
+        public bool Unavailable { get; set; }
+        public string UndoPath(int index) =>
+            Path.Combine(CacheDirectory, Unavailable ? "missing" : "", $"undo_temp_{index}");
         public int Disposals { get; private set; }
         public TEdit.Utility.CacheCleanupResult Clear() => throw new IOException();
         public void ReportError(Exception error) => throw error;
@@ -23,6 +70,27 @@ public sealed class UndoManagerTests
             Disposals++;
             Directory.Delete(CacheDirectory, true);
         }
+    }
+
+    [Test]
+    public async Task FailedReplacementReleasesTheDisposedBufferOnce()
+    {
+        var storage = new FailingStorage();
+        var world = CreateWorld();
+        using var undo = new UndoManager(world, storage, null, () => { });
+        undo.SaveTile(1, 1);
+        world.Tiles[1, 1].Wall = 1;
+        await undo.SaveUndoAsync("Pencil");
+        var buffers = new List<UndoBuffer?>();
+        undo.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(undo.Buffer)) buffers.Add(undo.Buffer);
+        };
+
+        storage.Unavailable = true;
+        Should.Throw<DirectoryNotFoundException>(() => undo.Undo());
+        buffers.ShouldHaveSingleItem().ShouldBeNull();
+        undo.Buffer.ShouldBeNull();
     }
 
     [Test]

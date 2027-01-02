@@ -15,7 +15,7 @@ public sealed partial class ExpandWorldViewModel : ReactiveObject
 
     public ExpandWorldViewModel(int currentWidth, int currentHeight)
     {
-        MinimumWidth = _newWidth = currentWidth;
-        MinimumHeight = _newHeight = currentHeight;
+        MinimumWidth = NewWidth = currentWidth;
+        MinimumHeight = NewHeight = currentHeight;
     }
 }

@@ -2,6 +2,8 @@
 
 `src/TEdit5.Browser` compiles the Avalonia editor to WebAssembly. It links the sources in `src/TEdit5` and replaces the parts that need a desktop operating system. The desktop project does not reference it.
 
+The browser and desktop startup code both call [AddMouseTools](../../src/TEdit5/Editor/MouseToolRegistration.cs). The toolbar enables a slot only when its tool is registered.
+
 ## Goals and antigoals
 
 - goal: open, edit and save a world in a browser without installing TEdit or uploading the world to a server

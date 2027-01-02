@@ -56,7 +56,7 @@ public partial class ClipboardManager : ReactiveObject
         _notifyTileChanged = notifyTileChanged;
 
         // Load instant paste setting
-        _instantPaste = UserSettingsService.Current.InstantPaste;
+        InstantPaste = UserSettingsService.Current.InstantPaste;
         this.WhenAnyValue(x => x.InstantPaste)
             .Subscribe(v => UserSettingsService.Current.InstantPaste = v);
     }

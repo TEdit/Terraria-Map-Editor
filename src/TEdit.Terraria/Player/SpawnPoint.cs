@@ -11,9 +11,9 @@ public partial class SpawnPoint : ReactiveObject
 
     public SpawnPoint(int x, int y, int worldId, string worldName)
     {
-        _x = x;
-        _y = y;
-        _worldId = worldId;
-        _worldName = worldName;
+        X = x;
+        Y = y;
+        WorldId = worldId;
+        WorldName = worldName;
     }
 }

@@ -131,7 +131,7 @@
                             </Button.Flyout>
                         </Button>
                     </StackPanel>
-                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" IsVisible="{Binding Drawing.UsesBrush}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" IsVisible="{Binding Drawing.UsesBrush}">
                         <TextBlock Text="{x:Static p:Language.tool_brush_outline_thickness_label}" VerticalAlignment="Center" />
                         <NumericUpDown Name="ShapeThickness" Grid.Column="1" Width="109" Minimum="1" Maximum="{Binding Brush.MaxWidth}"
                                        Value="{Binding ShapeThickness, Mode=TwoWay}" FormatString="0"
@@ -143,48 +143,6 @@
                                 </MultiBinding>
                             </NumericUpDown.PlaceholderText>
                         </NumericUpDown>
-                        <Button Name="ShapeBrush" Grid.Column="2" IsVisible="{Binding Drawing.UsesBrush}" HorizontalAlignment="Stretch" ToolTip.Tip="{x:Static p:Language.tool_brush_title}" Padding="4,3"
-                                AutomationProperties.Name="{x:Static p:Language.tool_brush_title}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <PathIcon Width="15" Height="15" Data="{StaticResource PaintBrush24}" />
-                                <PathIcon Width="10" Height="10" Data="{StaticResource ChevronDown20}" />
-                            </StackPanel>
-                            <Button.Flyout>
-                                <Flyout Placement="Bottom">
-                                    <StackPanel Width="212" Spacing="6">
-                                        <tools:ToolOptions Options="{x:Type editor:BrushShape}" SelectedItem="{Binding Brush.Shape, Mode=TwoWay}"
-                                                           AutomationProperties.Name="{x:Static p:Language.tool_brush_shape_label}" />
-                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
-                                            <TextBlock Grid.Row="0" Text="{x:Static p:Language.tool_brush_width_label}" VerticalAlignment="Center" />
-                                            <NumericUpDown Grid.Row="0" Grid.Column="1" Width="112" Minimum="1" Maximum="400" FormatString="0"
-                                                           Value="{Binding Brush.Width, Mode=TwoWay}" AutomationProperties.Name="{x:Static p:Language.tool_brush_width_label}" />
-                                            <TextBlock Grid.Row="1" Text="{x:Static p:Language.tool_brush_height_label}" VerticalAlignment="Center" />
-                                            <NumericUpDown Grid.Row="1" Grid.Column="1" Width="112" Minimum="1" Maximum="400" FormatString="0"
-                                                           Value="{Binding Brush.Height, Mode=TwoWay}" AutomationProperties.Name="{x:Static p:Language.tool_brush_height_label}" />
-                                            <TextBlock Grid.Row="2" Text="{x:Static p:Language.tool_brush_rotation_label}" VerticalAlignment="Center" />
-                                            <NumericUpDown Grid.Row="2" Grid.Column="1" Width="112" Minimum="0" Maximum="360" FormatString="0"
-                                                           Value="{Binding Brush.Rotation, Mode=TwoWay}" AutomationProperties.Name="{x:Static p:Language.tool_brush_rotation_label}" />
-                                        </Grid>
-                                        <StackPanel Orientation="Horizontal" Spacing="5">
-                                            <ToggleButton IsChecked="{Binding Brush.IsLocked, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Language.tool_brush_lock_ratio_tooltip}"
-                                                          AutomationProperties.Name="{x:Static p:Language.tool_brush_lock_ratio_tooltip}">
-                                                <PathIcon Width="14" Height="14" Data="{StaticResource LockClosed16}" />
-                                            </ToggleButton>
-                                            <ToggleButton IsChecked="{Binding Brush.FlipHorizontal, Mode=TwoWay}"
-                                                          ToolTip.Tip="{x:Static p:Language.tool_brush_flip_h_tooltip}"
-                                                          AutomationProperties.Name="{x:Static p:Language.tool_brush_flip_h_tooltip}">
-                                                <PathIcon Width="14" Height="14" Data="{StaticResource FlipHorizontal20}" />
-                                            </ToggleButton>
-                                            <ToggleButton IsChecked="{Binding Brush.FlipVertical, Mode=TwoWay}"
-                                                          ToolTip.Tip="{x:Static p:Language.tool_brush_flip_v_tooltip}"
-                                                          AutomationProperties.Name="{x:Static p:Language.tool_brush_flip_v_tooltip}">
-                                                <PathIcon Width="14" Height="14" Data="{StaticResource FlipVertical20}" />
-                                            </ToggleButton>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Flyout>
-                            </Button.Flyout>
-                        </Button>
                     </Grid>
                     <Panel IsVisible="{Binding ShapePaintSupported}">
                         <TextBlock TextWrapping="Wrap" Width="170" HorizontalAlignment="Left" IsVisible="{Binding !Drawing.IsQr}" Text="{x:Static p:Language.shape_drag_hint}" />

@@ -43,7 +43,7 @@ public partial class HslColorViewModel
 
     public HslColorViewModel(string label) : this()
     {
-        _label = label;
+        Label = label;
     }
 
     public TEditColor GetColor()

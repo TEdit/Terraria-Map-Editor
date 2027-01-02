@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Optional beta version (for example 5.3-beta7). Leave blank for 5.3-beta6.
+        description: Stable or beta version (for example 5.3.0 or 5.3-beta8). Leave blank for 5.3-beta6.
         type: string
         required: false
 
@@ -97,9 +97,10 @@ jobs:
     timeout-minutes: 30
     outputs:
       version: ${{ steps.version.outputs.version }}
+      channel: ${{ steps.version.outputs.channel }}
     steps:
 
-      - name: Validate beta version
+      - name: Validate desktop version and select update channel
         id: version
         shell: bash
         env:
@@ -107,10 +108,15 @@ jobs:
         run: |
           component='(0|[1-9][0-9]{0,4})'
           number='(0|[1-9][0-9]{0,8})'
-          pattern="^$component[.]$component[.]$component-beta[.]$number([.]$number)?$"
+          full="$component[.]$component[.]$component"
+          beta="^$full-beta[.]$number([.]$number)?$"
           short="^$component[.]$component-beta$number$"
-          if ! [[ "$VERSION" =~ $pattern || "$VERSION" =~ $short ]]; then
-            echo 'Expected X.Y-betaN, X.Y.Z-beta.N or X.Y.Z-beta.N.M without leading zeroes.' >&2
+          if [[ "$VERSION" =~ ^$full$ ]]; then
+            channel=stable
+          elif [[ "$VERSION" =~ $beta || "$VERSION" =~ $short ]]; then
+            channel=beta
+          else
+            echo 'Expected X.Y.Z, X.Y-betaN, X.Y.Z-beta.N or X.Y.Z-beta.N.M without leading zeroes.' >&2
             exit 1
           fi
           IFS=. read -r major minor patch <<< "${VERSION%%-*}"
@@ -119,6 +125,7 @@ jobs:
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
 
       - &checkout-tests
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -183,6 +190,7 @@ jobs:
     timeout-minutes: 45
     env:
       ARTIFACT_VERSION: ${{ needs.verify.outputs.version }}
+      CHANNEL: ${{ needs.verify.outputs.channel }}
       RID: ${{ matrix.rid }}
     steps:
       - *checkout-tests
@@ -228,18 +236,18 @@ jobs:
         run: |
           dotnet tool install --global vpk --version 1.2.161 --allow-roll-forward
           if ($LASTEXITCODE) { throw 'Velopack CLI installation failed.' }
-          ./build-avalonia-macos.ps1 -ArchivePath "release/TEditAvalonia-$env:ARTIFACT_VERSION-$env:RID.zip" -ReleasePath release/installer -Channel beta
+          ./build-avalonia-macos.ps1 -ArchivePath "release/TEditAvalonia-$env:ARTIFACT_VERSION-$env:RID.zip" -ReleasePath release/installer -Channel $env:CHANNEL
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: runner.os == 'macOS' && !inputs.sign_macos
         with:
-          name: installer-${{ matrix.rid }}-beta-unsigned
+          name: installer-${{ matrix.rid }}-${{ env.CHANNEL }}-unsigned
           path: release/installer/*
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
 
   installer:
-    name: ${{ matrix.platform }} beta installer and update feed
+    name: ${{ matrix.platform }} ${{ needs.verify.outputs.channel }} installer and update feed
     needs: [scope, verify, portable]
     if: needs.scope.outputs.full == 'true'
     strategy:
@@ -252,6 +260,7 @@ jobs:
     timeout-minutes: 20
     env:
       VERSION: ${{ needs.verify.outputs.version }}
+      CHANNEL: ${{ needs.verify.outputs.channel }}
     steps:
       - &checkout-packaging
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -265,11 +274,11 @@ jobs:
           path: release
       - name: Install Velopack CLI
         run: dotnet tool install --global vpk --version 1.2.161 --allow-roll-forward
-      - name: Build unsigned Windows beta packages
+      - name: Build unsigned Windows packages
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          ./build-avalonia-installer.ps1 -ArchivePath "release/TEditAvalonia-$env:VERSION-win-x64.zip" -ReleasePath release/installer -Channel beta
+          ./build-avalonia-installer.ps1 -ArchivePath "release/TEditAvalonia-$env:VERSION-win-x64.zip" -ReleasePath release/installer -Channel $env:CHANNEL
       - name: Install AppImage packaging tools
         if: runner.os == 'Linux'
         run: |
@@ -279,10 +288,10 @@ jobs:
         if: runner.os == 'Linux'
         shell: pwsh
         run: |
-          ./build-avalonia-linux.ps1 -ArchivePath "release/TEditAvalonia-$env:VERSION-linux-x64.zip" -ReleasePath release/installer -Channel beta
+          ./build-avalonia-linux.ps1 -ArchivePath "release/TEditAvalonia-$env:VERSION-linux-x64.zip" -ReleasePath release/installer -Channel $env:CHANNEL
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: installer-${{ matrix.rid }}-beta
+          name: installer-${{ matrix.rid }}-${{ env.CHANNEL }}
           path: release/installer/*
           if-no-files-found: error
           compression-level: 0

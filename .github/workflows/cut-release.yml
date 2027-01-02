@@ -30,8 +30,10 @@ jobs:
           }
           $channel = if ($tag -match '-alpha') { 'alpha' } elseif ($tag -match '-(beta|rc)') { 'beta' } else { 'stable' }
           "channel=$channel" >> $env:GITHUB_OUTPUT
-          "avalonia=$short" >> $env:GITHUB_OUTPUT
-          if ($short) {
+          # Stable 5.3 patches ship both desktops. Preserve the legacy WPF tag formats.
+          $avalonia = $short -or $tag -cmatch '^5\.3\.[0-9]+$'
+          "avalonia=$avalonia" >> $env:GITHUB_OUTPUT
+          if ($avalonia) {
             $mode = $env:MACOS_SIGNING_MODE
             if ($mode -cnotin 'unsigned','signed') { throw 'Expected MACOS_SIGNING_MODE unsigned or signed.' }
             if ($mode -ceq 'signed' -and $env:PROTECTED_TAG -ne 'true') {
@@ -81,16 +83,43 @@ jobs:
           args: --latest --strip header
           version: v2.14.2
           github_token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Include Terraria version
+      - name: Include Terraria version and install instructions
         shell: pwsh
         env:
           RELEASE_NOTES: ${{ steps.git-cliff.outputs.content }}
+          CHANNEL: ${{ steps.tag.outputs.channel }}
+          AVALONIA: ${{ steps.tag.outputs.avalonia }}
+          MACOS_SIGNING_MODE: ${{ steps.tag.outputs.macos }}
         run: |
           $data = Get-Content src/TEdit.Terraria/Data/versions.json -Raw | ConvertFrom-Json
           $last = $data.gameVersionToSaveVersion.PSObject.Properties | Select-Object -Last 1
+          $tag = $env:GITHUB_REF_NAME
+          $repo = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY"
+          $download = "$repo/releases/download/$tag"
+          $install = @(
+            "- **Windows x64 (classic WPF)** — Run [Setup]($download/TEdit-$env:CHANNEL-Setup.exe) or extract the [ZIP]($download/TEdit-$tag.zip) and open **TEdit.exe**."
+            if (Test-Path -LiteralPath "release/TEdit-$tag-arm64.zip") {
+              "- **Windows Arm64 (classic WPF)** — Extract the [ZIP]($download/TEdit-$tag-arm64.zip) and open **TEdit.exe**."
+            }
+            if ($env:AVALONIA -eq 'true') {
+              "- **Windows x64 (Avalonia)** — Run [Setup]($download/TEditAvalonia.win-x64-avalonia-win-x64-$env:CHANNEL-Setup.exe) or extract the [ZIP]($download/TEditAvalonia-$tag-win-x64.zip) and open **TEdit5.exe**."
+              "- **Linux x64** — Make the [AppImage]($download/TEditAvalonia.linux-x64-avalonia-linux-x64-$env:CHANNEL.AppImage) executable and run it, or install the [Flatpak]($download/TEditAvalonia-$tag-linux-x64.flatpak)."
+              if ($env:MACOS_SIGNING_MODE -ceq 'signed') {
+                "- **macOS** — Open the signed installer for [Apple silicon]($download/TEditAvalonia.osx-arm64-avalonia-osx-arm64-$env:CHANNEL-Setup.pkg) or [Intel]($download/TEditAvalonia.osx-x64-avalonia-osx-x64-$env:CHANNEL-Setup.pkg)."
+              } else {
+                "- **macOS** — Extract the ZIP for [Apple silicon]($download/TEditAvalonia-$tag-osx-arm64.zip) or [Intel]($download/TEditAvalonia-$tag-osx-x64.zip). In Terminal, run ``./TEdit5`` from the extracted folder."
+              }
+            }
+          )
           @"
           > [!IMPORTANT]
           > Supports Terraria **$($last.Name)** (world file version $($last.Value))
+
+          ### Download and install
+
+          $($install -join "`n")
+
+          [Install commands and custom folders]($repo/blob/$tag/README.md#install-tedit)
 
           $env:RELEASE_NOTES
           "@ | Set-Content release/release-notes.md -Encoding utf8
@@ -131,6 +160,7 @@ jobs:
     env:
       RID: ${{ matrix.rid }}
       VERSION: ${{ github.ref_name }}
+      CHANNEL: ${{ needs.wpf.outputs.channel }}
       MACOS_NOTARY_PROFILE: tedit-notary
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -179,7 +209,7 @@ jobs:
           MACOS_APP_IDENTITY: ${{ secrets.MACOS_APP_IDENTITY }}
           MACOS_INSTALLER_IDENTITY: ${{ secrets.MACOS_INSTALLER_IDENTITY }}
         run: |
-          ./build-avalonia-macos.ps1 -ArchivePath "release/TEditAvalonia-$env:VERSION-$env:RID.zip" -ReleasePath release/installer -Channel beta -Signed
+          ./build-avalonia-macos.ps1 -ArchivePath "release/TEditAvalonia-$env:VERSION-$env:RID.zip" -ReleasePath release/installer -Channel $env:CHANNEL -Signed
       - name: Delete temporary keychain
         if: always()
         shell: bash
@@ -188,7 +218,7 @@ jobs:
           if [[ -f "$keychain" ]]; then security delete-keychain "$keychain"; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: installer-${{ matrix.rid }}-beta-signed
+          name: installer-${{ matrix.rid }}-${{ env.CHANNEL }}-signed
           path: release/installer/*
           if-no-files-found: error
           compression-level: 0
@@ -196,7 +226,7 @@ jobs:
 
   publish:
     needs: [wpf, avalonia, sign-macos]
-    # WPF only, a beta with macOS ZIPs, or a beta with both notarized installers.
+    # WPF only, or both desktops with optional notarized macOS installers.
     if: >-
       !cancelled() && github.ref_type == 'tag' && !github.event.deleted &&
       needs.wpf.result == 'success' && (
@@ -253,12 +283,12 @@ jobs:
               Add-Asset "portable-$rid/TEditAvalonia-$tag-$rid.zip"
             }
             Add-Asset "flatpak-linux-x64/TEditAvalonia-$tag-linux-x64.flatpak"
-            Add-Installer installer-win-x64-beta TEditAvalonia.win-x64 avalonia-win-x64-beta
-            Add-Installer installer-linux-x64-beta TEditAvalonia.linux-x64 avalonia-linux-x64-beta '.AppImage'
+            Add-Installer "installer-win-x64-$env:CHANNEL" TEditAvalonia.win-x64 "avalonia-win-x64-$env:CHANNEL"
+            Add-Installer "installer-linux-x64-$env:CHANNEL" TEditAvalonia.linux-x64 "avalonia-linux-x64-$env:CHANNEL" '.AppImage'
             # Unsigned macOS packages are for CI checks only. Portable ZIPs remain available.
             if ($env:MACOS_SIGNING_MODE -ceq 'signed') {
               foreach ($rid in 'osx-x64','osx-arm64') {
-                Add-Installer "installer-$rid-beta-signed" "TEditAvalonia.$rid" "avalonia-$rid-beta" '-Setup.pkg'
+                Add-Installer "installer-$rid-$env:CHANNEL-signed" "TEditAvalonia.$rid" "avalonia-$rid-$env:CHANNEL" '-Setup.pkg'
               }
             } elseif ($env:MACOS_SIGNING_MODE -cne 'unsigned') {
               throw 'Missing or invalid macOS release configuration.'

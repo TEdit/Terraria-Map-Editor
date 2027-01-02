@@ -62,7 +62,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         _storage = storage;
         _world = world;
         History = new ReadOnlyObservableCollection<UndoHistoryEntry>(_history);
-        _buffer = new UndoBuffer(GetUndoFileName(), _world);
+        Buffer = new UndoBuffer(GetUndoFileName(), _world);
         _notifyTileChanged = notifyTileChanged;
         _undoApplied = undoApplied;
         _operationElapsed = operationElapsed;
@@ -202,12 +202,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
         try
         {
             try { TakePendingClose().GetAwaiter().GetResult(); }
-            finally
-            {
-                var buffer = _buffer;
-                _buffer = null;
-                buffer?.Dispose();
-            }
+            finally { _buffer?.Dispose(); }
             return _storage.Clear();
         }
         finally
@@ -215,6 +210,7 @@ public partial class UndoManager : ReactiveObject, IUndoManager
             // A partial cleanup invalidates the timeline even when deletion throws.
             _currentIndex = 0;
             _currentEditIndex = 0;
+            Buffer = null;
             _history.Clear();
             // SaveTile opens the next buffer lazily, even if storage is unavailable now.
             _editStartedAt = null;
@@ -240,8 +236,8 @@ public partial class UndoManager : ReactiveObject, IUndoManager
             try { _buffer?.Dispose(); }
             finally
             {
-                _buffer = null;
-                _storage.Dispose();
+                try { _storage.Dispose(); }
+                finally { Buffer = null; }
             }
         }
     }
@@ -250,8 +246,16 @@ public partial class UndoManager : ReactiveObject, IUndoManager
     {
         _editStartedAt = null;
         _buffer?.Dispose();
-        _buffer = null;
-        Buffer = new UndoBuffer(GetUndoFileName(), _world);
+        // Publish one replacement, or clear the disposed buffer if opening the file fails.
+        UndoBuffer next = null;
+        try
+        {
+            next = new UndoBuffer(GetUndoFileName(), _world);
+        }
+        finally
+        {
+            Buffer = next;
+        }
     }
 
     public void SaveTile(Vector2Int32 p)

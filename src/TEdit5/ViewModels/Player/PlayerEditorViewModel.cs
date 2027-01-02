@@ -93,7 +93,7 @@ public sealed partial class PlayerEditorViewModel : ReactiveObject
     {
         _loadedHash = hash;
         Player = player;
-        _selectedBuff = player.Buffs[0];
+        SelectedBuff = player.Buffs[0];
         var appearance = player.Appearance;
         Colors =
         [
@@ -106,11 +106,11 @@ public sealed partial class PlayerEditorViewModel : ReactiveObject
             new(Language.player_editor_shoe_color, appearance.ShoeColor, value => appearance.ShoeColor = value)
         ];
         FilePath = Path.GetFullPath(path);
-        _status = string.Format(Language.player_editor_status_loaded, player.Name);
+        Status = string.Format(Language.player_editor_status_loaded, player.Name);
         _loadoutIndex = player.CurrentLoadoutIndex;
-        _equipment = PlayerSlotsViewModel.Equipment(this, _loadoutIndex);
+        Equipment = PlayerSlotsViewModel.Equipment(this, _loadoutIndex);
         Inventory = PlayerSlotsViewModel.Storage(this, player.Inventory, player.Version >= 114);
-        _bank = CreateBank(0);
+        Bank = CreateBank(0);
         Items = WorldConfiguration.ItemProperties.Where(i => i.Id > 0)
             .Select(i => new ItemChoice(i.Id, i.LocalizedName)).OrderBy(i => i.Name).ToArray();
         Heads = Items.Where(item => WorldConfiguration.ArmorHeadItems.ContainsKey(item.Id)).ToArray();

@@ -99,8 +99,8 @@ public partial class TextStatuePlugin : BasePlugin
         int height = (_size.Height * lineCount) + (rowSpacing * (lineCount - 1));
         int width = (_size.Width * maxLineWidth) + (letterSpacing * (maxLineWidth - 1));
 
-        Vector2Int32 _generatedSchematicSize = new Vector2Int32(width, height);
-        _generatedSchematic = new(_generatedSchematicSize, true);
+        var size = new Vector2Int32(width, height);
+        var schematic = new ClipboardBuffer(size, true);
 
         int y = 0;
         foreach (var line in lines)
@@ -121,7 +121,7 @@ public partial class TextStatuePlugin : BasePlugin
             {
                 if (_textFrames.TryGetValue(c, out var sprite))
                 {
-                    sprite.Place(x, y, _generatedSchematic);
+                    sprite.Place(x, y, schematic);
                 }
 
                 x += _size.Width + letterSpacing;
@@ -131,7 +131,8 @@ public partial class TextStatuePlugin : BasePlugin
         }
 
 
-        var bufferRendered = new ClipboardBufferPreview(_generatedSchematic);
+        GeneratedSchematic = schematic;
+        var bufferRendered = new ClipboardBufferPreview(schematic);
         _wvm.Clipboard.LoadedBuffers.Add(bufferRendered);
         _wvm.ClipboardSetActiveCommand.Execute(bufferRendered);
     }

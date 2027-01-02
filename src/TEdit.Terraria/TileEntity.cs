@@ -506,7 +506,7 @@ public partial class TileEntity : ReactiveObject
         var dyeSlots = (BitsByte)r.ReadByte();
 
         if (version >= 307)
-            _pose = r.ReadByte();
+            Pose = r.ReadByte();
 
         BitsByte extraSlots = (BitsByte)(byte)0;
         if (version >= 308)
@@ -667,7 +667,7 @@ public partial class TileEntity : ReactiveObject
 
         frame.Npc = Npc;
         frame.Pose = Pose;
-        frame._netId = NetId;
+        frame.NetId = NetId;
         frame.StackSize = StackSize;
         frame.Prefix = Prefix;
 

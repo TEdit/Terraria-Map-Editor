@@ -25,7 +25,12 @@ fi
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 app=dev.tedit.TEdit
-branch=beta
+branch=stable
+release_type=stable
+if [[ $version == *-* ]]; then
+    branch=beta
+    release_type=development
+fi
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 build=$work/build
@@ -80,7 +85,8 @@ install -Dm644 "$here/$app.xml" "$files/share/mime/packages/$app.xml"
 metainfo=$files/share/metainfo/$app.metainfo.xml
 mkdir -p "$files/share/metainfo"
 date=$(date -u +%F)
-sed -e "s/@VERSION@/$version/g" -e "s/@DATE@/$date/g" "$here/$app.metainfo.xml.in" > "$metainfo"
+sed -e "s/@VERSION@/$version/g" -e "s/@DATE@/$date/g" -e "s/@TYPE@/$release_type/g" \
+    "$here/$app.metainfo.xml.in" > "$metainfo"
 desktop-file-validate "$desktop"
 appstreamcli validate --no-net "$metainfo"
 appstreamcli compose --no-net --prefix=/ --origin="$app" --components="$app" \

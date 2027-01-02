@@ -17,16 +17,16 @@ public partial class Chest : ReactiveObject
     public Chest(int x, int y)
         : this()
     {
-        _x = x;
-        _y = y;
+        X = x;
+        Y = y;
     }
 
     public Chest(int x, int y, string name)
         : this()
     {
-        _x = x;
-        _y = y;
-        _name = name;
+        X = x;
+        Y = y;
+        Name = name;
     }
 
     [Reactive]

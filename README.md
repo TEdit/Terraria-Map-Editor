@@ -14,10 +14,75 @@ TEdit - Terraria Map Editor is a stand alone, open source map editor for Terrari
 
 ## Download
 
-- [Source](http://github.com/TEdit/Terraria-Map-Editor)
-- [Download](https://github.com/TEdit/Terraria-Map-Editor/releases/latest)
-- [GitHub Releases](https://github.com/TEdit/Terraria-Map-Editor/releases)
-- [Change Log](http://github.com/TEdit/Terraria-Map-Editor/commits/master)
+Choose the [latest stable release](https://github.com/TEdit/Terraria-Map-Editor/releases/latest) or [browse all releases, including betas](https://github.com/TEdit/Terraria-Map-Editor/releases). For Linux, macOS or the new Windows editor, choose a release with **TEditAvalonia** downloads. TEdit 5.3 offers both Windows editors side by side.
+
+## Install TEdit
+
+Expand **Assets** on the release page. On Windows x64, you can install both editors. Each has its own installer and updates. Use separate folders for portable copies. The desktop packages include .NET. The `.nupkg` and `releases.*.json` files are for the updater. GitHub's **Source code** archives are for developers.
+
+| System | Choose this download | First launch |
+| --- | --- | --- |
+| [Windows x64](#windows) | `TEdit-…-Setup.exe` for classic WPF or `TEditAvalonia.…-Setup.exe` for Avalonia | Double-click Setup |
+| [Windows Arm64](#windows) | `TEdit-<version>-arm64.zip` for classic WPF, when available | Extract the ZIP and open `TEdit.exe` |
+| [Linux x64](#linux) | `.AppImage` or `.flatpak` | Follow the commands below |
+| [Mac with Apple silicon](#macos) | `osx-arm64` | Use the signed `.pkg` if listed, otherwise the ZIP |
+| [Mac with Intel](#macos) | `osx-x64` | Use the signed `.pkg` if listed, otherwise the ZIP |
+
+These examples use stable 5.3.0 filenames. For a beta or a later patch, use the exact filename from **Assets**. To update a portable ZIP installation, extract the new release into a fresh folder.
+
+### Windows
+
+**Portable ZIP.** Extract the entire ZIP into a folder you choose. Keep the extracted files together.
+
+- **Classic WPF** — Extract `TEdit-<version>.zip` and open `TEdit.exe`.
+- **Avalonia** — Extract `TEditAvalonia-<version>-win-x64.zip` and open `TEdit5.exe`.
+
+**Setup with updates.** Double-clicking [Setup](https://docs.velopack.io/packaging/operating-systems/windows) installs for your account under `%LOCALAPPDATA%` without a folder prompt. To choose the location on first install, open PowerShell in your download folder and run **one** of the commands below. Replace the example path with an empty folder you can write to. Give each editor its own folder.
+
+**Avalonia**
+
+```powershell
+.\TEditAvalonia.win-x64-avalonia-win-x64-stable-Setup.exe --installto "D:\Apps\TEditAvalonia"
+```
+
+**Classic WPF**
+
+```powershell
+.\TEdit-stable-Setup.exe --installto "D:\Apps\TEdit"
+```
+
+### Linux
+
+**AppImage.** Save the [AppImage](https://docs.velopack.io/packaging/operating-systems/linux) in a writable folder where you want to keep it, such as `~/Applications`. Updates replace the file there. Open a terminal in that folder, make the file executable once, then launch it.
+
+```sh
+chmod +x TEditAvalonia.linux-x64-avalonia-linux-x64-stable.AppImage
+./TEditAvalonia.linux-x64-avalonia-linux-x64-stable.AppImage
+```
+
+**Flatpak.** If AppImage reports a FUSE error, you can use the [Flatpak bundle](https://docs.flatpak.org/en/latest/single-file-bundles.html). With Flatpak installed, run these commands from the download folder. Accept the runtime installation if prompted. To update, install the newer bundle from the release page.
+
+```sh
+flatpak install --user ./TEditAvalonia-5.3.0-linux-x64.flatpak
+flatpak run dev.tedit.TEdit
+```
+
+**Portable ZIP.** Extract `TEditAvalonia-<version>-linux-x64.zip` into its own folder. Open a terminal in that folder and run `chmod +x TEdit5`, then `./TEdit5`.
+
+### macOS
+
+Use **Apple menu → About This Mac** to check for an Apple chip (`osx-arm64`) or Intel processor (`osx-x64`).
+
+**Signed installer.** If the release includes a matching [`-Setup.pkg`](https://docs.velopack.io/packaging/operating-systems/macos), open it and choose `~/Applications` for your account or `/Applications` for all users. Launch **TEdit** from that folder.
+
+**Portable ZIP.** Extract the matching ZIP into its own folder. The ZIP contains a `TEdit5` executable. Open Terminal in the extracted folder and run the following commands.
+
+```sh
+chmod +x TEdit5
+./TEdit5
+```
+
+If macOS blocks the downloaded app, check the release source and follow [Apple's guidance on opening downloaded apps](https://support.apple.com/en-us/102445).
 
 ## Build from source
 
