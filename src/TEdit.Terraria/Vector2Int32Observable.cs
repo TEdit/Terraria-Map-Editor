@@ -11,8 +11,8 @@ public partial class Vector2Int32Observable : ReactiveObject
 
     public Vector2Int32Observable(int x, int y)
     {
-        _x = x;
-        _y = y;
+        X = x;
+        Y = y;
     }
 
     public Vector2Int32 ToVector2Int32() => new Vector2Int32(X, Y);

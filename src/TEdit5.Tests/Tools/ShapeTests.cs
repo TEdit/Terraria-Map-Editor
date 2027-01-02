@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Microsoft.Extensions.DependencyInjection;
 using TEdit.Editor;
 using TEdit.Editor.Interaction;
 using TEdit.Geometry;
@@ -18,6 +19,19 @@ namespace TEdit5.Tests.Tools;
 
 public class ShapeTests
 {
+    [Test, TestExecutor<HeadlessExecutor>]
+    public void SharedToolRegistrationEnablesEveryToolbarSlot()
+    {
+        var services = new ServiceCollection();
+        services.AddMouseTools();
+        using var provider = services.BuildServiceProvider();
+        var tools = new ToolSelectionViewModel(provider.GetServices<IMouseTool>());
+
+        tools.Slots.Where(slot => !slot.IsAvailable).Select(slot => slot.Name).ShouldBeEmpty();
+        tools.SelectTool("Shape").ShouldBeTrue();
+        tools.ActiveTool.ShouldBeOfType<ShapeTool>();
+    }
+
     private static DocumentViewModel Open()
     {
         var tools = new ToolSelectionViewModel([new ArrowTool(), new Editor.SelectTool(), new ShapeTool(), new Editor.BrushTool()]);
@@ -641,14 +655,7 @@ public class ShapeTests
             tools.Brush.Height.ShouldBe(6);
             thickness.Value = 9;
             (tools.Brush.Width, tools.Brush.Height).ShouldBe((9, 9));
-            var brush = strip.FindControl<Button>("ShapeBrush")!;
-            var popup = brush.Flyout.ShouldBeOfType<Flyout>();
-            popup.ShowAt(brush);
-            Dispatcher.UIThread.RunJobs();
-            var picker = ((Control)popup.Content!).GetVisualDescendants().OfType<ToolOptions>().Single();
-            picker.SelectedItem = BrushShape.Round;
-            tools.Brush.Shape.ShouldBe(BrushShape.Round);
-            popup.Hide();
+            thickness.IsEffectivelyVisible.ShouldBeTrue();
             var presets = strip.FindControl<Button>("ShapePresets")!;
             var menu = presets.Flyout.ShouldBeOfType<Flyout>();
             menu.ShowAt(presets);
@@ -659,12 +666,12 @@ public class ShapeTests
             tools.Library.Saved.ShouldHaveSingleItem();
             menu.Hide();
             tools.Drawing.Filled = true;
-            brush.IsVisible.ShouldBeFalse();
+            thickness.IsEffectivelyVisible.ShouldBeFalse();
             tools.Drawing.Kind = Figure.Pie;
             tools.Drawing.Parameter.ShouldBe(270);
             tools.Drawing.Kind = Figure.Spiral;
             tools.Drawing.Parameter.ShouldBe(3);
-            brush.IsVisible.ShouldBeTrue();
+            thickness.IsEffectivelyVisible.ShouldBeTrue();
             tools.Drawing.Kind = Figure.Polygon;
             tools.SelectTool("Selection");
             tools.Drawing.Kind.ShouldBe(Figure.Polygon);

@@ -9,7 +9,7 @@ public partial class PlayerBuff : ReactiveObject
 
     public PlayerBuff(int type, int time)
     {
-        _type = type;
-        _time = time;
+        Type = type;
+        Time = time;
     }
 }

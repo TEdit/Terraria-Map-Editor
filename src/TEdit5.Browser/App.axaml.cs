@@ -36,23 +36,12 @@ public partial class App : Application
         TEdit.Editor.EditorText.Resolver = key => TEdit.Properties.Language.ResourceManager.GetString(key, TEdit.Properties.Language.Culture);
         AvaloniaXamlLoader.Load(this);
 
-        // Keep these registrations in step with ../TEdit5/App.axaml.cs.
         var services = new ServiceCollection();
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<ToolSelectionViewModel>();
         services.AddSingleton<TilePicker>();
         services.AddSingleton<IDocumentService, BrowserDocumentService>();
-        services.AddSingleton<IMouseTool, ArrowTool>();
-        services.AddSingleton<IMouseTool, BrushTool>();
-        services.AddSingleton<IMouseTool, HammerTool>();
-        services.AddSingleton<IMouseTool, FillTool>();
-        services.AddSingleton<IMouseTool, MorphTool>();
-        services.AddSingleton<IMouseTool, SpriteTool>();
-        services.AddSingleton<IMouseTool, PasteTool>();
-        services.AddSingleton<IMouseTool, PointTool>();
-        services.AddSingleton<IMouseTool, PickerTool>();
-        services.AddSingleton<IMouseTool, PencilTool>();
-        services.AddSingleton<IMouseTool, SelectTool>();
+        services.AddMouseTools();
         services.AddSingleton(preferences);
         Services = services.BuildServiceProvider();
         Resources[typeof(IServiceProvider)] = Services;

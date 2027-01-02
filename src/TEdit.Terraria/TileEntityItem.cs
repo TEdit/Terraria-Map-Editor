@@ -86,7 +86,7 @@ public partial class TileEntityItem : ReactiveObject
     public TileEntityItem Copy() => new TileEntityItem
     {
         _id = this._id,
-        _prefix = this._prefix,
+        Prefix = this.Prefix,
         _stackSize = this._stackSize,
         _modName = this._modName,
         _modItemName = this._modItemName,

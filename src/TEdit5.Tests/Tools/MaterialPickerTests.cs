@@ -20,6 +20,29 @@ namespace TEdit5.Tests.Tools;
 public class MaterialPickerTests
 {
     [Test]
+    public void SwappingLiquidReportsEachChangeOnce()
+    {
+        var picker = new TilePicker { LiquidType = LiquidType.Water };
+        var before = new List<LiquidType>();
+        var after = new List<LiquidType>();
+        picker.PropertyChanging += (_, args) =>
+        {
+            if (args.PropertyName == nameof(picker.LiquidType)) before.Add(picker.LiquidType);
+        };
+        picker.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(picker.LiquidType)) after.Add(picker.LiquidType);
+        };
+
+        picker.SwapLiquid();
+        picker.SwapLiquid();
+        picker.SwapLiquid();
+
+        before.ShouldBe(new[] { LiquidType.Water, LiquidType.Lava, LiquidType.Honey });
+        after.ShouldBe(new[] { LiquidType.Lava, LiquidType.Honey, LiquidType.Water });
+    }
+
+    [Test]
     [Arguments("de-DE")]
     [Arguments("ar-BH")]
     public async Task SyntheticMaterialsFollowTheEditorLanguageEvenWithAResidentCatalog(string locale)

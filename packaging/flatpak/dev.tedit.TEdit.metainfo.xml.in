@@ -18,6 +18,6 @@
   <url type="vcs-browser">https://github.com/TEdit/Terraria-Map-Editor</url>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="@VERSION@" date="@DATE@" type="development"/>
+    <release version="@VERSION@" date="@DATE@" type="@TYPE@"/>
   </releases>
 </component>

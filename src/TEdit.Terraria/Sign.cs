@@ -8,14 +8,14 @@ public partial class Sign : ReactiveObject
 
     public Sign()
     {
-        _text = string.Empty;
+        Text = string.Empty;
     }
 
     public Sign(int x, int y, string text)
     {
-        _text = text;
-        _x = x;
-        _y = y;
+        Text = text;
+        X = x;
+        Y = y;
     }
 
     [Reactive]

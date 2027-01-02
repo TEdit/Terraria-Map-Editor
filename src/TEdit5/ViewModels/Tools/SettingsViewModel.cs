@@ -86,7 +86,7 @@ public sealed partial class SettingsViewModel : ReactiveObject
         BuildCatalog();
         _worldFolder = _originalFolder = source.WorldFolder;
         _originalLanguage = source.Language;
-        _showExplorerOnStart = source.ShowExplorerOnStart;
+        ShowExplorerOnStart = source.ShowExplorerOnStart;
         Languages = [
             new(null, Language.enum_LanguageSelection_Automatic),
             .. languages.Select(pair => new LanguageChoice(pair.Code, pair.Label))

@@ -99,7 +99,7 @@ Evaluate the [six views](../../src/TEdit/View/TopPanel) independently, in this o
 |---|---|---|
 | NPC selector | Point | Point or NPC target |
 | Brush settings | Brush-type tool, including Hammer, or Morph | Dimensions, outline, shape, rotation, flip and spray |
-| Shape | Shape | Figure, sides, fill, dimensions, rotation, skew, brush tip, Apply and Cancel |
+| Shape | Shape | Figure, sides, fill, dimensions, rotation, skew, outline thickness, Apply and Cancel |
 | Paint mode | Brush, Shape, Pencil, Picker or Fill | Tile/wall, liquids, paint, coating, extras, wire routing and replacement, track and platform options |
 | Morph biome | Morph | Safe/destructive conversion, biome, moss, affected types and excluded tiles |
 | Paste layer | Paste is floating | Position, size, flip, rotate, accept and cancel |
@@ -165,6 +165,15 @@ Use [popups](../../src/TEdit/View/Popups), [sidebar views](../../src/TEdit/View/
 
 Use world tile coordinates across the boundary. Attach once per active world, release subscriptions on replacement and ignore stale results. Route captured input once and end gestures on capture loss. Text fields, script editor and modal dialogs take priority over editor shortcuts. The test host can emit tile events and record requests without a GPU. Verify real minimap clicks, overlays, resizing and exports with the integrated control.
 
+## Proposed mask controls
+
+These controls are pending review. The current editor uses the Disable Mask choice in each mode list.
+
+- goal: give Tile Mask and Wall Mask separate on/off controls. Turning a mask off pauses the condition. Turning it back on restores its mode and material. Keep all enabled masks independent of placement by default, as in WPF. With Wall placement off and a natural Dirt Wall mask enabled, Clay Block placement still requires that wall. Pausing the wall mask lets the user paint clay anywhere permitted by the other masks and selection.
+- anti: change a placement checkbox when toggling a mask, clear the stored match, or tie either mask to preview visibility.
+- goal: offer **Follow placement** for manual tile and wall painting. In this mode, temporarily ignore a type mask when the corresponding placement is off. Show which conditions are currently in effect. Check brush outlines, fill and paint-only operations before enabling the option.
+- anti: let temporary tool flags or the placement preference broaden Replace All or Replace Selection. Require an enabled condition for either command and apply every enabled mask.
+
 ## Selection tools
 
 A moving black and white dotted line marks every exposed selection edge, including holes and disconnected islands. The outline is a separate, non-interactive viewport layer. It caches the visible edges until the selection or camera changes. Animation redraws only that layer and stops when no edge is visible. Very dense outlines and large irregular selections at subpixel zoom use the blue fill alone. Mask preview lightens that fill to keep the matching tiles visible.
@@ -204,7 +213,7 @@ Press and hold anywhere on Selection or Shape to open its menu. A quick click re
 
 - Open the Shape corner menu for a two-column palette. Pick a brush silhouette, polygon, rounded rectangle, diamond, trapezoid, arrow, star variant, cog, cloud, pie, segment, callout, teardrop, heart, spiral or QR code. Click to place a shape at the entered size or drag to define a box. Shift constrains a new box to a square.
 - Drag inside to move. Drag a white handle to resize around the opposite side. Shift preserves proportions at corners. Drag the green circle to rotate (Shift snaps to 15°) or the gold diamond to skew. Edit dimensions and angles directly in the toolbar.
-- Adjust polygon sides, star points, teeth, cloud bubbles, turns, arc angle, corner radius or hole size in the toolbar. Diagonals, X and linear spirals are open brush strokes. Enter the outline thickness in tiles to set both brush dimensions. Open the brush button for separate width and height, tip shape, rotation and flips.
+- Adjust polygon sides, star points, teeth, cloud bubbles, turns, arc angle, corner radius or hole size in the toolbar. Diagonals, X and linear spirals are open brush strokes. Enter the outline thickness in tiles to set both brush dimensions. Use the Brush tool for separate width and height, tip shape, rotation and flips.
 - For QR codes, enter up to 256 characters and draw a box at least as large as the indicated minimum. The code stays upright, centered and square, with whole tiles per module. Use a contrasting background and check that masks and selections allow the complete pattern.
 - The outline stamps the current brush tip along the perimeter, including size, shape, rotation and flips. Filled paints the exact interior and its edge. Spray and room carving are separate brush gestures. Use Tile/Wall, Wire or Liquid. Masks, the eraser and the active selection still apply.
 - Enter or Apply paints a single history entry. Right-click, Escape, Cancel or switching tools or documents discards the draft. Clicking outside a draft leaves it in place. Below one pixel per tile, the viewport shows only the frame and handles.
@@ -219,6 +228,8 @@ Preview takes priority over Find and Filter. Turning it off or disabling the las
 
 ## Desktop packaging
 
+Ship WPF and Avalonia side by side throughout TEdit 5.3 and make Avalonia the default desktop editor in 5.4.
+
 Use PowerShell 7.3 or later and the latest stable .NET 11 SDK for local self-contained Release ZIPs. The Windows WPF build uses `build.ps1` and the same Velopack CLI as the Avalonia installer.
 
 ```powershell
@@ -231,17 +242,19 @@ Outputs go to `release/` by default. Use `-ReleasePath` to choose another direct
 
 ### GitHub Actions
 
-[Avalonia desktop CI](../../.github/workflows/avalonia.yml) runs on pushes to every branch, pull requests and manual dispatch. A branch push is skipped while the branch has an open pull request, whose run also tests the merge with its base branch. The default version stays at `5.3-beta6` across reruns. A manual run accepts `X.Y-betaN`, `X.Y.Z-beta.N` or `X.Y.Z-beta.N.M` and preserves that spelling in filenames. Choose a higher version than the installed beta to exercise an update.
+[Avalonia desktop CI](../../.github/workflows/avalonia.yml) runs on pushes to every branch, pull requests and manual dispatch. A branch push is skipped while the branch has an open pull request, whose run also tests the merge with its base branch. The default version stays at `5.3-beta6` across reruns. A manual run accepts `X.Y.Z`, `X.Y-betaN`, `X.Y.Z-beta.N` or `X.Y.Z-beta.N.M` and preserves that spelling in filenames. Use `5.3.0` to rehearse stable packaging without a tag. Choose a higher version than the installed build to exercise an update.
 
 The Linux job tests the bundled pack, cache and headless editor in Release. With `TEDIT_TEST_WORLDS=ci`, jobs download only the newest version world and the `CalamitySmall.wld.zip` and `CalamitySmall.twld` fixtures from Git LFS, and cache them between runs. Fork pull requests stop after these tests. Other branches add one Apple silicon job that repeats the tests and builds the ZIP and unsigned installer. `main`, `avalonia_v5`, releases and manual runs repeat the tests on Windows and both Mac architectures, build ZIPs on their native runners and package the installers and Flatpak. Headless tests do not exercise the desktop compositor or GPU.
 
 Before packaging, the Windows job also runs `WpfDesktopParityTests` and `WpfToolbarMcpTests` against temporary loopback servers. These checks compare inspect-only and editing clients across desktop hosts and exercise all eleven WPF toolbar tools. They require no external MCP endpoint or credentials.
 
-The workflow keeps artifacts for seven days. Each `portable-<rid>` artifact contains `TEditAvalonia-<version>-<rid>.zip`. Packaging jobs consume the matching ZIPs to produce `installer-win-x64-beta`, `installer-linux-x64-beta`, `flatpak-linux-x64` and `installer-osx-<arch>-beta-unsigned` for both Mac architectures. The workflow has read-only repository permissions and creates no tags, releases or public feeds.
+The workflow keeps artifacts for seven days. Each `portable-<rid>` artifact contains `TEditAvalonia-<version>-<rid>.zip`. Packaging jobs consume the matching ZIPs to produce `installer-win-x64-<channel>`, `installer-linux-x64-<channel>`, `flatpak-linux-x64` and `installer-osx-<arch>-<channel>-unsigned` for both Mac architectures. The version selects `stable` or `beta`. The workflow has read-only repository permissions and creates no tags, releases or public feeds.
 
 The [desktop release workflow](../../.github/workflows/cut-release.yml) runs on a pushed tag. Before packaging, it checks that the tagged commit is the tip of `origin/main` or an ancestor of that tip. A missing `origin/main` or a commit outside its history stops the release.
 
-Short beta tags such as `5.3-beta6` call the same Avalonia workflow and include all four ZIPs, the Flatpak, Windows Setup and Linux AppImage alongside WPF in one GitHub prerelease. Signed macOS installers are optional. Each managed distribution includes its own full update package and feed. Existing three-part WPF tags such as `5.2.6-beta10` and `5.2.5` keep the WPF-only path. Only the final publication job has repository write access. It checks for missing or duplicate filenames, verifies each feed against its package and marks beta releases as prereleases before publication.
+The workflow places a short download guide between the Terraria compatibility notice and the generated changelog. It uses the tag, update channel and signing mode to link the correct packages. WPF-only releases show Windows downloads. Cross-platform releases link the two Mac ZIPs unless signed installers are available. The full [installation commands](../../README.md#install-tedit) link points to the README at the release tag.
+
+Stable `5.3.x` tags and short beta tags such as `5.3-beta8` call the same Avalonia workflow. One GitHub release includes WPF, four Avalonia ZIPs, Flatpak, Windows Setup and Linux AppImage. Signed macOS installers are optional. Each managed distribution includes its own full update package and feed. Existing three-part WPF tags such as `5.2.6-beta10` and `5.2.5` keep the WPF-only path. Only the final publication job has repository write access. It checks for missing or duplicate filenames, verifies each feed against its package and marks beta releases as prereleases before publication.
 
 ### Windows installer and updates
 
@@ -252,7 +265,7 @@ dotnet tool install --global vpk --version 1.2.161 --allow-roll-forward
 ./build-avalonia-installer.ps1 -ArchivePath release/TEditAvalonia-5.3-beta6-win-x64.zip -ReleasePath release/installer -Channel beta
 ```
 
-The result contains an unsigned Setup executable, a full `.nupkg` and Velopack indexes. Windows beta updates use `releases.avalonia-win-x64-beta.json` and its exact referenced `.nupkg` on a public GitHub prerelease in `TEdit/Terraria-Map-Editor`. Avalonia uses package ID `TEditAvalonia.win-x64`. WPF keeps `TEdit` and `releases.beta.json`.
+The result contains an unsigned Setup executable, a full `.nupkg` and Velopack indexes. Avalonia uses package ID `TEditAvalonia.win-x64` and `releases.avalonia-win-x64-<channel>.json`. WPF uses `TEdit` and `releases.<channel>.json`. Each feed references its own full `.nupkg` on the same release.
 
 ### Linux AppImage
 
@@ -272,7 +285,7 @@ Use a Mac matching the ZIP architecture, Xcode command-line tools and the same V
 ./build-avalonia-macos.ps1 -ArchivePath release/TEditAvalonia-5.3-beta6-osx-arm64.zip -ReleasePath release/osx-arm64 -Channel beta
 ```
 
-This produces an unsigned QA installer for `/Applications/TEdit.app` and a matching full update and feed. Native libraries sit beside `TEdit5` under `Contents/MacOS`. Relative links to `Contents/Resources` preserve asset lookup paths. The script expands the installer without running it and compares the bundle with the update payload.
+This produces an unsigned QA installer and a matching full update and feed. The installer supports `~/Applications/TEdit.app` and `/Applications/TEdit.app`. Native libraries sit beside `TEdit5` under `Contents/MacOS`. Relative links to `Contents/Resources` preserve asset lookup paths. The script expands the installer without running it and compares the bundle with the update payload.
 
 For public macOS installers, restrict the `macos-signing` GitHub environment to protected release tags and set repository variable `MACOS_SIGNING_MODE=signed`. Configure these environment secrets.
 
@@ -292,7 +305,7 @@ zip="release/TEditAvalonia-$version-linux-x64.zip"
 bash packaging/flatpak/build.sh "$zip" "${zip%.zip}.flatpak" "$version"
 ```
 
-The script imports the beta bundle into a temporary OSTree repository and compares the exported files against the staged payload. Building requires no Flatpak SDK or configured remote. Running requires Freedesktop Platform 25.08.
+The script exports stable versions to the `stable` branch and prereleases to `beta`. It imports the bundle into a temporary OSTree repository and compares the exported files against the staged payload. Building requires no Flatpak SDK or configured remote. Running requires Freedesktop Platform 25.08.
 
 Launch with `flatpak run dev.tedit.TEdit` or open a `.wld` file using the desktop entry. The launcher uses X11 or XWayland when available, including on older WSLg. For native Wayland on a compositor supporting `xdg_wm_base` v3, use `flatpak run dev.tedit.TEdit --wayland`. The launcher selects Wayland automatically in a Wayland-only session, including when opening a world file.
 

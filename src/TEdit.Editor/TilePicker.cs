@@ -197,13 +197,11 @@ public partial class TilePicker : ReactiveObject
 
     public void SwapLiquid()
     {
-        switch (_liquidType)
+        LiquidType = LiquidType switch
         {
-            case LiquidType.Lava: _liquidType = LiquidType.Honey; break;
-            case LiquidType.Water: _liquidType = LiquidType.Lava; break;
-            default: _liquidType = LiquidType.Water; break;
-        }
-
-        this.RaisePropertyChanged(nameof(LiquidType));
+            LiquidType.Lava => LiquidType.Honey,
+            LiquidType.Water => LiquidType.Lava,
+            _ => LiquidType.Water
+        };
     }
 }
