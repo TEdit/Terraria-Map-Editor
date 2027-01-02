@@ -28,7 +28,7 @@
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
     <PackageReference Include="QRCoder" Version="1.10.0" />
     <PackageReference Include="Velopack" Version="1.2.161" />
-    <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.9" />
+    <PackageReference Include="ReactiveUI.Avalonia" Version="12.2.0" />
     <!-- ReactiveUI.Avalonia 12.1.9 floors Binding.Avalonia at 12.1.0, which is not binary compatible with the
          ReactiveUI.Binding 12.2.0 that ReactiveUI 28.1.0 requires. Pin the matching companion. -->
     <PackageReference Include="ReactiveUI.Binding.Avalonia" Version="13.0.1" />
